@@ -27,7 +27,10 @@
     "biblioteca/fisiologia/biceps-braquial/index.html",
     "biblioteca/fisiologia/musculo-sarcomero/app.js",
     "biblioteca/fisiologia/musculo-sarcomero/index.html",
-    "biblioteca/fisiologia/assets/ATRIBUICAO.md"
+    "biblioteca/fisiologia/assets/ATRIBUICAO.md",
+    "biblioteca/fisiologia/ciclo-portatil.js",
+    "biblioteca/fisiologia/pleura/app.js",
+    "biblioteca/fisiologia/tests/musculo-miofibrila.test.mjs"
   ],
   "dragon": [
     {
@@ -3385,6 +3388,184 @@
           "origem": "ra/musculo-sarcomero/ciclos/nivel-1.validation.json",
           "sha256_anterior": "d3f7280f1c0be5cc76af587266ed0b23e72d926764edf5707830691120cf3ad3",
           "sha256": "6628781a5f3cf67a63e62c934cc059182f93d36e72f9550ed95f98be07f86489"
+        }
+      ]
+    },
+    {
+      "data": "2026-11-28",
+      "tipo": "atualizacao-da-origem",
+      "fonte": "DrMarioNascimento/fisiologia-interativa",
+      "commit_fonte": "98624499ed1e5233490e31d0c65649b0d35a096a",
+      "criterio": "Movimento na RA do iPhone: coração (Vistas Externa e Interna) e retorno venoso (níveis 3 e 4) vinham com USDZ de deformação (blend shape), que o Quick Look não toca, e chegavam parados. Ciclos, app.js e style.css do coração idênticos à origem (ciclo em movimento como padrão na mesa, com alternador Batendo/Instante parado). index.html do coração com a adaptação da biblioteca e o bloco novo de RA; demais index.html e app.js só com o ?v= novo; ciclo-portatil.js próprio da biblioteca (versão publicada x protótipo local) com a caixa aberta e já preparada.",
+      "arquivos": [
+        {
+          "arquivo": "biblioteca/fisiologia/ciclo-portatil.js",
+          "sha256_anterior": "be9d503ca1b9aeafaba57dc4235b489e0662de2215c391c70271fe4ec63ec673",
+          "sha256": "da3b5b6a34f2bc87579412c1a00cf4511605f42503d17a3db46b8ac523dd38fd"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/app.js",
+          "sha256_anterior": "9687a294c2ebf35481bea4702e88413cd4604ece280501f4a79be0db0ceba1d5",
+          "sha256": "e553ef70a11b3a16c522b7d27775433c649d61993fc4d091394c5747946f70dc",
+          "origem": "ra/coracao/app.js"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/ciclos/nivel-1.glb",
+          "sha256_anterior": "954841112cc8c87ac0a0740238853f72638a521d925ab0a4cfacb78f8a7ab478",
+          "sha256": "486e25f70b0fa73b7328ffe9de69cd4cfe04702fc579ffdd732e4e2cbd74fb2c",
+          "origem": "ra/coracao/ciclos/nivel-1.glb"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/ciclos/nivel-1.usdz",
+          "sha256_anterior": "0acbd5e93099b2929dc16c2b95f1648e4f632cc1607948e481dc6aa9058703e9",
+          "sha256": "f5074c3953894d3f1b9a62544d115f99a974b997fbdbcc5713814d9eb63eb56c",
+          "origem": "ra/coracao/ciclos/nivel-1.usdz"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/ciclos/nivel-1.validation.json",
+          "sha256_anterior": "31eb5beb3ddce83be4db069b322de60e73cf3f2b63a5f7a1f2cc70493f9f6370",
+          "sha256": "3ec954b3bb16395916241ee1a2b9fa8faca893b61807a3b1dc273084c754a0e1",
+          "origem": "ra/coracao/ciclos/nivel-1.validation.json"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/ciclos/nivel-2.glb",
+          "sha256_anterior": "04f675e737ff50bbd2654eb9c9948d63d56834276b3e38f360d264fd9571ec13",
+          "sha256": "be52161440d77b71b9d1f8b08c6fa209433ab8b62073ade8e6ef545469a97c19",
+          "origem": "ra/coracao/ciclos/nivel-2.glb"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/ciclos/nivel-2.usdz",
+          "sha256_anterior": "d53740bcd8e54734a1ca4fb6b13e3b54dd64438cf835214cc5ac30e6a544bd44",
+          "sha256": "0971e7e88dfb71e900e500bcd5625ed417263ea346b5a7a49f9eaf1efe40e9b7",
+          "origem": "ra/coracao/ciclos/nivel-2.usdz"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/ciclos/nivel-2.validation.json",
+          "sha256_anterior": "125da205e2287893feb5bb9c3349f8c8c115004c163de39702097166b5bf26aa",
+          "sha256": "53041a92a14c2be8bd0431206d0fed16360bfd7e7ac1a5eab8fe7eb74d34a1e0",
+          "origem": "ra/coracao/ciclos/nivel-2.validation.json"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/index.html",
+          "sha256_anterior": "5709ca17ce958720d98cce70ccfae00e6f91ba53c90d9656db7a0b9deeca428f",
+          "sha256": "6844b9a07a7171465cc9f74be8d62760941e58af20083f726044b363b235b8a5"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/style.css",
+          "sha256_anterior": "09625b51d2f1ca1993ba55d933ccf309d23f07e2bb784bcbfbe27ede5d168993",
+          "sha256": "cf7e8262e888d81fe938b1eb0118ecac37e8e3b5a073365f8afd5e154b29048b",
+          "origem": "ra/coracao/style.css"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/juncao-neuromuscular/app.js",
+          "sha256_anterior": "def5fced1cf8c076c2d3aa3d31408519eabec816107a4f05b76cf68d99ec7e26",
+          "sha256": "d759c38e80d925a76d9461d7c9803edc58345e47d27579f2e13a41fbe74ed49f",
+          "origem": "ra/juncao-neuromuscular/app.js"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/juncao-neuromuscular/index.html",
+          "sha256_anterior": "e110bfd6194c4c74347582a291d16522927973127ea69d80746918641c68a01e",
+          "sha256": "889967154d127f30e299ccd84528f6e73087eeb6d5dd4dc6e9421530f9d2a953"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/musculo-sarcomero/app.js",
+          "sha256_anterior": "84d777bc9f5a3195e0ceca217cc4fb9b7ea25a5e8603c10daa572ff1b83fb3c8",
+          "sha256": "33dc3e38a0b4fccf26dc5aa982cedd6ecb317822aeb064f0e57d33b51ad1e54f"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/musculo-sarcomero/index.html",
+          "sha256_anterior": "0b918bffa14a42ff4a1be569ef26b01545f259280d10016bd1a13160b6e0fb05",
+          "sha256": "b86eedcebbd72a4b10191eb7da5cfb27e108117bc5f9e3234570f1c2d205888c"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/osso-vivo/app.js",
+          "sha256_anterior": "097ebd880ad0a219cc8a01b7a1f95f7fc30546edd1cf3a9e727664cb106500b8",
+          "sha256": "f1c2f5936051de4e808e857f2beefda1cda9e5c0bcaba432fc55af02d9b2ab3e",
+          "origem": "ra/osso-vivo/app.js"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/osso-vivo/index.html",
+          "sha256_anterior": "fea8ed1dc4d18714208ab77c981f6bc5748a22b7d251e10df5fe1ca3f8b91883",
+          "sha256": "558ee45ce43fb499d3ecfa631245e000a3f0095c17041fd5d1db11f23ae53634"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/pleura/app.js",
+          "sha256_anterior": "26d45b8de4944377cb2a139959b9f9e907587d82e89a6651dd2194d06c850895",
+          "sha256": "abd75f25ca570e39144dc35f0cb3380a74b1cc459873d5e7cdbc5173c34d3f05"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/pleura/index.html",
+          "sha256_anterior": "c55733d55f4612bfd1fa1e2fc792d1244ea1c1c8ffdcc51c03c36604cc980fa0",
+          "sha256": "a97913dafbbd5528804be78aa2816bf0a233c67e86c5a97e6ddd970e086001f5"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/app.js",
+          "sha256_anterior": "0cbe4bbfba04df43b6bc859a42ba160c70198bf0969d1006f281c05cc891a1fc",
+          "sha256": "940dfbbb6674000bfb16ca510dcc957421458e86f0acb29cc88854d206e8f90a",
+          "origem": "ra/retorno-venoso/app.js"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/ciclos/nivel-3.glb",
+          "sha256_anterior": "c1a26ac9c9762d7c93dda7b176cd76a12eea9bd22177cb09db5573f433eabda2",
+          "sha256": "e6ff2bc81c5a62fb5bcb53b7ae6f298673c6ac17862cfa29d2311c5be4a6dc7c",
+          "origem": "ra/retorno-venoso/ciclos/nivel-3.glb"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/ciclos/nivel-3.json",
+          "sha256_anterior": "37c8f05a2d4b0afc2fefe031369975da1c9caffa91d185a9068d2d252899d75a",
+          "sha256": "a59e62cca3f11d8d650e5634f8422ae7af749a78f08a3694c8eacc30a837bf83",
+          "origem": "ra/retorno-venoso/ciclos/nivel-3.json"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/ciclos/nivel-3.usdz",
+          "sha256_anterior": "338e895315e8943400ad9bc40b5d66fa2c159c6745367c4f5e9274ef347ef526",
+          "sha256": "696c67ed42803c0544dab943a77c5bfd6e4c560ca3bbe7e3f2d0203a7919b8b8",
+          "origem": "ra/retorno-venoso/ciclos/nivel-3.usdz"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/ciclos/nivel-4.glb",
+          "sha256_anterior": "adfed945c7087ab092b4031b9c95081ec3f0649f3e9c03585f44bcf4d10151d7",
+          "sha256": "889b1cd7a8272a22faf215bf266afee90080d0bf2f0a24ae115e68b9f4efcb9a",
+          "origem": "ra/retorno-venoso/ciclos/nivel-4.glb"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/ciclos/nivel-4.json",
+          "sha256_anterior": "1bccbe196a2bafb536dbd9365cf2cc81970049e329ac30d6285d1b5bec1d7309",
+          "sha256": "67173180d8255ab8ba4e512aff774aef2d1bea38c7601fb24ee612031873f9b2",
+          "origem": "ra/retorno-venoso/ciclos/nivel-4.json"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/ciclos/nivel-4.usdz",
+          "sha256_anterior": "c00905fd216f02c34d372d0921681295e2f76c37634d1ceebc9ee79048e74df4",
+          "sha256": "5842c0a01594eb356f687d7ba6a739bb51a05670d70ff9537d52944acf252ab5",
+          "origem": "ra/retorno-venoso/ciclos/nivel-4.usdz"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/index.html",
+          "sha256_anterior": "6e4bc48652cba26cb8d6dfdb5eef211c1861b24edff5fbf1f2b0c4763d4adeef",
+          "sha256": "631ba8772f739333413e416b3b59c6db503e488ba2e5809ad6b99c828dd705d7"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/starling/app.js",
+          "sha256_anterior": "8f195eb15f452927ca4a38de7cb2cc7ca23220ebea91ddecbdb00c586496fb20",
+          "sha256": "d54bd5dce8e72e94e80b17c0bdb5d4367b1db55567d7f68a528493df8d42bfa3",
+          "origem": "ra/starling/app.js"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/starling/index.html",
+          "sha256_anterior": "5ec5369c918956b8f2fafeed384780c83280232d96b07c747af73aeb3e54bc6a",
+          "sha256": "c23b217e4217517ef548f44e0d3fd8557d89516278d06c41377f80f831cf6580"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/tests/ciclo-na-mesa.test.mjs",
+          "sha256_anterior": "6d94ded3a8ae73140695405747b893c6795c0e77e7b2271cee39ff968ec61d10",
+          "sha256": "50caa9eb550d47b5de2e49d76fda3630a4faeb1748c643f079a6f96fb08d5d7d",
+          "origem": "ra/tests/ciclo-na-mesa.test.mjs"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/tests/musculo-miofibrila.test.mjs",
+          "sha256_anterior": "73afed5eaea4116ed4689c4a2b79c9955fea097d1ceb3035472a253f1ca894ec",
+          "sha256": "fefb62780a3756f90060ab9bbcc353bbf6de4bbeb54257ebc3b3851ce4adef9b"
         }
       ]
     }
