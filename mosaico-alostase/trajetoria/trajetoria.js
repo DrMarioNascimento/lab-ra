@@ -1,8 +1,9 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=17';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=18';
+import { mediasPressao } from '../motor/pressao-desalinhamento.js?v=2';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=9';
+import { criarEditor } from './editor.js?v=10';
 import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
@@ -281,12 +282,36 @@ function mostrarEstresseAoDormir(selecionado) {
   el('conta-estresse-sono').innerHTML = tabelas.join('');
 }
 
+function mostrarSonoTurnos(selecionado) {
+  const painel = el('painel-sono-turnos');
+  painel.hidden = !rotinas.includes('sonoIgualDiurno') || !rotinas.includes('sonoIgualNoturno');
+  if (painel.hidden) return;
+  const dados = curvas.map((pontos, i) => ({
+    ...resultados[i].dias[selecionado - 1],
+    ...mediasPressao(pontos),
+  }));
+  const medidas = [
+    ['Sono programado', 'horasSono', 'h'],
+    ['Sono fora da noite biológica', 'sonoForaFaseH', 'h'],
+    ['Sistólica em 24 h', 'pas24h', 'mmHg'],
+    ['Diastólica em 24 h', 'pad24h', 'mmHg'],
+    ['Sistólica na vigília', 'pasVigilia', 'mmHg'],
+    ['Sistólica no sono', 'pasSono', 'mmHg'],
+    ['Diastólica no sono', 'padSono', 'mmHg'],
+    ['Queda sistólica do período acordado para o sono', 'quedaPasPct', '%'],
+  ];
+  el('dia-sono-turnos').textContent = `Dia ${selecionado} · Médias dos pontos simulados de 5 em 5 min`;
+  el('valores-sono-turnos').innerHTML = medidas.map(([nome, campo, unidade]) =>
+    `<tr><th scope="row">${nome}</th>${dados.map((d) => `<td>${fmt(d[campo], 1)} ${unidade}</td>`).join('')}</tr>`).join('');
+}
+
 function mostrarDia() {
   const selecionado = Number(dia.value);
   curvas = rotinas.map((id, i) => simularTrajetoria(id, selecionado, { ...configuracoes[i], detalharDia: selecionado - 1 }).leitura);
   mostrarInstante();
   mostrarEstresseRepetido(selecionado);
   mostrarEstresseAoDormir(selecionado);
+  mostrarSonoTurnos(selecionado);
 }
 
 function ajustarControles() {
@@ -541,6 +566,19 @@ function compararEstresse(perfilA, perfilB, minuto, diaAlvo = 1) {
     mostrarDia();
   }
 }
+el('atalho-sono-turnos').addEventListener('click', () => {
+  usarDiaInteiro();
+  perfis[0].value = 'sonoIgualDiurno';
+  perfis[1].value = 'sonoIgualNoturno';
+  horizonte.value = '28';
+  passoGrafico.value = 'dias';
+  el('fase-circadiana').value = 'fixa';
+  indicador.value = 'sonoForaFaseH';
+  variavel.value = 'sis';
+  instante.value = String(720 / PASSO_INTEGRADO);
+  ajustarControles();
+  recalcular();
+});
 el('atalho-recuperacao-sono').addEventListener('click', () => {
   usarDiaInteiro();
   perfis[0].value = 'sonoOitoHoras';

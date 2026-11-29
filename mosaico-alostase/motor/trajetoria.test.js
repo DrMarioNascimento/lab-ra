@@ -233,3 +233,18 @@ test('folgas reduzem a carga de sono acumulada e a sistólica usa o estado dos d
   assert.ok(Math.abs(madrugada.sisComRestricaoSono - madrugada.sis - madrugada.acrescimoSistolicoSono) < 1e-12);
   assert.ok(curta.dias[27].cargaSonoPA > domingo.cargaSonoPA);
 });
+
+test('turnos opostos deslocam a agenda inteira e mantêm oito horas de sono por dia', () => {
+  const diurno = 'sonoIgualDiurno', noturno = 'sonoIgualNoturno';
+  assert.deepEqual(PERFIS_TRAJETORIA[noturno].agenda, PERFIS_TRAJETORIA[diurno].agenda.map((e) => ({
+    ...e, inicio: (e.inicio + 720) % 1440, ...(e.fim === undefined ? {} : { fim: (e.fim + 720) % 1440 }),
+  })));
+  const opcoes = { modoFase: 'fixa', detalharDia: 27 };
+  const a = simularTrajetoria(diurno, 28, opcoes);
+  const b = simularTrajetoria(noturno, 28, opcoes);
+  assert.ok(a.dias.every((d) => d.horasSono === 8 && d.sonoForaFaseH === 0 && d.trabalhoH === 9));
+  assert.ok(b.dias.every((d) => d.horasSono === 8 && d.sonoForaFaseH === 8 && d.trabalhoH === 9));
+  assert.ok([...a.dias, ...b.dias].every((d) => d.cargaSonoPA === 0));
+  assert.equal(a.leitura.find((p) => p.min === 720).dormindo, false);
+  assert.equal(b.leitura.find((p) => p.min === 720).dormindo, true);
+});

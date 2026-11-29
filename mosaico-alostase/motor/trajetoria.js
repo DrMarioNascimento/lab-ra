@@ -43,6 +43,15 @@ function agendaRecuperacaoSono(restrita) {
 const SONO_REFERENCIA_RECUPERACAO_MIN = 480;
 const MEIA_VIDA_PRESSAO_RECUPERACAO_DIAS = 2;
 
+function agendaTurnoInvertido() {
+  const inverter = (min) => (min + 720) % 1440;
+  return agendaInicial().map((evento) => ({
+    ...evento,
+    inicio: inverter(evento.inicio),
+    ...(evento.fim === undefined ? {} : { fim: inverter(evento.fim) }),
+  }));
+}
+
 export const PERFIS_TRAJETORIA = Object.freeze({
   regular: { nome: 'Rotina sem sessão programada', treino: false, sonoCurto: false, ambiente: 'fresco' },
   treino: { nome: 'Três sessões semanais em ambiente fresco', treino: true, sonoCurto: false, ambiente: 'fresco' },
@@ -80,6 +89,8 @@ export const PERFIS_TRAJETORIA = Object.freeze({
   sonoDiurnoEstresseTarde: { nome: 'Pós-plantão · sono às 08h · apresentação às 07h30', agenda: agendaEstresseAntesDoSono(true, 30), ambiente: 'fresco' },
   sonoOitoHoras: { nome: 'Oito horas de sono todos os dias', agenda: agendaRecuperacaoSono(false), ambiente: 'fresco' },
   sonoCurtoComFolgas: { nome: 'Cinco horas nos dias úteis · oito nas folgas', agenda: agendaRecuperacaoSono(true), ambiente: 'fresco' },
+  sonoIgualDiurno: { nome: 'Jornada diurna · sono das 23h às 07h', agenda: agendaInicial(), ambiente: 'fresco' },
+  sonoIgualNoturno: { nome: 'Jornada noturna · sono das 11h às 19h', agenda: agendaTurnoInvertido(), ambiente: 'fresco' },
   personalizada: { nome: 'Agenda personalizada', ambiente: 'fresco' },
 });
 const REFEICOES = Object.freeze([7.5, 13, 20].map((hora) => ({ hora, carboG: 50 })));

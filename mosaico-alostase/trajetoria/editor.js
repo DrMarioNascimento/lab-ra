@@ -1,6 +1,6 @@
 import { agendaEscala, agendaInicial, agendaLuzPlantao, DIAS_AGENDA, relogio, TIPOS_AGENDA, TODOS_DIAS, tipoIntervalo } from '../motor/agenda.js?v=5';
 
-import { PERFIS_TRAJETORIA } from '../motor/trajetoria.js?v=17';
+import { PERFIS_TRAJETORIA } from '../motor/trajetoria.js?v=18';
 import { agendaCompararLanche, agendaEscalaGlicemica } from '../motor/glicemia-rotinas.js?v=4';
 
 const lerHora = (v) => {
