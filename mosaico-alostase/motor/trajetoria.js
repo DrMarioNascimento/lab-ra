@@ -3,13 +3,13 @@ import { acrescimoSistolicoRestricao, proximaCargaRestricao } from './restricao-
 import { efeitoEstresseSocial, resumirEstresseAoDormir, resumirEstressores } from './estresse.js?v=3';
 import { atualizarTreino } from './treino.js?v=2';
 // Motor contínuo da bancada integrada. Estado hídrico, excreção e pressão de sono atravessam a meia-noite.
-import { BEBIDAS_BASE, CENARIOS_HIDRICOS, PASSO_INTEGRADO, SESSAO, simularHidratacao } from './bancada-hidrica.js?v=6';
+import { BEBIDAS_BASE, CENARIOS_HIDRICOS, PASSO_INTEGRADO, SESSAO, simularHidratacao } from './bancada-hidrica.js?v=7';
 import { INICIAL_ACLIMATACAO, atualizarAclimatacao } from './aclimatacao.js?v=2';
 import { simularCardiovascular } from './cardiovascular.js?v=4';
-import { hidratar } from './hidratacao.js';
+import { hidratar, PARAMETROS_HIDRICOS } from './hidratacao.js';
 import { cortisolBase, efeitoExercicioCortisol, efeitoRefeicaoGlicemia } from './motor.js';
 import { P } from './parametros.js';
-import { regularRim } from './renal.js';
+import { fatorNatriureseCircadiana, regularRim } from './renal.js?v=3';
 import { agendaComPausa, agendaEscala, agendaLuzPlantao, agendaInicial, prepararAgenda, TIPOS_AGENDA } from './agenda.js?v=5';
 import { emNoiteBiologica, faseEmPerfil, faseNoMinuto, passoFaseCircadiana, perfilDeFaseComLuz } from './fase-circadiana.js?v=2';
 
@@ -190,13 +190,13 @@ function carboidratoAntesDoCafe(anteriores, atuais) {
 }
 
 /** O mesmo horizonte compartilha o mesmo estado inicial, independentemente do número de dias exibido. */
-export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequenciaNoturna = 'uma', sonoDiurno = false, eventos = null, faseParcial = null, modoFase = null, meiaVidaGlicemiaH = MEIA_VIDA_GLICEMIA_H } = {}) {
+export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequenciaNoturna = 'uma', sonoDiurno = false, eventos = null, faseParcial = null, modoFase = null, ritmoRenal = false, meiaVidaGlicemiaH = MEIA_VIDA_GLICEMIA_H } = {}) {
   if (!MEIAS_VIDAS_GLICEMIA_H.includes(meiaVidaGlicemiaH)) throw new RangeError('Escolha uma meia-vida glicêmica de 12, 24 ou 48 h.');
   if (!Object.hasOwn(PERFIS_TRAJETORIA, perfilId) || !Number.isInteger(dias) || dias < 1 || dias > 365) throw new RangeError('Escolha um cenário e um horizonte de 1 a 365 dias.');
   const perfil = PERFIS_TRAJETORIA[perfilId];
   const turnoInvertido = perfilId === 'sonoIgualNoturno';
   const compararTurnos = eventos === null && (turnoInvertido || perfilId === 'sonoIgualDiurno');
-  const referenciaTurnos = compararTurnos && turnoInvertido ? simularTrajetoria('sonoIgualDiurno', dias, { modoFase, faseParcial }).dias : null;
+  const referenciaTurnos = compararTurnos && turnoInvertido ? simularTrajetoria('sonoIgualDiurno', dias, { modoFase, faseParcial, ritmoRenal }).dias : null;
   const calendario = perfilId === 'personalizada' || perfil.agenda ? prepararAgenda(eventos ?? perfil.agenda ?? agendaInicial()) : null;
   const modo = modoFase ?? (faseParcial === null ? (calendario?.temLuz ? 'luz' : perfil.faseParcial ? 'parcial' : 'fixa')
     : (faseParcial ? 'parcial' : 'fixa'));
@@ -222,6 +222,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     const perfilFase = modelarLuz ? perfilDeFaseComLuz(faseH, agendaLivre.luxEm, PASSO_INTEGRADO) : null;
     const faseFinalH = perfilFase?.pontos.at(-1) ?? passoFaseCircadiana(faseH, janelasSono ?? [], modelarFase);
     const fase = { faseInicialH: faseH, faseFinalH, perfilFase };
+    const faseEm = (min) => perfilFase ? faseEmPerfil(perfilFase, min) : faseNoMinuto(faseH, faseFinalH, min);
     const cache = agendaLivre ? `agenda:${dia % 7}` : JSON.stringify([sono, Boolean(sessao), janelasSono]);
     let base;
     if (faseH || faseFinalH || perfilFase) {
@@ -244,18 +245,19 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     const refeicoes = agendaLivre?.refeicoes ?? (agenda ? REFEICOES.map((m) => ({ ...m, hora: primeiraVigilia(m.hora * 60) / 60 })) : REFEICOES);
     const faseHidrica = simularHidratacao(cenario, { estado: agua, estadoTermico: temperatura, cardio, sessao, bebidas,
       aclimatacao: perfil.aclimatacao ? estadoAclima : null,
+      fatorNatriureseNoMinuto: ritmoRenal && compararTurnos ? (min) => fatorNatriureseCircadiana(min, faseEm(min)) : undefined,
       guardarPontos: dia === detalharDia || compararTurnos, regular: regularRim, reposicaoAposSessao: !agendaLivre, limitarDominio: perfilId === 'personalizada' });
     agua = faseHidrica.estado;
     temperatura = faseHidrica.estadoTermico;
     const estressores = agendaLivre?.estressores ?? [];
     let areaCortisolEstresse = 0, picoCortisolEstresse = 0, picoPAEstresse = 0, picoFCEstresse = 0;
-    let acrescimoSistolicoSonoMedia = 0;
+    let acrescimoSistolicoSonoMedia = 0, sodioUrinaSonoMg = 0;
     let picoGlicemia = 0, mediaCortisol = 0, pressaoAoAcordar = 0;
     let sonoMin = 0, vigiliaMaxMin = 0, atividadeNoturnaMin = 0, sonoDiurnoMin = 0, trabalhoNoturnoMin = 0, trabalhoMin = 0, noitesEmClaro = 0;
     let sonoForaFaseMin = 0, pausaMin = 0, biofeedbackMin = 0, luzLuxMin = 0;
     for (let i = 0; i < PASSOS_DIA; i++) {
       const min = i * PASSO_INTEGRADO, hora = min / 60;
-      const faseAtual = perfilFase ? faseEmPerfil(perfilFase, min) : faseNoMinuto(faseH, faseFinalH, min);
+      const faseAtual = faseEm(min);
       const luzLux = agendaLivre?.luxEm(min) ?? 0;
       luzLuxMin += luzLux * PASSO_INTEGRADO;
       if (min === FIM_NOITE) {
@@ -277,6 +279,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       if ((tipoAgenda === 'trabalho' || nomeAtividade === 'Plantão') && madrugada) trabalhoNoturnoMin += PASSO_INTEGRADO;
       if (dormindo) {
         sonoMin += PASSO_INTEGRADO;
+        if (compararTurnos) sodioUrinaSonoMg += faseHidrica.pontos[i].sodioUrinaMg;
         if (!emNoiteBiologica(min, faseAtual)) sonoForaFaseMin += PASSO_INTEGRADO;
         if (min < FIM_NOITE || min >= INICIO_SONO_HABITUAL) sonoNaNoiteMin += PASSO_INTEGRADO;
         if (min >= 420 && min < 1320) sonoDiurnoMin += PASSO_INTEGRADO;
@@ -302,7 +305,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       if (dia === detalharDia) {
         const ponto = faseHidrica.pontos[i];
         leitura.push({
-          ...ponto, sisComDesalinhamento: ponto.sis, diaComDesalinhamento: ponto.dia, acrescimoSistolicoSono, sisComRestricaoSono: ponto.sis + acrescimoSistolicoSono,
+          ...ponto, natriureseMmolH: ponto.renal.sodioUrinaMgHora / PARAMETROS_HIDRICOS.mgPorMmolSodio, sisComDesalinhamento: ponto.sis, diaComDesalinhamento: ponto.dia, acrescimoSistolicoSono, sisComRestricaoSono: ponto.sis + acrescimoSistolicoSono,
           cortisolEstresseSaliva: estresse.saliva, cortisolEstresseEvento: estresse.salivaEvento,
           cortisolEstresseResidual: estresse.salivaResidual, fcEstresseDelta: estresse.fc, sisEstresseDelta: estresse.sis, diaEstresseDelta: estresse.dia,
           fcComEstresse: ponto.fc + estresse.fc, sisComEstresse: ponto.sis + estresse.sis, diaComEstresse: ponto.dia + estresse.dia, glicemia, cortisol, cortisolBasal, cortisolExercicio, pressaoSono, dormindo, atividade, vigiliaContinua: vigiliaMin / 60,
@@ -360,8 +363,13 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
         });
       }
     }
+    const { sodioMg, sodioUrinaMg, sodioSuorMg } = faseHidrica.totais;
+    const { mgPorMmolSodio } = PARAMETROS_HIDRICOS;
     saida.push({
       ...estadoTreino,
+      sodioUrinaDiaMmol: sodioUrinaMg / mgPorMmolSodio,
+      saldoSodioDiaMmol: (sodioMg - sodioUrinaMg - sodioSuorMg) / mgPorMmolSodio,
+      ...(compararTurnos ? { sodioUrinaSonoMmol: sodioUrinaSonoMg / mgPorMmolSodio, sodioIngeridoMmol: sodioMg / mgPorMmolSodio } : {}),
       estressoresDia: respostasEstresse.length, respostasEstresse,
       acrescimoSistolicoSonoMedia, cargaSonoPA: 100 * cargaSonoPA,
       estresseAoDormir: resumirEstresseAoDormir(estressores, janelasSono ?? []),
@@ -398,6 +406,7 @@ export function agruparTrajetoria(dias) {
     periodos.push({
       ...tipico, inicio: inicio + 1, fim: ate, nome, nomeCurto, parcial: ate < fim,
       acrescimoSistolicoSonoMedia: media('acrescimoSistolicoSonoMedia'),
+      sodioUrinaDiaMmol: media('sodioUrinaDiaMmol'), saldoSodioDiaMmol: media('saldoSodioDiaMmol'),
       horasSono: media('horasSono'), fcMedia: media('fcMedia'), pamMedia: media('pamMedia'),
       ureseL: media('ureseL'), suorL: media('suorL'),
       picoGlicemia: Math.max(...trecho.map((p) => p.picoGlicemia)),

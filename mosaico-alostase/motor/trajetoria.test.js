@@ -265,3 +265,19 @@ test('a calibração de pressão por turno atinge os alvos de 24 h e preserva a 
   assert.ok(Math.abs(media('sisComDesalinhamento') - b.dias[0].pressaoTurno.pas24h) < 1e-9);
   assert.deepEqual(parcial.dias.map((dia) => dia.horasSono), b.dias.map((dia) => dia.horasSono));
 });
+
+test('o relógio renal redistribui o sódio entre sono e vigília com o mesmo consumo diário', () => {
+  const opcoes = { ritmoRenal: true, modoFase: 'fixa', detalharDia: 27 };
+  const a = simularTrajetoria('sonoIgualDiurno', 28, opcoes);
+  const b = simularTrajetoria('sonoIgualNoturno', 28, opcoes);
+  const controle = simularTrajetoria('sonoIgualNoturno', 28, { ...opcoes, ritmoRenal: false });
+  assert.deepEqual(a.dias.map((d) => d.sodioIngeridoMmol), b.dias.map((d) => d.sodioIngeridoMmol));
+  assert.ok(b.dias[27].sodioUrinaSonoMmol > 2 * a.dias[27].sodioUrinaSonoMmol);
+  assert.notEqual(controle.dias[27].sodioUrinaSonoMmol, b.dias[27].sodioUrinaSonoMmol);
+  for (const simulacao of [a, b]) {
+    const saldoMg = 22.99 * simulacao.dias.reduce((total, dia) => total + dia.saldoSodioDiaMmol, 0);
+    const { agua } = simulacao.estadoFinal;
+    assert.ok(Math.abs(saldoMg - agua.sodioDeltaMg - agua.sodioDigestivoMg) < 1e-6);
+    assert.ok(simulacao.leitura.every((ponto) => ponto.natriureseMmolH > 0));
+  }
+});

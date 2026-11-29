@@ -1,9 +1,9 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=19';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=20';
 import { ALVOS_MORRIS } from '../motor/pressao-desalinhamento.js?v=3';
-import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
+import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=7';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=11';
+import { criarEditor } from './editor.js?v=12';
 import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
@@ -18,7 +18,10 @@ const janelaTermica = el('janela-termica');
 const indicador = el('indicador');
 const passoGrafico = el('passo-grafico');
 const variavel = el('variavel-dia');
+let ritmoRenalTurnos = false;
 const medidas = {
+  sodioUrinaDiaMmol: ['Sódio urinário por dia', 'mmol', 1],
+  saldoSodioDiaMmol: ['Saldo de sódio por dia', 'mmol', 1],
   fcMedia: ['FC média', 'bpm', 1], pamMedia: ['Pressão arterial média', 'mmHg', 1],
   quedaFC: ['Redução estimada da FC de repouso', 'bpm', 2], minPlasma: ['Menor volume plasmático', 'L', 3],
   maxOsm: ['Maior osmolalidade', 'mOsm/kg', 1], ureseL: ['Volume médio de urina por dia', 'L', 2],
@@ -51,6 +54,7 @@ const medidas = {
   treinoMin: ['Minutos de exercício no período', 'min', 0],
 };
 const medidasDia = {
+  natriureseMmolH: ['Taxa modelada de excreção urinária de sódio', 'mmol/h', 2],
   cortisolEstresseSaliva: ['Cortisol salivar acrescentado pelo estresse social', 'nmol/L', 2],
   cortisolEstresseEvento: ['Cortisol salivar da apresentação mais recente', 'nmol/L', 2],
   cortisolEstresseResidual: ['Cortisol salivar residual das apresentações anteriores', 'nmol/L', 2],
@@ -288,6 +292,18 @@ function mostrarSonoTurnos(selecionado) {
   const painel = el('painel-sono-turnos');
   painel.hidden = !rotinas.includes('sonoIgualDiurno') || !rotinas.includes('sonoIgualNoturno');
   if (painel.hidden) return;
+  el('painel-rim-turnos').hidden = !ritmoRenalTurnos;
+  if (ritmoRenalTurnos) {
+    const medidasRenais = [
+      ['Sódio ingerido', 'sodioIngeridoMmol'],
+      ['Sódio urinário em 24 h', 'sodioUrinaDiaMmol'],
+      ['Sódio urinário durante o sono programado', 'sodioUrinaSonoMmol'],
+      ['Saldo de sódio (ingestão menos urina e suor)', 'saldoSodioDiaMmol'],
+    ];
+    el('dia-rim-turnos').textContent = `Dia ${selecionado} · Sódio em mmol`;
+    el('valores-rim-turnos').innerHTML = medidasRenais.map(([nome, campo]) =>
+      `<tr><th scope="row">${nome}</th>${resultados.map(({ dias }) => `<td>${fmt(dias[selecionado - 1][campo], 1)}</td>`).join('')}</tr>`).join('');
+  }
   const dados = resultados.map(({ dias }) => ({ ...dias[selecionado - 1], ...dias[selecionado - 1].pressaoTurno }));
   const medidas = [
     ['Sono programado', 'horasSono', 'h'],
@@ -312,7 +328,7 @@ function mostrarEvolucaoPressaoTurnos() {
   const n = Math.min(28, alinhada.length);
   const calcular = (modoFase) => configuracoes[indiceNoturno].modoFase === modoFase
     ? resultados[indiceNoturno].dias
-    : simularTrajetoria('sonoIgualNoturno', n, { modoFase }).dias;
+    : simularTrajetoria('sonoIgualNoturno', n, { modoFase, ritmoRenal: ritmoRenalTurnos }).dias;
   const fixa = calcular('fixa');
   const parcial = calcular('parcial');
   const delta = (serie, i, campo) => fmtComSinal(serie[i].pressaoTurno[campo] - alinhada[i].pressaoTurno[campo], 2);
@@ -406,6 +422,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
     sonoDiurno: el('sono-diurno').value === 'sim',
     eventos: id === 'personalizada' ? editores[i].ler() : null,
     meiaVidaGlicemiaH: Number(el('recuperacao-glicemia').value),
+    ritmoRenal: ritmoRenalTurnos,
     modoFase: escolhaFase === 'padrao' ? null : escolhaFase,
   }));
   const erro = el('erro-agenda');
@@ -593,19 +610,23 @@ function compararEstresse(perfilA, perfilB, minuto, diaAlvo = 1) {
     mostrarDia();
   }
 }
-el('atalho-sono-turnos').addEventListener('click', () => {
+function compararSonoTurnos(comRitmoRenal) {
+  ritmoRenalTurnos = comRitmoRenal;
+  el('painel-rim-turnos').open = comRitmoRenal;
   usarDiaInteiro();
   perfis[0].value = 'sonoIgualDiurno';
   perfis[1].value = 'sonoIgualNoturno';
   horizonte.value = '28';
   passoGrafico.value = 'dias';
   el('fase-circadiana').value = 'fixa';
-  indicador.value = 'sonoForaFaseH';
-  variavel.value = 'sisComDesalinhamento';
+  indicador.value = comRitmoRenal ? 'sodioUrinaDiaMmol' : 'sonoForaFaseH';
+  variavel.value = comRitmoRenal ? 'natriureseMmolH' : 'sisComDesalinhamento';
   instante.value = String(720 / PASSO_INTEGRADO);
   ajustarControles();
   recalcular();
-});
+}
+el('atalho-sono-turnos').addEventListener('click', () => compararSonoTurnos(false));
+el('atalho-rim-turnos').addEventListener('click', () => compararSonoTurnos(true));
 el('atalho-recuperacao-sono').addEventListener('click', () => {
   usarDiaInteiro();
   perfis[0].value = 'sonoOitoHoras';

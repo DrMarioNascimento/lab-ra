@@ -102,6 +102,7 @@
           <button type="button" class="btn sec sm" id="atalho-estresse-sono">Comparar estresse antes do sono noturno</button>
           <button type="button" class="btn sec sm" id="atalho-estresse-sono-diurno">Comparar estresse antes do sono pós-plantão</button>
           <button type="button" class="btn sec sm" id="atalho-recuperacao-sono">Comparar sono curto e recuperação nas folgas</button>
+          <button type="button" class="btn sec sm" id="atalho-rim-turnos">Comparar eliminação de sódio entre turnos</button>
           <button type="button" class="btn sec sm" id="atalho-sono-turnos">Comparar turnos com as mesmas 8 h de sono</button>
           <button type="button" class="btn sec sm" id="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</button>
           <button type="button" class="btn sec sm" id="atalho-turno">Comparar trabalho noturno em um ano</button>
@@ -195,6 +196,24 @@
         <thead><tr><th scope="col">Medida simulada</th><th scope="col">Rotina A</th><th scope="col">Rotina B</th></tr></thead>
         <tbody id="valores-sono-turnos"></tbody>
       </table>
+      <details id="painel-rim-turnos" hidden>
+        <summary>Sódio ingerido e eliminado</summary>
+        <table>
+          <caption id="dia-rim-turnos"></caption>
+          <thead><tr><th scope="col">Medida simulada</th><th scope="col">Rotina A</th><th scope="col">Rotina B</th></tr></thead>
+          <tbody id="valores-rim-turnos"></tbody>
+        </table>
+        <p>O fator circadiano tem média 1 e razão pico/vale de 2,5. O pico foi aproximado para as 16h biológicas a partir da Figura 2A. Essa modulação se aplica à excreção tubular estimada, entra no balanço de sódio e passa para o dia seguinte. A realimentação do volume e dos sinais renais pode mudar o formato da curva final.</p>
+        <table>
+          <caption>McMullan e colegas, 2022 · desincronização em laboratório</caption>
+          <thead><tr><th scope="col">Medida</th><th scope="col">Resultado publicado</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Razão pico/vale da excreção de sódio · Figura 2A</th><td>2 a 3 vezes</td></tr>
+            <tr><th scope="row">Sódio urinário em ciclos de 20 h · Figura 3A</th><td>121,0 alinhado e 141,8 desalinhado, em mmol por ciclo</td></tr>
+          </tbody>
+        </table>
+        <p>Os totais experimentais são de ciclos de 20 h. A comparação entre jornadas usa 24 h. A modulação usa a faixa pico/vale como referência. A resposta hormonal segue a regulação hídrica do motor, com valores em índices relativos. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9305384/">Ver Figuras 2 e 3</a></p>
+      </details>
       <p>A calibração aproxima as médias no sono e na vigília dos alvos do ensaio proporcionalmente à fração do sono fora da noite biológica. O ajuste entra na leitura de pressão destes cenários. Hidratação, rim e pressão arterial média continuam usando a circulação basal do motor.</p>
       <table>
         <caption>Turno noturno ao longo das semanas · diferença de pressão em 24 h em relação ao turno diurno</caption>
@@ -277,6 +296,6 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=19" type="module"></script>
+  <script src="./trajetoria.js?v=20" type="module"></script>
 </body>
 </html>

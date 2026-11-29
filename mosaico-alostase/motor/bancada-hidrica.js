@@ -24,7 +24,7 @@ export const CENARIOS_HIDRICOS = Object.freeze({
 
 export function simularHidratacao(cenario, {
   estado = hidratar(), cardio = simularCardiovascular({ sono: SONO, exercicio: SESSAO }), sessao = SESSAO,
-  bebidas = BEBIDAS_BASE, guardarPontos = true, estadoTermico = INICIAL_TERMICO, aclimatacao = null, regular, reposicaoAposSessao = true, limitarDominio = false,
+  bebidas = BEBIDAS_BASE, guardarPontos = true, estadoTermico = INICIAL_TERMICO, aclimatacao = null, regular, reposicaoAposSessao = true, limitarDominio = false, fatorNatriureseNoMinuto,
 } = {}) {
   const pontos = [];
   const totais = { suorL: 0, urinaL: 0, perdaInsensivelL: 0, sodioSuorMg: 0, sodioUrinaMg: 0, aguaMl: 0, sodioMg: 0 };
@@ -55,7 +55,7 @@ export function simularHidratacao(cenario, {
       : 0;
     const circulacao = acoplarCirculacao(respostaCalor ? { ...basal, fc: basal.fc - respostaCalor } : basal,
       comp.plasmaL, intensidade, estado.regulacao?.angII);
-    const renal = regular?.(estado, comp, circulacao, PASSO_INTEGRADO);
+    const renal = regular?.(estado, comp, circulacao, PASSO_INTEGRADO, undefined, fatorNatriureseNoMinuto?.(min));
     const recuperando = sessao && min >= sessao.inicio + sessao.duracao && min < sessao.inicio + sessao.duracao + 60;
     const clima = { temperatura: exercicio ? cenario.temperatura : (recuperando ? 24 : 22),
       umidade: exercicio ? cenario.umidade : 45, esforco: intensidade,

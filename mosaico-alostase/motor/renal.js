@@ -5,7 +5,13 @@ const limitar = (x, min, max) => Math.min(max, Math.max(min, x));
 const decair = (anterior, alvo, min, meiaVida) => alvo + (anterior - alvo) * 2 ** (-min / meiaVida);
 export const REGULACAO_BASAL = Object.freeze({ adh: 100, renina: 100, angII: 100, aldosterona: 100, anp: 100 });
 
-export function regularRim(estado, compartimento, circulacao, dtMin, ref = PERFIL_HIDRICO) {
+// Aproximação senoidal da Figura 2A de McMullan et al. (2022).
+export function fatorNatriureseCircadiana(min, faseH) {
+  const horaBiologica = min / 60 - faseH;
+  return 1 + 3 / 7 * Math.cos(2 * Math.PI * (horaBiologica - 16) / 24);
+}
+
+export function regularRim(estado, compartimento, circulacao, dtMin, ref = PERFIL_HIDRICO, fatorNatriurese = 1) {
   const anterior = estado.regulacao ?? REGULACAO_BASAL;
   const razaoPlasma = compartimento.plasmaL / ref.plasmaL;
   const deficitVolumePct = (1 - razaoPlasma) * 100;
@@ -26,7 +32,7 @@ export function regularRim(estado, compartimento, circulacao, dtMin, ref = PERFI
 
   const { urinaBasalLHora, sodioUrinarioBasalMgHora, mgPorMmolSodio } = PARAMETROS_HIDRICOS;
   const urinaLHora = limitar(urinaBasalLHora * perfusao * Math.exp((100 - adh) / 100 + (anp - 100) / 250), 0.018, 0.38);
-  const sodioUrinaMgHora = limitar(sodioUrinarioBasalMgHora * perfusao
+  const sodioUrinaMgHora = limitar(sodioUrinarioBasalMgHora * perfusao * fatorNatriurese
     * Math.exp((100 - aldosterona) / 100 + (anp - 100) / 180 + estado.sodioDeltaMg / 2500), 12, 340);
   const osmolalidadeUrina = (14 + 2 * sodioUrinaMgHora / mgPorMmolSodio) / urinaLHora;
   return {
