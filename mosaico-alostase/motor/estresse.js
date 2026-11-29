@@ -29,18 +29,46 @@ function respostaNoMinuto(min) {
 }
 const PULSO = Array.from({ length: JANELA_ESTRESSE + 1 }, (_, min) => respostaNoMinuto(min));
 
-const SEM_ESTRESSE = Object.freeze({ saliva: 0, fc: 0, sis: 0, dia: 0 });
+const SEM_ESTRESSE = Object.freeze({ saliva: 0, salivaEvento: 0, salivaResidual: 0, fc: 0, sis: 0, dia: 0 });
+export const MARCO_ESTRESSE_MIN = 35;
 
 export function efeitoEstresseSocial(eventos, min) {
   if (!eventos.length) return SEM_ESTRESSE;
   const efeito = { ...SEM_ESTRESSE };
+  let inicioMaisRecente = -Infinity;
   for (const { inicio } of eventos) {
     const pulso = PULSO[min - inicio];
     if (!pulso) continue;
     efeito.saliva += pulso.saliva;
+    if (inicio > inicioMaisRecente) {
+      inicioMaisRecente = inicio;
+      efeito.salivaEvento = pulso.saliva;
+    }
     efeito.fc += pulso.fc;
     efeito.sis += pulso.sis;
     efeito.dia += pulso.dia;
   }
+  efeito.salivaResidual = efeito.saliva - efeito.salivaEvento;
   return efeito;
+}
+
+export function resumirEstressores(eventos) {
+  const ordenados = [...eventos].sort((a, b) => a.inicio - b.inicio);
+  return ordenados.flatMap((evento, indice) => {
+    const { inicio } = evento;
+    if (inicio < 0) return [];
+    const anteriores = ordenados.slice(0, indice);
+    const anterior = anteriores.at(-1);
+    const marco = inicio + MARCO_ESTRESSE_MIN;
+    const residualNoMarco = efeitoEstresseSocial(anteriores, marco).saliva;
+    const eventoNoMarco = efeitoEstresseSocial([evento], marco).saliva;
+    return [{
+      inicio,
+      intervaloMin: anterior ? inicio - anterior.inicio : null,
+      residualNoInicio: efeitoEstresseSocial(anteriores, inicio).saliva,
+      residualNoMarco,
+      eventoNoMarco,
+      somaNoMarco: residualNoMarco + eventoNoMarco,
+    }];
+  });
 }

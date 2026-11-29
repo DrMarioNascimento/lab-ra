@@ -1,4 +1,4 @@
-import { efeitoEstresseSocial } from './estresse.js';
+import { efeitoEstresseSocial, resumirEstressores } from './estresse.js?v=2';
 import { atualizarTreino } from './treino.js?v=2';
 // Motor contínuo da bancada integrada. Estado hídrico, excreção e pressão de sono atravessam a meia-noite.
 import { BEBIDAS_BASE, CENARIOS_HIDRICOS, PASSO_INTEGRADO, SESSAO, simularHidratacao } from './bancada-hidrica.js?v=6';
@@ -15,6 +15,10 @@ import { ESTADO_GLICEMICO_INICIAL, FIM_MADRUGADA_GLICEMIA, HORA_CAFE_GLICEMIA,
   MEIA_VIDA_GLICEMIA_H, MEIAS_VIDAS_GLICEMIA_H, agendaCompararLanche, agendaEscalaGlicemica, aucCafeEstimado, parcelasAucCafe, passoGlicemiaAcumulada, retencaoGlicemiaAcumulada } from './glicemia-rotinas.js?v=5';
 
 export const HORIZONTES = [1, 2, 5, 7, 12, 28, 56, 90, 180, 365];
+function agendaEstresseRepetido(intervaloMin) {
+  return [...agendaInicial(), ...[840, 840 + intervaloMin].map((inicio) => ({ tipo: 'estresse', inicio, dias: [0] }))];
+}
+
 export const PERFIS_TRAJETORIA = Object.freeze({
   regular: { nome: 'Rotina sem sessão programada', treino: false, sonoCurto: false, ambiente: 'fresco' },
   treino: { nome: 'Três sessões semanais em ambiente fresco', treino: true, sonoCurto: false, ambiente: 'fresco' },
@@ -44,6 +48,8 @@ export const PERFIS_TRAJETORIA = Object.freeze({
   estresseControle: { nome: 'Dia de trabalho sem apresentação', agenda: agendaInicial(), ambiente: 'fresco' },
   estresseSocial: { nome: 'Dia de trabalho com apresentação às 15h', agenda: [...agendaInicial(),
     { tipo: 'estresse', inicio: 900, dias: [0] }], ambiente: 'fresco' },
+  estresse30: { nome: 'Duas apresentações · intervalo de 30 min', agenda: agendaEstresseRepetido(30), ambiente: 'fresco' },
+  estresse120: { nome: 'Duas apresentações · intervalo de 120 min', agenda: agendaEstresseRepetido(120), ambiente: 'fresco' },
   personalizada: { nome: 'Agenda personalizada', ambiente: 'fresco' },
 });
 const REFEICOES = Object.freeze([7.5, 13, 20].map((hora) => ({ hora, carboG: 50 })));
@@ -249,7 +255,8 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
         const ponto = faseHidrica.pontos[i];
         leitura.push({
           ...ponto,
-          cortisolEstresseSaliva: estresse.saliva, fcEstresseDelta: estresse.fc, sisEstresseDelta: estresse.sis, diaEstresseDelta: estresse.dia,
+          cortisolEstresseSaliva: estresse.saliva, cortisolEstresseEvento: estresse.salivaEvento,
+          cortisolEstresseResidual: estresse.salivaResidual, fcEstresseDelta: estresse.fc, sisEstresseDelta: estresse.sis, diaEstresseDelta: estresse.dia,
           fcComEstresse: ponto.fc + estresse.fc, sisComEstresse: ponto.sis + estresse.sis, diaComEstresse: ponto.dia + estresse.dia, glicemia, cortisol, cortisolBasal, cortisolExercicio, pressaoSono, dormindo, atividade, vigiliaContinua: vigiliaMin / 60,
           faseCircadianaH: faseAtual, luzLux, ritmoOrientado: pausa?.tipo === 'biofeedback' ? pausa.ritmo ?? 6 : 0,
         });
@@ -286,9 +293,10 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     saldosSono.push(24 - horasSono - P.dividaSono.vigiliaCriticaH.valor);
     const saldoSono7d = Math.max(0, saldosSono.slice(-7).reduce((a, b) => a + b, 0));
     estadoTreino = atualizarTreino(estadoTreino, sessoes);
+    const respostasEstresse = resumirEstressores(estressores);
     saida.push({
       ...estadoTreino,
-      estressoresDia: estressores.filter((evento) => evento.inicio >= 0).length,
+      estressoresDia: respostasEstresse.length, respostasEstresse,
       areaCortisolEstresse, picoCortisolEstresse, picoPAEstresse, picoFCEstresse,
       dia: dia + 1, horasSono, saldoSono7d, pressaoAoAcordar, quedaFC, picoGlicemia, deltaAucCafe, contaGlicemia, mediaCortisol,
       vigiliaMaxH: vigiliaMaxMin / 60, atividadeNoturnaH: atividadeNoturnaMin / 60,

@@ -29,8 +29,8 @@
     #observacao label { display: block; margin: .5rem 0; }
     #observacao input { width: 5.5em; padding: .35rem; }
     #grafico-dia { cursor: crosshair; }
-    #tabela-aclima { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
-    #tabela-aclima th, #tabela-aclima td { padding: .5rem .25rem; text-align: left; overflow-wrap: anywhere; border-bottom: 1px solid #40536b; }
+    #tabela-aclima, #painel-estresse-repetido table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
+    #tabela-aclima th, #tabela-aclima td, #painel-estresse-repetido :is(th, td) { padding: .5rem .25rem; text-align: left; overflow-wrap: anywhere; border-bottom: 1px solid #40536b; }
     #tabela-aclima th:first-child { width: 29%; }
     .conta-termica { margin-top: .65rem; padding-top: .55rem; border-top: 1px solid #40536b; }
     .conta-termica summary { cursor: pointer; font-weight: 700; }
@@ -58,7 +58,7 @@
           <p>Esta agenda se repete a cada semana, começando na segunda-feira. Marque os dias em que a atividade começa. Um fim anterior ao início atravessa a meia-noite.</p>
           <div class="agenda-opcoes"><button type="button" data-modelo="diurno" class="btn sec sm">Modelo diurno</button><button type="button" data-modelo="noturno" class="btn sec sm">Modelo noturno</button><button type="button" data-copiar class="btn sec sm">Copiar agenda A para B</button></div>
           <div class="agenda-opcoes">
-            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option></select></label>
+            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option><option value="estresse30">Duas apresentações · 30 min</option><option value="estresse120">Duas apresentações · 120 min</option></select></label>
             <button type="button" data-carregar-escala class="btn sec sm">Carregar escala</button>
             <label>Tipo de pausa <select data-tipo-pausa><option value="meditacao">Meditação</option><option value="oracao">Oração</option><option value="biofeedback">Biofeedback respiratório</option></select></label>
             <button type="button" data-pausa class="btn sec sm">Adicionar pausa</button>
@@ -70,7 +70,7 @@
           <p>Esta agenda se repete a cada semana, começando na segunda-feira. Marque os dias em que a atividade começa. Um fim anterior ao início atravessa a meia-noite.</p>
           <div class="agenda-opcoes"><button type="button" data-modelo="diurno" class="btn sec sm">Modelo diurno</button><button type="button" data-modelo="noturno" class="btn sec sm">Modelo noturno</button><button type="button" data-copiar class="btn sec sm">Copiar agenda B para A</button></div>
           <div class="agenda-opcoes">
-            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option></select></label>
+            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option><option value="estresse30">Duas apresentações · 30 min</option><option value="estresse120">Duas apresentações · 120 min</option></select></label>
             <button type="button" data-carregar-escala class="btn sec sm">Carregar escala</button>
             <label>Tipo de pausa <select data-tipo-pausa><option value="meditacao">Meditação</option><option value="oracao">Oração</option><option value="biofeedback">Biofeedback respiratório</option></select></label>
             <button type="button" data-pausa class="btn sec sm">Adicionar pausa</button>
@@ -97,6 +97,7 @@
           <button type="button" class="btn sec sm" id="atalho-escalas">Comparar folgas em 8 semanas</button>
           <button type="button" class="btn sec sm" id="atalho-glicemia-escalas">Comparar plantões seguidos e distribuídos em 28 dias</button>
           <button type="button" class="btn sec sm" id="atalho-estresse">Comparar um dia com e sem apresentação</button>
+          <button type="button" class="btn sec sm" id="atalho-estresse-repetido">Comparar duas apresentações com intervalos de 30 e 120 min</button>
           <button type="button" class="btn sec sm" id="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</button>
           <button type="button" class="btn sec sm" id="atalho-turno">Comparar trabalho noturno em um ano</button>
         </div>
@@ -113,6 +114,7 @@
       <p id="resumo-pausa" hidden>As duas rotinas têm a mesma escala. A rotina B recebe uma pausa na terça-feira, das 3h às 3h10.</p>
       <p id="resumo-glicemia-escalas" hidden>As duas escalas têm quatro plantões, uma jornada diurna e duas folgas por semana, com o mesmo total de sono, trabalho, carboidrato e água. Na escala em bloco, os plantões são de segunda a quinta. Na distribuída, são segunda, terça, quinta e sábado. Os dias se referem à madrugada do plantão. A leitura de um dia depende de quanto tempo passou desde o último plantão. Os resultados de 28 dias são projeções. A referência experimental cobre quatro plantões e uma noite de recuperação. <a href="../conferencia/glicemia-rotinas/">Ver protocolo de referência</a></p>
       <p id="resumo-estresse" hidden>As rotinas têm os mesmos horários de sono, alimentação e trabalho. A rotina B inclui uma apresentação avaliada às 15h, com preparação, fala e cálculo mental. Na agenda personalizada, você pode programar esse evento em outros horários ou dias.</p>
+      <p id="resumo-estresse-repetido" hidden>A primeira apresentação começa às 14h nas duas rotinas. A segunda começa às 14h30 na rotina A e às 16h na rotina B. Os intervalos são contados entre os inícios das apresentações.</p>
       <p id="resumo-lanche" hidden>Quatro plantões e uma noite de recuperação. As rotinas têm o mesmo sono, trabalho e ingestão de carboidrato e água. A rotina B desloca 20 g de carboidrato das 19h para as 00h30.</p>
       <p id="resumo-escala" hidden>Nos três modelos de escala, estão programadas 40 h de trabalho e 56 h de sono por semana.</p>
     </section>
@@ -145,6 +147,17 @@
         <p>A vigília e o horário dos carboidratos entram como parcelas no modelo. A retenção indica quanto do estado anterior passa para o dia seguinte. O modelo usa uma meia-vida de recuperação de <strong id="meia-vida-aplicada"></strong>. Com uma madrugada inteira de sono, a fração retida é de cerca de 25%, 50% ou 71% para meias-vidas de 12, 24 ou 48 h, respectivamente.</p>
         <p>As parcelas são hipóteses de cálculo. A Tabela 3 de Centofanti e colegas mede a mudança total do primeiro ao quarto plantão. <a href="../conferencia/glicemia-rotinas/">Conferir com os dados publicados</a></p>
       </details>
+    </section>
+
+    <section class="painel" id="painel-estresse-repetido" aria-labelledby="titulo-estresse-repetido" hidden>
+      <h2 id="titulo-estresse-repetido">Recuperação entre apresentações</h2>
+      <table>
+        <caption id="dia-estresse-repetido"></caption>
+        <thead><tr><th scope="col">Apresentação</th><th scope="col">Residual no início</th><th scope="col">Residual aos +35 min</th><th scope="col">Nova resposta aos +35 min</th><th scope="col">Soma aos +35 min</th></tr></thead>
+        <tbody id="conta-estresse-repetido"></tbody>
+      </table>
+      <p>O residual é o cortisol salivar acrescentado pelas apresentações anteriores. A soma reúne esse residual e a resposta à apresentação indicada. Os +35 min são contados a partir do início dela.</p>
+      <p>O modelo aplica a mesma curva de resposta a cada apresentação. A magnitude de uma possível habituação nos intervalos desta comparação segue sem estimativa. Na agenda personalizada, você pode mudar os horários e inserir meditação, oração ou biofeedback respiratório. As pausas aparecem na linha do tempo e a curva de cortisol conserva os mesmos parâmetros. <a href="../respostas/">Ver os dados da resposta aguda</a> · <a href="https://doi.org/10.1016/j.biopsycho.2014.09.008">Estudo sobre estresse repetido</a></p>
     </section>
 
     <section class="painel" id="painel-aclima" hidden>
@@ -211,6 +224,6 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=14" type="module"></script>
+  <script src="./trajetoria.js?v=15" type="module"></script>
 </body>
 </html>

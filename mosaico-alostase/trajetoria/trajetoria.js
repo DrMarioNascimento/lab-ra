@@ -1,9 +1,9 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=14';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=15';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=6';
-import { DIAS_AGENDA } from '../motor/agenda.js?v=4';
+import { criarEditor } from './editor.js?v=7';
+import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=4';
 
 const el = (id) => document.getElementById(id);
 const perfis = [el('perfil-a'), el('perfil-b')];
@@ -49,6 +49,8 @@ const medidas = {
 };
 const medidasDia = {
   cortisolEstresseSaliva: ['Cortisol salivar acrescentado pelo estresse social', 'nmol/L', 2],
+  cortisolEstresseEvento: ['Cortisol salivar da apresentação mais recente', 'nmol/L', 2],
+  cortisolEstresseResidual: ['Cortisol salivar residual das apresentações anteriores', 'nmol/L', 2],
   fcComEstresse: ['FC estimada com estresse social', 'bpm', 1],
   sisComEstresse: ['Pressão sistólica estimada com estresse social', 'mmHg', 1],
   diaComEstresse: ['Pressão diastólica estimada com estresse social', 'mmHg', 1],
@@ -246,10 +248,22 @@ function mostrarInstante() {
   }).join('');
 }
 
+function mostrarEstresseRepetido(selecionado) {
+  const linhas = resultados.flatMap((resultado, i) => resultado.dias[selecionado - 1].respostasEstresse
+    .filter((evento) => evento.intervaloMin !== null)
+    .map(({ inicio, intervaloMin, residualNoInicio, residualNoMarco, eventoNoMarco, somaNoMarco }) => `
+      <tr><th scope="row">Rotina ${i ? 'B' : 'A'} · ${relogio(inicio)}<br>${intervaloMin} min após a anterior</th>
+      ${[residualNoInicio, residualNoMarco, eventoNoMarco, somaNoMarco].map((valor) => `<td>${fmt(valor, 2)}</td>`).join('')}</tr>`));
+  el('painel-estresse-repetido').hidden = linhas.length === 0;
+  el('dia-estresse-repetido').textContent = `Dia ${selecionado} · Cortisol salivar acrescentado (nmol/L)`;
+  el('conta-estresse-repetido').innerHTML = linhas.join('');
+}
+
 function mostrarDia() {
   const selecionado = Number(dia.value);
   curvas = rotinas.map((id, i) => simularTrajetoria(id, selecionado, { ...configuracoes[i], detalharDia: selecionado - 1 }).leitura);
   mostrarInstante();
+  mostrarEstresseRepetido(selecionado);
 }
 
 function ajustarControles() {
@@ -352,6 +366,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
   el('resumo-pausa').hidden = !comparacaoPausa;
   el('resumo-glicemia-escalas').hidden = !(novas.includes('glicemiaBloco') && novas.includes('glicemiaDistribuida'));
   el('resumo-estresse').hidden = !(novas.includes('estresseControle') && novas.includes('estresseSocial'));
+  el('resumo-estresse-repetido').hidden = !(novas[0] === 'estresse30' && novas[1] === 'estresse120');
   el('resumo-lanche').hidden = !(n === 5 && novas.includes('carboAs19') && novas.includes('carboAs0030'));
   el('resumo-escala').hidden = !novas.every((id) => id.startsWith('escala'));
   el('situacao').textContent = `${n} ${n === 1 ? 'dia calculado' : 'dias calculados'} por rotina.`;
@@ -484,19 +499,21 @@ function compararRotinasGlicemicas(perfilA, perfilB, dias, diaSelecionado) {
   prepararGrafico(diaSelecionado);
   mostrarDia();
 }
-el('atalho-estresse').addEventListener('click', () => {
+function compararEstresse(perfilA, perfilB, minuto) {
   usarDiaInteiro();
-  perfis[0].value = 'estresseControle';
-  perfis[1].value = 'estresseSocial';
+  perfis[0].value = perfilA;
+  perfis[1].value = perfilB;
   horizonte.value = '1';
   passoGrafico.value = 'dias';
   el('fase-circadiana').value = 'padrao';
   indicador.value = 'picoCortisolEstresse';
   variavel.value = 'cortisolEstresseSaliva';
-  instante.value = '187';
+  instante.value = String(minuto / PASSO_INTEGRADO);
   ajustarControles();
   recalcular();
-});
+}
+el('atalho-estresse').addEventListener('click', () => compararEstresse('estresseControle', 'estresseSocial', 935));
+el('atalho-estresse-repetido').addEventListener('click', () => compararEstresse('estresse30', 'estresse120', 870));
 el('atalho-noite').addEventListener('click', () => compararTurno('plantao', '2'));
 el('atalho-turno').addEventListener('click', () => compararTurno('turno', '365'));
 

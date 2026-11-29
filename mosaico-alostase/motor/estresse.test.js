@@ -35,3 +35,40 @@ test('recuperação atravessa a meia-noite sem contar a mesma tarefa duas vezes'
   assert.equal(arredondar(caso.leitura.find((p) => p.min === 25).cortisolEstresseSaliva), 2.8);
   assert.throws(() => conferirAgenda([...agendaInicial(), { tipo: 'estresse', inicio: 1375 }]), /coincide com o sono/);
 });
+
+test('intervalo curto soma recuperação residual à resposta da segunda apresentação', () => {
+  for (const [perfil, intervalo, residualNoInicio, residualNoMarco, somaNoMarco] of [
+    ['estresse30', 30, 2.33, 1.2, 4],
+    ['estresse120', 120, 0, 0, 2.8],
+  ]) {
+    const { dias, leitura } = simularTrajetoria(perfil, 1, { detalharDia: 0 });
+    assert.equal(dias[0].estressoresDia, 2);
+    const [, segunda] = dias[0].respostasEstresse;
+    assert.equal(segunda.intervaloMin, intervalo);
+    assert.equal(arredondar(segunda.residualNoInicio), residualNoInicio);
+    assert.equal(arredondar(segunda.residualNoMarco), residualNoMarco);
+    assert.equal(arredondar(segunda.eventoNoMarco), 2.8);
+    assert.equal(arredondar(segunda.somaNoMarco), somaNoMarco);
+    const inicio = leitura.find((p) => p.min === segunda.inicio);
+    assert.equal(inicio.cortisolEstresseEvento, 0);
+    assert.equal(arredondar(inicio.cortisolEstresseResidual), residualNoInicio);
+    const marco = leitura.find((p) => p.min === segunda.inicio + 35);
+    assert.equal(arredondar(marco.cortisolEstresseEvento), 2.8);
+    assert.equal(arredondar(marco.cortisolEstresseResidual), residualNoMarco);
+    assert.equal(arredondar(marco.cortisolEstresseSaliva), somaNoMarco);
+  }
+});
+
+test('a segunda apresentação mantém o residual da anterior após a meia-noite', () => {
+  const eventos = [
+    { tipo: 'dormir', inicio: 480, fim: 960 },
+    { tipo: 'estresse', inicio: 1430, dias: [0] },
+    { tipo: 'estresse', inicio: 20, dias: [1] },
+    { tipo: 'biofeedback', inicio: 5, fim: 15, dias: [1], ritmo: 6 },
+  ];
+  const caso = simularTrajetoria('personalizada', 2, { eventos, detalharDia: 1 });
+  assert.deepEqual(caso.dias.map((d) => d.estressoresDia), [1, 1]);
+  assert.equal(caso.dias[1].respostasEstresse[0].intervaloMin, 30);
+  assert.equal(arredondar(caso.dias[1].respostasEstresse[0].somaNoMarco), 4);
+  assert.equal(caso.leitura.find((p) => p.min === 10).ritmoOrientado, 6);
+});
