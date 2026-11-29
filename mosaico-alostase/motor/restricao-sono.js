@@ -49,8 +49,12 @@ export function proximaCargaRestricao(carga, duracaoSonoMin, meiaVidaRecuperacao
   return alvoCarga + (carga - alvoCarga) * 2 ** (-1 / meiaVida);
 }
 
+export function acrescimoSistolicoRestricao(carga, pesoSono) {
+  return ganho * carga * pesoSono;
+}
+
 export function aplicarCargaRestricao(curva, carga) {
-  return curva.map((p) => ({ ...p, sis: p.sis + ganho * carga * p.calculo.peso }));
+  return curva.map((p) => ({ ...p, sis: p.sis + acrescimoSistolicoRestricao(carga, p.calculo.peso) }));
 }
 
 function resumo(curva) {

@@ -1,3 +1,4 @@
+import { acrescimoSistolicoRestricao, proximaCargaRestricao } from './restricao-sono.js?v=3';
 import { efeitoEstresseSocial, resumirEstresseAoDormir, resumirEstressores } from './estresse.js?v=3';
 import { atualizarTreino } from './treino.js?v=2';
 // Motor contínuo da bancada integrada. Estado hídrico, excreção e pressão de sono atravessam a meia-noite.
@@ -24,6 +25,23 @@ function agendaEstresseAntesDoSono(turno, intervaloMin) {
   const sono = agenda.find((evento) => evento.tipo === 'dormir');
   return [...agenda, { tipo: 'estresse', inicio: sono.inicio - intervaloMin, dias: [turno ? 1 : 0] }];
 }
+
+function agendaRecuperacaoSono(restrita) {
+  const uteis = [0, 1, 2, 3, 4];
+  const agenda = agendaInicial().flatMap((evento) => {
+    if (evento.tipo === 'dormir') return [];
+    if (evento.tipo === 'trabalho') return [{ ...evento, dias: uteis }];
+    return [{ ...evento, inicio: Math.max(480, evento.inicio) }];
+  });
+  const sono = restrita
+    ? [{ tipo: 'dormir', inicio: 180, fim: 480, dias: uteis },
+      { tipo: 'dormir', inicio: 0, fim: 480, dias: [5, 6] }]
+    : [{ tipo: 'dormir', inicio: 0, fim: 480 }];
+  return [...sono, ...agenda];
+}
+
+const SONO_REFERENCIA_RECUPERACAO_MIN = 480;
+const MEIA_VIDA_PRESSAO_RECUPERACAO_DIAS = 2;
 
 export const PERFIS_TRAJETORIA = Object.freeze({
   regular: { nome: 'Rotina sem sessão programada', treino: false, sonoCurto: false, ambiente: 'fresco' },
@@ -60,6 +78,8 @@ export const PERFIS_TRAJETORIA = Object.freeze({
   sonoNoturnoEstresseTarde: { nome: 'Sono às 23h · apresentação às 22h30', agenda: agendaEstresseAntesDoSono(false, 30), ambiente: 'fresco' },
   sonoDiurnoEstresseCedo: { nome: 'Pós-plantão · sono às 08h · apresentação às 05h', agenda: agendaEstresseAntesDoSono(true, 180), ambiente: 'fresco' },
   sonoDiurnoEstresseTarde: { nome: 'Pós-plantão · sono às 08h · apresentação às 07h30', agenda: agendaEstresseAntesDoSono(true, 30), ambiente: 'fresco' },
+  sonoOitoHoras: { nome: 'Oito horas de sono todos os dias', agenda: agendaRecuperacaoSono(false), ambiente: 'fresco' },
+  sonoCurtoComFolgas: { nome: 'Cinco horas nos dias úteis · oito nas folgas', agenda: agendaRecuperacaoSono(true), ambiente: 'fresco' },
   personalizada: { nome: 'Agenda personalizada', ambiente: 'fresco' },
 });
 const REFEICOES = Object.freeze([7.5, 13, 20].map((hora) => ({ hora, carboG: 50 })));
@@ -175,7 +195,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
   let leitura = [];
   const saldosSono = [];
   let refeicoesAnteriores = calendario?.dia(-1).refeicoes ?? REFEICOES;
-  let sonoNaNoiteMin = 0;
+  let sonoNaNoiteMin = 0, cargaSonoPA = 0;
   let glicemiaAcumulada = ESTADO_GLICEMICO_INICIAL, aucCafeInicial, parcelasIniciais;
 
   for (let dia = 0; dia < dias; dia++) {
@@ -214,6 +234,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     temperatura = faseHidrica.estadoTermico;
     const estressores = agendaLivre?.estressores ?? [];
     let areaCortisolEstresse = 0, picoCortisolEstresse = 0, picoPAEstresse = 0, picoFCEstresse = 0;
+    let acrescimoSistolicoSonoMedia = 0;
     let picoGlicemia = 0, mediaCortisol = 0, pressaoAoAcordar = 0;
     let sonoMin = 0, vigiliaMaxMin = 0, atividadeNoturnaMin = 0, sonoDiurnoMin = 0, trabalhoNoturnoMin = 0, trabalhoMin = 0, noitesEmClaro = 0;
     let sonoForaFaseMin = 0, pausaMin = 0, biofeedbackMin = 0, luzLuxMin = 0;
@@ -253,6 +274,8 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       const cortisolExercicio = sessoes.reduce((soma, j) => soma + pulsoCortisol(hora, j, false, faseAtual), 0)
         + sessoesAnteriores.reduce((soma, j) => soma + pulsoCortisol(hora, j, true, faseAtual), 0);
       const cortisol = cortisolBasal + cortisolExercicio;
+      const acrescimoSistolicoSono = acrescimoSistolicoRestricao(cargaSonoPA, cardio[min].calculo.peso);
+      acrescimoSistolicoSonoMedia += acrescimoSistolicoSono / PASSOS_DIA;
       const estresse = efeitoEstresseSocial(estressores, min);
       const salivaSeguinte = efeitoEstresseSocial(estressores, min + PASSO_INTEGRADO).saliva;
       areaCortisolEstresse += (estresse.saliva + salivaSeguinte) * PASSO_INTEGRADO / 2;
@@ -264,7 +287,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       if (dia === detalharDia) {
         const ponto = faseHidrica.pontos[i];
         leitura.push({
-          ...ponto,
+          ...ponto, acrescimoSistolicoSono, sisComRestricaoSono: ponto.sis + acrescimoSistolicoSono,
           cortisolEstresseSaliva: estresse.saliva, cortisolEstresseEvento: estresse.salivaEvento,
           cortisolEstresseResidual: estresse.salivaResidual, fcEstresseDelta: estresse.fc, sisEstresseDelta: estresse.sis, diaEstresseDelta: estresse.dia,
           fcComEstresse: ponto.fc + estresse.fc, sisComEstresse: ponto.sis + estresse.sis, diaComEstresse: ponto.dia + estresse.dia, glicemia, cortisol, cortisolBasal, cortisolExercicio, pressaoSono, dormindo, atividade, vigiliaContinua: vigiliaMin / 60,
@@ -303,10 +326,13 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     saldosSono.push(24 - horasSono - P.dividaSono.vigiliaCriticaH.valor);
     const saldoSono7d = Math.max(0, saldosSono.slice(-7).reduce((a, b) => a + b, 0));
     estadoTreino = atualizarTreino(estadoTreino, sessoes);
+    // O sono do dia modifica a carga disponível para o dia seguinte.
+    cargaSonoPA = proximaCargaRestricao(cargaSonoPA, sonoMin, MEIA_VIDA_PRESSAO_RECUPERACAO_DIAS, SONO_REFERENCIA_RECUPERACAO_MIN);
     const respostasEstresse = resumirEstressores(estressores);
     saida.push({
       ...estadoTreino,
       estressoresDia: respostasEstresse.length, respostasEstresse,
+      acrescimoSistolicoSonoMedia, cargaSonoPA: 100 * cargaSonoPA,
       estresseAoDormir: resumirEstresseAoDormir(estressores, janelasSono ?? []),
       areaCortisolEstresse, picoCortisolEstresse, picoPAEstresse, picoFCEstresse,
       dia: dia + 1, horasSono, saldoSono7d, pressaoAoAcordar, quedaFC, picoGlicemia, deltaAucCafe, contaGlicemia, mediaCortisol,
@@ -339,6 +365,7 @@ export function agruparTrajetoria(dias) {
     const media = (chave) => trecho.reduce((s, p) => s + p[chave], 0) / trecho.length;
     periodos.push({
       ...tipico, inicio: inicio + 1, fim: ate, nome, nomeCurto, parcial: ate < fim,
+      acrescimoSistolicoSonoMedia: media('acrescimoSistolicoSonoMedia'),
       horasSono: media('horasSono'), fcMedia: media('fcMedia'), pamMedia: media('pamMedia'),
       ureseL: media('ureseL'), suorL: media('suorL'),
       picoGlicemia: Math.max(...trecho.map((p) => p.picoGlicemia)),

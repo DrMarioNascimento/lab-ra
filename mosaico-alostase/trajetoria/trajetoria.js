@@ -1,8 +1,8 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=16';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=17';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=8';
+import { criarEditor } from './editor.js?v=9';
 import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
@@ -24,6 +24,8 @@ const medidas = {
   suorL: ['Volume médio de suor por dia', 'L', 2], horasSono: ['Duração média do sono', 'h', 1],
   saldoSono7d: ['Vigília em excesso nos últimos sete dias', 'h', 2],
   pressaoAoAcordar: ['Pressão de sono às 07h', '0 a 1', 3],
+  cargaSonoPA: ['Carga de restrição do sono ao fim do período', '% do máximo do modelo', 1],
+  acrescimoSistolicoSonoMedia: ['Acréscimo sistólico médio pela restrição de sono anterior', 'mmHg', 2],
   vigiliaMaxH: ['Maior período seguido sem dormir', 'h', 1],
   sonoDiurnoH: ['Sono diurno médio', 'h/dia', 1],
   atividadeNoturnaH: ['Atividade noturna no período', 'h', 1],
@@ -52,6 +54,8 @@ const medidasDia = {
   cortisolEstresseEvento: ['Cortisol salivar da apresentação mais recente', 'nmol/L', 2],
   cortisolEstresseResidual: ['Cortisol salivar residual das apresentações anteriores', 'nmol/L', 2],
   fcComEstresse: ['FC estimada com estresse social', 'bpm', 1],
+  sisComRestricaoSono: ['Pressão sistólica estimada com a restrição de sono anterior', 'mmHg', 1],
+  acrescimoSistolicoSono: ['Acréscimo sistólico pela restrição de sono anterior', 'mmHg', 2],
   sisComEstresse: ['Pressão sistólica estimada com estresse social', 'mmHg', 1],
   diaComEstresse: ['Pressão diastólica estimada com estresse social', 'mmHg', 1],
   fc: ['Frequência cardíaca', 'bpm', 1], sis: ['Pressão sistólica', 'mmHg', 1],
@@ -151,6 +155,7 @@ function mostrarContaGlicemia(diaFinal) {
 }
 
 function mostrarPeriodo() {
+  el('leitura-recuperacao-sono').hidden = !['cargaSonoPA', 'acrescimoSistolicoSonoMedia'].includes(indicador.value);
   const i = Number(periodo.value);
   const p = agregados[0][i];
   const [nome, unidade, casas] = medidas[indicador.value];
@@ -385,6 +390,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
   el('resumo-glicemia-escalas').hidden = !(novas.includes('glicemiaBloco') && novas.includes('glicemiaDistribuida'));
   el('resumo-estresse').hidden = !(novas.includes('estresseControle') && novas.includes('estresseSocial'));
   el('resumo-estresse-repetido').hidden = !(novas[0] === 'estresse30' && novas[1] === 'estresse120');
+  el('resumo-recuperacao-sono').hidden = !(novas.includes('sonoOitoHoras') && novas.includes('sonoCurtoComFolgas'));
   el('resumo-lanche').hidden = !(n === 5 && novas.includes('carboAs19') && novas.includes('carboAs0030'));
   el('resumo-escala').hidden = !novas.every((id) => id.startsWith('escala'));
   el('situacao').textContent = `${n} ${n === 1 ? 'dia calculado' : 'dias calculados'} por rotina.`;
@@ -535,6 +541,22 @@ function compararEstresse(perfilA, perfilB, minuto, diaAlvo = 1) {
     mostrarDia();
   }
 }
+el('atalho-recuperacao-sono').addEventListener('click', () => {
+  usarDiaInteiro();
+  perfis[0].value = 'sonoOitoHoras';
+  perfis[1].value = 'sonoCurtoComFolgas';
+  horizonte.value = '28';
+  passoGrafico.value = 'dias';
+  el('fase-circadiana').value = 'padrao';
+  indicador.value = 'cargaSonoPA';
+  variavel.value = 'sisComRestricaoSono';
+  instante.value = String(240 / PASSO_INTEGRADO);
+  ajustarControles();
+  recalcular();
+  dia.value = '6';
+  prepararGrafico(6);
+  mostrarDia();
+});
 el('atalho-estresse-sono').addEventListener('click', () => compararEstresse('sonoNoturnoEstresseCedo', 'sonoNoturnoEstresseTarde', 1380));
 el('atalho-estresse-sono-diurno').addEventListener('click', () => compararEstresse('sonoDiurnoEstresseCedo', 'sonoDiurnoEstresseTarde', 480, 2));
 el('atalho-estresse').addEventListener('click', () => compararEstresse('estresseControle', 'estresseSocial', 935));

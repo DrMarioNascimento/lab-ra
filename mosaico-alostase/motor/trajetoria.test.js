@@ -216,3 +216,20 @@ test('a trajetória mostra o cortisol do relógio e a contribuição do esforço
   assert.ok(Math.abs(fim.cortisol / fim.cortisolBasal - 1.28) < 1e-12);
   assert.ok(leitura.every((p) => p.cortisol === p.cortisolBasal + p.cortisolExercicio));
 });
+
+test('folgas reduzem a carga de sono acumulada e a sistólica usa o estado dos dias anteriores', () => {
+  const controle = simularTrajetoria('sonoOitoHoras', 28);
+  const curta = simularTrajetoria('sonoCurtoComFolgas', 28, { detalharDia: 5 });
+  const [segunda, terca, , , sexta, sabado, domingo, proximaSegunda] = curta.dias;
+  assert.ok(controle.dias.every((dia) => dia.horasSono === 8 && dia.cargaSonoPA === 0 && dia.acrescimoSistolicoSonoMedia === 0));
+  assert.deepEqual(curta.dias.slice(0, 7).map((dia) => dia.horasSono), [5, 5, 5, 5, 5, 8, 8]);
+  assert.equal(segunda.acrescimoSistolicoSonoMedia, 0);
+  assert.ok(terca.acrescimoSistolicoSonoMedia > 0);
+  assert.ok(sexta.cargaSonoPA > sabado.cargaSonoPA && sabado.cargaSonoPA > domingo.cargaSonoPA);
+  assert.ok(Math.abs(domingo.cargaSonoPA / sexta.cargaSonoPA - 0.5) < 1e-12);
+  assert.ok(proximaSegunda.cargaSonoPA > domingo.cargaSonoPA);
+  const madrugada = curta.leitura.find((ponto) => ponto.min === 240);
+  assert.ok(madrugada.acrescimoSistolicoSono > 0);
+  assert.ok(Math.abs(madrugada.sisComRestricaoSono - madrugada.sis - madrugada.acrescimoSistolicoSono) < 1e-12);
+  assert.ok(curta.dias[27].cargaSonoPA > domingo.cargaSonoPA);
+});
