@@ -72,3 +72,36 @@ test('a segunda apresentação mantém o residual da anterior após a meia-noite
   assert.equal(arredondar(caso.dias[1].respostasEstresse[0].somaNoMarco), 4);
   assert.equal(caso.leitura.find((p) => p.min === 10).ritmoOrientado, 6);
 });
+
+test('o horário da apresentação muda o residual ao deitar em ambas as rotinas', () => {
+  for (const [periodo, dia, inicio] of [['Noturno', 0, 1380], ['Diurno', 1, 480]]) {
+    const cedo = simularTrajetoria(`sono${periodo}EstresseCedo`, dia + 1).dias[dia];
+    const tarde = simularTrajetoria(`sono${periodo}EstresseTarde`, dia + 1, { detalharDia: dia });
+    const [exposicaoCedo] = cedo.estresseAoDormir;
+    const [exposicaoTarde] = tarde.dias[dia].estresseAoDormir;
+    assert.equal(exposicaoCedo.intervaloMin, 180);
+    assert.equal(exposicaoCedo.areaSalivar, 0);
+    assert.equal(exposicaoTarde.intervaloMin, 30);
+    assert.equal(exposicaoTarde.inicio, inicio);
+    assert.equal(arredondar(exposicaoTarde.areaSalivar), 85.81);
+    assert.equal(tarde.dias[dia].horasSono, cedo.horasSono);
+    const aoDeitar = tarde.leitura.find((ponto) => ponto.min === inicio);
+    assert.equal(exposicaoTarde.saliva, aoDeitar.cortisolEstresseSaliva);
+    assert.equal(exposicaoTarde.deltaSis, aoDeitar.sisEstresseDelta);
+  }
+});
+
+test('o resumo do sono inclui apresentação na véspera e respeita o fim de uma soneca curta', () => {
+  const eventos = [
+    { tipo: 'dormir', inicio: 0, fim: 30, dias: [1] },
+    { tipo: 'dormir', inicio: 480, fim: 960 },
+    { tipo: 'estresse', inicio: 1410, dias: [0] },
+  ];
+  const { dias } = simularTrajetoria('personalizada', 2, { eventos });
+  assert.deepEqual(dias[0].estresseAoDormir, []);
+  const [aoDeitar] = dias[1].estresseAoDormir;
+  assert.equal(aoDeitar.intervaloMin, 30);
+  assert.equal(aoDeitar.minutos, 30);
+  assert.equal(arredondar(aoDeitar.saliva), 2.33);
+  assert.ok(aoDeitar.areaSalivar > 0 && aoDeitar.areaSalivar < 85.81);
+});

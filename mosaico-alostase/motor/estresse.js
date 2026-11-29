@@ -2,6 +2,7 @@ import { curvaResposta } from './respostas.js';
 
 export const DURACAO_ESTRESSE = 15;
 export const JANELA_ESTRESSE = 90;
+export const JANELA_ESTRESSE_PRE_SONO = 180;
 const curvaSaliva = curvaResposta('estresse');
 const basalSaliva = curvaSaliva[0].valor;
 
@@ -50,6 +51,27 @@ export function efeitoEstresseSocial(eventos, min) {
   }
   efeito.salivaResidual = efeito.saliva - efeito.salivaEvento;
   return efeito;
+}
+
+export function resumirEstresseAoDormir(eventos, janelasSono) {
+  return janelasSono.flatMap(([inicio, fim]) => {
+    if (inicio < 0) return [];
+    const anteriores = eventos.filter((evento) => inicio - evento.inicio >= DURACAO_ESTRESSE
+      && inicio - evento.inicio <= JANELA_ESTRESSE_PRE_SONO);
+    if (!anteriores.length) return [];
+    const intervaloMin = inicio - Math.max(...anteriores.map((evento) => evento.inicio));
+    const noInicio = efeitoEstresseSocial(anteriores, inicio);
+    const minutos = Math.min(60, fim - inicio);
+    let areaSalivar = 0;
+    let anterior = noInicio.saliva;
+    for (let minuto = 1; minuto <= minutos; minuto++) {
+      const atual = efeitoEstresseSocial(anteriores, inicio + minuto).saliva;
+      areaSalivar += (anterior + atual) / 2;
+      anterior = atual;
+    }
+    return [{ inicio, intervaloMin, minutos, areaSalivar, saliva: noInicio.saliva,
+      deltaFc: noInicio.fc, deltaSis: noInicio.sis, deltaDia: noInicio.dia }];
+  });
 }
 
 export function resumirEstressores(eventos) {

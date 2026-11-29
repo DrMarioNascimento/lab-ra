@@ -1,4 +1,4 @@
-import { DURACAO_ESTRESSE, JANELA_ESTRESSE } from './estresse.js';
+import { DURACAO_ESTRESSE, JANELA_ESTRESSE_PRE_SONO } from './estresse.js?v=3';
 
 // Agenda semanal que se repete. Intervalos podem atravessar a meia-noite.
 export const TIPOS_AGENDA = Object.freeze({
@@ -117,7 +117,7 @@ export function prepararAgenda(eventos) {
   const semana = TODOS_DIAS.map((dia) => {
     const daqui = eventos.filter((e) => diasDe(e).includes(dia));
     const anteriores = eventos.filter((e) => diasDe(e).includes((dia + 6) % 7)
-      && (e.inicio + duracao(e) > DIA || (e.tipo === 'exercicio' && e.inicio + duracao(e) + 25 > DIA) || (e.tipo === 'estresse' && e.inicio + JANELA_ESTRESSE > DIA)))
+      && (e.inicio + duracao(e) > DIA || (e.tipo === 'exercicio' && e.inicio + duracao(e) + 25 > DIA) || (e.tipo === 'estresse' && e.inicio + JANELA_ESTRESSE_PRE_SONO >= DIA)))
       .map((e) => ({ ...e, inicio: e.inicio - DIA }));
     const locais = [...anteriores, ...daqui];
     const janelasSono = locais.filter((e) => e.tipo === 'dormir').map((e) => [e.inicio, e.inicio + duracao(e)]);

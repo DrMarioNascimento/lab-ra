@@ -1,6 +1,6 @@
-import { agendaEscala, agendaInicial, agendaLuzPlantao, DIAS_AGENDA, relogio, TIPOS_AGENDA, TODOS_DIAS, tipoIntervalo } from '../motor/agenda.js?v=4';
+import { agendaEscala, agendaInicial, agendaLuzPlantao, DIAS_AGENDA, relogio, TIPOS_AGENDA, TODOS_DIAS, tipoIntervalo } from '../motor/agenda.js?v=5';
 
-import { PERFIS_TRAJETORIA } from '../motor/trajetoria.js?v=15';
+import { PERFIS_TRAJETORIA } from '../motor/trajetoria.js?v=16';
 import { agendaCompararLanche, agendaEscalaGlicemica } from '../motor/glicemia-rotinas.js?v=4';
 
 const lerHora = (v) => {
@@ -111,10 +111,9 @@ export function criarEditor(container, copiar) {
       glicemiaDistribuida: () => agendaEscalaGlicemica(true),
       carboAs19: () => agendaCompararLanche(0),
       carboAs0030: () => agendaCompararLanche(10),
-      estresse30: () => structuredClone(PERFIS_TRAJETORIA.estresse30.agenda),
-      estresse120: () => structuredClone(PERFIS_TRAJETORIA.estresse120.agenda),
     };
-    eventos = modelos[modelo]?.() ?? agendaEscala(modelo);
+    const agendaDoPerfil = PERFIS_TRAJETORIA[modelo]?.agenda;
+    eventos = modelos[modelo]?.() ?? (agendaDoPerfil ? structuredClone(agendaDoPerfil) : agendaEscala(modelo));
     desenhar();
   });
   container.querySelector('[data-pausa]').addEventListener('click', () => {

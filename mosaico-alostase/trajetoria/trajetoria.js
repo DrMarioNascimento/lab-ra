@@ -1,9 +1,9 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=15';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=16';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=7';
-import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=4';
+import { criarEditor } from './editor.js?v=8';
+import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
 const perfis = [el('perfil-a'), el('perfil-b')];
@@ -259,11 +259,29 @@ function mostrarEstresseRepetido(selecionado) {
   el('conta-estresse-repetido').innerHTML = linhas.join('');
 }
 
+function mostrarEstresseAoDormir(selecionado) {
+  const tabelas = resultados.flatMap((resultado, i) => resultado.dias[selecionado - 1].estresseAoDormir
+    .map(({ inicio, intervaloMin, minutos, areaSalivar, saliva, deltaFc, deltaSis, deltaDia }) => `
+      <table>
+        <caption>Rotina ${i ? 'B' : 'A'} · Sono às ${relogio(inicio)}</caption>
+        <thead><tr><th scope="col">Medida</th><th scope="col">Valor no modelo</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Intervalo desde a apresentação</th><td>${intervaloMin} min</td></tr>
+          <tr><th scope="row">Cortisol salivar ao deitar</th><td>${fmt(saliva, 2)} nmol/L acima do basal</td></tr>
+          <tr><th scope="row">Variação de FC e PA ao deitar</th><td>${fmt(deltaFc, 1)} bpm · ${fmt(deltaSis, 1)} / ${fmt(deltaDia, 1)} mmHg</td></tr>
+          <tr><th scope="row">Área salivar nos primeiros ${minutos} min</th><td>${fmt(areaSalivar, 2)} nmol/L × min</td></tr>
+        </tbody>
+      </table>`));
+  el('painel-estresse-sono').hidden = tabelas.length === 0;
+  el('conta-estresse-sono').innerHTML = tabelas.join('');
+}
+
 function mostrarDia() {
   const selecionado = Number(dia.value);
   curvas = rotinas.map((id, i) => simularTrajetoria(id, selecionado, { ...configuracoes[i], detalharDia: selecionado - 1 }).leitura);
   mostrarInstante();
   mostrarEstresseRepetido(selecionado);
+  mostrarEstresseAoDormir(selecionado);
 }
 
 function ajustarControles() {
@@ -499,11 +517,11 @@ function compararRotinasGlicemicas(perfilA, perfilB, dias, diaSelecionado) {
   prepararGrafico(diaSelecionado);
   mostrarDia();
 }
-function compararEstresse(perfilA, perfilB, minuto) {
+function compararEstresse(perfilA, perfilB, minuto, diaAlvo = 1) {
   usarDiaInteiro();
   perfis[0].value = perfilA;
   perfis[1].value = perfilB;
-  horizonte.value = '1';
+  horizonte.value = String(diaAlvo);
   passoGrafico.value = 'dias';
   el('fase-circadiana').value = 'padrao';
   indicador.value = 'picoCortisolEstresse';
@@ -511,7 +529,14 @@ function compararEstresse(perfilA, perfilB, minuto) {
   instante.value = String(minuto / PASSO_INTEGRADO);
   ajustarControles();
   recalcular();
+  if (diaAlvo > 1) {
+    dia.value = String(diaAlvo);
+    prepararGrafico(diaAlvo);
+    mostrarDia();
+  }
 }
+el('atalho-estresse-sono').addEventListener('click', () => compararEstresse('sonoNoturnoEstresseCedo', 'sonoNoturnoEstresseTarde', 1380));
+el('atalho-estresse-sono-diurno').addEventListener('click', () => compararEstresse('sonoDiurnoEstresseCedo', 'sonoDiurnoEstresseTarde', 480, 2));
 el('atalho-estresse').addEventListener('click', () => compararEstresse('estresseControle', 'estresseSocial', 935));
 el('atalho-estresse-repetido').addEventListener('click', () => compararEstresse('estresse30', 'estresse120', 870));
 el('atalho-noite').addEventListener('click', () => compararTurno('plantao', '2'));

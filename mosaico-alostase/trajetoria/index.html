@@ -29,8 +29,9 @@
     #observacao label { display: block; margin: .5rem 0; }
     #observacao input { width: 5.5em; padding: .35rem; }
     #grafico-dia { cursor: crosshair; }
-    #tabela-aclima, #painel-estresse-repetido table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
-    #tabela-aclima th, #tabela-aclima td, #painel-estresse-repetido :is(th, td) { padding: .5rem .25rem; text-align: left; overflow-wrap: anywhere; border-bottom: 1px solid #40536b; }
+    #tabela-aclima, #painel-estresse-repetido table, #painel-estresse-sono table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
+    #tabela-aclima th, #tabela-aclima td, #painel-estresse-repetido :is(th, td), #painel-estresse-sono :is(th, td) { padding: .5rem .25rem; text-align: left; overflow-wrap: anywhere; border-bottom: 1px solid #40536b; }
+    #conta-estresse-sono { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
     #tabela-aclima th:first-child { width: 29%; }
     .conta-termica { margin-top: .65rem; padding-top: .55rem; border-top: 1px solid #40536b; }
     .conta-termica summary { cursor: pointer; font-weight: 700; }
@@ -58,7 +59,7 @@
           <p>Esta agenda se repete a cada semana, começando na segunda-feira. Marque os dias em que a atividade começa. Um fim anterior ao início atravessa a meia-noite.</p>
           <div class="agenda-opcoes"><button type="button" data-modelo="diurno" class="btn sec sm">Modelo diurno</button><button type="button" data-modelo="noturno" class="btn sec sm">Modelo noturno</button><button type="button" data-copiar class="btn sec sm">Copiar agenda A para B</button></div>
           <div class="agenda-opcoes">
-            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option><option value="estresse30">Duas apresentações · 30 min</option><option value="estresse120">Duas apresentações · 120 min</option></select></label>
+            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option><option value="estresse30">Duas apresentações · 30 min</option><option value="estresse120">Duas apresentações · 120 min</option><option value="sonoNoturnoEstresseCedo">Sono noturno · apresentação 3 h antes</option><option value="sonoNoturnoEstresseTarde">Sono noturno · apresentação 30 min antes</option><option value="sonoDiurnoEstresseCedo">Sono pós-plantão · apresentação 3 h antes</option><option value="sonoDiurnoEstresseTarde">Sono pós-plantão · apresentação 30 min antes</option></select></label>
             <button type="button" data-carregar-escala class="btn sec sm">Carregar escala</button>
             <label>Tipo de pausa <select data-tipo-pausa><option value="meditacao">Meditação</option><option value="oracao">Oração</option><option value="biofeedback">Biofeedback respiratório</option></select></label>
             <button type="button" data-pausa class="btn sec sm">Adicionar pausa</button>
@@ -70,7 +71,7 @@
           <p>Esta agenda se repete a cada semana, começando na segunda-feira. Marque os dias em que a atividade começa. Um fim anterior ao início atravessa a meia-noite.</p>
           <div class="agenda-opcoes"><button type="button" data-modelo="diurno" class="btn sec sm">Modelo diurno</button><button type="button" data-modelo="noturno" class="btn sec sm">Modelo noturno</button><button type="button" data-copiar class="btn sec sm">Copiar agenda B para A</button></div>
           <div class="agenda-opcoes">
-            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option><option value="estresse30">Duas apresentações · 30 min</option><option value="estresse120">Duas apresentações · 120 min</option></select></label>
+            <label>Modelo de escala <select data-escala><option value="diurno">Diurna</option><option value="noturno">Noturna fixa</option><option value="folgas">Noturna com retorno nas folgas</option><option value="luzSuave">Plantão com 100 lux</option><option value="luzIntensa">Plantão com 2.500 lux</option><option value="glicemiaBloco">Quatro plantões seguidos por semana</option><option value="glicemiaDistribuida">Quatro plantões distribuídos na semana</option><option value="carboAs19">Quatro plantões · lanche às 19h</option><option value="carboAs0030">Quatro plantões · lanche às 00h30</option><option value="estresse30">Duas apresentações · 30 min</option><option value="estresse120">Duas apresentações · 120 min</option><option value="sonoNoturnoEstresseCedo">Sono noturno · apresentação 3 h antes</option><option value="sonoNoturnoEstresseTarde">Sono noturno · apresentação 30 min antes</option><option value="sonoDiurnoEstresseCedo">Sono pós-plantão · apresentação 3 h antes</option><option value="sonoDiurnoEstresseTarde">Sono pós-plantão · apresentação 30 min antes</option></select></label>
             <button type="button" data-carregar-escala class="btn sec sm">Carregar escala</button>
             <label>Tipo de pausa <select data-tipo-pausa><option value="meditacao">Meditação</option><option value="oracao">Oração</option><option value="biofeedback">Biofeedback respiratório</option></select></label>
             <button type="button" data-pausa class="btn sec sm">Adicionar pausa</button>
@@ -98,6 +99,8 @@
           <button type="button" class="btn sec sm" id="atalho-glicemia-escalas">Comparar plantões seguidos e distribuídos em 28 dias</button>
           <button type="button" class="btn sec sm" id="atalho-estresse">Comparar um dia com e sem apresentação</button>
           <button type="button" class="btn sec sm" id="atalho-estresse-repetido">Comparar duas apresentações com intervalos de 30 e 120 min</button>
+          <button type="button" class="btn sec sm" id="atalho-estresse-sono">Comparar estresse antes do sono noturno</button>
+          <button type="button" class="btn sec sm" id="atalho-estresse-sono-diurno">Comparar estresse antes do sono pós-plantão</button>
           <button type="button" class="btn sec sm" id="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</button>
           <button type="button" class="btn sec sm" id="atalho-turno">Comparar trabalho noturno em um ano</button>
         </div>
@@ -158,6 +161,26 @@
       </table>
       <p>O residual é o cortisol salivar acrescentado pelas apresentações anteriores. A soma reúne esse residual e a resposta à apresentação indicada. Os +35 min são contados a partir do início dela.</p>
       <p>O modelo aplica a mesma curva de resposta a cada apresentação. A magnitude de uma possível habituação nos intervalos desta comparação segue sem estimativa. Na agenda personalizada, você pode mudar os horários e inserir meditação, oração ou biofeedback respiratório. As pausas aparecem na linha do tempo e a curva de cortisol conserva os mesmos parâmetros. <a href="../respostas/">Ver os dados da resposta aguda</a> · <a href="https://doi.org/10.1016/j.biopsycho.2014.09.008">Estudo sobre estresse repetido</a></p>
+    </section>
+
+    <section class="painel" id="painel-estresse-sono" aria-labelledby="titulo-estresse-sono" hidden>
+      <h2 id="titulo-estresse-sono">Estresse ao começar o sono programado</h2>
+      <p>A tabela mostra o que resta da resposta às apresentações das últimas 3 h. O intervalo é contado desde o início da apresentação mais recente.</p>
+      <div id="conta-estresse-sono"></div>
+      <p>A curva da apresentação tem a mesma amplitude nos dois horários. O horário, a duração e a pressão de sono seguem as regras da agenda. A área salivar soma a exposição nos primeiros 60 min programados, ou até o fim do bloco quando ele é mais curto.</p>
+      <details>
+        <summary>Conferir com a polissonografia</summary>
+        <table>
+          <caption>Estudo de Hein e colegas, 2024 · médias da Tabela 3</caption>
+          <thead><tr><th scope="col">Medida</th><th scope="col">Controle</th><th scope="col">Estresse</th><th scope="col"><i>p</i></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Latência do sono (min)</th><td>19,00</td><td>15,05</td><td>0,399</td></tr>
+            <tr><th scope="row">N2 no primeiro ciclo (%)</th><td>48,11</td><td>32,95</td><td>&lt;0,001</td></tr>
+            <tr><th scope="row">Sono de ondas lentas no primeiro ciclo (%)</th><td>36,81</td><td>47,80</td><td>0,005</td></tr>
+          </tbody>
+        </table>
+        <p>O estudo comparou uma tarefa social estressante com uma tarefa neutra, cerca de 3 h antes do horário de apagar as luzes. A diferença na latência de sono foi inconclusiva. As médias do estudo ficam disponíveis para comparação e o simulador ainda deixa os estágios e a latência fora do cálculo. A extrapolação para o sono diurno pós-plantão segue sem validação. <a href="https://doi.org/10.1016/j.ynstr.2024.100613">Consultar a Tabela 3 do estudo</a></p>
+      </details>
     </section>
 
     <section class="painel" id="painel-aclima" hidden>
@@ -224,6 +247,6 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=15" type="module"></script>
+  <script src="./trajetoria.js?v=16" type="module"></script>
 </body>
 </html>
