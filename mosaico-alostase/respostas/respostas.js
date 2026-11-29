@@ -1,3 +1,4 @@
+import { CARDIO_ESTRESSE } from '../motor/estresse.js';
 import { PROTOCOLOS_RESPOSTA, curvaResposta } from '../motor/respostas.js';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=4';
 
@@ -20,6 +21,9 @@ const texto = {
   },
 };
 
+el('referencias-cardio').innerHTML = CARDIO_ESTRESSE.map(({ rotulo, fc, sis, dia }) =>
+  `<tr><th scope="row">${rotulo}</th><td>${fmt(fc)}</td><td>${fmt(sis)}</td><td>${fmt(dia)}</td></tr>`).join('');
+
 let pontos, series, marcadores, unidade;
 const hora = (i) => `${fmt(pontos[i].min)} min`;
 
@@ -33,6 +37,7 @@ function desenhar() {
 
 function atualizar() {
   const id = el('protocolo').value;
+  el('cardio-estresse').hidden = id !== 'estresse';
   const protocolo = PROTOCOLOS_RESPOSTA[id];
   const t = texto[id];
   pontos = curvaResposta(id);

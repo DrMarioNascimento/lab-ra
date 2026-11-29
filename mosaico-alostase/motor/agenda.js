@@ -1,7 +1,9 @@
+import { DURACAO_ESTRESSE, JANELA_ESTRESSE } from './estresse.js';
+
 // Agenda semanal que se repete. Intervalos podem atravessar a meia-noite.
 export const TIPOS_AGENDA = Object.freeze({
   dormir: 'Sono', trabalho: 'Trabalho', lazer: 'Lazer', estudo: 'Estudo',
-  exercicio: 'Exercício', refeicao: 'Refeição', bebida: 'Líquidos',
+  estresse: 'Apresentação avaliada (15 min)', exercicio: 'Exercício', refeicao: 'Refeição', bebida: 'Líquidos',
   meditacao: 'Meditação', oracao: 'Oração', biofeedback: 'Biofeedback respiratório', luz: 'Exposição à luz',
 });
 const DIA = 1440;
@@ -12,7 +14,7 @@ export const DIAS_AGENDA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export const TODOS_DIAS = [0, 1, 2, 3, 4, 5, 6];
 export const TIPOS_PAUSA = ['meditacao', 'oracao', 'biofeedback'];
 export const tipoIntervalo = (t) => ['dormir', 'trabalho', 'lazer', 'estudo', 'luz', ...TIPOS_PAUSA].includes(t);
-const duracao = (e) => tipoIntervalo(e.tipo) ? mod(e.fim - e.inicio) : (e.tipo === 'exercicio' ? e.duracao : 5);
+const duracao = (e) => tipoIntervalo(e.tipo) ? mod(e.fim - e.inicio) : (e.tipo === 'exercicio' ? e.duracao : e.tipo === 'estresse' ? DURACAO_ESTRESSE : 5);
 const SEMANA = DIA * 7;
 const ciclo = (m) => (m % SEMANA + SEMANA) % SEMANA;
 const diasDe = (e) => e.dias ?? TODOS_DIAS;
@@ -69,7 +71,7 @@ export function agendaComPausa(tipo) {
 
 export function conferirAgenda(eventos) {
   if (!Array.isArray(eventos) || eventos.length > 48) throw new RangeError('Use até 48 eventos em cada agenda.');
-  const sono = new Set(), exercicio = new Set(), pausas = new Set(), luz = new Set();
+  const sono = new Set(), exercicio = new Set(), pausas = new Set(), luz = new Set(), estressores = new Set();
   eventos.forEach((e, i) => {
     const prefixo = `Evento ${i + 1}`;
     if (!Object.hasOwn(TIPOS_AGENDA, e.tipo) || !minutoValido(e.inicio)) throw new RangeError(`${prefixo}. Confira a atividade e o início em intervalos de 5 min.`);
@@ -88,7 +90,7 @@ export function conferirAgenda(eventos) {
     if (e.tipo === 'bebida' && (!dentroFaixa(e.aguaMl, 0, 1000) || !dentroFaixa(e.sodioMg, 0, 1500))) {
       throw new RangeError(`${prefixo}. Use de 0 a 1.000 mL de água e de 0 a 1.500 mg de sódio no evento.`);
     }
-    const destino = e.tipo === 'dormir' ? sono : e.tipo === 'exercicio' ? exercicio : TIPOS_PAUSA.includes(e.tipo) ? pausas : e.tipo === 'luz' ? luz : null;
+    const destino = e.tipo === 'dormir' ? sono : e.tipo === 'exercicio' ? exercicio : TIPOS_PAUSA.includes(e.tipo) ? pausas : e.tipo === 'luz' ? luz : e.tipo === 'estresse' ? estressores : null;
     if (!destino) return;
     for (const dia of dias) for (let passo = 0; passo < duracao(e); passo += 5) {
       const local = ciclo(dia * DIA + e.inicio + passo);
@@ -115,7 +117,7 @@ export function prepararAgenda(eventos) {
   const semana = TODOS_DIAS.map((dia) => {
     const daqui = eventos.filter((e) => diasDe(e).includes(dia));
     const anteriores = eventos.filter((e) => diasDe(e).includes((dia + 6) % 7)
-      && (e.inicio + duracao(e) > DIA || (e.tipo === 'exercicio' && e.inicio + duracao(e) + 25 > DIA)))
+      && (e.inicio + duracao(e) > DIA || (e.tipo === 'exercicio' && e.inicio + duracao(e) + 25 > DIA) || (e.tipo === 'estresse' && e.inicio + JANELA_ESTRESSE > DIA)))
       .map((e) => ({ ...e, inicio: e.inicio - DIA }));
     const locais = [...anteriores, ...daqui];
     const janelasSono = locais.filter((e) => e.tipo === 'dormir').map((e) => [e.inicio, e.inicio + duracao(e)]);
@@ -123,11 +125,13 @@ export function prepararAgenda(eventos) {
     const sessoesCardio = locais.filter((e) => e.tipo === 'exercicio');
     const refeicoes = daqui.filter((e) => e.tipo === 'refeicao').map((e) => ({ hora: e.inicio / 60, carboG: e.carboG }));
     const bebidas = daqui.filter((e) => e.tipo === 'bebida').map((e) => [e.inicio, e.aguaMl, e.sodioMg]);
+    const estressores = locais.filter((e) => e.tipo === 'estresse');
     const atividades = ['trabalho', 'estudo', 'lazer'].flatMap((tipo) => locais.filter((e) => e.tipo === tipo));
     const pausas = locais.filter((e) => TIPOS_PAUSA.includes(e.tipo));
     const luzes = locais.filter((e) => e.tipo === 'luz');
     const ativo = (e, min) => min >= e.inicio && min < e.inicio + duracao(e);
-    return { janelasSono, sessoes, sessoesCardio, refeicoes, bebidas,
+    return { janelasSono, sessoes, sessoesCardio, refeicoes, bebidas, estressores,
+      estresseEm: (min) => estressores.some((e) => ativo(e, min)),
       atividadeEm: (min) => atividades.find((e) => ativo(e, min))?.tipo,
       pausaEm: (min) => pausas.find((e) => ativo(e, min)),
       luxEm: (min) => luzes.find((e) => ativo(e, min))?.lux ?? 0,

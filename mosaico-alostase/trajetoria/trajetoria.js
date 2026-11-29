@@ -1,9 +1,9 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=13';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=14';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=5';
-import { DIAS_AGENDA } from '../motor/agenda.js?v=3';
+import { criarEditor } from './editor.js?v=6';
+import { DIAS_AGENDA } from '../motor/agenda.js?v=4';
 
 const el = (id) => document.getElementById(id);
 const perfis = [el('perfil-a'), el('perfil-b')];
@@ -40,9 +40,18 @@ const medidas = {
   aptidaoTreino: ['Aptidão acumulada no fim do período', 'índice didático', 3],
   fadigaTreino: ['Fadiga residual no fim do período', 'índice didático', 3],
   saldoTreino: ['Aptidão menos fadiga no fim do período', 'índice didático', 3],
+  estressoresDia: ['Apresentações no período', 'eventos', 0],
+  areaCortisolEstresse: ['Exposição salivar acima do basal no período', 'nmol/L × min', 1],
+  picoCortisolEstresse: ['Pico de cortisol salivar acima do basal', 'nmol/L', 2],
+  picoPAEstresse: ['Pico do acréscimo sistólico pelo estresse social', 'mmHg', 1],
+  picoFCEstresse: ['Pico do acréscimo de FC pelo estresse social', 'bpm', 1],
   treinoMin: ['Minutos de exercício no período', 'min', 0],
 };
 const medidasDia = {
+  cortisolEstresseSaliva: ['Cortisol salivar acrescentado pelo estresse social', 'nmol/L', 2],
+  fcComEstresse: ['FC estimada com estresse social', 'bpm', 1],
+  sisComEstresse: ['Pressão sistólica estimada com estresse social', 'mmHg', 1],
+  diaComEstresse: ['Pressão diastólica estimada com estresse social', 'mmHg', 1],
   fc: ['Frequência cardíaca', 'bpm', 1], sis: ['Pressão sistólica', 'mmHg', 1],
   dia: ['Pressão diastólica', 'mmHg', 1], volumeSistolico: ['Volume sistólico', 'mL', 1],
   debito: ['Débito cardíaco', 'L/min', 2], plasmaL: ['Volume plasmático', 'L', 3],
@@ -342,6 +351,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
   el('resumo-luz').hidden = !(novas.includes('luzSuave') && novas.includes('luzIntensa'));
   el('resumo-pausa').hidden = !comparacaoPausa;
   el('resumo-glicemia-escalas').hidden = !(novas.includes('glicemiaBloco') && novas.includes('glicemiaDistribuida'));
+  el('resumo-estresse').hidden = !(novas.includes('estresseControle') && novas.includes('estresseSocial'));
   el('resumo-lanche').hidden = !(n === 5 && novas.includes('carboAs19') && novas.includes('carboAs0030'));
   el('resumo-escala').hidden = !novas.every((id) => id.startsWith('escala'));
   el('situacao').textContent = `${n} ${n === 1 ? 'dia calculado' : 'dias calculados'} por rotina.`;
@@ -474,6 +484,19 @@ function compararRotinasGlicemicas(perfilA, perfilB, dias, diaSelecionado) {
   prepararGrafico(diaSelecionado);
   mostrarDia();
 }
+el('atalho-estresse').addEventListener('click', () => {
+  usarDiaInteiro();
+  perfis[0].value = 'estresseControle';
+  perfis[1].value = 'estresseSocial';
+  horizonte.value = '1';
+  passoGrafico.value = 'dias';
+  el('fase-circadiana').value = 'padrao';
+  indicador.value = 'picoCortisolEstresse';
+  variavel.value = 'cortisolEstresseSaliva';
+  instante.value = '187';
+  ajustarControles();
+  recalcular();
+});
 el('atalho-noite').addEventListener('click', () => compararTurno('plantao', '2'));
 el('atalho-turno').addEventListener('click', () => compararTurno('turno', '365'));
 

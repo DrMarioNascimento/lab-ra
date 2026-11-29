@@ -1,4 +1,4 @@
-import { agendaEscala, agendaInicial, agendaLuzPlantao, DIAS_AGENDA, relogio, TIPOS_AGENDA, TODOS_DIAS, tipoIntervalo } from '../motor/agenda.js?v=3';
+import { agendaEscala, agendaInicial, agendaLuzPlantao, DIAS_AGENDA, relogio, TIPOS_AGENDA, TODOS_DIAS, tipoIntervalo } from '../motor/agenda.js?v=4';
 
 import { agendaCompararLanche, agendaEscalaGlicemica } from '../motor/glicemia-rotinas.js?v=4';
 

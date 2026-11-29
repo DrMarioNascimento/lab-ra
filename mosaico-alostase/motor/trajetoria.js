@@ -1,3 +1,4 @@
+import { efeitoEstresseSocial } from './estresse.js';
 import { atualizarTreino } from './treino.js?v=2';
 // Motor contínuo da bancada integrada. Estado hídrico, excreção e pressão de sono atravessam a meia-noite.
 import { BEBIDAS_BASE, CENARIOS_HIDRICOS, PASSO_INTEGRADO, SESSAO, simularHidratacao } from './bancada-hidrica.js?v=6';
@@ -7,7 +8,7 @@ import { hidratar } from './hidratacao.js';
 import { cortisolBase, efeitoExercicioCortisol, efeitoRefeicaoGlicemia } from './motor.js';
 import { P } from './parametros.js';
 import { regularRim } from './renal.js';
-import { agendaComPausa, agendaEscala, agendaLuzPlantao, agendaInicial, prepararAgenda, TIPOS_AGENDA } from './agenda.js?v=3';
+import { agendaComPausa, agendaEscala, agendaLuzPlantao, agendaInicial, prepararAgenda, TIPOS_AGENDA } from './agenda.js?v=4';
 import { emNoiteBiologica, faseEmPerfil, faseNoMinuto, passoFaseCircadiana, perfilDeFaseComLuz } from './fase-circadiana.js?v=2';
 
 import { ESTADO_GLICEMICO_INICIAL, FIM_MADRUGADA_GLICEMIA, HORA_CAFE_GLICEMIA,
@@ -40,6 +41,9 @@ export const PERFIS_TRAJETORIA = Object.freeze({
   carboAs0030: { nome: 'Quatro plantões · lanche às 00h30', agenda: agendaCompararLanche(10), ambiente: 'fresco' },
   glicemiaBloco: { nome: 'Quatro plantões seguidos por semana', agenda: agendaEscalaGlicemica(false), ambiente: 'fresco' },
   glicemiaDistribuida: { nome: 'Quatro plantões distribuídos na semana', agenda: agendaEscalaGlicemica(true), ambiente: 'fresco' },
+  estresseControle: { nome: 'Dia de trabalho sem apresentação', agenda: agendaInicial(), ambiente: 'fresco' },
+  estresseSocial: { nome: 'Dia de trabalho com apresentação às 15h', agenda: [...agendaInicial(),
+    { tipo: 'estresse', inicio: 900, dias: [0] }], ambiente: 'fresco' },
   personalizada: { nome: 'Agenda personalizada', ambiente: 'fresco' },
 });
 const REFEICOES = Object.freeze([7.5, 13, 20].map((hora) => ({ hora, carboG: 50 })));
@@ -192,6 +196,8 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       guardarPontos: dia === detalharDia, regular: regularRim, reposicaoAposSessao: !agendaLivre, limitarDominio: perfilId === 'personalizada' });
     agua = faseHidrica.estado;
     temperatura = faseHidrica.estadoTermico;
+    const estressores = agendaLivre?.estressores ?? [];
+    let areaCortisolEstresse = 0, picoCortisolEstresse = 0, picoPAEstresse = 0, picoFCEstresse = 0;
     let picoGlicemia = 0, mediaCortisol = 0, pressaoAoAcordar = 0;
     let sonoMin = 0, vigiliaMaxMin = 0, atividadeNoturnaMin = 0, sonoDiurnoMin = 0, trabalhoNoturnoMin = 0, trabalhoMin = 0, noitesEmClaro = 0;
     let sonoForaFaseMin = 0, pausaMin = 0, biofeedbackMin = 0, luzLuxMin = 0;
@@ -209,7 +215,8 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       const tipoAgenda = agendaLivre?.atividadeEm(min);
       const pausa = agendaLivre?.pausaEm(min);
       const nomeAtividade = agenda?.atividadeNaHora(min) || TIPOS_AGENDA[tipoAgenda] || '';
-      const atividade = pausa ? TIPOS_AGENDA[pausa.tipo] : nomeAtividade;
+      const estresseAtivo = agendaLivre?.estresseEm(min);
+      const atividade = estresseAtivo ? TIPOS_AGENDA.estresse : pausa ? TIPOS_AGENDA[pausa.tipo] : nomeAtividade;
       if (pausa) pausaMin += PASSO_INTEGRADO;
       if (pausa?.tipo === 'biofeedback') biofeedbackMin += PASSO_INTEGRADO;
       if (tipoAgenda === 'trabalho' || nomeAtividade === 'Plantão') trabalhoMin += PASSO_INTEGRADO;
@@ -230,12 +237,23 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       const cortisolExercicio = sessoes.reduce((soma, j) => soma + pulsoCortisol(hora, j, false, faseAtual), 0)
         + sessoesAnteriores.reduce((soma, j) => soma + pulsoCortisol(hora, j, true, faseAtual), 0);
       const cortisol = cortisolBasal + cortisolExercicio;
+      const estresse = efeitoEstresseSocial(estressores, min);
+      const salivaSeguinte = efeitoEstresseSocial(estressores, min + PASSO_INTEGRADO).saliva;
+      areaCortisolEstresse += (estresse.saliva + salivaSeguinte) * PASSO_INTEGRADO / 2;
+      picoCortisolEstresse = Math.max(picoCortisolEstresse, estresse.saliva);
+      picoPAEstresse = Math.max(picoPAEstresse, estresse.sis);
+      picoFCEstresse = Math.max(picoFCEstresse, estresse.fc);
       picoGlicemia = Math.max(picoGlicemia, glicemia);
       mediaCortisol += cortisol / PASSOS_DIA;
-      if (dia === detalharDia) leitura.push({
-        ...faseHidrica.pontos[i], glicemia, cortisol, cortisolBasal, cortisolExercicio, pressaoSono, dormindo, atividade, vigiliaContinua: vigiliaMin / 60,
-        faseCircadianaH: faseAtual, luzLux, ritmoOrientado: pausa?.tipo === 'biofeedback' ? pausa.ritmo ?? 6 : 0,
-      });
+      if (dia === detalharDia) {
+        const ponto = faseHidrica.pontos[i];
+        leitura.push({
+          ...ponto,
+          cortisolEstresseSaliva: estresse.saliva, fcEstresseDelta: estresse.fc, sisEstresseDelta: estresse.sis, diaEstresseDelta: estresse.dia,
+          fcComEstresse: ponto.fc + estresse.fc, sisComEstresse: ponto.sis + estresse.sis, diaComEstresse: ponto.dia + estresse.dia, glicemia, cortisol, cortisolBasal, cortisolExercicio, pressaoSono, dormindo, atividade, vigiliaContinua: vigiliaMin / 60,
+          faseCircadianaH: faseAtual, luzLux, ritmoOrientado: pausa?.tipo === 'biofeedback' ? pausa.ritmo ?? 6 : 0,
+        });
+      }
       if (!dormindo) vigiliaMin += PASSO_INTEGRADO;
       if (perfilId === 'personalizada' && vigiliaMin > 48 * 60) {
         throw new RangeError('A agenda ultrapassa 48 h seguidas em vigília. Inclua sono ou escolha um horizonte menor.');
@@ -270,6 +288,8 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     estadoTreino = atualizarTreino(estadoTreino, sessoes);
     saida.push({
       ...estadoTreino,
+      estressoresDia: estressores.filter((evento) => evento.inicio >= 0).length,
+      areaCortisolEstresse, picoCortisolEstresse, picoPAEstresse, picoFCEstresse,
       dia: dia + 1, horasSono, saldoSono7d, pressaoAoAcordar, quedaFC, picoGlicemia, deltaAucCafe, contaGlicemia, mediaCortisol,
       vigiliaMaxH: vigiliaMaxMin / 60, atividadeNoturnaH: atividadeNoturnaMin / 60,
       sonoDiurnoH: sonoDiurnoMin / 60, trabalhoNoturnoH: trabalhoNoturnoMin / 60, trabalhoH: trabalhoMin / 60, noitesEmClaro,
@@ -305,6 +325,11 @@ export function agruparTrajetoria(dias) {
       picoGlicemia: Math.max(...trecho.map((p) => p.picoGlicemia)),
       maxOsm: Math.max(...trecho.map((p) => p.maxOsm)),
       mediaCortisol: media('mediaCortisol'), minPlasma: Math.min(...trecho.map((p) => p.minPlasma)),
+      estressoresDia: trecho.reduce((s, p) => s + p.estressoresDia, 0),
+      areaCortisolEstresse: trecho.reduce((s, p) => s + p.areaCortisolEstresse, 0),
+      picoCortisolEstresse: Math.max(...trecho.map((p) => p.picoCortisolEstresse)),
+      picoPAEstresse: Math.max(...trecho.map((p) => p.picoPAEstresse)),
+      picoFCEstresse: Math.max(...trecho.map((p) => p.picoFCEstresse)),
       treinoMin: trecho.reduce((s, p) => s + p.treinoMin, 0),
       vigiliaMaxH: Math.max(...trecho.map((p) => p.vigiliaMaxH)),
       atividadeNoturnaH: trecho.reduce((s, p) => s + p.atividadeNoturnaH, 0),

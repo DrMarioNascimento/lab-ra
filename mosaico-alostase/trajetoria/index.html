@@ -96,6 +96,7 @@
           <button type="button" class="btn sec sm" id="atalho-luz">Comparar luz em cinco plantões</button>
           <button type="button" class="btn sec sm" id="atalho-escalas">Comparar folgas em 8 semanas</button>
           <button type="button" class="btn sec sm" id="atalho-glicemia-escalas">Comparar plantões seguidos e distribuídos em 28 dias</button>
+          <button type="button" class="btn sec sm" id="atalho-estresse">Comparar um dia com e sem apresentação</button>
           <button type="button" class="btn sec sm" id="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</button>
           <button type="button" class="btn sec sm" id="atalho-turno">Comparar trabalho noturno em um ano</button>
         </div>
@@ -111,6 +112,7 @@
       <p id="resumo-luz" hidden>Os dois cenários têm a mesma escala, as mesmas refeições e o mesmo sono. Muda apenas a luz das 0h às 2h durante os cinco plantões. Você pode carregar os dois modelos no editor para mudar outros horários, inclusive a volta para casa.</p>
       <p id="resumo-pausa" hidden>As duas rotinas têm a mesma escala. A rotina B recebe uma pausa na terça-feira, das 3h às 3h10.</p>
       <p id="resumo-glicemia-escalas" hidden>As duas escalas têm quatro plantões, uma jornada diurna e duas folgas por semana, com o mesmo total de sono, trabalho, carboidrato e água. Na escala em bloco, os plantões são de segunda a quinta. Na distribuída, são segunda, terça, quinta e sábado. Os dias se referem à madrugada do plantão. A leitura de um dia depende de quanto tempo passou desde o último plantão. Os resultados de 28 dias são projeções. A referência experimental cobre quatro plantões e uma noite de recuperação. <a href="../conferencia/glicemia-rotinas/">Ver protocolo de referência</a></p>
+      <p id="resumo-estresse" hidden>As rotinas têm os mesmos horários de sono, alimentação e trabalho. A rotina B inclui uma apresentação avaliada às 15h, com preparação, fala e cálculo mental. Na agenda personalizada, você pode programar esse evento em outros horários ou dias.</p>
       <p id="resumo-lanche" hidden>Quatro plantões e uma noite de recuperação. As rotinas têm o mesmo sono, trabalho e ingestão de carboidrato e água. A rotina B desloca 20 g de carboidrato das 19h para as 00h30.</p>
       <p id="resumo-escala" hidden>Nos três modelos de escala, estão programadas 40 h de trabalho e 56 h de sono por semana.</p>
     </section>
@@ -191,6 +193,7 @@
         <li>Meditação, oração e biofeedback respiratório ocupam tempo da agenda. O biofeedback exibe o ritmo programado quando ativo. O motor não aplica uma mudança automática de PA, FC ou cortisol por causa de uma pausa.</li>
         <li>O efeito glicêmico acumulado depende da vigília de 00h a 06h e da fração dos carboidratos ingeridos nesse intervalo, calculada sobre a ingestão nas 24 h anteriores às 06h30. A contribuição alimentar satura aos 30%. A área estimada para o café padronizado é exibida separadamente da curva de glicemia diária. O limite de quatro exposições equivalentes, a recuperação e as projeções fora do protocolo são hipóteses didáticas.</li>
         <li>Os indicadores de treino usam a duração e a intensidade da sessão. Uma sessão de 30 min a 40% do VO₂máx equivale a uma unidade didática. O modelo soma aptidão e fadiga ao fim do dia. Nos dias seguintes, esses efeitos decaem com constantes de tempo de 38 e 1,9 dias, respectivamente. São parâmetros de um exemplo com ciclistas, usados aqui em um índice ilustrativo. <a href="https://arxiv.org/html/2505.20859v1">Modelo aptidão–fadiga e parâmetros</a> · <a href="../respostas/">Recuperação cardíaca e estresse</a> · <a href="../respostas/esforco/">Cortisol pelo esforço físico</a></li>
+        <li>O evento de estresse segue a forma de dois protocolos experimentais e usa duração de 15 min. A estimativa de cortisol salivar aparece como excesso sobre o basal. A frequência cardíaca e a pressão com estresse social somam a resposta experimental à curva do dia. Os acréscimos cardiovasculares são estimativas de leitura e não realimentam o cálculo circulatório ou renal. A área salivar acumulada soma a exposição do período. Repetições usam o mesmo perfil, com recuperação de volta ao basal e sem estimativa de adaptação crônica. Pausas podem ser programadas durante a recuperação, com efeito no cortisol de estresse ainda sem parâmetro neste modelo. O horário pode variar na agenda. A resposta mantém a amplitude do estudo da tarde. <a href="../respostas/?protocolo=estresse">Dados de cortisol, frequência cardíaca e pressão</a></li>
         <li>O saldo de sono resume até sete dias de vigília em excesso como índice didático. Glicemia e cortisol reaproveitam os modelos de refeição, horário e exercício. A trajetória anual mostra a repetição das rotinas e a adaptação modelada da FC.</li>
       </ul>
     </details>
@@ -208,6 +211,6 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=13" type="module"></script>
+  <script src="./trajetoria.js?v=14" type="module"></script>
 </body>
 </html>
