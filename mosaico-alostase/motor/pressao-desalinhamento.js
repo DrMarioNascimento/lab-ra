@@ -43,11 +43,11 @@ export function atualizarCargaSono(carga, desafio) {
   return desafio + (carga - desafio) * 2 ** (-1 / MEIA_VIDA_CARGA_DIAS);
 }
 
-export function ajustarPressaoDaRotina(pontos, desalinhamento, cargaSono = 0) {
+export function ajustarPressaoDaRotina(pontos, desalinhamento, cargaSono = 0, referencia = referenciaAlinhada) {
   const media = mediasPressao(pontos);
   // Corrige o efeito líquido da inversão, pois a curva original já contém um componente circadiano.
   // A fração do sono fora da fase interpola entre a curva original e o contraste agudo de Morris.
-  const correcao = (chave) => desalinhamento * (ALVOS_MORRIS[chave] - (media[chave] - referenciaAlinhada[chave]));
+  const correcao = (chave) => desalinhamento * (ALVOS_MORRIS[chave] - (media[chave] - referencia[chave]));
   const vigilia = { sis: correcao('pasVigilia'), dia: correcao('padVigilia') };
   const sono = { sis: correcao('pasSono'), dia: correcao('padSono') };
   return pontos.map((basal) => {

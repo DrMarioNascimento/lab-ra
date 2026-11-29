@@ -1,3 +1,4 @@
+import { ajustarPressaoDaRotina, mediasPressao } from './pressao-desalinhamento.js?v=3';
 import { acrescimoSistolicoRestricao, proximaCargaRestricao } from './restricao-sono.js?v=3';
 import { efeitoEstresseSocial, resumirEstresseAoDormir, resumirEstressores } from './estresse.js?v=3';
 import { atualizarTreino } from './treino.js?v=2';
@@ -193,6 +194,9 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
   if (!MEIAS_VIDAS_GLICEMIA_H.includes(meiaVidaGlicemiaH)) throw new RangeError('Escolha uma meia-vida glicêmica de 12, 24 ou 48 h.');
   if (!Object.hasOwn(PERFIS_TRAJETORIA, perfilId) || !Number.isInteger(dias) || dias < 1 || dias > 365) throw new RangeError('Escolha um cenário e um horizonte de 1 a 365 dias.');
   const perfil = PERFIS_TRAJETORIA[perfilId];
+  const turnoInvertido = perfilId === 'sonoIgualNoturno';
+  const compararTurnos = eventos === null && (turnoInvertido || perfilId === 'sonoIgualDiurno');
+  const referenciaTurnos = compararTurnos && turnoInvertido ? simularTrajetoria('sonoIgualDiurno', dias, { modoFase, faseParcial }).dias : null;
   const calendario = perfilId === 'personalizada' || perfil.agenda ? prepararAgenda(eventos ?? perfil.agenda ?? agendaInicial()) : null;
   const modo = modoFase ?? (faseParcial === null ? (calendario?.temLuz ? 'luz' : perfil.faseParcial ? 'parcial' : 'fixa')
     : (faseParcial ? 'parcial' : 'fixa'));
@@ -240,7 +244,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     const refeicoes = agendaLivre?.refeicoes ?? (agenda ? REFEICOES.map((m) => ({ ...m, hora: primeiraVigilia(m.hora * 60) / 60 })) : REFEICOES);
     const faseHidrica = simularHidratacao(cenario, { estado: agua, estadoTermico: temperatura, cardio, sessao, bebidas,
       aclimatacao: perfil.aclimatacao ? estadoAclima : null,
-      guardarPontos: dia === detalharDia, regular: regularRim, reposicaoAposSessao: !agendaLivre, limitarDominio: perfilId === 'personalizada' });
+      guardarPontos: dia === detalharDia || compararTurnos, regular: regularRim, reposicaoAposSessao: !agendaLivre, limitarDominio: perfilId === 'personalizada' });
     agua = faseHidrica.estado;
     temperatura = faseHidrica.estadoTermico;
     const estressores = agendaLivre?.estressores ?? [];
@@ -298,7 +302,7 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
       if (dia === detalharDia) {
         const ponto = faseHidrica.pontos[i];
         leitura.push({
-          ...ponto, acrescimoSistolicoSono, sisComRestricaoSono: ponto.sis + acrescimoSistolicoSono,
+          ...ponto, sisComDesalinhamento: ponto.sis, diaComDesalinhamento: ponto.dia, acrescimoSistolicoSono, sisComRestricaoSono: ponto.sis + acrescimoSistolicoSono,
           cortisolEstresseSaliva: estresse.saliva, cortisolEstresseEvento: estresse.salivaEvento,
           cortisolEstresseResidual: estresse.salivaResidual, fcEstresseDelta: estresse.fc, sisEstresseDelta: estresse.sis, diaEstresseDelta: estresse.dia,
           fcComEstresse: ponto.fc + estresse.fc, sisComEstresse: ponto.sis + estresse.sis, diaComEstresse: ponto.dia + estresse.dia, glicemia, cortisol, cortisolBasal, cortisolExercicio, pressaoSono, dormindo, atividade, vigiliaContinua: vigiliaMin / 60,
@@ -340,12 +344,29 @@ export function simularTrajetoria(perfilId, dias, { detalharDia = -1, frequencia
     // O sono do dia modifica a carga disponível para o dia seguinte.
     cargaSonoPA = proximaCargaRestricao(cargaSonoPA, sonoMin, MEIA_VIDA_PRESSAO_RECUPERACAO_DIAS, SONO_REFERENCIA_RECUPERACAO_MIN);
     const respostasEstresse = resumirEstressores(estressores);
+    let pressaoTurno;
+    if (compararTurnos) {
+      const amostras = faseHidrica.pontos.map((p, i) => ({ sis: p.sis, dia: p.dia, dormindo: cardio[i * PASSO_INTEGRADO].dormindo }));
+      const semAjuste = mediasPressao(amostras);
+      const fracaoForaDaFase = sonoForaFaseMin / sonoMin;
+      const ajustadas = turnoInvertido
+        ? ajustarPressaoDaRotina(amostras, fracaoForaDaFase, 0, referenciaTurnos[dia].pressaoTurno.semAjuste)
+        : amostras;
+      pressaoTurno = { semAjuste, ...(turnoInvertido ? mediasPressao(ajustadas) : semAjuste) };
+      if (dia === detalharDia) {
+        leitura.forEach((ponto, i) => {
+          ponto.sisComDesalinhamento = ajustadas[i].sis;
+          ponto.diaComDesalinhamento = ajustadas[i].dia;
+        });
+      }
+    }
     saida.push({
       ...estadoTreino,
       estressoresDia: respostasEstresse.length, respostasEstresse,
       acrescimoSistolicoSonoMedia, cargaSonoPA: 100 * cargaSonoPA,
       estresseAoDormir: resumirEstresseAoDormir(estressores, janelasSono ?? []),
       areaCortisolEstresse, picoCortisolEstresse, picoPAEstresse, picoFCEstresse,
+      ...(pressaoTurno ? { pressaoTurno } : {}),
       dia: dia + 1, horasSono, saldoSono7d, pressaoAoAcordar, quedaFC, picoGlicemia, deltaAucCafe, contaGlicemia, mediaCortisol,
       vigiliaMaxH: vigiliaMaxMin / 60, atividadeNoturnaH: atividadeNoturnaMin / 60,
       sonoDiurnoH: sonoDiurnoMin / 60, trabalhoNoturnoH: trabalhoNoturnoMin / 60, trabalhoH: trabalhoMin / 60, noitesEmClaro,

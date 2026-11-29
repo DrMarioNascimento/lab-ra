@@ -195,19 +195,21 @@
         <thead><tr><th scope="col">Medida simulada</th><th scope="col">Rotina A</th><th scope="col">Rotina B</th></tr></thead>
         <tbody id="valores-sono-turnos"></tbody>
       </table>
+      <p>A calibração aproxima as médias no sono e na vigília dos alvos do ensaio proporcionalmente à fração do sono fora da noite biológica. O ajuste entra na leitura de pressão destes cenários. Hidratação, rim e pressão arterial média continuam usando a circulação basal do motor.</p>
+      <table>
+        <caption>Turno noturno ao longo das semanas · diferença de pressão em 24 h em relação ao turno diurno</caption>
+        <thead><tr><th scope="col">Dia</th><th scope="col">Fase fixa<br>PAS / PAD</th><th scope="col">Adaptação parcial<br>PAS / PAD</th></tr></thead>
+        <tbody id="evolucao-pa-turnos"></tbody>
+      </table>
+      <p>Os valores além do protocolo de três dias são projeções didáticas.</p>
       <details>
-        <summary>Conferir com o ensaio em trabalhadores por turnos</summary>
+        <summary>Conferir calibração e comparar com um segundo ensaio</summary>
         <table>
-          <caption>Morris e colegas · diferenças no protocolo invertido de 12 h</caption>
-          <thead><tr><th scope="col">Medida experimental</th><th scope="col">Diferença publicada</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Sistólica em 24 h</th><td>+1,4 mmHg</td></tr>
-            <tr><th scope="row">Diastólica em 24 h</th><td>+0,8 mmHg</td></tr>
-            <tr><th scope="row">Sistólica na vigília</th><td>+1,7 mmHg</td></tr>
-            <tr><th scope="row">Diastólica na oportunidade de sono</th><td>+1,8 mmHg</td></tr>
-          </tbody>
+          <caption>Diferenças entre turno invertido e diurno (mmHg)</caption>
+          <thead><tr><th scope="col">Medida</th><th scope="col">Motor, dia 1, fase fixa</th><th scope="col">Morris 2017 · ajuste</th><th scope="col">Morris 2016 · conferência</th></tr></thead>
+          <tbody id="conferencia-pa-turnos"></tbody>
         </table>
-        <p>A tabela acima é experimental. Em Trajetórias, as médias de 24 h do cenário com fase fixa podem divergir do ensaio, inclusive no sentido da diferença. A bancada de conferência mostra o ajuste específico para o protocolo. A comparação de quatro semanas é exploratória. <a href="https://pubmed.ncbi.nlm.nih.gov/28347188/">Consultar o estudo</a> · <a href="../turno-calor/escalas/">Abrir a bancada de conferência</a></p>
+        <p>Os valores com † são derivados dos alvos de 24 h, assumindo 8 h de sono e 16 h de vigília. O ensaio de 2016 estudou outra amostra e seus números ficam fora do ajuste. <a href="https://pubmed.ncbi.nlm.nih.gov/28347188/">Morris 2017</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/26858430/">Morris 2016</a> · <a href="../turno-calor/escalas/">Bancada de conferência</a></p>
       </details>
     </section>
 
@@ -275,6 +277,6 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=18" type="module"></script>
+  <script src="./trajetoria.js?v=19" type="module"></script>
 </body>
 </html>

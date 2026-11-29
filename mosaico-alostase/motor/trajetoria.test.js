@@ -248,3 +248,20 @@ test('turnos opostos deslocam a agenda inteira e mantêm oito horas de sono por 
   assert.equal(a.leitura.find((p) => p.min === 720).dormindo, false);
   assert.equal(b.leitura.find((p) => p.min === 720).dormindo, true);
 });
+
+test('a calibração de pressão por turno atinge os alvos de 24 h e preserva a leitura basal', () => {
+  const a = simularTrajetoria('sonoIgualDiurno', 28);
+  const b = simularTrajetoria('sonoIgualNoturno', 28, { modoFase: 'fixa', detalharDia: 0 });
+  const parcial = simularTrajetoria('sonoIgualNoturno', 28, { modoFase: 'parcial' });
+  for (const [campo, alvo] of [['pas24h', 1.4], ['pad24h', 0.8], ['pasVigilia', 1.7], ['padSono', 1.8]]) {
+    const delta = (serie, i) => serie.dias[i].pressaoTurno[campo] - a.dias[i].pressaoTurno[campo];
+    assert.ok(Math.abs(delta(b, 0) - alvo) < 1e-9);
+    assert.ok(Math.abs(delta(b, 27) - alvo) < 1e-9);
+  }
+  assert.ok(parcial.dias[27].pressaoTurno.pas24h < b.dias[27].pressaoTurno.pas24h);
+  assert.ok(parcial.dias[27].pressaoTurno.pad24h < b.dias[27].pressaoTurno.pad24h);
+  const media = (campo) => b.leitura.reduce((soma, ponto) => soma + ponto[campo], 0) / b.leitura.length;
+  assert.ok(Math.abs(media('sis') - b.dias[0].pressaoTurno.semAjuste.pas24h) < 1e-9);
+  assert.ok(Math.abs(media('sisComDesalinhamento') - b.dias[0].pressaoTurno.pas24h) < 1e-9);
+  assert.deepEqual(parcial.dias.map((dia) => dia.horasSono), b.dias.map((dia) => dia.horasSono));
+});

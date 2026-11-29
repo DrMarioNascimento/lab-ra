@@ -1,9 +1,9 @@
 import { resumirSensibilidadeGlicemica } from '../motor/glicemia-rotinas.js?v=5';
-import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=18';
-import { mediasPressao } from '../motor/pressao-desalinhamento.js?v=2';
+import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } from '../motor/trajetoria.js?v=19';
+import { ALVOS_MORRIS } from '../motor/pressao-desalinhamento.js?v=3';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=6';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=10';
+import { criarEditor } from './editor.js?v=11';
 import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
@@ -60,6 +60,8 @@ const medidasDia = {
   sisComEstresse: ['Pressão sistólica estimada com estresse social', 'mmHg', 1],
   diaComEstresse: ['Pressão diastólica estimada com estresse social', 'mmHg', 1],
   fc: ['Frequência cardíaca', 'bpm', 1], sis: ['Pressão sistólica', 'mmHg', 1],
+  sisComDesalinhamento: ['Pressão sistólica com ajuste circadiano do turno', 'mmHg', 1],
+  diaComDesalinhamento: ['Pressão diastólica com ajuste circadiano do turno', 'mmHg', 1],
   dia: ['Pressão diastólica', 'mmHg', 1], volumeSistolico: ['Volume sistólico', 'mL', 1],
   debito: ['Débito cardíaco', 'L/min', 2], plasmaL: ['Volume plasmático', 'L', 3],
   osmolalidade: ['Osmolalidade', 'mOsm/kg', 1], sodio: ['Sódio plasmático', 'mmol/L', 1],
@@ -286,16 +288,14 @@ function mostrarSonoTurnos(selecionado) {
   const painel = el('painel-sono-turnos');
   painel.hidden = !rotinas.includes('sonoIgualDiurno') || !rotinas.includes('sonoIgualNoturno');
   if (painel.hidden) return;
-  const dados = curvas.map((pontos, i) => ({
-    ...resultados[i].dias[selecionado - 1],
-    ...mediasPressao(pontos),
-  }));
+  const dados = resultados.map(({ dias }) => ({ ...dias[selecionado - 1], ...dias[selecionado - 1].pressaoTurno }));
   const medidas = [
     ['Sono programado', 'horasSono', 'h'],
     ['Sono fora da noite biológica', 'sonoForaFaseH', 'h'],
     ['Sistólica em 24 h', 'pas24h', 'mmHg'],
     ['Diastólica em 24 h', 'pad24h', 'mmHg'],
     ['Sistólica na vigília', 'pasVigilia', 'mmHg'],
+    ['Diastólica na vigília', 'padVigilia', 'mmHg'],
     ['Sistólica no sono', 'pasSono', 'mmHg'],
     ['Diastólica no sono', 'padSono', 'mmHg'],
     ['Queda sistólica do período acordado para o sono', 'quedaPasPct', '%'],
@@ -303,6 +303,32 @@ function mostrarSonoTurnos(selecionado) {
   el('dia-sono-turnos').textContent = `Dia ${selecionado} · Médias dos pontos simulados de 5 em 5 min`;
   el('valores-sono-turnos').innerHTML = medidas.map(([nome, campo, unidade]) =>
     `<tr><th scope="row">${nome}</th>${dados.map((d) => `<td>${fmt(d[campo], 1)} ${unidade}</td>`).join('')}</tr>`).join('');
+}
+
+function mostrarEvolucaoPressaoTurnos() {
+  if (!rotinas.includes('sonoIgualDiurno') || !rotinas.includes('sonoIgualNoturno')) return;
+  const indiceNoturno = rotinas.indexOf('sonoIgualNoturno');
+  const alinhada = resultados[1 - indiceNoturno].dias;
+  const n = Math.min(28, alinhada.length);
+  const calcular = (modoFase) => configuracoes[indiceNoturno].modoFase === modoFase
+    ? resultados[indiceNoturno].dias
+    : simularTrajetoria('sonoIgualNoturno', n, { modoFase }).dias;
+  const fixa = calcular('fixa');
+  const parcial = calcular('parcial');
+  const delta = (serie, i, campo) => fmtComSinal(serie[i].pressaoTurno[campo] - alinhada[i].pressaoTurno[campo], 2);
+  el('evolucao-pa-turnos').innerHTML = [1, 7, 14, 21, 28].filter((d) => d <= n).map((dia) =>
+    `<tr><th scope="row">${dia}</th>${[fixa, parcial].map((serie) =>
+      `<td>${delta(serie, dia - 1, 'pas24h')} / ${delta(serie, dia - 1, 'pad24h')} mmHg</td>`).join('')}</tr>`).join('');
+  const medidas = [
+    ['Sistólica em 24 h', 'pas24h', 3.0],
+    ['Diastólica em 24 h', 'pad24h', 1.5],
+    ['Sistólica na vigília', 'pasVigilia', 1.6],
+    ['Diastólica na vigília', 'padVigilia', 1.4, true],
+    ['Sistólica no sono', 'pasSono', 5.6, true],
+    ['Diastólica no sono', 'padSono', 1.9],
+  ];
+  el('conferencia-pa-turnos').innerHTML = medidas.map(([nome, campo, estudo, derivado]) =>
+    `<tr><th scope="row">${nome}</th><td>${delta(fixa, 0, campo)}</td><td>${fmtComSinal(ALVOS_MORRIS[campo], 1)}${derivado ? '†' : ''}</td><td>${fmtComSinal(estudo, 1)}</td></tr>`).join('');
 }
 
 function mostrarDia() {
@@ -404,6 +430,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
   configuracoes = opcoes;
   resultados = novosResultados;
   mostrarSensibilidadeGlicemica();
+  mostrarEvolucaoPressaoTurnos();
   observacoes.clear();
   ativarIndicadoresTermicos(novas.every((id) => PERFIS_TRAJETORIA[id].termico),
     novas.every((id) => PERFIS_TRAJETORIA[id].aclimatacao));
@@ -574,7 +601,7 @@ el('atalho-sono-turnos').addEventListener('click', () => {
   passoGrafico.value = 'dias';
   el('fase-circadiana').value = 'fixa';
   indicador.value = 'sonoForaFaseH';
-  variavel.value = 'sis';
+  variavel.value = 'sisComDesalinhamento';
   instante.value = String(720 / PASSO_INTEGRADO);
   ajustarControles();
   recalcular();
