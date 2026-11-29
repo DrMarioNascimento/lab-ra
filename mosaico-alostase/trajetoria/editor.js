@@ -16,8 +16,17 @@ export function criarEditor(container, copiar) {
   const lista = container.querySelector('[data-lista]');
   let eventos = agendaInicial();
 
-  function desenhar() {
+  function desenhar(abrir = -1) {
     lista.replaceChildren(...eventos.map((evento, indice) => {
+      const bloco = document.createElement('details');
+      const resumo = document.createElement('summary');
+      const atualizarResumo = () => {
+        const hora = Number.isFinite(evento.inicio) ? relogio(evento.inicio) : 'Definir horário';
+        resumo.textContent = `${hora} · ${TIPOS_AGENDA[evento.tipo]}`;
+      };
+      atualizarResumo();
+      bloco.className = 'agenda-bloco';
+      bloco.open = indice === abrir;
       const linha = document.createElement('fieldset');
       linha.className = 'agenda-evento';
       const legenda = document.createElement('legend');
@@ -40,10 +49,11 @@ export function criarEditor(container, copiar) {
           if (campo === 'tipo') {
             const inicio = Number.isFinite(evento.inicio) ? evento.inicio : undefined;
             eventos[indice] = { ...valorPadrao(entrada.value, inicio), dias: evento.dias };
-            desenhar();
+            desenhar(indice);
             lista.children[indice].querySelector('select').focus();
           } else {
             evento[campo] = opcoes.type === 'time' ? lerHora(entrada.value) : (entrada.value === '' ? NaN : Number(entrada.value));
+            atualizarResumo();
           }
         });
         label.append(entrada);
@@ -89,10 +99,11 @@ export function criarEditor(container, copiar) {
       remover.addEventListener('click', () => {
         eventos.splice(indice, 1);
         desenhar();
-        (lista.children[indice]?.querySelector('select') ?? container.querySelector('[data-adicionar]')).focus();
+        (lista.children[indice]?.querySelector('summary') ?? container.querySelector('[data-adicionar]')).focus();
       });
       linha.append(remover);
-      return linha;
+      bloco.append(resumo, linha);
+      return bloco;
     }));
     container.querySelector('[data-adicionar]').disabled = eventos.length >= 48;
     container.querySelector('[data-pausa]').disabled = eventos.length >= 48;
@@ -119,13 +130,13 @@ export function criarEditor(container, copiar) {
   container.querySelector('[data-pausa]').addEventListener('click', () => {
     const tipo = container.querySelector('[data-tipo-pausa]').value;
     eventos.push({ ...valorPadrao(tipo, 1020), fim: 1030, dias: [0, 1, 2, 3, 4] });
-    desenhar();
+    desenhar(eventos.length - 1);
     lista.lastElementChild.querySelector('select').focus();
   });
   container.querySelector('[data-copiar]').addEventListener('click', () => copiar(eventos));
   container.querySelector('[data-adicionar]').addEventListener('click', () => {
     eventos.push(valorPadrao('lazer'));
-    desenhar();
+    desenhar(eventos.length - 1);
     lista.lastElementChild.querySelector('select').focus();
   });
   desenhar();

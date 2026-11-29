@@ -16,6 +16,9 @@
     .agenda-opcoes label, .agenda-evento label { display: grid; gap: .2rem; }
     .agenda-evento { margin-top: .7rem; padding: .55rem; border: 1px solid #344960; border-radius: .55rem; }
     .agenda-evento input[type="number"] { width: 5.2em; padding: .4em; }
+    .agenda-bloco { margin-block: .35rem; border: 1px solid #344960; border-radius: .45rem; }
+    .agenda-bloco summary { padding: .65rem; cursor: pointer; }
+    .agenda-bloco .agenda-evento { margin: 0 .55rem .55rem; }
     .agenda-detalhes { margin: .65rem 0; }
     #erro-agenda { color: #ffc7b9; margin: .6rem 0; }
     #evidencia-noturna p { margin: .55rem 0; }
@@ -37,6 +40,28 @@
     .conta-termica summary { cursor: pointer; font-weight: 700; }
     .conta-termica ul { margin: .55rem 0; padding-left: 1.15rem; }
     .conta-termica li { margin: .25rem 0; }
+    .bancada [hidden] { display: none !important; }
+    .trajetoria-abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 1rem 0; padding: .25rem; border: 1px solid #3b5269; border-radius: .8rem; background: #101d2d; }
+    .trajetoria-abas button { min-height: 44px; padding: .35rem; border: 1px solid transparent; border-radius: .6rem; color: #d0deed; background: transparent; font-size: .9rem; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .trajetoria-abas [aria-selected=true] { background: #183743; color: #d2fffa; border-color: #58c5bb; }
+    .bancada :focus-visible { outline: 2px solid #7fe8d9; outline-offset: 3px; }
+    .jornada-lista { display: grid; gap: .35rem; list-style: none; padding: 0; margin: .75rem 0; }
+    .jornada-lista li { display: grid; grid-template-columns: minmax(7.75rem, max-content) 1fr; gap: .55rem; align-items: center; padding: .55rem; background: #13263a; border-inline-start: 4px solid var(--evento, #6ea1bd); border-radius: .35rem; }
+    .jornada-hora { min-height: 44px; width: 100%; padding: .2rem; text-align: center; font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .8rem; color: #e0fffb; background: #0e1d30; border: 1px solid #43667a; border-radius: .35rem; cursor: pointer; }
+    .jornada-lista li[data-tipo=dormir] { --evento: #b4a1ff; }
+    .jornada-lista li[data-tipo=trabalho] { --evento: #68d8cb; }
+    .jornada-lista li[data-tipo=exercicio] { --evento: #ffbc70; }
+    .jornada-lista li[data-tipo=estresse] { --evento: #f29baa; }
+    .jornada-lista small { display: block; color: #c7d6e5; }
+    .comparacoes-lista { margin-block: .75rem; padding: .65rem; border: 1px solid #3b5269; border-radius: .5rem; }
+    .comparacoes-lista summary { padding: .5rem 0; cursor: pointer; }
+    .comparacoes-prontas { margin-bottom: .75rem; }
+    .resultado-vista { margin-bottom: .75rem; }
+    @media (max-width: 540px) {
+      .trajetoria-abas { position: sticky; top: 0; z-index: 2; }
+      .comparacoes-prontas > button { width: 100%; }
+      .jornada-lista li { grid-template-columns: 7.25rem minmax(0, 1fr); overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 <body>
@@ -47,8 +72,39 @@
       <p>Compare duas rotinas de um dia até um ano. Abra um dia para acompanhar suas respostas em intervalos de cinco minutos.</p>
     </header>
 
+    <div class="trajetoria-abas" role="tablist" aria-label="Etapas de Trajetórias">
+      <button type="button" id="aba-jornada" role="tab" aria-selected="true" aria-controls="etapa-jornada">Jornada</button>
+      <button type="button" id="aba-comparar" role="tab" aria-selected="false" aria-controls="etapa-comparar" tabindex="-1">Comparar</button>
+      <button type="button" id="aba-resultados" role="tab" aria-selected="false" aria-controls="etapa-resultados" tabindex="-1">Resultados</button>
+    </div>
+    <div id="etapa-jornada" role="tabpanel" aria-labelledby="aba-jornada" tabindex="0">
+      <section class="painel" aria-labelledby="titulo-jornada">
+        <div class="cabecalho-painel">
+          <h2 id="titulo-jornada">Agenda do dia</h2>
+          <div class="agenda-opcoes">
+            <label>Rotina <select id="jornada-rotina"><option value="0">A</option><option value="1">B</option></select></label>
+            <label>Dia <select id="jornada-dia"></select></label>
+          </div>
+        </div>
+        <p id="jornada-perfil"></p>
+        <div class="agenda-opcoes">
+          <button type="button" class="btn sec sm" id="editar-jornada">Editar rotina</button>
+          <button type="button" class="btn sec sm" id="duplicar-jornada">Copiar para a outra rotina</button>
+        </div>
+        <ol class="jornada-lista" id="jornada-eventos"></ol>
+        <details class="comparacoes-lista" id="jornada-apoio" hidden>
+          <summary>Alimentação, hidratação e luz</summary>
+          <ol class="jornada-lista" id="jornada-entradas"></ol>
+        </details>
+      </section>
+    </div>
+    <div id="etapa-comparar" role="tabpanel" aria-labelledby="aba-comparar" tabindex="0" hidden>
     <section class="painel" aria-labelledby="rotinas">
       <h2 id="rotinas">Rotinas em comparação</h2>
+      <div class="agenda-opcoes comparacoes-prontas">
+        <button type="button" class="btn sec" id="comparar-jornadas">Turno diurno × plantão noturno</button>
+        <button type="button" class="btn sec" id="comparar-treino-horario">Mesmo exercício, horários diferentes</button>
+      </div>
       <form id="configuracao" novalidate>
         <div class="duas-rotinas controles">
           <label class="legenda-a">Rotina A <select id="perfil-a" aria-label="Rotina A"></select></label>
@@ -78,6 +134,9 @@
           </div>
           <div data-lista></div><button type="button" data-adicionar class="btn sec sm">Adicionar atividade à rotina B</button>
         </details>
+        <label>Tempo simulado <select id="horizonte"></select></label>
+        <details class="comparacoes-lista">
+          <summary>Ajustes da simulação</summary>
         <div class="agenda-opcoes" id="opcoes-noite" hidden>
           <label>Frequência da noite em claro <select id="frequencia-noturna"><option value="uma">Só na primeira noite</option><option value="semanal">Uma noite por semana</option></select></label>
           <label>Sono diurno após a noite em claro <select id="sono-diurno"><option value="nao">Sem sono diurno</option><option value="sim">08h às 12h</option></select></label>
@@ -85,32 +144,41 @@
         <label class="controle-fase" id="opcoes-fase" hidden>Fase circadiana
           <select id="fase-circadiana"><option value="padrao">Usar o padrão da escala</option><option value="fixa">Manter fase de referência</option><option value="parcial">Simular ajuste parcial pelo sono</option><option value="luz">Calcular pela luz programada</option></select>
         </label>
-        <label>Tempo simulado <select id="horizonte"></select></label>
         <label>Meia-vida do efeito glicêmico
           <select id="recuperacao-glicemia"><option value="12">12 h</option><option value="24" selected>24 h · padrão</option><option value="48">48 h</option></select>
         </label>
+        </details>
         <button type="submit" class="btn ok">Calcular trajetórias</button>
-        <div class="agenda-opcoes">
-          <button type="button" class="btn sec sm" id="atalho-noite">Comparar uma noite em claro</button>
-          <button type="button" class="btn sec sm" id="atalho-aclima">Comparar aclimatação em dez sessões</button>
-          <button type="button" class="btn sec sm" id="atalho-termico">Comparar caminhada no ar seco e úmido</button>
-          <button type="button" class="btn sec sm" id="atalho-luz">Comparar luz em cinco plantões</button>
-          <button type="button" class="btn sec sm" id="atalho-escalas">Comparar folgas em 8 semanas</button>
-          <button type="button" class="btn sec sm" id="atalho-glicemia-escalas">Comparar plantões seguidos e distribuídos em 28 dias</button>
-          <button type="button" class="btn sec sm" id="atalho-estresse">Comparar um dia com e sem apresentação</button>
-          <button type="button" class="btn sec sm" id="atalho-estresse-repetido">Comparar duas apresentações com intervalos de 30 e 120 min</button>
-          <button type="button" class="btn sec sm" id="atalho-estresse-sono">Comparar estresse antes do sono noturno</button>
-          <button type="button" class="btn sec sm" id="atalho-estresse-sono-diurno">Comparar estresse antes do sono pós-plantão</button>
-          <button type="button" class="btn sec sm" id="atalho-recuperacao-sono">Comparar sono curto e recuperação nas folgas</button>
-          <button type="button" class="btn sec sm" id="atalho-rim-turnos">Comparar eliminação de sódio entre turnos</button>
-          <button type="button" class="btn sec sm" id="atalho-sono-turnos">Comparar turnos com as mesmas 8 h de sono</button>
-          <button type="button" class="btn sec sm" id="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</button>
-          <button type="button" class="btn sec sm" id="atalho-turno">Comparar trabalho noturno em um ano</button>
-        </div>
-        <div class="agenda-opcoes">
-          <label>Pausa na rotina B <select id="pausa-comparar"><option value="biofeedback">Biofeedback respiratório</option><option value="meditacao">Meditação</option><option value="oracao">Oração</option></select></label>
-          <button type="button" class="btn sec sm" id="atalho-pausa">Comparar uma pausa de 10 minutos</button>
-        </div>
+        <details class="comparacoes-lista" id="outras-comparacoes">
+          <summary>Outras comparações prontas</summary>
+          <label>Cenário <select id="catalogo-comparacoes">
+            <option value="">Escolha uma comparação</option>
+            <optgroup label="Trabalho e sono"><option value="atalho-noite">Comparar uma noite em claro</option><option value="atalho-luz">Comparar luz em cinco plantões</option><option value="atalho-escalas">Comparar folgas em 8 semanas</option><option value="atalho-recuperacao-sono">Comparar sono curto e recuperação nas folgas</option><option value="atalho-rim-turnos">Comparar eliminação de sódio entre turnos</option><option value="atalho-sono-turnos">Comparar turnos com as mesmas 8 h de sono</option><option value="atalho-turno">Comparar trabalho noturno em um ano</option></optgroup>
+            <optgroup label="Exercício"><option value="atalho-aclima">Comparar aclimatação em dez sessões</option><option value="atalho-termico">Comparar caminhada no ar seco e úmido</option></optgroup>
+            <optgroup label="Estresse e pausas"><option value="atalho-estresse">Comparar um dia com e sem apresentação</option><option value="atalho-estresse-repetido">Comparar duas apresentações com intervalos de 30 e 120 min</option><option value="atalho-estresse-sono">Comparar estresse antes do sono noturno</option><option value="atalho-estresse-sono-diurno">Comparar estresse antes do sono pós-plantão</option><option value="atalho-pausa">Comparar uma pausa de 10 minutos</option></optgroup>
+            <optgroup label="Alimentação"><option value="atalho-glicemia-escalas">Comparar plantões seguidos e distribuídos em 28 dias</option><option value="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</option></optgroup>
+          </select></label>
+          <label id="catalogo-pausa" hidden>Tipo de pausa <select id="pausa-comparar"><option value="biofeedback">Biofeedback respiratório</option><option value="meditacao">Meditação</option><option value="oracao">Oração</option></select></label>
+          <button type="button" class="btn sec sm" id="abrir-comparacao" disabled>Abrir comparação</button>
+          <div hidden>
+            <button type="button" id="atalho-noite">Comparar uma noite em claro</button>
+            <button type="button" id="atalho-aclima">Comparar aclimatação em dez sessões</button>
+            <button type="button" id="atalho-termico">Comparar caminhada no ar seco e úmido</button>
+            <button type="button" id="atalho-luz">Comparar luz em cinco plantões</button>
+            <button type="button" id="atalho-escalas">Comparar folgas em 8 semanas</button>
+            <button type="button" id="atalho-glicemia-escalas">Comparar plantões seguidos e distribuídos em 28 dias</button>
+            <button type="button" id="atalho-estresse">Comparar um dia com e sem apresentação</button>
+            <button type="button" id="atalho-estresse-repetido">Comparar duas apresentações com intervalos de 30 e 120 min</button>
+            <button type="button" id="atalho-estresse-sono">Comparar estresse antes do sono noturno</button>
+            <button type="button" id="atalho-estresse-sono-diurno">Comparar estresse antes do sono pós-plantão</button>
+            <button type="button" id="atalho-recuperacao-sono">Comparar sono curto e recuperação nas folgas</button>
+            <button type="button" id="atalho-rim-turnos">Comparar eliminação de sódio entre turnos</button>
+            <button type="button" id="atalho-sono-turnos">Comparar turnos com as mesmas 8 h de sono</button>
+            <button type="button" id="atalho-lanche">Comparar o mesmo lanche às 19h e às 00h30</button>
+            <button type="button" id="atalho-turno">Comparar trabalho noturno em um ano</button>
+            <button type="button" id="atalho-pausa">Comparar uma pausa de 10 minutos</button>
+          </div>
+        </details>
         <p id="erro-agenda" role="alert" hidden></p>
       </form>
       <p id="situacao" role="status"></p>
@@ -126,6 +194,12 @@
       <p id="resumo-escala" hidden>Nos três modelos de escala, estão programadas 40 h de trabalho e 56 h de sono por semana.</p>
     </section>
 
+    </div>
+    <div id="etapa-resultados" role="tabpanel" aria-labelledby="aba-resultados" tabindex="0" hidden>
+      <div class="agenda-opcoes resultado-vista">
+        <label>Ver <select id="vista-resultados"><option value="dia">Dentro do dia</option><option value="periodo">Ao longo do tempo</option></select></label>
+      </div>
+      <div id="resultado-periodo" hidden>
     <section class="painel" aria-labelledby="resumo">
       <div class="cabecalho-painel"><h2 id="resumo">Evolução das rotinas</h2><label>Indicador <select id="indicador"></select></label></div>
       <p id="leitura-glicemia-acumulada" hidden>Estimativa de como a área sob a curva de glicose mudaria após um café padronizado em relação ao dia 1 da própria rotina. Nos marcos, vale o último dia do período. <a href="../conferencia/glicemia-rotinas/">Conferir na Tabela 3</a> · <a href="../conferencia/glicemia-rotinas/#insulina-plantao">Ver insulina e sensibilidade no estudo</a></p>
@@ -155,6 +229,26 @@
         <p>A vigília e o horário dos carboidratos entram como parcelas no modelo. A retenção indica quanto do estado anterior passa para o dia seguinte. O modelo usa uma meia-vida de recuperação de <strong id="meia-vida-aplicada"></strong>. Com uma madrugada inteira de sono, a fração retida é de cerca de 25%, 50% ou 71% para meias-vidas de 12, 24 ou 48 h, respectivamente.</p>
         <p>As parcelas são hipóteses de cálculo. A Tabela 3 de Centofanti e colegas mede a mudança total do primeiro ao quarto plantão. <a href="../conferencia/glicemia-rotinas/">Conferir com os dados publicados</a></p>
       </details>
+    </section>
+
+    <section class="painel" id="evidencia-noturna" hidden>
+      <h2>O que se sabe a longo prazo</h2>
+      <div id="exposicao-noturna" class="duas-rotinas"></div>
+      <p>Em trabalhadores noturnos permanentes, a meta-análise encontrou PA sistólica em média <strong>2,52 mmHg maior</strong> (IC95% 0,75 a 4,29) e diastólica <strong>1,76 mmHg maior</strong> (0,41 a 3,12) que nos trabalhadores diurnos. São diferenças entre grupos. O estudo não fornece um aumento para cada noite nem uma trajetória individual. <a href="https://pubmed.ncbi.nlm.nih.gov/34201492/">Gamboa Madeira e colegas</a></p>
+      <p>A adaptação do relógio biológico ao turno varia. Você pode comparar fase fixa, ajuste parcial pelo sono ou cálculo pela luz programada. Cada estimativa é exploratória. As horas de sono diurno e trabalho noturno medem a exposição, e as curvas de pressão de sono mostram a resposta didática. <a href="https://pubmed.ncbi.nlm.nih.gov/18533325/">Folkard</a> · <a href="../conferencia/">Tabelas fisiológicas</a></p>
+    </section>
+      </div>
+      <div id="resultado-dia">
+    <section class="painel" aria-labelledby="dia">
+      <div class="cabecalho-painel"><h2 id="dia">Dentro de um dia</h2><label>Variável do dia <select id="variavel-dia"></select></label></div>
+      <div class="controle-hora">
+        <label>Qual dia? <select id="dia-detalhe"></select></label>
+        <label for="instante">Horário <output id="hora"></output></label>
+        <input id="instante" type="range" min="0" max="287" value="219">
+      </div>
+      <label id="controle-janela-termica" hidden>Janela do gráfico <select id="janela-termica"><option value="dia">Dia inteiro</option><option value="sessao">Caminhada e recuperação</option></select></label>
+      <canvas id="grafico-dia" aria-hidden="true"></canvas>
+      <div id="leitura-dia" class="duas-rotinas"></div>
     </section>
 
     <section class="painel" id="painel-estresse-repetido" aria-labelledby="titulo-estresse-repetido" hidden>
@@ -246,24 +340,7 @@
       <p><a href="../conferencia/protocolo/">Conferir a reprodução do protocolo de corrida</a> · <a href="../conferencia/">Consultar estudos de aclimatação</a> · <a href="../turno-calor/">Comparar hidratação em um turno no calor</a> · <a href="../turno-calor/escalas/">Comparar escalas em 28 dias</a></p>
     </section>
 
-    <section class="painel" aria-labelledby="dia">
-      <div class="cabecalho-painel"><h2 id="dia">Dentro de um dia</h2><label>Variável do dia <select id="variavel-dia"></select></label></div>
-      <div class="controle-hora">
-        <label>Qual dia? <select id="dia-detalhe"></select></label>
-        <label for="instante">Horário <output id="hora"></output></label>
-        <input id="instante" type="range" min="0" max="287" value="219">
       </div>
-      <label id="controle-janela-termica" hidden>Janela do gráfico <select id="janela-termica"><option value="dia">Dia inteiro</option><option value="sessao">Caminhada e recuperação</option></select></label>
-      <canvas id="grafico-dia" aria-hidden="true"></canvas>
-      <div id="leitura-dia" class="duas-rotinas"></div>
-    </section>
-
-    <section class="painel" id="evidencia-noturna" hidden>
-      <h2>O que se sabe a longo prazo</h2>
-      <div id="exposicao-noturna" class="duas-rotinas"></div>
-      <p>Em trabalhadores noturnos permanentes, a meta-análise encontrou PA sistólica em média <strong>2,52 mmHg maior</strong> (IC95% 0,75 a 4,29) e diastólica <strong>1,76 mmHg maior</strong> (0,41 a 3,12) que nos trabalhadores diurnos. São diferenças entre grupos. O estudo não fornece um aumento para cada noite nem uma trajetória individual. <a href="https://pubmed.ncbi.nlm.nih.gov/34201492/">Gamboa Madeira e colegas</a></p>
-      <p>A adaptação do relógio biológico ao turno varia. Você pode comparar fase fixa, ajuste parcial pelo sono ou cálculo pela luz programada. Cada estimativa é exploratória. As horas de sono diurno e trabalho noturno medem a exposição, e as curvas de pressão de sono mostram a resposta didática. <a href="https://pubmed.ncbi.nlm.nih.gov/18533325/">Folkard</a> · <a href="../conferencia/">Tabelas fisiológicas</a></p>
-    </section>
     <details class="painel">
       <summary>Hipóteses da simulação</summary>
       <ul>
@@ -282,6 +359,7 @@
         <li>O saldo de sono resume até sete dias de vigília em excesso como índice didático. Glicemia e cortisol reaproveitam os modelos de refeição, horário e exercício. A trajetória anual mostra a repetição das rotinas e a adaptação modelada da FC.</li>
       </ul>
     </details>
+    </div>
   </main>
   <dialog id="observacao" aria-labelledby="titulo-observacao">
     <form id="form-observacao">
@@ -296,6 +374,6 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=20" type="module"></script>
+  <script src="./trajetoria.js?v=21" type="module"></script>
 </body>
 </html>

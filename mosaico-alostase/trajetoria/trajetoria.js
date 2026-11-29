@@ -3,8 +3,8 @@ import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } f
 import { ALVOS_MORRIS } from '../motor/pressao-desalinhamento.js?v=3';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=7';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=12';
-import { DIAS_AGENDA, relogio } from '../motor/agenda.js?v=5';
+import { criarEditor } from './editor.js?v=13';
+import { agendaInicial, DIAS_AGENDA, relogio, TIPOS_AGENDA, tipoIntervalo } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
 const perfis = [el('perfil-a'), el('perfil-b')];
@@ -119,15 +119,15 @@ const editores = paineisAgenda.map((painel, i) => criarEditor(painel, (eventos) 
 }));
 
 for (const [id, p] of Object.entries(PERFIS_TRAJETORIA)) perfis.forEach((input) => input.add(new Option(p.nome, id)));
-perfis[0].value = 'treino';
-perfis[1].value = 'calor';
+perfis[0].value = 'sonoIgualDiurno';
+perfis[1].value = 'sonoIgualNoturno';
 HORIZONTES.forEach((n) => horizonte.add(new Option(nomeHorizonte[n], n)));
 horizonte.value = '7';
 for (const [input, dados] of [[indicador, medidas], [variavel, medidasDia]]) {
   Object.entries(dados).forEach(([id, [nome, unidade]]) => input.add(new Option(`${nome} (${unidade})`, id)));
 }
-indicador.value = 'minPlasma';
-variavel.value = 'fc';
+indicador.value = 'sonoForaFaseH';
+variavel.value = 'sisComDesalinhamento';
 
 const camposContaGlicemia = {
   vigiliaMin: ['Vigília entre 00h e 06h', 'min', 0],
@@ -347,6 +347,102 @@ function mostrarEvolucaoPressaoTurnos() {
     `<tr><th scope="row">${nome}</th><td>${delta(fixa, 0, campo)}</td><td>${fmtComSinal(ALVOS_MORRIS[campo], 1)}${derivado ? '†' : ''}</td><td>${fmtComSinal(estudo, 1)}</td></tr>`).join('');
 }
 
+const abas = [...document.querySelectorAll('.trajetoria-abas [role=tab]')];
+const jornadaDia = el('jornada-dia');
+const jornadaRotina = el('jornada-rotina');
+const vistaResultados = el('vista-resultados');
+
+function mostrarVistaResultados() {
+  const porDia = vistaResultados.value === 'dia';
+  el('resultado-dia').hidden = !porDia;
+  el('resultado-periodo').hidden = porDia;
+  if (porDia) mostrarInstante();
+  else mostrarPeriodo();
+}
+
+function abrirEtapa(nome, focar = true) {
+  for (const aba of abas) {
+    const ativa = aba.id === `aba-${nome}`;
+    aba.setAttribute('aria-selected', ativa);
+    aba.tabIndex = ativa ? 0 : -1;
+    el(aba.getAttribute('aria-controls')).hidden = !ativa;
+    if (ativa && focar) aba.focus();
+  }
+  if (nome === 'resultados') mostrarVistaResultados();
+}
+
+function eventosDaJornada(i) {
+  return configuracoes[i].eventos ?? PERFIS_TRAJETORIA[rotinas[i]].agenda;
+}
+
+function mostrarJornada(selecionado) {
+  const i = Number(jornadaRotina.value);
+  const semana = (selecionado - 1) % 7;
+  const eventos = eventosDaJornada(i);
+  const linhas = [];
+  if (eventos) {
+    for (const evento of eventos) {
+      const { tipo, inicio, fim, dias } = evento;
+      const duracao = tipoIntervalo(tipo) ? (fim - inicio + 1440) % 1440
+        : tipo === 'exercicio' ? evento.duracao : tipo === 'estresse' ? 15 : 0;
+      const fimAbsoluto = inicio + duracao;
+      const nome = TIPOS_AGENDA[tipo];
+      const detalhe = tipo === 'exercicio' ? `${evento.intensidade}% do VO₂máx`
+        : tipo === 'bebida' ? `${evento.aguaMl} mL · ${evento.sodioMg} mg de sódio`
+        : tipo === 'refeicao' ? `${evento.carboG} g de carboidrato`
+        : tipo === 'luz' ? `${evento.lux} lux` : '';
+      if (!dias || dias.includes(semana)) linhas.push({ tipo, inicio, fim: Math.min(1440, fimAbsoluto), nome, detalhe });
+      if (fimAbsoluto > 1440 && (!dias || dias.includes((semana + 6) % 7))) {
+        linhas.push({ tipo, inicio: 0, fim: fimAbsoluto - 1440, nome, detalhe: 'Começou no dia anterior' });
+      }
+    }
+  } else {
+    for (const ponto of curvas[i]) {
+      const tipo = ponto.dormindo ? 'dormir' : ponto.exercicio ? 'exercicio' : 'vigilia';
+      const nome = ponto.atividade || TIPOS_AGENDA[tipo] || 'Vigília';
+      const ultimo = linhas.at(-1);
+      if (ultimo?.nome === nome) ultimo.fim = ponto.min + PASSO_INTEGRADO;
+      else linhas.push({ tipo, inicio: ponto.min, fim: ponto.min + PASSO_INTEGRADO, nome });
+    }
+  }
+  const listas = [el('jornada-eventos'), el('jornada-entradas')];
+  listas.forEach((lista) => lista.replaceChildren());
+  for (const { tipo, inicio, fim, nome, detalhe } of linhas.sort((a, b) => a.inicio - b.inicio)) {
+    const item = document.createElement('li');
+    const horario = document.createElement('button');
+    horario.type = 'button';
+    horario.className = 'jornada-hora';
+    const descricao = document.createElement('span');
+    item.dataset.tipo = tipo;
+    horario.textContent = inicio === fim ? relogio(inicio) : `${relogio(inicio)}–${fim === 1440 ? '24:00' : relogio(fim)}`;
+    horario.setAttribute('aria-label', `Ver resposta às ${relogio(inicio)}, ${nome}`);
+    horario.addEventListener('click', () => {
+      usarDiaInteiro();
+      instante.value = String(inicio / PASSO_INTEGRADO);
+      vistaResultados.value = 'dia';
+      abrirEtapa('resultados');
+    });
+    descricao.textContent = nome;
+    if (detalhe) {
+      const complemento = document.createElement('small');
+      complemento.textContent = detalhe;
+      descricao.append(complemento);
+    }
+    item.append(horario, descricao);
+    listas[Number(['refeicao', 'bebida', 'luz'].includes(tipo))].append(item);
+  }
+  const apoio = el('jornada-apoio');
+  apoio.hidden = !listas[1].childElementCount;
+  if (!listas[0].childElementCount) {
+    const vazio = document.createElement('li');
+    vazio.textContent = 'Sem atividades programadas neste dia.';
+    listas[0].append(vazio);
+  }
+  el('jornada-perfil').textContent = PERFIS_TRAJETORIA[rotinas[i]].nome;
+  el('editar-jornada').textContent = eventos ? 'Editar rotina' : 'Montar agenda';
+  el('duplicar-jornada').disabled = !eventos;
+}
+
 function mostrarDia() {
   const selecionado = Number(dia.value);
   curvas = rotinas.map((id, i) => simularTrajetoria(id, selecionado, { ...configuracoes[i], detalharDia: selecionado - 1 }).leitura);
@@ -354,6 +450,8 @@ function mostrarDia() {
   mostrarEstresseRepetido(selecionado);
   mostrarEstresseAoDormir(selecionado);
   mostrarSonoTurnos(selecionado);
+  jornadaDia.value = dia.value;
+  mostrarJornada(selecionado);
 }
 
 function ajustarControles() {
@@ -453,6 +551,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
     novas.every((id) => PERFIS_TRAJETORIA[id].aclimatacao));
   prepararGrafico();
   dia.replaceChildren(...resultados[0].dias.map((x) => new Option(`Dia ${x.dia} · ${DIAS_AGENDA[(x.dia - 1) % 7]}`, x.dia)));
+  jornadaDia.replaceChildren(...Array.from(dia.options, (opcao) => new Option(opcao.text, opcao.value)));
   dia.value = n > 1 && novas.some((id) => PERFIS_TRAJETORIA[id].noite) ? 2 : 1;
   el('resumo-luz').hidden = !(novas.includes('luzSuave') && novas.includes('luzIntensa'));
   el('resumo-pausa').hidden = !comparacaoPausa;
@@ -650,9 +749,85 @@ el('atalho-estresse-repetido').addEventListener('click', () => compararEstresse(
 el('atalho-noite').addEventListener('click', () => compararTurno('plantao', '2'));
 el('atalho-turno').addEventListener('click', () => compararTurno('turno', '365'));
 
+for (const [indice, aba] of abas.entries()) {
+  aba.addEventListener('click', () => abrirEtapa(aba.id.slice(4)));
+  aba.addEventListener('keydown', (evento) => {
+    const destino = { ArrowRight: (indice + 1) % abas.length, ArrowLeft: (indice + abas.length - 1) % abas.length,
+      Home: 0, End: abas.length - 1 }[evento.key];
+    if (destino === undefined) return;
+    evento.preventDefault();
+    abrirEtapa(abas[destino].id.slice(4));
+  });
+}
+vistaResultados.addEventListener('change', mostrarVistaResultados);
+jornadaRotina.addEventListener('change', () => mostrarJornada(Number(dia.value)));
+jornadaDia.addEventListener('change', () => {
+  dia.value = jornadaDia.value;
+  prepararGrafico(Number(dia.value));
+  mostrarDia();
+});
+
+function abrirEditor(rotina, eventos) {
+  if (eventos) editores[rotina].carregar(eventos);
+  perfis[rotina].value = 'personalizada';
+  ajustarControles();
+  abrirEtapa('comparar', false);
+  paineisAgenda[rotina].open = true;
+  paineisAgenda[rotina].querySelector('summary').focus();
+}
+el('editar-jornada').addEventListener('click', () => {
+  const i = Number(jornadaRotina.value);
+  abrirEditor(i, rotinas[i] === 'personalizada' ? null : eventosDaJornada(i) ?? agendaInicial());
+});
+el('duplicar-jornada').addEventListener('click', () => {
+  const i = Number(jornadaRotina.value);
+  const eventos = eventosDaJornada(i);
+  if (!eventos) return;
+  editores[i].carregar(eventos);
+  perfis[i].value = 'personalizada';
+  abrirEditor(1 - i, eventos);
+});
+el('comparar-jornadas').addEventListener('click', () => {
+  compararSonoTurnos(false);
+  vistaResultados.value = 'periodo';
+  abrirEtapa('resultados');
+});
+el('comparar-treino-horario').addEventListener('click', () => {
+  usarDiaInteiro();
+  for (const [i, inicio] of [450, 1080].entries()) {
+    perfis[i].value = 'personalizada';
+    editores[i].carregar([...agendaInicial(), { tipo: 'exercicio', inicio, duracao: 30, intensidade: 40 }]);
+  }
+  horizonte.value = '1';
+  el('fase-circadiana').value = 'fixa';
+  indicador.value = 'treinoMin';
+  variavel.value = 'cortisolExercicio';
+  instante.value = String(480 / PASSO_INTEGRADO);
+  ajustarControles();
+  recalcular();
+  if (!el('erro-agenda').hidden) return;
+  vistaResultados.value = 'dia';
+  abrirEtapa('resultados');
+});
+const catalogo = el('catalogo-comparacoes');
+catalogo.addEventListener('change', () => {
+  el('catalogo-pausa').hidden = catalogo.value !== 'atalho-pausa';
+  el('abrir-comparacao').disabled = !catalogo.value;
+});
+el('abrir-comparacao').addEventListener('click', () => {
+  if (!catalogo.value) return;
+  el(catalogo.value).click();
+  if (!el('erro-agenda').hidden) return;
+  vistaResultados.value = ['atalho-noite', 'atalho-estresse', 'atalho-estresse-repetido', 'atalho-estresse-sono',
+    'atalho-estresse-sono-diurno', 'atalho-termico', 'atalho-pausa'].includes(catalogo.value) ? 'dia' : 'periodo';
+  abrirEtapa('resultados');
+});
 el('configuracao').addEventListener('submit', (evento) => {
   evento.preventDefault();
   recalcular();
+  if (!el('erro-agenda').hidden) return;
+  vistaResultados.value = Number(horizonte.value) === 1 ? 'dia' : 'periodo';
+  abrirEtapa('resultados');
 });
 periodo.addEventListener('input', () => {
   mostrarPeriodo();
