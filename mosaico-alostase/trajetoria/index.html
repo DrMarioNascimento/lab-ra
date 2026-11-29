@@ -52,6 +52,13 @@
     .jornada-lista li[data-tipo=trabalho] { --evento: #68d8cb; }
     .jornada-lista li[data-tipo=exercicio] { --evento: #ffbc70; }
     .jornada-lista li[data-tipo=estresse] { --evento: #f29baa; }
+    .jornada-bloco-editar { display: block; min-height: 44px; text-align: start; max-width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: .2rem 0; cursor: pointer; }
+    .jornada-bloco-editar:hover { text-decoration: underline; }
+    #editar-atividade { width: min(94vw, 34rem); max-height: 88dvh; border-radius: .75rem; padding: 1rem; background: #122238; border: 1px solid #425d79; color: #e0ecf8; }
+    #editar-atividade::backdrop { background: #05101bd9; }
+    #editar-atividade input[type=time], #editar-atividade select { font-size: 1rem; }
+    #editar-atividade .dias-evento label { min-height: 40px; }
+    #erro-editar-atividade { color: #ffc7b9; }
     .jornada-lista small { display: block; color: #c7d6e5; }
     .comparacoes-lista { margin-block: .75rem; padding: .65rem; border: 1px solid #3b5269; border-radius: .5rem; }
     .comparacoes-lista summary { padding: .5rem 0; cursor: pointer; }
@@ -88,9 +95,11 @@
         </div>
         <p id="jornada-perfil"></p>
         <div class="agenda-opcoes">
+          <button type="button" class="btn sec sm" id="adicionar-jornada">Adicionar atividade</button>
           <button type="button" class="btn sec sm" id="editar-jornada">Editar rotina</button>
           <button type="button" class="btn sec sm" id="duplicar-jornada">Copiar para a outra rotina</button>
         </div>
+        <p id="jornada-pendente" role="status" hidden>Agenda alterada. <button type="button" class="btn sec sm" id="revisar-jornada">Revisar comparação</button></p>
         <ol class="jornada-lista" id="jornada-eventos"></ol>
         <details class="comparacoes-lista" id="jornada-apoio" hidden>
           <summary>Alimentação, hidratação e luz</summary>
@@ -148,6 +157,12 @@
           <select id="recuperacao-glicemia"><option value="12">12 h</option><option value="24" selected>24 h · padrão</option><option value="48">48 h</option></select>
         </label>
         </details>
+        <div class="comparacoes-lista" id="mudancas-agendas">
+          <strong>O que muda de A para B</strong>
+          <p id="mudancas-resumo"></p>
+          <ul id="mudancas-lista"></ul>
+          <details id="mudancas-mais" hidden><summary id="mudancas-mais-rotulo"></summary><ul id="mudancas-extras"></ul></details>
+        </div>
         <button type="submit" class="btn ok">Calcular trajetórias</button>
         <details class="comparacoes-lista" id="outras-comparacoes">
           <summary>Outras comparações prontas</summary>
@@ -196,6 +211,7 @@
 
     </div>
     <div id="etapa-resultados" role="tabpanel" aria-labelledby="aba-resultados" tabindex="0" hidden>
+      <p id="resultados-pendentes" role="status" hidden>Resultados da última simulação. A agenda tem alterações para calcular.</p>
       <div class="agenda-opcoes resultado-vista">
         <label>Ver <select id="vista-resultados"><option value="dia">Dentro do dia</option><option value="periodo">Ao longo do tempo</option></select></label>
       </div>
@@ -374,6 +390,17 @@
       <button type="button" id="fechar-observacao" class="btn sec sm">Fechar</button>
     </form>
   </dialog>
-  <script src="./trajetoria.js?v=21" type="module"></script>
+  <dialog id="editar-atividade" aria-labelledby="titulo-editar-atividade">
+    <form id="form-editar-atividade" novalidate>
+      <h2 id="titulo-editar-atividade">Editar atividade</h2>
+      <div id="campos-editar-atividade"></div>
+      <p id="erro-editar-atividade" role="alert" hidden></p>
+      <div class="agenda-opcoes">
+        <button type="submit" class="btn ok">Salvar na Jornada</button>
+        <button type="button" class="btn sec" id="cancelar-editar-atividade">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="./trajetoria.js?v=22" type="module"></script>
 </body>
 </html>

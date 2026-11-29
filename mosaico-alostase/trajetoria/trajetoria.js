@@ -3,8 +3,9 @@ import { agruparTrajetoria, HORIZONTES, PERFIS_TRAJETORIA, simularTrajetoria } f
 import { ALVOS_MORRIS } from '../motor/pressao-desalinhamento.js?v=3';
 import { PASSO_INTEGRADO } from '../motor/bancada-hidrica.js?v=7';
 import { desenharSerie, indiceNaSerie } from '../hidratacao/grafico.js?v=3';
-import { criarEditor } from './editor.js?v=13';
-import { agendaInicial, DIAS_AGENDA, relogio, TIPOS_AGENDA, tipoIntervalo } from '../motor/agenda.js?v=5';
+import { criarCamposEvento, criarEditor, valorPadrao } from './editor.js?v=14';
+import { mudancasEntreAgendas } from './comparar-agendas.js';
+import { agendaInicial, conferirAgenda, DIAS_AGENDA, relogio, TIPOS_AGENDA, tipoIntervalo } from '../motor/agenda.js?v=5';
 
 const el = (id) => document.getElementById(id);
 const perfis = [el('perfil-a'), el('perfil-b')];
@@ -351,6 +352,98 @@ const abas = [...document.querySelectorAll('.trajetoria-abas [role=tab]')];
 const jornadaDia = el('jornada-dia');
 const jornadaRotina = el('jornada-rotina');
 const vistaResultados = el('vista-resultados');
+const dialogoJornada = el('editar-atividade');
+let edicaoJornada;
+let jornadaPendente = false;
+
+function agendaSelecionada(i) {
+  return perfis[i].value === 'personalizada' ? editores[i].ler() : PERFIS_TRAJETORIA[perfis[i].value].agenda;
+}
+
+function mostrarComparacaoAgendas() {
+  const [a, b] = perfis.map((_, i) => agendaSelecionada(i));
+  const lista = el('mudancas-lista');
+  const resumo = el('mudancas-resumo');
+  const mais = el('mudancas-mais');
+  const extras = el('mudancas-extras');
+  lista.replaceChildren();
+  extras.replaceChildren();
+  lista.hidden = true;
+  mais.hidden = true;
+  if (!a || !b) {
+    resumo.textContent = perfis.map((perfil) => PERFIS_TRAJETORIA[perfil.value].nome).join(' × ');
+    return;
+  }
+  const mudancas = mudancasEntreAgendas(a, b);
+  resumo.textContent = mudancas.length ? '' : 'As agendas programadas são iguais.';
+  lista.hidden = mudancas.length === 0;
+  mais.hidden = mudancas.length <= 3;
+  el('mudancas-mais-rotulo').textContent = `Ver as ${mudancas.length - 3} mudanças restantes`;
+  for (const [i, texto] of mudancas.entries()) {
+    const item = document.createElement('li');
+    item.textContent = texto;
+    (i < 3 ? lista : extras).append(item);
+  }
+}
+
+function abrirAtividadeJornada(indice, iniciador) {
+  const i = Number(jornadaRotina.value);
+  const agenda = eventosDaJornada(i);
+  if (!agenda) return;
+  const diaDaSemana = (Number(dia.value) - 1) % 7;
+  edicaoJornada = {
+    i, indice, eventos: structuredClone(agenda), iniciador,
+    evento: indice === undefined ? { ...valorPadrao('estresse', 120), dias: [diaDaSemana] } : structuredClone(agenda[indice]),
+  };
+  el('titulo-editar-atividade').textContent = indice === undefined ? 'Adicionar atividade' : 'Editar atividade';
+  el('erro-editar-atividade').hidden = true;
+  mostrarCamposJornada();
+  dialogoJornada.showModal();
+}
+
+function mostrarCamposJornada() {
+  const { evento, indice } = edicaoJornada;
+  const campos = criarCamposEvento(evento, {
+    legenda: indice === undefined ? 'Nova atividade' : TIPOS_AGENDA[evento.tipo],
+    alterarTipo: (tipo) => {
+      edicaoJornada.evento = { ...valorPadrao(tipo, Number.isFinite(evento.inicio) ? evento.inicio : undefined), dias: evento.dias };
+      mostrarCamposJornada();
+      el('campos-editar-atividade').querySelector('select').focus();
+    },
+  });
+  el('campos-editar-atividade').replaceChildren(campos);
+}
+
+el('form-editar-atividade').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const { i, indice, eventos, evento } = edicaoJornada;
+  const revisada = [...eventos];
+  revisada[indice ?? revisada.length] = evento;
+  try {
+    conferirAgenda(revisada);
+  } catch (erro) {
+    if (!(erro instanceof RangeError)) throw erro;
+    el('erro-editar-atividade').textContent = erro.message;
+    el('erro-editar-atividade').hidden = false;
+    return;
+  }
+  editores[i].carregar(revisada);
+  perfis[i].value = 'personalizada';
+  jornadaPendente = true;
+  ajustarControles();
+  mostrarJornada(Number(dia.value));
+  dialogoJornada.close();
+});
+el('cancelar-editar-atividade').addEventListener('click', () => dialogoJornada.close());
+dialogoJornada.addEventListener('close', () => {
+  const { iniciador, indice } = edicaoJornada;
+  const retorno = iniciador.isConnected ? iniciador
+    : el('etapa-jornada').querySelector(`[data-editar-evento="${indice}"]`) ?? el('adicionar-jornada');
+  retorno.focus();
+});
+el('adicionar-jornada').addEventListener('click', (e) => abrirAtividadeJornada(undefined, e.currentTarget));
+el('revisar-jornada').addEventListener('click', () => abrirEtapa('comparar'));
+
 
 function mostrarVistaResultados() {
   const porDia = vistaResultados.value === 'dia';
@@ -369,9 +462,11 @@ function abrirEtapa(nome, focar = true) {
     if (ativa && focar) aba.focus();
   }
   if (nome === 'resultados') mostrarVistaResultados();
+  if (nome === 'comparar') mostrarComparacaoAgendas();
 }
 
 function eventosDaJornada(i) {
+  if (jornadaPendente && perfis[i].value === 'personalizada') return agendaSelecionada(i);
   return configuracoes[i].eventos ?? PERFIS_TRAJETORIA[rotinas[i]].agenda;
 }
 
@@ -381,7 +476,7 @@ function mostrarJornada(selecionado) {
   const eventos = eventosDaJornada(i);
   const linhas = [];
   if (eventos) {
-    for (const evento of eventos) {
+    for (const [indice, evento] of eventos.entries()) {
       const { tipo, inicio, fim, dias } = evento;
       const duracao = tipoIntervalo(tipo) ? (fim - inicio + 1440) % 1440
         : tipo === 'exercicio' ? evento.duracao : tipo === 'estresse' ? 15 : 0;
@@ -391,9 +486,9 @@ function mostrarJornada(selecionado) {
         : tipo === 'bebida' ? `${evento.aguaMl} mL · ${evento.sodioMg} mg de sódio`
         : tipo === 'refeicao' ? `${evento.carboG} g de carboidrato`
         : tipo === 'luz' ? `${evento.lux} lux` : '';
-      if (!dias || dias.includes(semana)) linhas.push({ tipo, inicio, fim: Math.min(1440, fimAbsoluto), nome, detalhe });
+      if (!dias || dias.includes(semana)) linhas.push({ tipo, inicio, fim: Math.min(1440, fimAbsoluto), nome, detalhe, indice });
       if (fimAbsoluto > 1440 && (!dias || dias.includes((semana + 6) % 7))) {
-        linhas.push({ tipo, inicio: 0, fim: fimAbsoluto - 1440, nome, detalhe: 'Começou no dia anterior' });
+        linhas.push({ tipo, inicio: 0, fim: fimAbsoluto - 1440, nome, detalhe: 'Começou no dia anterior', indice });
       }
     }
   } else {
@@ -407,10 +502,11 @@ function mostrarJornada(selecionado) {
   }
   const listas = [el('jornada-eventos'), el('jornada-entradas')];
   listas.forEach((lista) => lista.replaceChildren());
-  for (const { tipo, inicio, fim, nome, detalhe } of linhas.sort((a, b) => a.inicio - b.inicio)) {
+  for (const { tipo, inicio, fim, nome, detalhe, indice } of linhas.sort((a, b) => a.inicio - b.inicio)) {
     const item = document.createElement('li');
     const horario = document.createElement('button');
     horario.type = 'button';
+    horario.disabled = jornadaPendente;
     horario.className = 'jornada-hora';
     const descricao = document.createElement('span');
     item.dataset.tipo = tipo;
@@ -422,7 +518,17 @@ function mostrarJornada(selecionado) {
       vistaResultados.value = 'dia';
       abrirEtapa('resultados');
     });
-    descricao.textContent = nome;
+    if (indice === undefined) descricao.textContent = nome;
+    else {
+      const editar = document.createElement('button');
+      editar.type = 'button';
+      editar.className = 'jornada-bloco-editar';
+      editar.dataset.editarEvento = indice;
+      editar.textContent = nome;
+      editar.setAttribute('aria-label', `Editar ${nome} às ${relogio(inicio)}`);
+      editar.addEventListener('click', () => abrirAtividadeJornada(indice, editar));
+      descricao.append(editar);
+    }
     if (detalhe) {
       const complemento = document.createElement('small');
       complemento.textContent = detalhe;
@@ -438,7 +544,10 @@ function mostrarJornada(selecionado) {
     vazio.textContent = 'Sem atividades programadas neste dia.';
     listas[0].append(vazio);
   }
-  el('jornada-perfil').textContent = PERFIS_TRAJETORIA[rotinas[i]].nome;
+  el('jornada-perfil').textContent = PERFIS_TRAJETORIA[jornadaPendente ? perfis[i].value : rotinas[i]].nome;
+  el('jornada-pendente').hidden = !jornadaPendente;
+  el('resultados-pendentes').hidden = !jornadaPendente;
+  el('adicionar-jornada').disabled = !eventos || eventos.length >= 48;
   el('editar-jornada').textContent = eventos ? 'Editar rotina' : 'Montar agenda';
   el('duplicar-jornada').disabled = !eventos;
 }
@@ -511,7 +620,8 @@ function mostrarSensibilidadeGlicemica() {
   }).join('');
 }
 
-function recalcular({ comparacaoPausa = false } = {}) {
+function recalcular({ comparacaoPausa = false, manterDia = false } = {}) {
+  const diaAnterior = Number(dia.value) || 1;
   const n = Number(horizonte.value);
   const novas = perfis.map((s) => s.value);
   const escolhaFase = el('fase-circadiana').value;
@@ -541,6 +651,7 @@ function recalcular({ comparacaoPausa = false } = {}) {
     return;
   }
   erro.hidden = true;
+  jornadaPendente = false;
   rotinas = novas;
   configuracoes = opcoes;
   resultados = novosResultados;
@@ -549,10 +660,10 @@ function recalcular({ comparacaoPausa = false } = {}) {
   observacoes.clear();
   ativarIndicadoresTermicos(novas.every((id) => PERFIS_TRAJETORIA[id].termico),
     novas.every((id) => PERFIS_TRAJETORIA[id].aclimatacao));
-  prepararGrafico();
+  prepararGrafico(manterDia ? Math.min(diaAnterior, n) : null);
   dia.replaceChildren(...resultados[0].dias.map((x) => new Option(`Dia ${x.dia} · ${DIAS_AGENDA[(x.dia - 1) % 7]}`, x.dia)));
   jornadaDia.replaceChildren(...Array.from(dia.options, (opcao) => new Option(opcao.text, opcao.value)));
-  dia.value = n > 1 && novas.some((id) => PERFIS_TRAJETORIA[id].noite) ? 2 : 1;
+  dia.value = manterDia ? Math.min(diaAnterior, n) : n > 1 && novas.some((id) => PERFIS_TRAJETORIA[id].noite) ? 2 : 1;
   el('resumo-luz').hidden = !(novas.includes('luzSuave') && novas.includes('luzIntensa'));
   el('resumo-pausa').hidden = !comparacaoPausa;
   el('resumo-glicemia-escalas').hidden = !(novas.includes('glicemiaBloco') && novas.includes('glicemiaDistribuida'));
@@ -804,10 +915,8 @@ el('comparar-treino-horario').addEventListener('click', () => {
   variavel.value = 'cortisolExercicio';
   instante.value = String(480 / PASSO_INTEGRADO);
   ajustarControles();
-  recalcular();
-  if (!el('erro-agenda').hidden) return;
-  vistaResultados.value = 'dia';
-  abrirEtapa('resultados');
+  mostrarComparacaoAgendas();
+  el('mudancas-agendas').scrollIntoView?.({ block: 'nearest' });
 });
 const catalogo = el('catalogo-comparacoes');
 catalogo.addEventListener('change', () => {
@@ -822,9 +931,11 @@ el('abrir-comparacao').addEventListener('click', () => {
     'atalho-estresse-sono-diurno', 'atalho-termico', 'atalho-pausa'].includes(catalogo.value) ? 'dia' : 'periodo';
   abrirEtapa('resultados');
 });
-el('configuracao').addEventListener('submit', (evento) => {
+const formularioComparar = el('configuracao');
+for (const tipo of ['input', 'change', 'click']) formularioComparar.addEventListener(tipo, mostrarComparacaoAgendas);
+formularioComparar.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  recalcular();
+  recalcular({ manterDia: true });
   if (!el('erro-agenda').hidden) return;
   vistaResultados.value = Number(horizonte.value) === 1 ? 'dia' : 'periodo';
   abrirEtapa('resultados');
