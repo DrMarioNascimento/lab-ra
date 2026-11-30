@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1318">
+  <title>Recuperação de Fisiologia · Unidades I e II · Lab-RA</title>
+  <link rel="icon" href="../brand/orientador.webp">
+  <link rel="stylesheet" href="../biblioteca.css">
+  <style>
+    :root { color-scheme: dark; --accent:#7de1d0; --surface:#111e24; --edge:#33494e; --muted:#b5c7c9; }
+    html { scroll-behavior:auto; }
+    body { background:#0a1318 radial-gradient(ellipse at 70% 0%,#184039 0%,#0a1318 48%) no-repeat; }
+    main { max-width:1080px; padding-block:clamp(30px,6vw,72px); }
+    h1 { max-width:19ch; font-size:clamp(39px,7vw,76px); letter-spacing:-.045em; }
+    h2 { margin:0 0 .65rem; }
+    p { margin:.5rem 0 1rem; }
+    .hero { padding-bottom:clamp(28px,5vw,56px); }
+    .hero > p { max-width:62ch; color:var(--muted); }
+    .hero > .etiqueta { color:var(--accent); }
+    .section-nav { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.35rem; }
+    .section-nav a, button { padding:.62rem .95rem; border:1px solid #588d86; border-radius:.55rem; font:inherit; font-weight:650; }
+    .section-nav a:hover, button:hover { background:#234740; }
+    main > section + section { margin-top:clamp(32px,6vw,62px); }
+    .matrix { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+    .panel { border:1px solid var(--edge); border-radius:1rem; padding:clamp(1rem,3vw,1.65rem); background:var(--surface); }
+    .panel > h3 { color:var(--accent); margin-bottom:.7rem; }
+    .matrix dl, .matrix dd { margin:0; }
+    .matrix dt { margin:1rem 0 .3rem; font-weight:750; }
+    .matrix dd, .muted { color:var(--muted); }
+    .demo { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:1.15rem; }
+    .demo h3 { margin-bottom:.5rem; }
+    .reading { margin:.6rem 0 1rem; }
+    .reading > div { display:grid; grid-template-columns:1fr auto; gap:.25rem .75rem; padding:.55rem 0; }
+    .reading dt { font-weight:650; }
+    .reading dd { margin:0; color:#e5f9f3; font-variant-numeric:tabular-nums; }
+    .reading meter { grid-column:1 / -1; width:100%; height:.9rem; accent-color:var(--accent); }
+    fieldset { border:0; margin:0 0 .85rem; padding:0; min-width:0; }
+    legend { font-weight:750; padding:0 0 .45rem; }
+    label { display:flex; align-items:baseline; gap:.55rem; padding:.22rem 0; }
+    input[type=radio] { flex:none; accent-color:var(--accent); }
+    button { background:#1b3633; color:inherit; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:default; }
+    button:focus-visible, input:focus-visible { outline:2px solid #f5c518; outline-offset:3px; }
+    output { display:block; margin-top:.65rem; color:#d6f5e9; }
+    #resultado { margin:0; padding-left:1.25rem; }
+    #resultado li { margin:.4rem 0; }
+    .passos { padding-left:1.35rem; }
+    .passos li { padding-left:.2rem; margin:.55rem 0; }
+    .origens { display:flex; flex-wrap:wrap; gap:.35rem 1rem; padding:0; list-style:none; }
+    .origens a, footer a { text-decoration:underline; text-underline-offset:.2em; }
+    @media (max-width:720px) { .matrix,.demo { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><a href="../bancadas.html#recuperacao-fisiologia"><img src="../brand/orientador.webp" width="42" height="42" alt=""> LAB-RA <span>Voltar à biblioteca</span></a></header>
+  <main>
+    <section class="hero" aria-labelledby="titulo">
+      <p class="etiqueta">PROPOSTA PEDAGÓGICA · AVALIAÇÃO 1</p>
+      <h1 id="titulo">Recuperação de Fisiologia</h1>
+      <p><strong>Unidades I e II — da membrana à força muscular</strong></p>
+      <p>Quatro investigações curtas. O aluno parte de um resultado incompleto, registra uma previsão, escolhe o que medir e usa a evidência para resolver um novo caso. A prova regular continua sendo o caminho mais direto. Na recuperação, a nota depende também da investigação.</p>
+      <nav class="section-nav" aria-label="Nesta página">
+        <a href="#percursos">Ver os quatro casos</a>
+        <a href="#demonstracao">Experimentar uma etapa</a>
+        <a href="#moodle">Ver o fluxo no Moodle</a>
+      </nav>
+    </section>
+
+    <section id="percursos" aria-labelledby="percursos-titulo">
+      <h2 id="percursos-titulo">O que a recuperação avalia</h2>
+      <div class="matrix">
+        <article class="panel">
+          <h3>Unidade I · Membrana e impulso nervoso</h3>
+          <dl>
+            <dt>O que mudou no volume da célula?</dt>
+            <dd>Compare curvas de volume após uma troca de solução. Escolha entre medir solutos efetivos no meio e acompanhar os gradientes de Na⁺ e K⁺. Localize a alteração e preveja separadamente o efeito imediato da osmose e o efeito progressivo de uma redução da atividade da bomba Na⁺/K⁺. As mudanças são estudadas em protocolos separados.</dd>
+            <dt>O impulso foi gerado e chegou ao destino?</dt>
+            <dd>Compare respostas graduadas e potenciais de ação sob estímulos controlados. Marque uma região de disparo e escolha em qual ponto do axônio registrar para distinguir falha de geração de atraso de condução. Em traçados sincronizados, relacione a subida à entrada de Na⁺ e identifique o intervalo em que aumenta a condutância ao K⁺. Aplique a conclusão em outro traçado, com a distância de registro ou a mielinização alterada.</dd>
+          </dl>
+        </article>
+        <article class="panel">
+          <h3>Unidade II · Placa motora e contração</h3>
+          <dl>
+            <dt>Em que ponto o sinal deixou de produzir força?</dt>
+            <dd>Compare registros do nervo, da placa motora, do potencial muscular e da força. Escolha um teste que diferencie menor liberação de acetilcolina de menor resposta pós-sináptica. Use a medida para localizar a falha e prever qual registro mudaria em uma nova condição.</dd>
+            <dt>O que mudou entre o estímulo e o movimento?</dt>
+            <dd>Relacione os registros de Ca²⁺, tensão e comprimento com o esquema do sarcômero. Com o número de unidades motoras constante, preveja o efeito de mudar o intervalo entre estímulos. Use os traçados de tensão e comprimento para distinguir ações isométrica, concêntrica e excêntrica na condição proposta.</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section id="demonstracao" aria-labelledby="demo-titulo">
+      <h2 id="demo-titulo">Demonstração · O sinal chega, a força cai</h2>
+      <p class="muted">Caso de demonstração, com dados simulados normalizados em relação ao controle. Nesta preparação há apenas uma alteração: liberação reduzida de acetilcolina ou resposta reduzida dos receptores da placa motora.</p>
+      <div class="demo panel">
+        <div>
+          <h3>Registro inicial</h3>
+          <dl class="reading">
+            <div><dt>Impulso no terminal do nervo</dt><dd>100%</dd><meter aria-label="Impulso no terminal do nervo" min="0" max="100" value="100">100%</meter></div>
+            <div><dt>Potencial de placa</dt><dd>45%</dd><meter aria-label="Potencial de placa" min="0" max="100" value="45">45%</meter></div>
+            <div><dt>Força da preparação</dt><dd>20%</dd><meter aria-label="Força da preparação" min="0" max="100" value="20">20%</meter></div>
+          </dl>
+          <p>A redução do potencial de placa, sozinha, é compatível com as duas hipóteses. Você tem até dois testes.</p>
+          <p id="contador" class="muted">Testes usados: 0 de 2</p>
+          <ul id="resultado" aria-live="polite"></ul>
+        </div>
+        <div>
+          <form id="previsao">
+            <fieldset>
+              <legend>1. Registre uma hipótese inicial</legend>
+              <label><input type="radio" name="hipotese" value="liberacao" required> Menor liberação de acetilcolina.</label>
+              <label><input type="radio" name="hipotese" value="receptores"> Menor resposta dos receptores da placa.</label>
+            </fieldset>
+            <button type="submit">Registrar hipótese</button>
+          </form>
+          <form id="testes" hidden>
+            <fieldset>
+              <legend>2. Escolha um teste</legend>
+              <label><input type="radio" name="teste" value="nervo" required> Repetir o registro do impulso no terminal.</label>
+              <label><input type="radio" name="teste" value="ach"> Aplicar a mesma dose de acetilcolina usada no controle e medir a resposta local.</label>
+              <label><input type="radio" name="teste" value="liberacao"> Medir a quantidade de acetilcolina liberada pelo terminal após o estímulo.</label>
+            </fieldset>
+            <button type="submit">Executar teste</button>
+          </form>
+          <form id="fechamento" hidden>
+            <fieldset>
+              <legend>3. Qual conclusão os seus dados sustentam?</legend>
+              <label><input type="radio" name="conclusao" value="liberacao" required> A alteração está na liberação de acetilcolina.</label>
+              <label><input type="radio" name="conclusao" value="receptores"> A alteração está na resposta dos receptores.</label>
+              <label><input type="radio" name="conclusao" value="insuficiente"> Ainda faltam dados para distinguir as causas.</label>
+            </fieldset>
+            <button type="submit">Conferir conclusão</button>
+          </form>
+          <output id="feedback" aria-live="polite"></output>
+          <button id="reiniciar" type="button" hidden>Recomeçar demonstração</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="moodle" aria-labelledby="moodle-titulo">
+      <h2 id="moodle-titulo">Fluxo proposto para o Moodle</h2>
+      <div class="panel">
+        <ol class="passos">
+          <li><strong>Acesso.</strong> A Recuperação 1 aparece apenas para quem tem nota registrada inferior a 6,0 na Avaliação 1.</li>
+          <li><strong>Tentativa.</strong> Proposta inicial de 72 horas após a divulgação das notas para iniciar, com uma tentativa de 60 minutos. A janela e o tempo podem ser ajustados às regras da turma.</li>
+          <li><strong>Execução.</strong> Cada caso registra previsão, teste escolhido, evidência usada e resposta em outra condição. As variantes mantêm os mesmos objetivos e mudam dados ou mecanismos dentro do conteúdo ministrado.</li>
+          <li><strong>Correção.</strong> Quatro casos obrigatórios, de 2,5 pontos cada. Em cada caso, 0,5 pela previsão fundamentada, 0,5 pelo teste informativo, 1,0 pela conclusão e evidência e 0,5 pela aplicação em outra condição. O erro inicial em uma hipótese permite recuperar pontos ao revisá-la com base nos dados.</li>
+        </ol>
+        <p class="muted">Na versão de aplicação, a previsão fundamentada e a evidência serão registradas com marcações ou campos estruturados. A integração das tentativas, da pontuação e do diário do Moodle é uma etapa a implementar e validar.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="materiais">
+      <h2 id="materiais">Materiais de referência</h2>
+      <p>Proposta alinhada ao material de Fisiologia Humana da UDESC/CEFID, semestre 2026/2, e à distribuição da Avaliação 1 entre as duas unidades.</p>
+      <ul class="origens">
+        <li>Unidade I · Transporte de membrana</li>
+        <li>Unidade I · Potenciais de membrana e de ação</li>
+        <li>Unidade II · Excitabilidade neuromuscular, placa motora e contração</li>
+      </ul>
+    </section>
+    <footer><a href="../bancadas.html#recuperacao-fisiologia">← Voltar à biblioteca do Lab-RA</a></footer>
+  </main>
+  <script>
+    const previsao = document.querySelector('#previsao');
+    const testes = document.querySelector('#testes');
+    const fechamento = document.querySelector('#fechamento');
+    const contador = document.querySelector('#contador');
+    const resultado = document.querySelector('#resultado');
+    const feedback = document.querySelector('#feedback');
+    const reiniciar = document.querySelector('#reiniciar');
+    const leituras = {
+      nervo: 'O impulso no terminal permanece em 100% do controle. As duas hipóteses continuam possíveis.',
+      ach: 'Com aplicação direta de acetilcolina, a placa responde com 100% do potencial registrado no controle.',
+      liberacao: 'O terminal libera 45% da quantidade de acetilcolina registrada no controle.'
+    };
+    const realizados = new Set();
+
+    previsao.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      previsao.querySelector('fieldset').disabled = true;
+      previsao.querySelector('button').disabled = true;
+      testes.hidden = false;
+      testes.querySelector('input').focus();
+    });
+
+    testes.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const escolha = new FormData(testes).get('teste');
+      if (!escolha || realizados.has(escolha) || realizados.size >= 2) return;
+
+      realizados.add(escolha);
+      const item = document.createElement('li');
+      item.textContent = leituras[escolha];
+      resultado.append(item);
+      contador.textContent = `Testes usados: ${realizados.size} de 2`;
+      testes.reset();
+      testes.querySelector(`[value="${escolha}"]`).disabled = true;
+      testes.querySelector('fieldset').disabled = realizados.size >= 2;
+      testes.querySelector('button').disabled = realizados.size >= 2;
+      fechamento.hidden = false;
+      fechamento.querySelector('input').focus();
+    });
+
+    fechamento.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const conclusao = new FormData(fechamento).get('conclusao');
+      const evidencia = realizados.has('ach') || realizados.has('liberacao');
+
+      if (!evidencia) {
+        feedback.textContent = conclusao === 'insuficiente'
+          ? 'Correto. A chegada do impulso é compatível com as duas hipóteses. Você pode usar a segunda medida.'
+          : 'O teste que você fez ainda não distingue as duas hipóteses. Use a segunda medida antes de fechar a conclusão.';
+        return;
+      }
+
+      feedback.textContent = conclusao === 'liberacao'
+        ? 'Conclusão sustentada. Os dados apontam para menor liberação de acetilcolina nesta preparação.'
+        : 'Nesta preparação, menor liberação de acetilcolina explica os registros. A resposta preservada à aplicação direta ou a medida de liberação reduzida distingue as hipóteses.';
+      fechamento.querySelector('fieldset').disabled = true;
+      fechamento.querySelector('button').disabled = true;
+      testes.querySelector('fieldset').disabled = true;
+      testes.querySelector('button').disabled = true;
+      reiniciar.hidden = false;
+    });
+
+    reiniciar.addEventListener('click', () => {
+      realizados.clear();
+      [previsao, testes, fechamento].forEach((formulario) => {
+        formulario.reset();
+        formulario.querySelectorAll('[disabled]').forEach((elemento) => { elemento.disabled = false; });
+      });
+      testes.hidden = true;
+      fechamento.hidden = true;
+      reiniciar.hidden = true;
+      resultado.replaceChildren();
+      contador.textContent = 'Testes usados: 0 de 2';
+      feedback.textContent = '';
+      previsao.querySelector('input').focus();
+    });
+  </script>
+</body>
+</html>
