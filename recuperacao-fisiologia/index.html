@@ -30,21 +30,17 @@
     .matrix dd, .muted { color:var(--muted); }
     .demo { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:1.15rem; }
     .demo h3 { margin-bottom:.5rem; }
-    .reading { margin:.6rem 0 1rem; }
-    .reading > div { display:grid; grid-template-columns:1fr auto; gap:.25rem .75rem; padding:.55rem 0; }
-    .reading dt { font-weight:650; }
-    .reading dd { margin:0; color:#e5f9f3; font-variant-numeric:tabular-nums; }
-    .reading meter { grid-column:1 / -1; width:100%; height:.9rem; accent-color:var(--accent); }
-    fieldset { border:0; margin:0 0 .85rem; padding:0; min-width:0; }
-    legend { font-weight:750; padding:0 0 .45rem; }
-    label { display:flex; align-items:baseline; gap:.55rem; padding:.22rem 0; }
-    input[type=radio] { flex:none; accent-color:var(--accent); }
-    button { background:#1b3633; color:inherit; cursor:pointer; }
-    button:disabled { opacity:.55; cursor:default; }
-    button:focus-visible, input:focus-visible { outline:2px solid #f5c518; outline-offset:3px; }
-    output { display:block; margin-top:.65rem; color:#d6f5e9; }
-    #resultado { margin:0; padding-left:1.25rem; }
-    #resultado li { margin:.4rem 0; }
+    .membrana { background:#0b171c; border:1px solid var(--edge); border-radius:.8rem; padding:1rem; min-width:0; }
+    .membrana p { margin:.5rem 0; }
+    .proteinas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; position:relative; isolation:isolate; }
+    .proteinas::before { content:""; position:absolute; z-index:-1; inset:20% 0; border-block:3px dotted #82bac1; background:#24424a; }
+    .proteinas button { padding:.55rem .2rem; min-height:86px; min-width:0; background:#11252c; line-height:1.25; }
+    .proteinas button[aria-pressed="true"] { outline:2px solid #eec34d; background:#2e4245; }
+    .proteinas strong,.proteinas small { display:block; }
+    .proteinas strong { font-size:clamp(.8rem,3vw,1.15rem); }
+    .proteinas small { margin-top:.35rem; font-size:.76rem; }
+    [hidden] { display:none !important; }
+
     .passos { padding-left:1.35rem; }
     .passos li { padding-left:.2rem; margin:.55rem 0; }
     .origens { display:flex; flex-wrap:wrap; gap:.35rem 1rem; padding:0; list-style:none; }
@@ -91,50 +87,29 @@
       </div>
     </section>
 
+
     <section id="demonstracao" aria-labelledby="demo-titulo">
-      <h2 id="demo-titulo">Demonstração · O sinal chega, a força cai</h2>
-      <p class="muted">Caso de demonstração, com dados simulados normalizados em relação ao controle. Nesta preparação há apenas uma alteração: liberação reduzida de acetilcolina ou resposta reduzida dos receptores da placa motora.</p>
+      <h2 id="demo-titulo">Demonstração · Glicose na membrana</h2>
+      <p class="muted">Em cada quadro, ↓ indica entrada na célula e ↑ indica saída. Toque ou clique na proteína pedida em cada etapa. Você também pode usar Tab e Enter.</p>
       <div class="demo panel">
-        <div>
-          <h3>Registro inicial</h3>
-          <dl class="reading">
-            <div><dt>Impulso no terminal do nervo</dt><dd>100%</dd><meter aria-label="Impulso no terminal do nervo" min="0" max="100" value="100">100%</meter></div>
-            <div><dt>Potencial de placa</dt><dd>45%</dd><meter aria-label="Potencial de placa" min="0" max="100" value="45">45%</meter></div>
-            <div><dt>Força da preparação</dt><dd>20%</dd><meter aria-label="Força da preparação" min="0" max="100" value="20">20%</meter></div>
-          </dl>
-          <p>A redução do potencial de placa, sozinha, é compatível com as duas hipóteses. Você tem até dois testes.</p>
-          <p id="contador" class="muted">Testes usados: 0 de 2</p>
-          <ul id="resultado" aria-live="polite"></ul>
+        <div class="membrana">
+          <p><strong>Lado de fora da célula</strong></p>
+          <div class="proteinas" id="proteinas" role="group" aria-label="Proteínas representadas na membrana">
+            <button type="button" data-proteina="canal" aria-label="Proteína com entrada de sódio" aria-pressed="false"><strong aria-hidden="true">Na⁺ ↓</strong><small>Entrada de Na⁺</small></button>
+            <button type="button" data-proteina="bomba" aria-label="Proteína com saída de sódio, entrada de potássio e uso de ATP" aria-pressed="false"><strong aria-hidden="true">Na⁺ ↑ K⁺ ↓</strong><small>Usa ATP</small></button>
+            <button type="button" data-proteina="cotransporte" aria-label="Proteína com entrada de sódio e glicose juntos" aria-pressed="false"><strong aria-hidden="true">Na⁺ ↓</strong><small>Glicose ↓</small></button>
+            <button type="button" data-proteina="difusao" aria-label="Proteína com passagem apenas de glicose" aria-pressed="false"><strong aria-hidden="true">Glicose ↑↓</strong><small>Só glicose</small></button>
+          </div>
+          <p><strong>Dentro da célula</strong></p>
+          <p class="muted">Cada cartão representa um trecho de membrana. Os cartões podem aparecer em ordens diferentes.</p>
         </div>
         <div>
-          <form id="previsao">
-            <fieldset>
-              <legend>1. Registre uma hipótese inicial</legend>
-              <label><input type="radio" name="hipotese" value="liberacao" required> Menor liberação de acetilcolina.</label>
-              <label><input type="radio" name="hipotese" value="receptores"> Menor resposta dos receptores da placa.</label>
-            </fieldset>
-            <button type="submit">Registrar hipótese</button>
-          </form>
-          <form id="testes" hidden>
-            <fieldset>
-              <legend>2. Escolha um teste</legend>
-              <label><input type="radio" name="teste" value="nervo" required> Repetir o registro do impulso no terminal.</label>
-              <label><input type="radio" name="teste" value="ach"> Aplicar a mesma dose de acetilcolina usada no controle e medir a resposta local.</label>
-              <label><input type="radio" name="teste" value="liberacao"> Medir a quantidade de acetilcolina liberada pelo terminal após o estímulo.</label>
-            </fieldset>
-            <button type="submit">Executar teste</button>
-          </form>
-          <form id="fechamento" hidden>
-            <fieldset>
-              <legend>3. Qual conclusão os seus dados sustentam?</legend>
-              <label><input type="radio" name="conclusao" value="liberacao" required> A alteração está na liberação de acetilcolina.</label>
-              <label><input type="radio" name="conclusao" value="receptores"> A alteração está na resposta dos receptores.</label>
-              <label><input type="radio" name="conclusao" value="insuficiente"> Ainda faltam dados para distinguir as causas.</label>
-            </fieldset>
-            <button type="submit">Conferir conclusão</button>
-          </form>
+          <p class="etiqueta" id="progresso">Etapa 1 de 2</p>
+          <h3 id="pergunta" tabindex="-1">Já há mais glicose dentro da célula do que fora. O Na⁺ tende a entrar. Toque na proteína que ainda consegue trazer glicose para dentro.</h3>
+          <button type="button" id="confirmar" disabled>Confirmar escolha</button>
+          <button type="button" id="continuar" hidden>Próxima etapa</button>
+          <button type="button" id="reiniciar" hidden>Recomeçar demonstração</button>
           <output id="feedback" aria-live="polite"></output>
-          <button id="reiniciar" type="button" hidden>Recomeçar demonstração</button>
         </div>
       </div>
     </section>
@@ -146,7 +121,7 @@
           <li><strong>Acesso.</strong> A Recuperação 1 aparece apenas para quem tem nota registrada inferior a 6,0 na Avaliação 1.</li>
           <li><strong>Tentativa.</strong> Proposta inicial de 72 horas após a divulgação das notas para iniciar, com uma tentativa de 60 minutos. A janela e o tempo podem ser ajustados às regras da turma.</li>
           <li><strong>Execução.</strong> Cada caso registra previsão, teste escolhido, evidência usada e resposta em outra condição. As variantes mantêm os mesmos objetivos e mudam dados ou mecanismos dentro do conteúdo ministrado.</li>
-          <li><strong>Correção.</strong> Quatro casos obrigatórios, de 2,5 pontos cada. Em cada caso, 0,5 pela previsão fundamentada, 0,5 pelo teste informativo, 1,0 pela conclusão e evidência e 0,5 pela aplicação em outra condição. O erro inicial em uma hipótese permite recuperar pontos ao revisá-la com base nos dados.</li>
+          <li><strong>Correção.</strong> Quatro casos obrigatórios, de 2,5 pontos cada. Em cada caso, 0,5 pela previsão fundamentada, 0,5 pelo teste informativo, 1,0 pela conclusão e evidência e 0,5 pela aplicação em outra condição. O aluno pode rever a resposta inicial depois de ler os dados.</li>
         </ol>
         <p class="muted">Na versão de aplicação, a previsão fundamentada e a evidência serão registradas com marcações ou campos estruturados. A integração das tentativas, da pontuação e do diário do Moodle é uma etapa a implementar e validar.</p>
       </div>
@@ -164,82 +139,98 @@
     <footer><a href="../bancadas.html#recuperacao-fisiologia">← Voltar à biblioteca do Lab-RA</a></footer>
   </main>
   <script>
-    const previsao = document.querySelector('#previsao');
-    const testes = document.querySelector('#testes');
-    const fechamento = document.querySelector('#fechamento');
-    const contador = document.querySelector('#contador');
-    const resultado = document.querySelector('#resultado');
+    const membrana = document.querySelector('#proteinas');
+    const proteinas = Array.from(membrana.querySelectorAll('button'));
+    const pergunta = document.querySelector('#pergunta');
+    const progresso = document.querySelector('#progresso');
     const feedback = document.querySelector('#feedback');
+    const confirmar = document.querySelector('#confirmar');
+    const continuar = document.querySelector('#continuar');
     const reiniciar = document.querySelector('#reiniciar');
-    const leituras = {
-      nervo: 'O impulso no terminal permanece em 100% do controle. As duas hipóteses continuam possíveis.',
-      ach: 'Com aplicação direta de acetilcolina, a placa responde com 100% do potencial registrado no controle.',
-      liberacao: 'O terminal libera 45% da quantidade de acetilcolina registrada no controle.'
-    };
-    const realizados = new Set();
 
-    previsao.addEventListener('submit', (evento) => {
-      evento.preventDefault();
-      previsao.querySelector('fieldset').disabled = true;
-      previsao.querySelector('button').disabled = true;
-      testes.hidden = false;
-      testes.querySelector('input').focus();
-    });
-
-    testes.addEventListener('submit', (evento) => {
-      evento.preventDefault();
-      const escolha = new FormData(testes).get('teste');
-      if (!escolha || realizados.has(escolha) || realizados.size >= 2) return;
-
-      realizados.add(escolha);
-      const item = document.createElement('li');
-      item.textContent = leituras[escolha];
-      resultado.append(item);
-      contador.textContent = `Testes usados: ${realizados.size} de 2`;
-      testes.reset();
-      testes.querySelector(`[value="${escolha}"]`).disabled = true;
-      testes.querySelector('fieldset').disabled = realizados.size >= 2;
-      testes.querySelector('button').disabled = realizados.size >= 2;
-      fechamento.hidden = false;
-      fechamento.querySelector('input').focus();
-    });
-
-    fechamento.addEventListener('submit', (evento) => {
-      evento.preventDefault();
-      const conclusao = new FormData(fechamento).get('conclusao');
-      const evidencia = realizados.has('ach') || realizados.has('liberacao');
-
-      if (!evidencia) {
-        feedback.textContent = conclusao === 'insuficiente'
-          ? 'Correto. A chegada do impulso é compatível com as duas hipóteses. Você pode usar a segunda medida.'
-          : 'O teste que você fez ainda não distingue as duas hipóteses. Use a segunda medida antes de fechar a conclusão.';
-        return;
+    const etapas = [
+      {
+        pergunta: 'Já há mais glicose dentro da célula do que fora. O Na⁺ tende a entrar. Toque na proteína que ainda consegue trazer glicose para dentro.',
+        resposta: 'cotransporte',
+        explicacao: 'O cotransportador leva Na⁺ e glicose para dentro da célula. A entrada de Na⁺ a favor do seu gradiente fornece a energia para esse transporte.'
+      },
+      {
+        pergunta: 'Em outra situação, o Na⁺ começa a se acumular dentro da célula. Toque na proteína que retira Na⁺ e ajuda a manter a entrada de glicose ao longo do tempo.',
+        resposta: 'bomba',
+        explicacao: 'A bomba de Na⁺/K⁺ usa ATP para tirar Na⁺ da célula. Ao manter o Na⁺ interno mais baixo, a bomba preserva o gradiente que favorece a entrada de glicose pelo cotransportador.'
       }
+    ];
 
-      feedback.textContent = conclusao === 'liberacao'
-        ? 'Conclusão sustentada. Os dados apontam para menor liberação de acetilcolina nesta preparação.'
-        : 'Nesta preparação, menor liberação de acetilcolina explica os registros. A resposta preservada à aplicação direta ou a medida de liberação reduzida distingue as hipóteses.';
-      fechamento.querySelector('fieldset').disabled = true;
-      fechamento.querySelector('button').disabled = true;
-      testes.querySelector('fieldset').disabled = true;
-      testes.querySelector('button').disabled = true;
-      reiniciar.hidden = false;
+    let etapa = 0;
+    let selecionada = null;
+    let confirmada = false;
+
+    function reorganizar() {
+      const ordem = Array.from(membrana.children);
+      const deslocamento = 1 + Math.floor(Math.random() * (ordem.length - 1));
+      membrana.append(...ordem.slice(deslocamento), ...ordem.slice(0, deslocamento));
+    }
+
+    function mostrarEtapa() {
+      selecionada = null;
+      confirmada = false;
+      progresso.textContent = 'Etapa ' + (etapa + 1) + ' de ' + etapas.length;
+      pergunta.textContent = etapas[etapa].pergunta;
+      feedback.textContent = '';
+      confirmar.hidden = false;
+      confirmar.disabled = true;
+      continuar.hidden = true;
+      reiniciar.hidden = true;
+      for (const botao of proteinas) {
+        botao.disabled = false;
+        botao.setAttribute('aria-pressed', 'false');
+      }
+      reorganizar();
+    }
+
+    for (const botao of proteinas) {
+      botao.addEventListener('click', () => {
+        selecionada?.setAttribute('aria-pressed', 'false');
+        selecionada = botao;
+        botao.setAttribute('aria-pressed', 'true');
+        confirmar.disabled = false;
+      });
+    }
+
+    confirmar.addEventListener('click', () => {
+      if (!selecionada || confirmada) return;
+      const atual = etapas[etapa];
+      const acertou = selecionada.dataset.proteina === atual.resposta;
+      confirmada = true;
+      for (const botao of proteinas) botao.disabled = true;
+      confirmar.hidden = true;
+      feedback.textContent = (acertou ? 'Você escolheu a proteína certa. ' : 'Veja qual proteína explica o que aconteceu. ') + atual.explicacao;
+      const proximoBotao = etapa + 1 < etapas.length ? continuar : reiniciar;
+      proximoBotao.hidden = false;
+      proximoBotao.focus();
+    });
+
+    continuar.addEventListener('click', () => {
+      etapa += 1;
+      mostrarEtapa();
+      pergunta.focus();
     });
 
     reiniciar.addEventListener('click', () => {
-      realizados.clear();
-      [previsao, testes, fechamento].forEach((formulario) => {
-        formulario.reset();
-        formulario.querySelectorAll('[disabled]').forEach((elemento) => { elemento.disabled = false; });
-      });
-      testes.hidden = true;
-      fechamento.hidden = true;
-      reiniciar.hidden = true;
-      resultado.replaceChildren();
-      contador.textContent = 'Testes usados: 0 de 2';
-      feedback.textContent = '';
-      previsao.querySelector('input').focus();
+      etapa = 0;
+      mostrarEtapa();
+      pergunta.focus();
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !confirmada) {
+        const foco = document.activeElement;
+        reorganizar();
+        if (proteinas.includes(foco)) foco.focus();
+      }
+    });
+
+    mostrarEtapa();
   </script>
 </body>
 </html>
