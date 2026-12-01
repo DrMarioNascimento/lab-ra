@@ -140,7 +140,7 @@ const Q2={unidade:'I',tempoUnid:'s',tempoDec:2,
 function ctxLimiar(seed){
  const r=sorteio(seed,'limiar');
  return [0,1,2,3].map(()=>{
-  const supra=r()<.5,tau=U(r,2,4),w=U(r,1.5,3.5),t0=U(r,4,7),pico=supra?U(r,19,32):U(r,5,11),pk=U(r,6,42);
+  const supra=true,tau=U(r,2,4),w=U(r,1.5,3.5),t0=U(r,4,7),pico=supra?U(r,19,32):U(r,5,11),pk=U(r,0,42);
   const dVinf=pico/(1-Math.exp(-w/tau));
   const dV=t=>t<t0?0:t<=t0+w?dVinf*(1-Math.exp(-(t-t0)/tau)):dVinf*(1-Math.exp(-w/tau))*Math.exp(-(t-t0-w)/tau);
   let tc=null;for(let t=t0;t<=t0+w;t+=.01)if(dV(t)>=15){tc=t;break;}
@@ -189,8 +189,8 @@ function ctxConducao(seed){
  const r=sorteio(seed,'conducao'),tipos=['lenta','media','rapida','media','rapida'];
  return [0,1,2,3].map(()=>{
   const tipo=escolher(r,tipos);
-  const v=tipo==='lenta'?U(r,8,16):tipo==='media'?U(r,30,50):U(r,75,120);
-  const lat=DIST/v*1000,tP=6,tD=tP+lat,dur=Math.max(60*U(r,.7,1.7),tD+14),dt=.02,pkP=U(r,28,40),pkD=U(r,28,40),chega=tipo!=='bloqueio';
+  const v=Math.exp(U(r,Math.log(10),Math.log(120)));
+  const lat=DIST/v*1000,tP=6,tD=tP+lat,dur=Math.max(60*U(r,.45,2.2),tD+14),dt=.02,pkP=U(r,28,40),pkD=U(r,28,40),chega=tipo!=='bloqueio';
   const P=linha(dur,dt,t=>pa(t-tP,pkP));
   const D=linha(dur,dt,t=>chega?pa(t-tD,pkD):-70+4*Math.exp(-Math.pow((t-tD-1)/1.5,2)));
   return {tipo,dur,janela:janelaDe(r,20),canais:[P,D],figura:{nome:'axonio',tP,lat,chega},meta:{v,lat,chega}};
@@ -210,16 +210,16 @@ function ctxPlaca(seed){
   const lib=tipo==='normal'?U(r,.92,1):tipo==='curare'?U(r,.94,1):tipo==='botox'?U(r,.2,.4):U(r,.15,.25);
   const rec=tipo==='normal'?U(r,.88,1):tipo==='curare'?U(r,.28,.45):tipo==='botox'?U(r,.9,1):U(r,.3,.45);
   const sim=simular({liberacao:lib,receptores:rec}),dt=.1,n=601;
-  const a=k=>({tipo:'linha',dt,y:Float32Array.from(sim.amostras.slice(0,n),s=>s[k])});
-  const ach=a('ach');
+  const g=U(r,.45,2.2);const a=(k,m=1)=>({tipo:'linha',dt,y:Float32Array.from(sim.amostras.slice(0,n),s=>s[k]*m)});
+  const ach=a('ach',g);
   return {tipo,dur:60,janela:janelaDe(r,20),canais:[a('preca'),ach,a('vm')],figura:null,meta:{dispara:sim.disparos.length>0,achPico:maximo(ach)}};
  });
 }
 const Q6={unidade:'II',tempoUnid:'ms',tempoDec:2,
- enunciado:'Observe a placa motora.',pergunta:T=>`Em quais cenas a acetilcolina na fenda passa de ${T} (a referência normal é 1,0)?`,metrica:c=>c.meta.achPico,margem:[.06,0],dec:2,
+ enunciado:'Observe a placa motora.',pergunta:T=>`Em quais cenas o pico de acetilcolina na fenda passa de ${T} (unidade arbitrária)?`,metrica:c=>c.meta.achPico,margem:[.06,.08],dec:2,
  canais:[{nome:'Terminal',unid:'rel.',minSpan:.5,dec:2},{nome:'Acetilcolina',unid:'rel.',minSpan:.5,dec:2},{nome:'Fibra',unid:'mV',minSpan:40,dec:1}],
  contextos:ctxPlaca,
- medida(){return {texto:L=>`Na cena ${L}, qual é o pico de acetilcolina na fenda (a referência normal é 1,0)?`,unidade:'rel.',valor:c=>c.meta.achPico,tol:()=>.08,elegivel:()=>true};}};
+ medida(){return {texto:L=>`Na cena ${L}, qual é o pico de acetilcolina na fenda (unidade arbitrária)?`,unidade:'rel.',valor:c=>c.meta.achPico,tol:()=>.08,elegivel:()=>true};}};
 
 /* ---------- 7 · sarcômero: relação comprimento–força ---------- */
 function forcaComprimento(L){
@@ -260,9 +260,9 @@ function simularSomacao(f,tauD,tauF,dur){
 function ctxSomacao(seed){
  const r=sorteio(seed,'somacao');
  return [0,1,2,3].map(()=>{
-  const tauD=U(r,.035,.05),tauF=U(r,.03,.05),dur=U(r,1.2,3.2);let f,sim,razao;
+  const tauD=U(r,.035,.05),tauF=U(r,.03,.05),dur=Math.exp(U(r,Math.log(.6),Math.log(5)));let f,sim,razao;
   for(let k=0;k<1;k++){
-   f=U(r,5,60);sim=simularSomacao(f,tauD,tauF,dur);
+   f=Math.exp(U(r,Math.log(5),Math.log(70)));sim=simularSomacao(f,tauD,tauF,dur);
    const t1=sim.ts[0],t2=sim.ts[1];let pico=0;
    for(let i=Math.round(t1/sim.dt);i<=Math.round(t2/sim.dt);i++)pico=Math.max(pico,sim.y[i]);
    razao=sim.y[Math.round(t2/sim.dt)-1]/pico;
@@ -295,7 +295,7 @@ const Q9={unidade:'II',tempoUnid:'s',tempoDec:3,
  enunciado:'Observe os disparos das unidades motoras.',pergunta:T=>`Em quais cenas a unidade I dispara a mais de ${T} Hz no fim do registro?`,metrica:c=>c.meta.fimI,margem:[1,.1],dec:0,
  canais:[{nome:'I',unid:'',semValor:true},{nome:'IIa',unid:'',semValor:true},{nome:'IIx',unid:'',semValor:true}],
  contextos:ctxRecrutamento,
- medida(){return {texto:L=>`Na cena ${L}, quantos tipos de unidade motora disparam em algum momento?`,unidade:'tipos',valor:c=>c.meta.ativas,tol:()=>0,elegivel:()=>true};}};
+ medida(){return {texto:L=>`Na cena ${L}, em que instante a unidade IIa dispara pela primeira vez?`,unidade:'s',valor:c=>c.canais[1].t[0],tol:()=>.25,elegivel:c=>c.canais[1].t.length>0};}};
 
 /* ---------- 10 · tipos de contração ---------- */
 function ctxContracao(seed){
@@ -346,6 +346,7 @@ function montar(seed,i){
    for(let k=0;k<3;k++){const lo=ord[k],hi=ord[k+1];if(hi>=1e5&&!(lo<1e5))continue;const hi2=Math.min(hi,lo+12),m=Math.max(q.margem[0],q.margem[1]*lo);if(lo>=1e5)continue;const a=lo+m,bb=hi2-m;if(bb<a)continue;const r=sorteio(seed,'T'+i+k0+k);const f=10**q.dec,t=Math.round((a+(bb-a)*r())*f)/f;if(t-lo>=m-1e-9&&hi2-t>=m-1e-9)opc.push(t);}
    T=opc.length?opc[Math.floor(sorteio(seed,'To'+i+k0)()*opc.length)]:null;
   }else T=limiarDe(q,vals,sorteio(seed,'T'+i+k0));
+ const mm=T===null?null:q.medida(seed,ctxs);if(mm&&!ctxs.some(c=>mm.elegivel(c)))T=null;
  }
  if(T===null)throw new Error('sem limiar viável q'+i);
  const m=q.medida(seed,ctxs);
