@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recuperação 1 · Registros de Fisiologia · Lab-RA</title>
+<style>
+:root{color-scheme:dark;--body:#0a1a23;--panel:#132d39;--edge:#496774;--ink:#f6fbfc;--muted:#c0d5df;--aqua:#82ead2;--warn:#ffd183}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at top,#173444,var(--body) 65%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(1rem,4vw,2.25rem)}h1,h2,h3,p{margin:0 0 .65rem}
+h1{font:700 clamp(1.85rem,5vw,3.3rem)/1.12 Georgia,serif}h2{font-size:clamp(1.18rem,3vw,1.6rem)}
+a{color:var(--aqua);text-underline-offset:.2em}.muted{color:var(--muted)}.hero{padding:1rem 0}
+.layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.scene,.box{background:var(--panel);border:1px solid var(--edge);border-radius:.7rem;padding:.65rem}
+.scene{min-width:0}.scene h3{font-size:.95rem;margin:0 .3rem .15rem}.scene canvas{display:block;width:100%;height:auto;background:#0a222e;border-radius:.4rem;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.controls,.actions{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin:.65rem 0}
+.timeline{flex:1 1 10rem;min-width:0;accent-color:var(--aqua)}output,input{font-variant-numeric:tabular-nums}
+button,select,input[type=number],input[type=text],textarea{font:inherit;border:1px solid #6b929d;border-radius:.44rem;background:#16333b;color:var(--ink);padding:.42rem .68rem}
+button{font-weight:700;box-shadow:0 2px 0 #07141b;cursor:pointer}button.primary{background:var(--aqua);color:#0a2527}
+button:disabled{opacity:.5;cursor:default} :focus-visible{outline:2px solid #ffd88c;outline-offset:3px}
+select{min-width:7.4rem}.fields{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}.fields label{display:block;font-size:.88rem}
+.fieldtime{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}input[type=number]{width:5.6rem}input.codebox{width:10.5rem;letter-spacing:.08em;text-transform:uppercase}textarea{margin:.3rem 0;width:100%;min-height:5rem;resize:vertical}
+nav{display:flex;gap:.35rem;flex-wrap:wrap}nav button{width:2.25rem;padding:.25rem}nav button[aria-current=step]{background:var(--aqua);color:#0a2527}
+.flex{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.question{margin:.7rem 0}.alt-readout{padding:.65rem 0}
+.warn{border-color:var(--warn);color:#ffe3b0}p.warn{border:1px solid var(--warn);border-radius:.5rem;padding:.45rem .65rem}
+@media(max-width:500px){.layout{grid-template-columns:1fr}.controls button{font-size:.9rem}}
+</style></head>
+<body><main>
+<a href="../">← Recuperação de Fisiologia</a>
+<header class="hero"><p class="muted">Fisiologia Humana · Unidades I e II</p><h1>Recuperação 1</h1></header>
+<section id="intro" class="box">
+<h2>Avaliação por registros</h2>
+<p>Em cada questão, quatro cenas mostram execuções diferentes. Reproduza, pause ou volte no tempo para comparar. Registre a cena e os dois momentos que sustentam sua resposta. Nas questões abertas, explique em até três frases.</p>
+<p>Você tem 60 minutos. O navegador guarda o rascunho neste aparelho, quando o armazenamento está disponível. Ao terminar, baixe suas respostas e entregue o arquivo ao professor. A página registra o tempo em cada questão e quantas vezes você sai da página. Se você precisa de uma versão com leitura em texto das cenas, peça ao professor antes de começar.</p>
+<label for="candidate">Código do participante (opcional)</label>
+<input id="candidate" type="text" autocomplete="off" maxlength="45">
+<p></p>
+<label for="examcode">Código desta avaliação</label>
+<span class="fieldtime"><input id="examcode" class="codebox" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button type="button" id="regen">Gerar nova avaliação</button></span>
+<p class="muted">Cada código gera uma avaliação diferente, com a mesma dificuldade. Se o professor informou um código, digite-o aqui.</p>
+<p id="code-error" class="warn" role="alert" hidden></p>
+<p id="previous-warning" class="warn" role="alert" hidden>Você ainda não baixou as respostas da tentativa anterior. Baixe o arquivo antes de começar outra, ou toque em “Começar” de novo para descartá-las.</p>
+<div class="actions"><button type="button" id="begin" class="primary">Começar</button><button type="button" id="download-previous" hidden>Baixar respostas da tentativa anterior</button></div>
+</section>
+<section id="exam" hidden>
+<p id="storage-warning" class="warn" role="alert" hidden>Este navegador não está guardando o rascunho. Não feche nem atualize a página e use “Baixar cópia” de vez em quando.</p>
+<div class="flex"><span id="where" class="muted"></span><output id="remaining" role="timer" aria-label="Tempo restante"></output></div>
+<h2 id="statement" class="question" tabindex="-1"></h2>
+<div class="controls">
+<button id="play" type="button" class="primary">Reproduzir</button><button id="zero" type="button">Voltar ao início</button>
+<input id="seek" class="timeline" type="range" min="0" max="12" step=".05" value="0" aria-label="Tempo do registro">
+<output id="clock" for="seek">0,00 s</output>
+</div>
+<div class="layout" id="scenes"></div>
+<details class="alt-readout" id="readout" hidden><summary>Consultar a leitura no instante selecionado</summary><output id="at-time"></output></details>
+<form id="answer" class="box">
+<div class="fields">
+<label for="chosen">Cena <select id="chosen"><option value="">Selecione</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<label for="first">1.º momento (s)<span class="fieldtime"><input type="number" min="0" max="12" step=".05" id="first"><button type="button" data-mark="first" aria-label="Marcar instante atual como primeiro momento">Marcar</button></span></label>
+<label for="second">2.º momento (s)<span class="fieldtime"><input type="number" min="0" max="12" step=".05" id="second"><button type="button" data-mark="second" aria-label="Marcar instante atual como segundo momento">Marcar</button></span></label>
+</div>
+<label id="open-label" for="written">Sua explicação<textarea id="written" maxlength="900" rows="3"></textarea></label>
+</form>
+<div class="actions"><button id="back" type="button">Anterior</button><button id="next" type="button">Próxima</button><button id="finish" type="button">Finalizar</button><button id="snapshot" type="button">Baixar cópia</button></div>
+<nav id="navigation" aria-label="Questões"></nav>
+<div id="confirm-end" class="box" hidden><p id="completion"></p><button type="button" id="keep">Continuar respondendo</button> <button type="button" id="close" class="primary">Confirmar finalização</button></div>
+</section>
+<section id="summary" class="box" hidden>
+<h2>Respostas prontas para entrega</h2><p id="summary-text"></p>
+<div class="actions"><button type="button" id="download" class="primary">Baixar respostas</button><button type="button" id="new-attempt">Fazer nova tentativa</button></div>
+</section>
+<noscript>Ative o JavaScript para reproduzir os registros e registrar suas respostas.</noscript>
+</main>
+<script type="module">
+/* ==LOGICA-INICIO== (trecho puro, sem DOM: os testes em tests/recuperacao-piloto.test.mjs o extraem daqui) */
+const {simular,pulso}=(()=>{
+/* Modelo causal determinístico, ilustrativo, de UMA fibra. Não é Hodgkin–Huxley. */
+const CORES={ach:'#e8bd6b',epp:'#71d7ce',vm:'#76b9ee',ca:'#c7a5ec',ativacao:'#f29591'};
+const PADRAO={modo:'unico',frequencia:15,liberacao:1,receptores:1};
+const REPOUSO=-90, LIMIAR=-65, DT=.1;
+const limitar=(n,min,max)=>Math.max(min,Math.min(max,n));
+function numero(n,padrao,min,max){return Number.isFinite(Number(n))?limitar(Number(n),min,max):padrao;}
+function parametros(p={}){return {modo:p.modo==='trem'?'trem':'unico',frequencia:numero(p.frequencia,15,1,50),liberacao:numero(p.liberacao,1,0,1),receptores:numero(p.receptores,1,0,1)};}
+function pulso(t,subida,queda){
+ if(t<=0)return 0;
+ const pico=Math.log(queda/subida)/(1/subida-1/queda);
+ return (Math.exp(-t/queda)-Math.exp(-t/subida))/(Math.exp(-pico/queda)-Math.exp(-pico/subida));
+}
+function potencialAcao(t){
+ if(t<0||t>6)return REPOUSO;
+ const pontos=[[0,LIMIAR],[.5,30],[1.4,-10],[2.8,-96],[6,REPOUSO]];
+ for(let i=1;i<pontos.length;i++)if(t<=pontos[i][0]){const [a,b]=pontos[i-1],[c,d]=pontos[i];return b+(d-b)*(t-a)/(c-a);}
+ return REPOUSO;
+}
+function simular(entrada={}){
+ const p=parametros(entrada),duracao=p.modo==='unico'?320:650,estimulos=[];
+ // A sequência termina em 400 ms; a janela restante mostra a recuperação.
+ for(let t=20;t<=400;t+=1000/p.frequencia){estimulos.push(t);if(p.modo==='unico')break;}
+ const amostras=[],disparos=[];let ativacao=0,ultimo=-Infinity,anteriorEpp=REPOUSO;
+ let picoEpp=REPOUSO,picoCa=0,picoAtivacao=0;
+ for(let i=0;i<=Math.round(duracao/DT);i++){
+  const t=i*DT;let ach=0,preca=0;
+  for(const s of estimulos){ach+=pulso(t-s-.6,.3,2.5)*p.liberacao;preca+=pulso(t-s,.15,1);}
+  // Depolarização local graduada; o potencial de reversão limita a subida.
+  const epp=Math.min(0,REPOUSO+45*ach*p.receptores);
+  if(epp>=LIMIAR&&anteriorEpp<LIMIAR&&t-ultimo>=6){ultimo=t;disparos.push(t);}
+  anteriorEpp=epp;
+  let ca=0;for(const s of disparos)ca+=pulso(t-s-2,2,35);
+  const alvo=ca*ca/(ca*ca+.3*.3);
+  const tau=alvo>ativacao?35:65;
+  ativacao=alvo+(ativacao-alvo)*Math.exp(-DT/tau);
+  const vm=t-ultimo<=6?potencialAcao(t-ultimo):REPOUSO;
+  picoEpp=Math.max(picoEpp,epp);picoCa=Math.max(picoCa,ca);picoAtivacao=Math.max(picoAtivacao,ativacao);
+  amostras.push({t,ach,preca,epp,vm,ca,ativacao});
+ }
+ return {p,duracao,estimulos,disparos,amostras,picoEpp,picoCa,picoAtivacao,fatorSeguranca:(picoEpp-REPOUSO)/(LIMIAR-REPOUSO)};
+}
+function noInstante(sim,t){return sim.amostras[Math.round(limitar(Number.isFinite(t)?t:0,0,sim.duracao)/DT)];}
+function fase(sim,t){
+ const a=noInstante(sim,t);
+ if(!sim.disparos.length&&t>sim.estimulos[0]+8)return 'Transmissão insuficiente';
+ if(a.vm>-70)return 'Potencial de ação muscular';
+ if(a.ach>.08)return 'Acetilcolina na fenda';
+ if(a.ca>.25)return 'Cálcio no sarcoplasma';
+ if(a.ativacao>.08)return 'Ativação e relaxamento';
+ if(t<sim.estimulos[0])return 'Antes do estímulo';
+ return 'Recuperação';
+}
+
+return {simular,pulso};
+})();
+
+
+const duration = 12;
+const traceWindow = .45;
+const exposicao = 1.5;
+const letters = ['A','B','C','D'];
+
+const rest = phase => phase < 0 || phase > 1;
+function piece(phase, points) {
+  if (rest(phase)) return points[0][1];
+  for (let i=1;i<points.length;i++) {
+    const [x,y]=points[i];
+    if (phase<=x) {
+      const [xp,yp]=points[i-1];
+      return yp+(y-yp)*(phase-xp)/(x-xp);
+    }
+  }
+  return points.at(-1)[1];
+}
+const hump=phase=>piece(phase,[[0,0],[.16,.35],[.35,1],[.62,.82],[.84,.35],[1,0]]);
+const between=(v,a,b)=>v>=a&&v<=b;
+function rng(seed) {
+  return () => {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  };
+}
+
+/* Código da avaliação: 7 caracteres (35 bits) + 1 de conferência, sem I, L, O, U.
+   O código identifica a avaliação gerada; o professor pode reconstruí-la a partir dele. */
+const ALFABETO='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const conferencia=valores=>valores.reduce((s,v,i)=>s+v*(i+1),0)%31;
+function codigoDeSemente(seed) {
+  let n=seed>>>0;const valores=[];
+  for(let i=0;i<7;i++){valores.unshift(n%32);n=Math.floor(n/32);}
+  const texto=valores.concat(conferencia(valores)).map(v=>ALFABETO[v]).join('');
+  return texto.slice(0,4)+'-'+texto.slice(4);
+}
+function sementeDeCodigo(entrada) {
+  const limpo=String(entrada||'').toUpperCase().replace(/[\s-]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0');
+  if(limpo.length!==8)return null;
+  const valores=[...limpo].map(c=>ALFABETO.indexOf(c));
+  if(valores.includes(-1))return null;
+  if(conferencia(valores.slice(0,7))!==valores[7])return null;
+  const n=valores.slice(0,7).reduce((s,v)=>s*32+v,0);
+  return n<=4294967295?n:null;
+}
+
+/* Variação gerada pelo código. Cada intervalo foi escolhido para que a cena correta continue única,
+   as quatro cenas continuem diferentes entre si e nenhuma curva saia do gráfico (os testes conferem isso). */
+let V,PLACAS=[];
+function variacao(seed) {
+  const r=rng((seed^0xA5A5F00D)>>>0);r();r();r();
+  const u=(a,b)=>Math.round((a+r()*(b-a))*1000)/1000;
+  return {
+    agua:{ganha:u(10,17),perde:u(10,17),perdeLeve:u(5,10)},
+    travessia:{inicio:u(.12,.2),fim:u(.42,.5)},
+    local:{amp:u(8,12),pico:u(26,38)},
+    axonio:{pico:u(24,32),atraso:u(.2,.28)},
+    ajuste:{resposta:u(85,98),atraso:u(.12,.2)},
+    placa:{ref:{lib:u(.94,1),rec:u(.3,.45)},baixaLib:{lib:u(.3,.5),rec:1},normal:{lib:u(.92,1),rec:u(.88,1)},ambas:{lib:u(.15,.25),rec:u(.3,.45)}},
+    sarcomero:{base:u(2.5,2.7),encurta:u(.4,.6),alonga:u(.35,.55),banda:u(1.5,1.7)},
+    calcio:{lentoMeio:u(.6,.68),lentoFim:u(.8,.88),forcaMeio:u(.62,.72),forcaFim:u(.88,.95),caMenor:u(.4,.6),forcaCaMenor:u(.35,.5),forcaMenor:u(.45,.65)},
+    unidades:{impulso:Math.round(u(52,62)),recruta:Math.round(u(24,32)),hz0:Math.round(u(9,11)),hzSobe:Math.round(u(16,18)),hzLeve:Math.round(u(2,4))},
+    disparo:{cedo:u(.38,.46),tarde:u(.72,.82)}
+  };
+}
+function preparar(seed) {
+  V=variacao(seed);
+  const p=V.placa;
+  // Mesma ordem do modelo original: [liberação baixa, receptores baixos, normal, ambos baixos].
+  PLACAS=[simular({liberacao:p.baixaLib.lib,receptores:p.baixaLib.rec}),simular({liberacao:p.ref.lib,receptores:p.ref.rec}),
+    simular({liberacao:p.normal.lib,receptores:p.normal.rec}),simular({liberacao:p.ambas.lib,receptores:p.ambas.rec})];
+}
+
+const FF_PARAMS={I:[9,2.5],IIa:[12,3],IIx:[15,3.5]};
+ function forceFrequency(type,hz){const [f50,k]=FF_PARAMS[type],sg=x=>1/(1+Math.exp(-x)),s0=sg((1-f50)/k);return .15+.85*Math.max(0,(sg((hz-f50)/k)-s0)/(1-s0));}
+
+// Limiar, peso de cada unidade e relação força–frequência do simulador de recrutamento.
+const units=Array.from({length:24},(_,i)=>({th:5+i/23*93,weight:Math.exp(1.5*i/23),type:i<9?'I':i<17?'IIa':'IIx'}));
+const totalWeight=units.reduce((s,n)=>s+n.weight,0);
+function recruited(drive,hz) {
+  const active=units.filter(n=>drive>=n.th);
+  const force=active.reduce((sum,n)=>sum+n.weight*Math.min(1,(drive-n.th)/(93/23))*forceFrequency(n.type,hz),0)/totalWeight*100;
+  return [active.length,hz,force];
+}
+
+function panel(label,unit,min,max,ref){return {label,unit,min,max,ref};}
+
+const questions=[
+ {unit:'I', title:'Trocas de água', type:'objective',
+  prompt:'Em qual registro a célula ganhou água logo após o pulso nas duas exposições? Marque os dois trechos em que o ganho aparece.',
+  panels:[panel('Pulso de troca da solução','',0,1),panel('Volume celular','%',80,120,100)],
+  sample(role,p){ const a=V.agua,h=hump((p-.13)/.87);return [Number(between(p,.06,.14)),100+[a.ganha,-a.perde,0,-a.perdeLeve][role]*h];}},
+ {unit:'I', title:'Travessia da membrana', type:'open',
+  prompt:'Localize o registro em que as duas espécies cruzaram juntas pela mesma passagem nas duas exposições. Marque as passagens e explique o que o movimento permite concluir.',
+  panels:[], sample(role,p) {
+    if (p>.82 && p<=1) return [null,null];
+    const {inicio:s,fim:e}=V.travessia;
+    const a=piece(p,[[0,-1],[s,-1],[e,1],[1,1]]);
+    const b=role===0?a:role===1?-1:role===2?piece(p,[[0,-1],[s,-1],[e+.15,-1],[e+.3,1],[1,1]]):piece(p,[[0,-1],[s,-1],[s+.1,1],[s+.23,1],[e+.09,-1],[1,-1]]);
+    return [a,b];
+  }},
+ {unit:'I', title:'Resposta ao estímulo', type:'objective',
+  prompt:'Em qual registro os dois pulsos produziram despolarização local, sem disparo? Marque os dois trechos em que a resposta local aparece.',
+  panels:[panel('Pulso aplicado','',0,1),panel('Potencial de membrana','mV',-90,45)],
+  sample(role,p,episode){const l=V.local,spike=[false,true,episode===0,episode===1][role];
+    return [Number(between(p,.04,.14)),rest(p)?-70:spike?piece(p,[[0,-70],[.13,-64],[.25,-54],[.39,l.pico],[.59,-70],[.72,-79],[1,-70]]): -70+l.amp*hump(p)];
+  }},
+ {unit:'I', title:'Dois pontos do axônio', type:'open',
+  prompt:'Em um registro, o impulso aparece no ponto P e não chega ao ponto D em nenhuma das duas tentativas. Localize o registro, marque os disparos em P e explique o que os dois eletrodos permitem concluir.',
+  panels:[panel('P · próximo ao estímulo','mV',-90,45),panel('D · mais distante','mV',-90,45)],
+  sample(role,p,episode){
+    const x=V.axonio,ap=t=>piece(t,[[0,-70],[.12,-66],[.29,x.pico],[.48,-69],[.6,-79],[1,-70]]);
+    const proximal=role!==3;const distal=role===1||role===2;
+    return [proximal?ap(p):-70,distal?ap(p-x.atraso):-70];
+  }},
+ {unit:'I', title:'Um ajuste na membrana', type:'objective',
+  prompt:'Em qual registro o sinal chegou nas duas exposições, mas a resposta da célula só apareceu na segunda? Marque a janela da primeira exposição e a janela da segunda.',
+  panels:[panel('Sinal do lado de fora','%',0,105),panel('Resposta da célula','%',0,105)],
+  sample(role,p,episode){
+    // Quatro comportamentos distintos (antes, duas cenas saíam idênticas):
+    // 0 = sinal nas duas, resposta só na 2.ª · 1 = sinal e resposta nas duas
+    // 2 = sinal só na 2.ª, resposta só na 2.ª · 3 = sinal nas duas, nenhuma resposta
+    const x=V.ajuste;
+    const signal=!(role===2&&episode===0);
+    const response=role===1||(role===0&&episode===1);
+    return [signal?100*hump(p):0,response?x.resposta*hump(p-x.atraso):0];
+  }},
+ {unit:'II', title:'Do nervo à fibra', type:'open',
+  prompt:'Em qual registro o impulso chegou ao terminal e houve liberação de acetilcolina perto do valor de referência (1,0 unidade relativa), mas a fibra não disparou? Marque os dois episódios e explique onde a transmissão falhou neste modelo.',
+  panels:[panel('Atividade no terminal','rel.',0,1.2),panel('Acetilcolina na fenda','rel.',0,1.2,1),panel('Potencial da fibra','mV',-105,45)],
+  sample(role,p){
+    if(rest(p))return [0,0,-90];
+    const t=17+9*p;
+    const a=PLACAS[[1,0,2,3][role]].amostras[Math.round(t/.1)];
+    return [a.preca,a.ach,a.vm];
+  }},
+ {unit:'II', title:'O que mudou no sarcômero?', type:'objective',
+  prompt:'Em qual cena as linhas Z se aproximaram duas vezes, enquanto a banda A manteve a largura? Marque os dois trechos.',
+  panels:[panel('Distância entre linhas Z','µm',1.8,3.3),panel('Largura da banda A','µm',1.2,1.9)],
+  sample(role,p,episode){
+    const s=V.sarcomero,h=hump(p);
+    const shortening=role===0||(role===3&&episode===0);
+    return [s.base+(shortening?-s.encurta:role===1?s.alonga:0)*h,s.banda];
+  }},
+ {unit:'II', title:'Duas respostas à mesma estimulação', type:'open',
+  prompt:'Encontre a execução em que a força se prolongou e o pico inicial de Ca²⁺ permaneceu igual ao traço de referência nas duas exposições. Marque os dois trechos em que a diferença fica visível e explique o mecanismo compatível.',
+  panels:[panel('Ca²⁺ · teste','rel.',0,1.1),panel('Ca²⁺ · referência','rel.',0,1.1),panel('Força · teste','rel.',0,1.1),panel('Força · referência','rel.',0,1.1)],
+  sample(role,p){
+    const c=V.calcio;
+    const calcium=t=>piece(t,[[0,0],[.17,1],[.35,.48],[.56,0],[1,0]]);
+    const slow=t=>piece(t,[[0,0],[.17,1],[.43,c.lentoMeio],[c.lentoFim,0],[1,0]]);
+    const force=t=>piece(t,[[0,0],[.24,.5],[.32,.85],[.62,0],[1,0]]);
+    const long=t=>piece(t,[[0,0],[.24,.5],[.32,.85],[.52,c.forcaMeio],[c.forcaFim,0],[1,0]]);
+    return [role===0?slow(p):role===1?c.caMenor*calcium(p):calcium(p),
+      calcium(p),role===0?long(p):role===1?c.forcaCaMenor*force(p):role===2?c.forcaMenor*force(p):force(p),force(p)];
+  }},
+ {unit:'II', title:'De onde veio o aumento de força?', type:'objective',
+  prompt:'Encontre a cena em que a força subiu enquanto o número de unidades ativas permaneceu estável, nas duas exposições. Marque os dois trechos em que essa combinação aparece.',
+  panels:[panel('Unidades ativas','unid.',0,24),panel('Frequência de disparo','Hz',0,30),panel('Força produzida','%',0,100)],
+  sample(role,p,episode){
+    const x=V.unidades,h=hump(p);
+    const frequencyOnly=role===0||(role===3&&episode===0);
+    const change=role===2?0:h;
+    const drive=frequencyOnly?x.impulso:x.impulso+x.recruta*change;
+    const hz=Math.round(x.hz0+(frequencyOnly?x.hzSobe*change:role===2?0:x.hzLeve*change));
+    return recruited(drive,hz);
+  }},
+ {unit:'II', title:'Disparo e tensão', type:'objective',
+  prompt:'Em qual registro o segundo disparo chegou com tensão ainda presente, nas duas exposições? Marque a chegada do segundo disparo em cada uma.',
+  panels:[panel('Disparos registrados','',0,1.1),panel('Tensão da fibra','rel.',0,2)],
+  sample(role,p,episode){
+    if(rest(p))return [0,0];
+    const d=V.disparo;
+    const second=role===0||(role===3&&episode===0)?d.cedo:role===2?2:d.tarde;
+    const spike=Number(between(p,.15,.19)||between(p,second,second+.04));
+    const twitch=t=>t>0&&t<.43?pulso(t,.055,.12)*Math.min(1,(.43-t)/.07):0;
+    return [spike,twitch(p-.15)+twitch(p-second)];
+  }}
+];
+
+function clipAt(seed,index) {
+  const random=rng((seed+Math.imul(index+1,0x9e3779b9))>>>0);
+  random();random();
+  const roles=[0,1,2,3];
+  for(let i=3;i>0;i--){const j=Math.floor(random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}
+  // Início sorteado em passos de 0,1 s: 1.ª exposição entre 0,4 e 4,2 s; 2.ª entre 6,4 e 10,2 s (cada uma dura 1,5 s).
+  const passo=base=>Math.round((base+Math.floor(random()*39)*.1)*10)/10;
+  return roles.map(role=>({role, starts:[passo(.4),passo(6.4)]}));
+}
+function values(index,scene,t) {
+  const startIndex=t>=6?1:0;
+  const phase=(t-scene.starts[startIndex])/exposicao;
+  const role=(scene.role===3&&startIndex===0)||(scene.role===2&&startIndex===1)?0:scene.role;
+  return questions[index].sample(role,phase,startIndex);
+}
+preparar(0);
+/* ==LOGICA-FIM== */
+
+const $=id=>document.getElementById(id);
+const storage='labra-recuperacao-visual-av1-v2';
+const fmt=(v,n=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const novaSemente=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+function storageOk(){try{localStorage.setItem(storage+'-teste','1');localStorage.removeItem(storage+'-teste');return true;}catch{return false;}}
+const hasStorage=storageOk();
+let rolls=0, descartarOk=false;
+function fresh(seed){
+  const agora=Date.now();
+  return {version:2,seed,codigo:codigoDeSemente(seed),geradas:rolls+1,candidate:$('candidate').value.trim(),startedAt:agora,until:agora+3600000,index:0,
+    answers:questions.map(()=>({scene:'',first:null,second:null,text:'',firstEdit:null,lastEdit:null})),finished:false,finishedAt:null,downloaded:false,
+    log:{saidas:0,msFora:0,colagens:0,caracteresColados:0,msPorQuestao:questions.map(()=>0),eventos:[]}};
+}
+let session;
+try {
+  const saved=JSON.parse(localStorage.getItem(storage));
+  if(saved?.version===2&&saved.answers?.length===questions.length&&Number.isInteger(saved.seed)&&saved.log)session=saved;
+} catch { /* A sessão atual ainda pode ser usada quando o armazenamento estiver bloqueado. */ }
+if(session)preparar(session.seed);
+const save=()=>{try{localStorage.setItem(storage,JSON.stringify(session));}catch{}};
+let time=0, last=0, lastDraw=0, token=0, playing=false, clips=[];
+const colors=['#8de5d5','#ffd183','#9bc6ff','#edaccf'];
+const formatData=(v,p)=>fmt(v,p.max<=2?2:1)+(p.unit?' '+p.unit:'');
+/* As cenas são desenhadas em canvas: sem texto, números ou dados no código da página. */
+const ESCALA=2;
+function tamanhoCena(question){return question.panels.length?[476,question.panels.length*43+35]:[476,125];}
+function desenharGrafico(ctx,question,scene){
+  const [w,h]=tamanhoCena(question);
+  ctx.setTransform(ESCALA,0,0,ESCALA,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
+  for(const [k,p] of question.panels.entries()){
+    const y=16+k*43, x0=84,x1=456;
+    const yy=v=>y+38-(v-p.min)/(p.max-p.min)*31;
+    ctx.fillStyle='#d5e9f1';ctx.font='11px system-ui,sans-serif';ctx.fillText(String(k+1),8,y+18);
+    ctx.strokeStyle='rgba(66,99,114,.6)';ctx.lineWidth=1;ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(x0,y+36);ctx.lineTo(x1,y+36);ctx.moveTo(x0,y+9);ctx.lineTo(x1,y+9);ctx.stroke();
+    if(p.ref!==undefined){ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,255,255,.38)';ctx.beginPath();ctx.moveTo(x0,yy(p.ref));ctx.lineTo(x1,yy(p.ref));ctx.stroke();ctx.setLineDash([]);}
+    ctx.strokeStyle=colors[k];ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<=84;i++){
+      const t=time-traceWindow+i/84*traceWindow;
+      const value=values(session.index,scene,Math.max(0,t))[k];
+      const x=x0+i/84*(x1-x0),yv=yy(value);
+      if(i)ctx.lineTo(x,yv);else ctx.moveTo(x,yv);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle='#bcced6';ctx.font='10px system-ui,sans-serif';ctx.fillText(fmt(Math.max(0,time-traceWindow))+' s',84,h-8);ctx.fillText(fmt(time)+' s',418,h-8);
+}
+function desenharMembrana(ctx,question,scene){
+  const [w,h]=tamanhoCena(question);
+  ctx.setTransform(ESCALA,0,0,ESCALA,0,0);ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#d5e9f1';ctx.font='13px system-ui,sans-serif';ctx.fillText('Exterior',18,26);ctx.fillText('Interior',386,26);
+  ctx.strokeStyle='#75a8ab';ctx.lineWidth=4;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(227,12);ctx.lineTo(227,113);ctx.moveTo(253,12);ctx.lineTo(253,113);ctx.stroke();
+  ctx.fillStyle='#355f70';ctx.strokeStyle='#9cbdc2';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(218,32,44,78,10);ctx.fill();ctx.stroke();
+  values(session.index,scene,time).forEach((x,i)=>{
+    if(x===null)return;
+    const cx=240+x*135,cy=53+i*37;
+    ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(cx,cy,15,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#112b31';ctx.font='700 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(['G','Na⁺'][i],cx,cy+5);ctx.textAlign='start';
+  });
+}
+const acessivel=new URLSearchParams(location.search).has('acessivel');
+if(acessivel)$('readout').hidden=false;
+function capture() {
+  const question=questions[session.index];
+  return clips.map((scene,i)=>{
+    const v=values(session.index,scene,time);
+    const description=question.panels.length?question.panels.map((p,k)=>p.label+' '+formatData(v[k],p)).join(', '):
+      v.map((n,k)=>['G','Na⁺'][k]+' '+(n===null?'fora do registro':n<-.16?'no exterior':n>.16?'no interior':'na passagem')).join(', ');
+    return 'Cena '+letters[i]+' — '+description;
+  }).join('. ');
+}
+function draw(){
+  const question=questions[session.index];
+  $('clock').textContent=fmt(time)+' s';
+  $('seek').value=String(time);
+  for(const [i,scene] of clips.entries()){
+    const ctx=$('signal-'+i).getContext('2d');
+    if(question.panels.length)desenharGrafico(ctx,question,scene);else desenharMembrana(ctx,question,scene);
+  }
+  if(acessivel&&$('at-time').parentElement.open)$('at-time').textContent=capture();
+}
+function stop(){playing=false;cancelAnimationFrame(token);$('play').textContent='Reproduzir';}
+function frame(stamp){
+  if(!playing)return;
+  if(last)time=Math.min(duration,time+(stamp-last)/1000);
+  last=stamp;
+  if(stamp-lastDraw>=42||time>=duration){draw();lastDraw=stamp;}
+  if(time>=duration)stop();else token=requestAnimationFrame(frame);
+}
+
+/* Registro de integridade: são indícios para uma conversa com o aluno, nunca prova de fraude. */
+let leftAt=0, qStart=Date.now(), lastSave=0;
+const ativo=()=>Boolean(session&&!session.finished&&!$('exam').hidden);
+function evento(tipo,extra){const e=session.log.eventos;if(e.length<300)e.push({t:Date.now(),q:session.index+1,tipo,...extra});}
+function saiu(){if(ativo()&&!leftAt){leftAt=Date.now();evento('saiu');}}
+function voltou(){if(leftAt&&ativo()){const ms=Date.now()-leftAt;session.log.saidas++;session.log.msFora+=ms;evento('voltou',{ms});save();}leftAt=0;}
+window.addEventListener('blur',saiu);window.addEventListener('focus',voltou);
+document.addEventListener('visibilitychange',()=>document.hidden?saiu():voltou());
+window.addEventListener('beforeunload',e=>{if(ativo()){e.preventDefault();e.returnValue='';}});
+function acumular(){const agora=Date.now();if(ativo()&&!leftAt)session.log.msPorQuestao[session.index]+=agora-qStart;qStart=agora;}
+
+function go(index){
+  if(!session||session.finished||index<0||index>=questions.length)return;
+  acumular();stop();time=0;session.index=index;save();
+  clips=clipAt(session.seed,index);
+  const q=questions[index], a=session.answers[index];
+  $('where').textContent='Avaliação '+session.codigo+' · Unidade '+q.unit+' · Questão '+(index+1)+' de '+questions.length;
+  $('statement').textContent=q.prompt;
+  const legend=q.panels.map((ch,k)=>(k+1)+'. '+ch.label).join(' · ');
+  const [cw,ch]=tamanhoCena(q);
+  $('scenes').innerHTML=letters.map((letter,i)=>'<section class="scene"><h3>Cena '+letter+'</h3><canvas id="signal-'+i+'" width="'+cw*ESCALA+'" height="'+ch*ESCALA+'" role="img" aria-label="Cena '+letter+': sinais no tempo"></canvas></section>').join('')+
+    '<p class="muted" style="grid-column:1/-1">'+(legend||'G = glicose · Na⁺ = sódio. Em cada cena, o interior está à direita.')+'</p>';
+  $('chosen').value=a.scene;
+  for(const id of ['first','second'])$(id).value=a[id]??'';
+  $('written').value=a.text;
+  $('open-label').hidden=q.type!=='open';
+  $('back').disabled=index===0;$('next').disabled=index===questions.length-1;
+  $('confirm-end').hidden=true;
+  for(const b of $('navigation').children)b.setAttribute('aria-current',Number(b.dataset.index)===index?'step':'false');
+  draw();$('statement').focus();
+}
+function answerComplete(a,i){return Boolean(a.scene&&Number.isFinite(a.first)&&Number.isFinite(a.second)&&(questions[i].type!=='open'||a.text.trim()));}
+function finalize(){
+  acumular();voltou();stop();
+  session.finished=true;session.finishedAt=Date.now();save();$('exam').hidden=true;$('intro').hidden=true;$('summary').hidden=false;
+  $('summary-text').textContent='Avaliação '+session.codigo+': '+session.answers.filter(answerComplete).length+' de 10 questões com todos os campos preenchidos. O arquivo inclui também as respostas parciais. Baixe o arquivo e entregue ao professor.';
+}
+function tick(){
+  if(!session||session.finished)return;
+  acumular();
+  const s=Math.max(0,Math.ceil((session.until-Date.now())/1000));
+  $('remaining').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(Date.now()-lastSave>5000){lastSave=Date.now();save();}
+  if(s===0)finalize();
+}
+function baixar(){
+  acumular();
+  const exportado=Object.assign({},session,{exportadoEm:Date.now()});
+  const blob=new Blob([JSON.stringify(exportado,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download='recuperacao-1-'+session.codigo+'.json';
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  session.downloaded=true;save();
+}
+function novoCodigo(){$('examcode').value=codigoDeSemente(novaSemente());$('code-error').hidden=true;}
+function mostrarEntrada(){
+  $('intro').hidden=false;$('exam').hidden=true;$('summary').hidden=true;
+  const pendente=Boolean(session?.finished&&!session.downloaded);
+  $('download-previous').hidden=!pendente;$('previous-warning').hidden=true;$('begin').textContent='Começar';descartarOk=false;
+}
+$('regen').addEventListener('click',()=>{rolls++;novoCodigo();$('examcode').focus();});
+$('begin').addEventListener('click',()=>{
+  const seed=sementeDeCodigo($('examcode').value);
+  if(seed===null){$('code-error').textContent='Esse código não confere. Confira os 8 caracteres ou toque em “Gerar nova avaliação”.';$('code-error').hidden=false;$('examcode').focus();return;}
+  if(session?.finished&&!session.downloaded&&!descartarOk){
+    descartarOk=true;$('previous-warning').hidden=false;$('begin').textContent='Começar mesmo assim';return;
+  }
+  $('code-error').hidden=true;
+  preparar(seed);session=fresh(seed);qStart=Date.now();leftAt=0;
+  $('intro').hidden=true;$('exam').hidden=false;$('storage-warning').hidden=hasStorage;go(0);tick();
+});
+$('play').addEventListener('click',()=>{
+  if(playing){stop();return;}
+  if(time>=duration)time=0;
+  last=0;playing=true;$('play').textContent='Pausar';token=requestAnimationFrame(frame);
+});
+$('zero').addEventListener('click',()=>{stop();time=0;draw();});
+$('seek').addEventListener('input',e=>{stop();time=Number(e.target.value);draw();});
+$('at-time').parentElement.addEventListener('toggle',()=>{if(acessivel&&$('at-time').parentElement.open)$('at-time').textContent=capture();});
+$('answer').addEventListener('submit',e=>e.preventDefault());
+$('answer').addEventListener('input',()=>{
+  const timeValue=id=>{const n=$(id).valueAsNumber;return Number.isFinite(n)&&n>=0&&n<=duration?n:null;};
+  const antes=session.answers[session.index],agora=Date.now();
+  session.answers[session.index]={scene:$('chosen').value,first:timeValue('first'),second:timeValue('second'),text:$('written').value,firstEdit:antes.firstEdit??agora,lastEdit:agora};
+  save();
+});
+$('written').addEventListener('paste',e=>{
+  if(!ativo())return;
+  const colado=e.clipboardData?.getData('text')||'';
+  session.log.colagens++;session.log.caracteresColados+=colado.length;evento('colou',{caracteres:colado.length});save();
+});
+for(const b of document.querySelectorAll('[data-mark]'))b.addEventListener('click',()=>{
+  stop();$(b.dataset.mark).value=String(Math.round(time*20)/20);$(b.dataset.mark).dispatchEvent(new Event('input',{bubbles:true}));
+});
+for(let i=0;i<questions.length;i++){
+  const b=document.createElement('button');b.type='button';b.dataset.index=i;b.textContent=i+1;b.setAttribute('aria-label','Questão '+(i+1));
+  b.addEventListener('click',()=>go(i));$('navigation').append(b);
+}
+$('back').addEventListener('click',()=>go(session.index-1));
+$('next').addEventListener('click',()=>go(session.index+1));
+$('finish').addEventListener('click',()=>{
+  stop();$('confirm-end').hidden=false;
+  $('completion').textContent=session.answers.filter(answerComplete).length+' de 10 questões completas. Finalizar a tentativa?';
+  $('keep').focus();
+});
+$('keep').addEventListener('click',()=>{$('confirm-end').hidden=true;$('finish').focus();});
+$('close').addEventListener('click',finalize);
+$('download').addEventListener('click',baixar);
+$('snapshot').addEventListener('click',baixar);
+$('download-previous').addEventListener('click',baixar);
+$('new-attempt').addEventListener('click',()=>{rolls=0;novoCodigo();mostrarEntrada();$('begin').focus();});
+novoCodigo();
+if(session){
+  $('intro').hidden=true;
+  if(session.finished)finalize();
+  else {$('exam').hidden=false;$('storage-warning').hidden=hasStorage;go(session.index);tick();}
+}
+setInterval(tick,250);
+</script></body></html>

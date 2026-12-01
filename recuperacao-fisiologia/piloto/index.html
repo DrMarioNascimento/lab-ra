@@ -1,83 +1,41 @@
 <!doctype html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recuperação 1 · Registros de Fisiologia · Lab-RA</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recuperação 1 · Fisiologia Humana</title>
 <style>
-:root{color-scheme:dark;--body:#0a1a23;--panel:#132d39;--edge:#496774;--ink:#f6fbfc;--muted:#c0d5df;--aqua:#82ead2;--warn:#ffd183}
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at top,#173444,var(--body) 65%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1080px;margin:auto;padding:clamp(1rem,4vw,2.25rem)}h1,h2,h3,p{margin:0 0 .65rem}
-h1{font:700 clamp(1.85rem,5vw,3.3rem)/1.12 Georgia,serif}h2{font-size:clamp(1.18rem,3vw,1.6rem)}
-a{color:var(--aqua);text-underline-offset:.2em}.muted{color:var(--muted)}.hero{padding:1rem 0}
-.layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.scene,.box{background:var(--panel);border:1px solid var(--edge);border-radius:.7rem;padding:.65rem}
-.scene{min-width:0}.scene h3{font-size:.95rem;margin:0 .3rem .15rem}.scene svg{display:block;width:100%;height:auto;background:#0a222e;border-radius:.4rem}
-.controls,.actions{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin:.65rem 0}
-.timeline{flex:1 1 10rem;min-width:0;accent-color:var(--aqua)}output,input{font-variant-numeric:tabular-nums}
-button,select,input[type=number],input[type=text],textarea{font:inherit;border:1px solid #6b929d;border-radius:.44rem;background:#16333b;color:var(--ink);padding:.42rem .68rem}
-button{font-weight:700;box-shadow:0 2px 0 #07141b;cursor:pointer}button.primary{background:var(--aqua);color:#0a2527}
-button:disabled{opacity:.5;cursor:default} :focus-visible{outline:2px solid #ffd88c;outline-offset:3px}
-select{min-width:7.4rem}.fields{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}.fields label{display:block;font-size:.88rem}
-.fieldtime{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}input[type=number]{width:5.6rem}input.codebox{width:10.5rem;letter-spacing:.08em;text-transform:uppercase}textarea{margin:.3rem 0;width:100%;min-height:5rem;resize:vertical}
-nav{display:flex;gap:.35rem;flex-wrap:wrap}nav button{width:2.25rem;padding:.25rem}nav button[aria-current=step]{background:var(--aqua);color:#0a2527}
-.flex{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.question{margin:.7rem 0}.alt-readout{padding:.65rem 0}
-.warn{border-color:var(--warn);color:#ffe3b0}p.warn{border:1px solid var(--warn);border-radius:.5rem;padding:.45rem .65rem}
-@media(max-width:500px){.layout{grid-template-columns:1fr}.controls button{font-size:.9rem}}
-</style></head>
-<body><main>
-<a href="../">← Recuperação de Fisiologia</a>
-<header class="hero"><p class="muted">Fisiologia Humana · Unidades I e II</p><h1>Recuperação 1</h1></header>
-<section id="intro" class="box">
-<h2>Avaliação por registros</h2>
-<p>Em cada questão, quatro cenas mostram execuções diferentes. Reproduza, pause ou volte no tempo para comparar. Registre a cena e os dois momentos que sustentam sua resposta. Nas questões abertas, explique em até três frases.</p>
-<p>Você tem 60 minutos. O navegador guarda o rascunho neste aparelho, quando o armazenamento está disponível. Ao terminar, baixe suas respostas e entregue o arquivo ao professor. A página registra o tempo em cada questão e quantas vezes você sai da página.</p>
-<label for="candidate">Código do participante (opcional)</label>
-<input id="candidate" type="text" autocomplete="off" maxlength="45">
-<p></p>
-<label for="examcode">Código desta avaliação</label>
-<span class="fieldtime"><input id="examcode" class="codebox" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button type="button" id="regen">Gerar nova avaliação</button></span>
-<p class="muted">Cada código gera uma avaliação diferente, com a mesma dificuldade. Se o professor informou um código, digite-o aqui.</p>
-<p id="code-error" class="warn" role="alert" hidden></p>
-<p id="previous-warning" class="warn" role="alert" hidden>Você ainda não baixou as respostas da tentativa anterior. Baixe o arquivo antes de começar outra, ou toque em “Começar” de novo para descartá-las.</p>
-<div class="actions"><button type="button" id="begin" class="primary">Começar</button><button type="button" id="download-previous" hidden>Baixar respostas da tentativa anterior</button></div>
-</section>
-<section id="exam" hidden>
-<p id="storage-warning" class="warn" role="alert" hidden>Este navegador não está guardando o rascunho. Não feche nem atualize a página e use “Baixar cópia” de vez em quando.</p>
-<div class="flex"><span id="where" class="muted"></span><output id="remaining" role="timer" aria-label="Tempo restante"></output></div>
-<h2 id="statement" class="question" tabindex="-1"></h2>
-<div class="controls">
-<button id="play" type="button" class="primary">Reproduzir</button><button id="zero" type="button">Voltar ao início</button>
-<input id="seek" class="timeline" type="range" min="0" max="12" step=".05" value="0" aria-label="Tempo do registro">
-<output id="clock" for="seek">0,00 s</output>
-</div>
-<div class="layout" id="scenes"></div>
-<details class="alt-readout"><summary>Consultar a leitura no instante selecionado</summary><output id="at-time"></output></details>
-<form id="answer" class="box">
-<div class="fields">
-<label for="chosen">Cena <select id="chosen"><option value="">Selecione</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
-<label for="first">1.º momento (s)<span class="fieldtime"><input type="number" min="0" max="12" step=".05" id="first"><button type="button" data-mark="first" aria-label="Marcar instante atual como primeiro momento">Marcar</button></span></label>
-<label for="second">2.º momento (s)<span class="fieldtime"><input type="number" min="0" max="12" step=".05" id="second"><button type="button" data-mark="second" aria-label="Marcar instante atual como segundo momento">Marcar</button></span></label>
-</div>
-<label id="open-label" for="written">Sua explicação<textarea id="written" maxlength="900" rows="3"></textarea></label>
-</form>
-<div class="actions"><button id="back" type="button">Anterior</button><button id="next" type="button">Próxima</button><button id="finish" type="button">Finalizar</button><button id="snapshot" type="button">Baixar cópia</button></div>
-<nav id="navigation" aria-label="Questões"></nav>
-<div id="confirm-end" class="box" hidden><p id="completion"></p><button type="button" id="keep">Continuar respondendo</button> <button type="button" id="close" class="primary">Confirmar finalização</button></div>
-</section>
-<section id="summary" class="box" hidden>
-<h2>Respostas prontas para entrega</h2><p id="summary-text"></p>
-<div class="actions"><button type="button" id="download" class="primary">Baixar respostas</button><button type="button" id="new-attempt">Fazer nova tentativa</button></div>
-</section>
-<noscript>Ative o JavaScript para reproduzir os registros e registrar suas respostas.</noscript>
-</main>
+:root{--bg:#0f1720;--card:#17212d;--bd:#2b3a4b;--tx:#e8eef5;--mu:#9fb0c3;--ac:#4cc3ff;--ok:#7be0a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:.2em 0}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+button,input{font:inherit}button{background:#22364c;color:var(--tx);border:1px solid var(--bd);border-bottom-width:4px;border-radius:10px;padding:10px 16px;cursor:pointer}
+button:active{border-bottom-width:1px;transform:translateY(3px)}button.pri{background:#1c6ea4;border-color:#4cc3ff}
+input[type=text],input[type=number]{background:#0c131b;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.cena{background:#0c131b;border:1px solid var(--bd);border-radius:10px;padding:6px}.cena b{display:block;color:var(--ac);margin-bottom:4px}
+canvas{width:100%;height:auto;display:block;touch-action:none;background:#0c131b;border-radius:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
+label.opt{display:inline-flex;gap:6px;align-items:center;background:#0c131b;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+input[type=range]{flex:1;min-width:120px}.mu{color:var(--mu);font-size:.9rem}[hidden]{display:none!important}
+</style></head><body><main>
+<section id="intro" class="card"><h1>Recuperação 1 · Fisiologia Humana · Unidades I e II</h1>
+<p class="mu">Cada questão mostra quatro cenas (A a D), cada uma simulada numa situação diferente. Observe a animação. Passe o dedo ou o mouse sobre um gráfico para ler tempo e valor. Não há eixos numerados.</p>
+<label>Código da avaliação <input id="examcode" type="text" autocomplete="off" placeholder="XXXX-XXXX"></label>
+<div class="row" style="margin:8px 0"><button id="regen">Gerar nova avaliação</button><span id="codeinfo" class="mu"></span></div>
+<label>Seu nome <input id="candidate" type="text" autocomplete="off"></label>
+<p class="mu">Durante a prova o sistema registra o tempo em cada questão e se você saiu desta tela. Isso é só indicador.</p>
+<button id="begin" class="pri">Começar</button></section>
+<section id="exam" hidden><div class="card"><div class="row sp"><b id="where"></b><span id="remaining" class="mu"></span></div>
+<p id="statement" style="margin:.5em 0"></p><p id="ask" style="margin:.2em 0;font-weight:600"></p></div>
+<div class="row card"><button id="play">▶ Reproduzir</button><button id="zero">⏮</button><input id="seek" type="range" min="0" max="1000" value="0"></div>
+<div id="scenes" class="grid"></div>
+<div class="card"><div id="chosen" class="row"></div><div class="row" style="margin-top:10px"><label id="medlabel" style="flex:1;min-width:240px"></label><input id="med" type="number" step="any" style="max-width:160px"><span id="medunit" class="mu"></span></div></div>
+<div class="row sp"><button id="prev">← Anterior</button><button id="next" class="pri">Próxima →</button></div></section>
+<section id="summary" class="card" hidden></section>
 <script type="module">
-/* ==LOGICA-INICIO== (trecho puro, sem DOM: os testes em tests/recuperacao-piloto.test.mjs o extraem daqui) */
+/* ==LOGICA-INICIO== */
 const {simular,pulso}=(()=>{
-/* Modelo causal determinístico, ilustrativo, de UMA fibra. Não é Hodgkin–Huxley. */
-const CORES={ach:'#e8bd6b',epp:'#71d7ce',vm:'#76b9ee',ca:'#c7a5ec',ativacao:'#f29591'};
-const PADRAO={modo:'unico',frequencia:15,liberacao:1,receptores:1};
+/* Junção neuromuscular de UMA fibra (motor do simulador juncao-neuromuscular). Determinístico e ilustrativo. */
 const REPOUSO=-90, LIMIAR=-65, DT=.1;
 const limitar=(n,min,max)=>Math.max(min,Math.min(max,n));
-function numero(n,padrao,min,max){return Number.isFinite(Number(n))?limitar(Number(n),min,max):padrao;}
-function parametros(p={}){return {modo:p.modo==='trem'?'trem':'unico',frequencia:numero(p.frequencia,15,1,50),liberacao:numero(p.liberacao,1,0,1),receptores:numero(p.receptores,1,0,1)};}
 function pulso(t,subida,queda){
  if(t<=0)return 0;
  const pico=Math.log(queda/subida)/(1/subida-1/queda);
@@ -90,429 +48,438 @@ function potencialAcao(t){
  return REPOUSO;
 }
 function simular(entrada={}){
- const p=parametros(entrada),duracao=p.modo==='unico'?320:650,estimulos=[];
- // A sequência termina em 400 ms; a janela restante mostra a recuperação.
- for(let t=20;t<=400;t+=1000/p.frequencia){estimulos.push(t);if(p.modo==='unico')break;}
- const amostras=[],disparos=[];let ativacao=0,ultimo=-Infinity,anteriorEpp=REPOUSO;
- let picoEpp=REPOUSO,picoCa=0,picoAtivacao=0;
+ const liberacao=limitar(Number(entrada.liberacao??1),0,1),receptores=limitar(Number(entrada.receptores??1),0,1);
+ const duracao=320,estimulo=20,amostras=[],disparos=[];let ultimo=-Infinity,anteriorEpp=REPOUSO;
  for(let i=0;i<=Math.round(duracao/DT);i++){
-  const t=i*DT;let ach=0,preca=0;
-  for(const s of estimulos){ach+=pulso(t-s-.6,.3,2.5)*p.liberacao;preca+=pulso(t-s,.15,1);}
-  // Depolarização local graduada; o potencial de reversão limita a subida.
-  const epp=Math.min(0,REPOUSO+45*ach*p.receptores);
+  const t=i*DT;
+  const ach=pulso(t-estimulo-.6,.3,2.5)*liberacao,preca=pulso(t-estimulo,.15,1);
+  const epp=Math.min(0,REPOUSO+45*ach*receptores);
   if(epp>=LIMIAR&&anteriorEpp<LIMIAR&&t-ultimo>=6){ultimo=t;disparos.push(t);}
   anteriorEpp=epp;
-  let ca=0;for(const s of disparos)ca+=pulso(t-s-2,2,35);
-  const alvo=ca*ca/(ca*ca+.3*.3);
-  const tau=alvo>ativacao?35:65;
-  ativacao=alvo+(ativacao-alvo)*Math.exp(-DT/tau);
   const vm=t-ultimo<=6?potencialAcao(t-ultimo):REPOUSO;
-  picoEpp=Math.max(picoEpp,epp);picoCa=Math.max(picoCa,ca);picoAtivacao=Math.max(picoAtivacao,ativacao);
-  amostras.push({t,ach,preca,epp,vm,ca,ativacao});
+  amostras.push({t,ach,preca,epp,vm});
  }
- return {p,duracao,estimulos,disparos,amostras,picoEpp,picoCa,picoAtivacao,fatorSeguranca:(picoEpp-REPOUSO)/(LIMIAR-REPOUSO)};
+ return {amostras,disparos};
 }
-function noInstante(sim,t){return sim.amostras[Math.round(limitar(Number.isFinite(t)?t:0,0,sim.duracao)/DT)];}
-function fase(sim,t){
- const a=noInstante(sim,t);
- if(!sim.disparos.length&&t>sim.estimulos[0]+8)return 'Transmissão insuficiente';
- if(a.vm>-70)return 'Potencial de ação muscular';
- if(a.ach>.08)return 'Acetilcolina na fenda';
- if(a.ca>.25)return 'Cálcio no sarcoplasma';
- if(a.ativacao>.08)return 'Ativação e relaxamento';
- if(t<sim.estimulos[0])return 'Antes do estímulo';
- return 'Recuperação';
-}
-
 return {simular,pulso};
 })();
 
+/* ---------- utilidades ---------- */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const suave=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function hash(s){let h=2166136261>>>0;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
+function sorteio(seed,rotulo){const r=rng((seed^hash(rotulo))>>>0);r();r();r();return r;}
+const U=(r,a,b)=>a+(b-a)*r();
+const escolher=(r,v)=>v[Math.floor(r()*v.length)];
+function linha(dur,dt,f){const n=Math.round(dur/dt)+1,y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=f(i*dt);return {tipo:'linha',dt,y};}
+function eventos(t){return {tipo:'eventos',t};}
+function valorLinha(c,t){const x=t/c.dt,i=Math.floor(x);if(x<=0)return c.y[0];if(i>=c.y.length-1)return c.y[c.y.length-1];return c.y[i]+(c.y[i+1]-c.y[i])*(x-i);}
+const maximo=c=>{let m=-Infinity;for(const v of c.y)if(v>m)m=v;return m;};
+const minimo=c=>{let m=Infinity;for(const v of c.y)if(v<m)m=v;return m;};
+function pa(t,pk){ // potencial de ação didático, t em ms desde o limiar
+ if(t<0||t>=6)return -70;
+ const p=[[0,-55],[.5,pk],[1.3,-20],[2.4,-78],[4,-72],[6,-70]];
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(d-b)*(t-a)/(c-a);}
+ return -70;
+}
+const janelaDe=(r,base)=>base*U(r,.75,1.4); // cada cena tem a sua escala de tempo; só a régua mostra o tempo real
 
-const duration = 12;
-const traceWindow = .72;
-const exposicao = 1.95;
-const letters = ['A','B','C','D'];
-
-const rest = phase => phase < 0 || phase > 1;
-function piece(phase, points) {
-  if (rest(phase)) return points[0][1];
-  for (let i=1;i<points.length;i++) {
-    const [x,y]=points[i];
-    if (phase<=x) {
-      const [xp,yp]=points[i-1];
-      return yp+(y-yp)*(phase-xp)/(x-xp);
-    }
+/* ---------- 1 · osmose e volume celular ---------- */
+function ctxOsmose(seed){
+ const r=sorteio(seed,'osmose'),tipos=['hipo','hiper','iso','permIso','permHiper'];
+ return [0,1,2,3].map(()=>{
+  const tipo=escolher(r,tipos),Ps=U(r,.18,.38),Lp=U(r,.9,1.3),tStep=2,dt=.01,dur=12;
+  let ci,cs;
+  if(tipo==='hipo'){ci=U(r,185,235);cs=0;}
+  else if(tipo==='hiper'){ci=U(r,380,470);cs=0;}
+  else if(tipo==='iso'){ci=300;cs=0;}
+  else if(tipo==='permIso'){ci=U(r,190,235);cs=300-ci;}
+  else{ci=300;cs=U(r,120,200);}
+  let V=1,ns=0;const vol=new Float32Array(Math.round(dur/dt)+1);
+  for(let i=0;i<vol.length;i++){
+   const t=i*dt;vol[i]=V*100;
+   const pos=t>=tStep,ciE=pos?ci:300,csE=pos?cs:0;
+   V=Math.max(.2,V+dt*Lp*((300+ns)/V-(ciE+csE))/300);
+   ns+=dt*Ps*(csE*V-ns);
   }
-  return points.at(-1)[1];
+  const c={tipo:'linha',dt,y:vol};
+  return {tipo,dur,janela:janelaDe(r,3),canais:[c],figura:{nome:'celula'},meta:{final:vol[vol.length-1]}};
+ });
 }
-const hump=phase=>piece(phase,[[0,0],[.16,.35],[.35,1],[.62,.82],[.84,.35],[1,0]]);
-const between=(v,a,b)=>v>=a&&v<=b;
-function rng(seed) {
-  return () => {
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    return seed/4294967296;
-  };
+const Q1={unidade:'I',tempoUnid:'s',tempoDec:2,
+ enunciado:'Observe as quatro células.',pergunta:T=>`Em quais cenas o volume da célula termina acima de ${T}% do volume inicial?`,metrica:c=>c.meta.final,margem:[3,0],dec:0,
+ canais:[{nome:'Volume',unid:'%',minSpan:14,dec:1}],
+ contextos:ctxOsmose,
+ medida(seed,ctxs){const r=sorteio(seed,'medida1'),t=Math.round(U(r,5.5,9.5)*2)/2;
+  return {t,texto:L=>`Na cena ${L}, qual é o volume da célula, em % do volume inicial, aos ${String(t).replace('.',',')} s?`,unidade:'%',valor:c=>valorLinha(c.canais[0],t),tol:()=>3,elegivel:()=>true};}};
+
+/* ---------- 2 · potencial de repouso (Goldman) ---------- */
+const GHK={Ki:140,Nai:12,Nao:145,Cli:4,Clo:110,pCl:.45};
+const ghk=(Ko,pK,pNa)=>61.5*Math.log10((pK*Ko+pNa*GHK.Nao+GHK.pCl*GHK.Cli)/(pK*GHK.Ki+pNa*GHK.Nai+GHK.pCl*GHK.Clo));
+function ctxRepouso(seed){
+ const r=sorteio(seed,'repouso'),tipos=['Kalto','Kbaixo','Naperm','Kperm','controle'];
+ return [0,1,2,3].map(()=>{
+  const tipo=escolher(r,tipos),Ko0=U(r,3.8,4.4),pNa0=U(r,.04,.06),tau=U(r,.25,.5),tStep=2,dt=.01,dur=12;
+  let Ko=Ko0,pK=1,pNa=pNa0;
+  if(tipo==='Kalto')Ko=U(r,9,16);else if(tipo==='Kbaixo')Ko=U(r,1.5,2.5);
+  else if(tipo==='Naperm')pNa=U(r,.25,.5);else if(tipo==='Kperm')pK=U(r,2,4);
+  const v0=ghk(Ko0,1,pNa0),v1=ghk(Ko,pK,pNa);
+  const vm=linha(dur,dt,t=>t<tStep?v0:v1+(v0-v1)*Math.exp(-(t-tStep)/tau));
+  return {tipo,dur,janela:janelaDe(r,3),canais:[vm],figura:null,meta:{delta:v1-v0,v1}};
+ });
+}
+const Q2={unidade:'I',tempoUnid:'s',tempoDec:2,
+ enunciado:'Observe a membrana.',pergunta:T=>`Em quais cenas o potencial de membrana termina acima de ${T} mV?`,metrica:c=>c.meta.v1,margem:[3,0],dec:0,
+ canais:[{nome:'Potencial de membrana',unid:'mV',minSpan:24,dec:1}],
+ contextos:ctxRepouso,
+ medida(seed){const r=sorteio(seed,'medida2'),t=Math.round(U(r,6,10)*2)/2;
+  return {t,texto:L=>`Na cena ${L}, qual é o potencial de membrana, em mV, aos ${String(t).replace('.',',')} s?`,unidade:'mV',valor:c=>valorLinha(c.canais[0],t),tol:()=>3,elegivel:()=>true};}};
+
+/* ---------- 3 · limiar e potencial de ação ---------- */
+function ctxLimiar(seed){
+ const r=sorteio(seed,'limiar');
+ return [0,1,2,3].map(()=>{
+  const supra=r()<.5,tau=U(r,2,4),w=U(r,1.5,3.5),t0=U(r,4,7),pico=supra?U(r,19,32):U(r,5,11),pk=U(r,6,42);
+  const dVinf=pico/(1-Math.exp(-w/tau));
+  const dV=t=>t<t0?0:t<=t0+w?dVinf*(1-Math.exp(-(t-t0)/tau)):dVinf*(1-Math.exp(-w/tau))*Math.exp(-(t-t0-w)/tau);
+  let tc=null;for(let t=t0;t<=t0+w;t+=.01)if(dV(t)>=15){tc=t;break;}
+  const dur=40,dt=.02;
+  const vm=linha(dur,dt,t=>tc!==null&&t>=tc?pa(t-tc,pk):-70+dV(t));
+  const est=linha(dur,dt,t=>t>=t0&&t<=t0+w?1:0);
+  return {tipo:supra?'supra':'sub',dur,janela:janelaDe(r,12),canais:[vm,est],figura:null,meta:{ap:tc!==null,pico:tc!==null?pk:-70+pico}};
+ });
+}
+const Q3={unidade:'I',tempoUnid:'ms',tempoDec:2,
+ enunciado:'Observe as respostas ao estímulo.',pergunta:T=>`Em quais cenas o potencial de membrana passa de ${T} mV?`,metrica:c=>c.meta.pico,margem:[3,0],dec:0,
+ canais:[{nome:'Potencial de membrana',unid:'mV',minSpan:30,dec:1},{nome:'Estímulo',unid:'',semValor:true,minSpan:1}],
+ contextos:ctxLimiar,
+ medida(){return {texto:L=>`Na cena ${L}, qual é o valor máximo do potencial de membrana, em mV?`,unidade:'mV',valor:c=>c.meta.pico,tol:()=>3,elegivel:()=>true};}};
+
+/* ---------- 4 · período refratário ---------- */
+function ctxRefratario(seed){
+ const r=sorteio(seed,'refratario');
+ return [0,1,2,3].map(()=>{
+  const arp=U(r,1.6,2.2),tr=U(r,2,3),A=60,s=40,pk1=U(r,10,42),pk2=U(r,6,42),t1=U(r,5,8);
+  const dstar=arp+tr*Math.log(A/(s-15));
+  let d;do{d=r()<.5?U(r,1.2,dstar):U(r,dstar,9);}while(Math.abs(d-dstar)<.8);
+  const ap2=d>dstar,t2=t1+d,tc1=t1+.25,tc2=t2+.25,dur=Math.max(45*U(r,.7,1.6),t2+14),dt=.02;
+  const vm=linha(dur,dt,t=>{
+   let v=-70;
+   if(t>=tc1&&t-tc1<6)v=pa(t-tc1,pk1);
+   if(t>=tc2){
+    if(ap2){if(t-tc2<6)v=pa(t-tc2,pk2);}
+    else v+=(d>arp?9:3)*Math.exp(-Math.pow((t-tc2-.8)/1.2,2));
+   }
+   return v;
+  });
+  const est=linha(dur,dt,t=>(t>=t1&&t<=t1+1)||(t>=t2&&t<=t2+1)?1:0);
+  return {tipo:ap2?'dois':'um',dur,janela:janelaDe(r,14),canais:[vm,est],figura:null,meta:{ap2,d,dstar,pico2:ap2?pk2:-70+(d>arp?9:3)}};
+ });
+}
+const Q4={unidade:'I',tempoUnid:'ms',tempoDec:2,
+ enunciado:'Observe os dois estímulos.',pergunta:T=>`Em quais cenas a resposta ao segundo estímulo passa de ${T} mV?`,metrica:c=>c.meta.pico2,margem:[3,0],dec:0,
+ canais:[{nome:'Potencial de membrana',unid:'mV',minSpan:30,dec:1},{nome:'Estímulo',unid:'',semValor:true,minSpan:1}],
+ contextos:ctxRefratario,
+ medida(){return {texto:L=>`Na cena ${L}, qual é o intervalo entre o início dos dois estímulos, em ms?`,unidade:'ms',valor:c=>c.meta.d,tol:()=>.35,elegivel:()=>true};}};
+
+/* ---------- 5 · condução do impulso ---------- */
+const DIST=.30;
+function ctxConducao(seed){
+ const r=sorteio(seed,'conducao'),tipos=['lenta','media','rapida','media','rapida'];
+ return [0,1,2,3].map(()=>{
+  const tipo=escolher(r,tipos);
+  const v=tipo==='lenta'?U(r,8,16):tipo==='media'?U(r,30,50):U(r,75,120);
+  const lat=DIST/v*1000,tP=6,tD=tP+lat,dur=Math.max(60*U(r,.7,1.7),tD+14),dt=.02,pkP=U(r,28,40),pkD=U(r,28,40),chega=tipo!=='bloqueio';
+  const P=linha(dur,dt,t=>pa(t-tP,pkP));
+  const D=linha(dur,dt,t=>chega?pa(t-tD,pkD):-70+4*Math.exp(-Math.pow((t-tD-1)/1.5,2)));
+  return {tipo,dur,janela:janelaDe(r,20),canais:[P,D],figura:{nome:'axonio',tP,lat,chega},meta:{v,lat,chega}};
+ });
+}
+const Q5={unidade:'I',tempoUnid:'ms',tempoDec:2,
+ enunciado:'Os eletrodos P e D estão a 30 cm um do outro.',pergunta:T=>`Em quais cenas o impulso chega a D em menos de ${T} ms depois de P?`,metrica:c=>c.meta.chega?c.meta.lat:1e6,margem:[.4,.1],dec:0,menor:true,
+ canais:[{nome:'P',unid:'mV',minSpan:60,dec:1},{nome:'D',unid:'mV',minSpan:60,dec:1}],
+ contextos:ctxConducao,
+ medida(){return {texto:L=>`Na cena ${L}, qual é a velocidade de condução, em m/s?`,unidade:'m/s',valor:c=>c.meta.v,tol:v=>v*.15,elegivel:c=>c.meta.chega};}};
+
+/* ---------- 6 · placa motora (motor do simulador) ---------- */
+function ctxPlaca(seed){
+ const r=sorteio(seed,'placa'),tipos=['normal','curare','botox','ambos'];
+ return [0,1,2,3].map(()=>{
+  const tipo=escolher(r,tipos);
+  const lib=tipo==='normal'?U(r,.92,1):tipo==='curare'?U(r,.94,1):tipo==='botox'?U(r,.2,.4):U(r,.15,.25);
+  const rec=tipo==='normal'?U(r,.88,1):tipo==='curare'?U(r,.28,.45):tipo==='botox'?U(r,.9,1):U(r,.3,.45);
+  const sim=simular({liberacao:lib,receptores:rec}),dt=.1,n=601;
+  const a=k=>({tipo:'linha',dt,y:Float32Array.from(sim.amostras.slice(0,n),s=>s[k])});
+  const ach=a('ach');
+  return {tipo,dur:60,janela:janelaDe(r,20),canais:[a('preca'),ach,a('vm')],figura:null,meta:{dispara:sim.disparos.length>0,achPico:maximo(ach)}};
+ });
+}
+const Q6={unidade:'II',tempoUnid:'ms',tempoDec:2,
+ enunciado:'Observe a placa motora.',pergunta:T=>`Em quais cenas a acetilcolina na fenda passa de ${T} (a referência normal é 1,0)?`,metrica:c=>c.meta.achPico,margem:[.06,0],dec:2,
+ canais:[{nome:'Terminal',unid:'rel.',minSpan:.5,dec:2},{nome:'Acetilcolina',unid:'rel.',minSpan:.5,dec:2},{nome:'Fibra',unid:'mV',minSpan:40,dec:1}],
+ contextos:ctxPlaca,
+ medida(){return {texto:L=>`Na cena ${L}, qual é o pico de acetilcolina na fenda (a referência normal é 1,0)?`,unidade:'rel.',valor:c=>c.meta.achPico,tol:()=>.08,elegivel:()=>true};}};
+
+/* ---------- 7 · sarcômero: relação comprimento–força ---------- */
+function forcaComprimento(L){
+ const p=[[1.27,0],[1.67,.84],[2.0,1],[2.25,1],[3.65,0]];
+ if(L<=p[0][0]||L>=p[4][0])return 0;
+ for(let i=1;i<p.length;i++)if(L<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(d-b)*(L-a)/(c-a);}
+ return 0;
+}
+function ctxSarcomero(seed){
+ const r=sorteio(seed,'sarcomero'),tipos=['plato','subida','descida','passaDesc','passaSub'];
+ return [0,1,2,3].map(()=>{
+  const tipo=escolher(r,tipos);
+  const [L0,L1]=tipo==='plato'?[U(r,2.02,2.2),U(r,2.05,2.23)]:tipo==='subida'?[U(r,1.45,1.62),U(r,1.5,1.65)]:
+   tipo==='descida'?[U(r,2.75,3),U(r,2.95,3.3)]:tipo==='passaDesc'?[U(r,2.7,3),U(r,2.05,2.2)]:[U(r,1.45,1.6),U(r,2.05,2.2)];
+  const dt=.01,dur=6,Lt=t=>L0+(L1-L0)*suave((t-1)/3);
+  const comp=linha(dur,dt,Lt),forca=linha(dur,dt,t=>100*forcaComprimento(Lt(t))*suave(t/.4));
+  return {tipo,dur,janela:janelaDe(r,3),canais:[comp,forca],figura:{nome:'sarcomero'},meta:{max:maximo(forca),fim:100*forcaComprimento(L1)}};
+ });
+}
+const Q7={unidade:'II',tempoUnid:'s',tempoDec:2,
+ enunciado:'Observe o sarcômero.',pergunta:T=>`Em quais cenas a força, no último instante, passa de ${T}% da força máxima?`,metrica:c=>c.meta.fim,margem:[5,0],dec:0,
+ canais:[{nome:'Comprimento',unid:'µm',minSpan:.5,dec:2},{nome:'Força',unid:'%',minSpan:30,dec:1}],
+ contextos:ctxSarcomero,
+ medida(){return {texto:L=>`Na cena ${L}, qual é a força no último instante, em % da força máxima?`,unidade:'%',valor:c=>c.meta.fim,tol:()=>5,elegivel:()=>true};}};
+
+/* ---------- 8 · somação e tétano ---------- */
+function simularSomacao(f,tauD,tauF,dur){
+ const dt=.001,n=Math.round(dur/dt)+1,ts=[];
+ for(let t=.15*dur;t<.85*dur;t+=1/f)ts.push(t);
+ const y=new Float32Array(n);let F=0;
+ for(let i=0;i<n;i++){
+  const t=i*dt;let S=0;for(const s of ts)S+=pulso(t-s,.004,tauD);
+  const a=Math.pow(S,2.5)/(Math.pow(S,2.5)+Math.pow(1.6,2.5));
+  F+=dt*(a-F)/tauF;y[i]=100*F;
+ }
+ return {ts,y,dt};
+}
+function ctxSomacao(seed){
+ const r=sorteio(seed,'somacao');
+ return [0,1,2,3].map(()=>{
+  const tauD=U(r,.035,.05),tauF=U(r,.03,.05),dur=U(r,1.2,3.2);let f,sim,razao;
+  for(let k=0;k<1;k++){
+   f=U(r,5,60);sim=simularSomacao(f,tauD,tauF,dur);
+   const t1=sim.ts[0],t2=sim.ts[1];let pico=0;
+   for(let i=Math.round(t1/sim.dt);i<=Math.round(t2/sim.dt);i++)pico=Math.max(pico,sim.y[i]);
+   razao=sim.y[Math.round(t2/sim.dt)-1]/pico;
+   
+  }
+  return {tipo:razao>.25?'soma':'abalos',dur,janela:janelaDe(r,.8),canais:[eventos(sim.ts),{tipo:'linha',dt:sim.dt,y:sim.y}],figura:null,meta:{soma:razao>.25,f}};
+ });
+}
+const Q8={unidade:'II',tempoUnid:'s',tempoDec:3,
+ enunciado:'Observe a estimulação.',pergunta:T=>`Em quais cenas a frequência de estímulo passa de ${T} Hz?`,metrica:c=>c.meta.f,margem:[1,.1],dec:0,
+ canais:[{nome:'Estímulos',unid:'',semValor:true},{nome:'Força',unid:'%',minSpan:30,dec:1}],
+ contextos:ctxSomacao,
+ medida(){return {texto:L=>`Na cena ${L}, qual é a frequência de estímulo, em Hz?`,unidade:'Hz',valor:c=>c.meta.f,tol:v=>v*.08,elegivel:()=>true};}};
+
+/* ---------- 9 · recrutamento de unidades motoras ---------- */
+function ctxRecrutamento(seed){
+ const r=sorteio(seed,'recrutamento');
+ const th=[U(r,8,14),U(r,36,46),U(r,64,74)],rmin=[U(r,7,9),U(r,8,10),U(r,9,12)],cap=[30,40,55],g=U(r,.28,.4);
+ return [0,1,2,3].map(()=>{
+  let D;do{D=U(r,20,95);}while(Math.abs(D-th[2])<6||Math.abs(D-th[1])<6||Math.abs(D-th[0])<4);
+  const dur=U(r,2.5,6.5),dt=.001,ev=[[],[],[]],fase=[0,0,0],taxa=(u,d)=>d>th[u]?Math.min(cap[u],rmin[u]+g*(d-th[u])):0;
+  for(let i=0;i<=Math.round(dur/dt);i++){
+   const t=i*dt,d=D*suave(t/dur);
+   for(let u=0;u<3;u++){const f=taxa(u,d);if(f>0){fase[u]+=f*dt;if(fase[u]>=1){fase[u]-=1;ev[u].push(t);}}else fase[u]=.5;}
+  }
+  return {tipo:'rampa',dur,janela:janelaDe(r,1),canais:ev.map(eventos),figura:null,meta:{iix:D>th[2],iia:D>th[1],fimI:taxa(0,D),ativas:1+(D>th[1]?1:0)+(D>th[2]?1:0)}};
+ });
+}
+const Q9={unidade:'II',tempoUnid:'s',tempoDec:3,
+ enunciado:'Observe os disparos das unidades motoras.',pergunta:T=>`Em quais cenas a unidade I dispara a mais de ${T} Hz no fim do registro?`,metrica:c=>c.meta.fimI,margem:[1,.1],dec:0,
+ canais:[{nome:'I',unid:'',semValor:true},{nome:'IIa',unid:'',semValor:true},{nome:'IIx',unid:'',semValor:true}],
+ contextos:ctxRecrutamento,
+ medida(){return {texto:L=>`Na cena ${L}, quantos tipos de unidade motora disparam em algum momento?`,unidade:'tipos',valor:c=>c.meta.ativas,tol:()=>0,elegivel:()=>true};}};
+
+/* ---------- 10 · tipos de contração ---------- */
+function ctxContracao(seed){
+ const r=sorteio(seed,'contracao'),tipos=['conc','exc','iso'];
+ return [0,1,2,3].map(()=>{
+  const tipo=escolher(r,tipos),Fpk=U(r,150,600),dt=.01,dur=6,n=Math.round(dur/dt)+1;
+  const F=new Float32Array(n),x=new Float32Array(n);
+  const P=tipo==='conc'?U(r,.45,.7)*Fpk:tipo==='exc'?U(r,1.25,1.6)*Fpk:1e9,vmax=U(r,25,40),vexc=U(r,25,40);
+  let pos=0;
+  for(let i=0;i<n;i++){
+   const t=i*dt,f=Fpk*suave((t-.5)/1.5);F[i]=f;x[i]=pos;
+   if(tipo==='conc'&&f>P)pos=Math.max(-35,pos-dt*vmax*(f-P)/(f+.25*Fpk));
+   if(tipo==='exc'&&f>.05*Fpk)pos=Math.min(25,pos+dt*vexc*(P-f)/P);
+  }
+  const dmax=Math.max(...x),dmin=Math.min(...x);
+  return {tipo,dur,janela:janelaDe(r,3),canais:[{tipo:'linha',dt,y:x},{tipo:'linha',dt,y:F}],figura:{nome:'alavanca'},meta:{alonga:dmax>8,Fpk,delta:Math.abs(x[n-1])}};
+ });
+}
+const Q10={unidade:'II',tempoUnid:'s',tempoDec:2,
+ enunciado:'Observe o músculo e a carga.',pergunta:T=>`Em quais cenas o comprimento do músculo muda mais de ${T} mm entre o começo e o fim?`,metrica:c=>c.meta.delta,margem:[1.5,0],dec:0,
+ canais:[{nome:'Comprimento',unid:'mm',minSpan:10,dec:1},{nome:'Força',unid:'N',minSpan:100,dec:0}],
+ contextos:ctxContracao,
+ medida(){return {texto:L=>`Na cena ${L}, qual é a força máxima, em N?`,unidade:'N',valor:c=>c.meta.Fpk,tol:v=>v*.05,elegivel:()=>true};}};
+
+const QUESTOES=[Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10];
+const LETRAS=['A','B','C','D'];
+function limiarDe(q,vals,r){
+ const idx=vals.map((v,k)=>k).sort((a,b)=>vals[a]-vals[b]),o0=idx.map(k=>vals[k]),opcoes=[],bordas=[];
+ const D=Math.max(6*q.margem[0],.4*(o0[3]-o0[0]));const ord=[o0[0]-D].concat(o0,[o0[3]+D]);
+ for(let k=0;k<5;k++){
+  const lo=ord[k],hi=ord[k+1];if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi>=1e5)continue;
+  const m=Math.max(q.margem[0],q.margem[1]*Math.max(Math.abs(lo),Math.abs(hi)));
+  const a=lo+m,bb=hi-m;if(bb<a)continue;
+  const f=10**q.dec,T=Math.round((a+(bb-a)*r())*f)/f;
+  if(T-lo>=m-1e-9&&hi-T>=m-1e-9)(k===0||k===4?bordas:opcoes).push(T);
+ }
+ const todas=(opcoes.length&&r()<.85)||!bordas.length?opcoes:bordas;
+ return todas.length?todas[Math.floor(r()*todas.length)]:null;
+}
+function montar(seed,i){
+ const q=QUESTOES[i];let ctxs,T=null,k0=0;
+ for(;k0<60&&T===null;k0++){
+  ctxs=q.contextos((seed+Math.imul(k0,2654435761))>>>0);
+  const vals=ctxs.map(c=>q.menor?-q.metrica(c):q.metrica(c));
+  const vv=q.menor?vals.map(v=>v<=-1e5?Infinity:v):vals;
+  if(q.menor){ // limiar sobre latências: ordena por latência crescente
+   const lat=ctxs.map(c=>q.metrica(c)),ord=lat.slice().sort((a,b)=>a-b),opc=[];
+   for(let k=0;k<3;k++){const lo=ord[k],hi=ord[k+1];if(hi>=1e5&&!(lo<1e5))continue;const hi2=Math.min(hi,lo+12),m=Math.max(q.margem[0],q.margem[1]*lo);if(lo>=1e5)continue;const a=lo+m,bb=hi2-m;if(bb<a)continue;const r=sorteio(seed,'T'+i+k0+k);const f=10**q.dec,t=Math.round((a+(bb-a)*r())*f)/f;if(t-lo>=m-1e-9&&hi2-t>=m-1e-9)opc.push(t);}
+   T=opc.length?opc[Math.floor(sorteio(seed,'To'+i+k0)()*opc.length)]:null;
+  }else T=limiarDe(q,vals,sorteio(seed,'T'+i+k0));
+ }
+ if(T===null)throw new Error('sem limiar viável q'+i);
+ const m=q.medida(seed,ctxs);
+ const elegiveis=ctxs.map((c,k)=>m.elegivel(c)?k:-1).filter(k=>k>=0);
+ const r=sorteio(seed,'cenaMedida'+i),k=elegiveis.length?elegiveis[Math.floor(r()*elegiveis.length)]:0;
+ const L=LETRAS[k],valor=m.valor(ctxs[k]);
+ const ids=ctxs.map((c,j)=>(q.menor?q.metrica(c)<T:q.metrica(c)>T)?LETRAS[j]:null).filter(Boolean);
+ return {ctxs,limiar:T,pergunta:q.pergunta(String(T).replace('.',',')),gabarito:{ids,medida:{cena:L,valor,tol:m.tol(valor),texto:m.texto(L),unidade:m.unidade}}};
 }
 
-/* Código da avaliação: 7 caracteres (35 bits) + 1 de conferência, sem I, L, O, U.
-   O código identifica a avaliação gerada; o professor pode reconstruí-la a partir dele. */
+/* ---------- código da avaliação ---------- */
 const ALFABETO='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const conferencia=valores=>valores.reduce((s,v,i)=>s+v*(i+1),0)%31;
-function codigoDeSemente(seed) {
-  let n=seed>>>0;const valores=[];
-  for(let i=0;i<7;i++){valores.unshift(n%32);n=Math.floor(n/32);}
-  const texto=valores.concat(conferencia(valores)).map(v=>ALFABETO[v]).join('');
-  return texto.slice(0,4)+'-'+texto.slice(4);
+function codigoDeSemente(seed){
+ let n=seed>>>0;const valores=[];
+ for(let i=0;i<7;i++){valores.unshift(n%32);n=Math.floor(n/32);}
+ const texto=valores.concat(conferencia(valores)).map(v=>ALFABETO[v]).join('');
+ return texto.slice(0,4)+'-'+texto.slice(4);
 }
-function sementeDeCodigo(entrada) {
-  const limpo=String(entrada||'').toUpperCase().replace(/[\s-]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0');
-  if(limpo.length!==8)return null;
-  const valores=[...limpo].map(c=>ALFABETO.indexOf(c));
-  if(valores.includes(-1))return null;
-  if(conferencia(valores.slice(0,7))!==valores[7])return null;
-  const n=valores.slice(0,7).reduce((s,v)=>s*32+v,0);
-  return n<=4294967295?n:null;
+function sementeDeCodigo(entrada){
+ const limpo=String(entrada||'').toUpperCase().replace(/[\s-]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0');
+ if(limpo.length!==8)return null;
+ const valores=[...limpo].map(c=>ALFABETO.indexOf(c));
+ if(valores.includes(-1))return null;
+ if(conferencia(valores.slice(0,7))!==valores[7])return null;
+ const n=valores.slice(0,7).reduce((s,v)=>s*32+v,0);
+ return n<=4294967295?n:null;
 }
-
-/* Variação gerada pelo código. Cada intervalo foi escolhido para que a cena correta continue única,
-   as quatro cenas continuem diferentes entre si e nenhuma curva saia do gráfico (os testes conferem isso). */
-let V,PLACAS=[];
-function variacao(seed) {
-  const r=rng((seed^0xA5A5F00D)>>>0);r();r();r();
-  const u=(a,b)=>Math.round((a+r()*(b-a))*1000)/1000;
-  return {
-    agua:{ganha:u(10,17),perde:u(10,17),perdeLeve:u(5,10)},
-    travessia:{inicio:u(.12,.2),fim:u(.42,.5)},
-    local:{amp:u(8,12),pico:u(26,38)},
-    axonio:{pico:u(24,32),atraso:u(.2,.28)},
-    ajuste:{resposta:u(85,98),atraso:u(.12,.2)},
-    placa:{ref:{lib:u(.94,1),rec:u(.3,.45)},baixaLib:{lib:u(.3,.5),rec:1},normal:{lib:u(.92,1),rec:u(.88,1)},ambas:{lib:u(.15,.25),rec:u(.3,.45)}},
-    sarcomero:{base:u(2.5,2.7),encurta:u(.4,.6),alonga:u(.35,.55),banda:u(1.5,1.7)},
-    calcio:{lentoMeio:u(.6,.68),lentoFim:u(.8,.88),forcaMeio:u(.62,.72),forcaFim:u(.88,.95),caMenor:u(.4,.6),forcaCaMenor:u(.35,.5),forcaMenor:u(.45,.65)},
-    unidades:{impulso:Math.round(u(52,62)),recruta:Math.round(u(24,32)),hz0:Math.round(u(9,11)),hzSobe:Math.round(u(16,18)),hzLeve:Math.round(u(2,4))},
-    disparo:{cedo:u(.38,.46),tarde:u(.72,.82)}
-  };
-}
-function preparar(seed) {
-  V=variacao(seed);
-  const p=V.placa;
-  // Mesma ordem do modelo original: [liberação baixa, receptores baixos, normal, ambos baixos].
-  PLACAS=[simular({liberacao:p.baixaLib.lib,receptores:p.baixaLib.rec}),simular({liberacao:p.ref.lib,receptores:p.ref.rec}),
-    simular({liberacao:p.normal.lib,receptores:p.normal.rec}),simular({liberacao:p.ambas.lib,receptores:p.ambas.rec})];
-}
-
-const FF_PARAMS={I:[9,2.5],IIa:[12,3],IIx:[15,3.5]};
- function forceFrequency(type,hz){const [f50,k]=FF_PARAMS[type],sg=x=>1/(1+Math.exp(-x)),s0=sg((1-f50)/k);return .15+.85*Math.max(0,(sg((hz-f50)/k)-s0)/(1-s0));}
-
-// Limiar, peso de cada unidade e relação força–frequência do simulador de recrutamento.
-const units=Array.from({length:24},(_,i)=>({th:5+i/23*93,weight:Math.exp(1.5*i/23),type:i<9?'I':i<17?'IIa':'IIx'}));
-const totalWeight=units.reduce((s,n)=>s+n.weight,0);
-function recruited(drive,hz) {
-  const active=units.filter(n=>drive>=n.th);
-  const force=active.reduce((sum,n)=>sum+n.weight*Math.min(1,(drive-n.th)/(93/23))*forceFrequency(n.type,hz),0)/totalWeight*100;
-  return [active.length,hz,force];
-}
-
-function panel(label,unit,min,max){return {label,unit,min,max};}
-
-const questions=[
- {unit:'I', title:'Trocas de água', type:'objective',
-  prompt:'Em qual registro a célula ganhou água logo após o pulso nas duas exposições? Marque os dois trechos em que o ganho aparece.',
-  panels:[panel('Pulso de troca da solução','',0,1),panel('Volume celular','%',80,120)],
-  sample(role,p){ const a=V.agua,h=hump((p-.13)/.87);return [Number(between(p,.06,.14)),100+[a.ganha,-a.perde,0,-a.perdeLeve][role]*h];}},
- {unit:'I', title:'Travessia da membrana', type:'open',
-  prompt:'Localize o registro em que as duas espécies cruzaram juntas pela mesma passagem nas duas exposições. Marque as passagens e explique o que o movimento permite concluir.',
-  panels:[], sample(role,p) {
-    if (p>.82 && p<=1) return [null,null];
-    const {inicio:s,fim:e}=V.travessia;
-    const a=piece(p,[[0,-1],[s,-1],[e,1],[1,1]]);
-    const b=role===0?a:role===1?-1:role===2?piece(p,[[0,-1],[s,-1],[e+.15,-1],[e+.3,1],[1,1]]):piece(p,[[0,-1],[s,-1],[s+.1,1],[s+.23,1],[e+.09,-1],[1,-1]]);
-    return [a,b];
-  }},
- {unit:'I', title:'Resposta ao estímulo', type:'objective',
-  prompt:'Em qual registro os dois pulsos produziram despolarização local, sem disparo? Marque os dois trechos em que a resposta local aparece.',
-  panels:[panel('Pulso aplicado','',0,1),panel('Potencial de membrana','mV',-90,45)],
-  sample(role,p,episode){const l=V.local,spike=[false,true,episode===0,episode===1][role];
-    return [Number(between(p,.04,.14)),rest(p)?-70:spike?piece(p,[[0,-70],[.13,-64],[.25,-54],[.39,l.pico],[.59,-70],[.72,-79],[1,-70]]): -70+l.amp*hump(p)];
-  }},
- {unit:'I', title:'Dois pontos do axônio', type:'open',
-  prompt:'Em um registro, o impulso aparece no ponto P e não chega ao ponto D em nenhuma das duas tentativas. Localize o registro, marque os disparos em P e explique o que os dois eletrodos permitem concluir.',
-  panels:[panel('P · próximo ao estímulo','mV',-90,45),panel('D · mais distante','mV',-90,45)],
-  sample(role,p,episode){
-    const x=V.axonio,ap=t=>piece(t,[[0,-70],[.12,-66],[.29,x.pico],[.48,-69],[.6,-79],[1,-70]]);
-    const proximal=role!==3;const distal=role===1||role===2;
-    return [proximal?ap(p):-70,distal?ap(p-x.atraso):-70];
-  }},
- {unit:'I', title:'Um ajuste na membrana', type:'objective',
-  prompt:'Em qual registro o sinal chegou nas duas exposições, mas a resposta da célula só apareceu na segunda? Marque a janela da primeira exposição e a janela da segunda.',
-  panels:[panel('Sinal do lado de fora','%',0,105),panel('Resposta da célula','%',0,105)],
-  sample(role,p,episode){
-    // Quatro comportamentos distintos (antes, duas cenas saíam idênticas):
-    // 0 = sinal nas duas, resposta só na 2.ª · 1 = sinal e resposta nas duas
-    // 2 = sinal só na 2.ª, resposta só na 2.ª · 3 = sinal nas duas, nenhuma resposta
-    const x=V.ajuste;
-    const signal=!(role===2&&episode===0);
-    const response=role===1||(role===0&&episode===1);
-    return [signal?100*hump(p):0,response?x.resposta*hump(p-x.atraso):0];
-  }},
- {unit:'II', title:'Do nervo à fibra', type:'open',
-  prompt:'Em qual registro o impulso chegou ao terminal e houve liberação de acetilcolina perto do valor de referência (1,0 unidade relativa), mas a fibra não disparou? Marque os dois episódios e explique onde a transmissão falhou neste modelo.',
-  panels:[panel('Atividade no terminal','rel.',0,1.2),panel('Acetilcolina na fenda','rel.',0,1.2),panel('Potencial da fibra','mV',-105,45)],
-  sample(role,p){
-    if(rest(p))return [0,0,-90];
-    const t=17+9*p;
-    const a=PLACAS[[1,0,2,3][role]].amostras[Math.round(t/.1)];
-    return [a.preca,a.ach,a.vm];
-  }},
- {unit:'II', title:'O que mudou no sarcômero?', type:'objective',
-  prompt:'Em qual cena as linhas Z se aproximaram duas vezes, enquanto a banda A manteve a largura? Marque os dois trechos.',
-  panels:[panel('Distância entre linhas Z','µm',1.8,3.3),panel('Largura da banda A','µm',1.2,1.9)],
-  sample(role,p,episode){
-    const s=V.sarcomero,h=hump(p);
-    const shortening=role===0||(role===3&&episode===0);
-    return [s.base+(shortening?-s.encurta:role===1?s.alonga:0)*h,s.banda];
-  }},
- {unit:'II', title:'Duas respostas à mesma estimulação', type:'open',
-  prompt:'Encontre a execução em que a força se prolongou e o pico inicial de Ca²⁺ permaneceu igual ao traço de referência nas duas exposições. Marque os dois trechos em que a diferença fica visível e explique o mecanismo compatível.',
-  panels:[panel('Ca²⁺ · teste','rel.',0,1.1),panel('Ca²⁺ · referência','rel.',0,1.1),panel('Força · teste','rel.',0,1.1),panel('Força · referência','rel.',0,1.1)],
-  sample(role,p){
-    const c=V.calcio;
-    const calcium=t=>piece(t,[[0,0],[.17,1],[.35,.48],[.56,0],[1,0]]);
-    const slow=t=>piece(t,[[0,0],[.17,1],[.43,c.lentoMeio],[c.lentoFim,0],[1,0]]);
-    const force=t=>piece(t,[[0,0],[.24,.5],[.32,.85],[.62,0],[1,0]]);
-    const long=t=>piece(t,[[0,0],[.24,.5],[.32,.85],[.52,c.forcaMeio],[c.forcaFim,0],[1,0]]);
-    return [role===0?slow(p):role===1?c.caMenor*calcium(p):calcium(p),
-      calcium(p),role===0?long(p):role===1?c.forcaCaMenor*force(p):role===2?c.forcaMenor*force(p):force(p),force(p)];
-  }},
- {unit:'II', title:'De onde veio o aumento de força?', type:'objective',
-  prompt:'Encontre a cena em que a força subiu enquanto o número de unidades ativas permaneceu estável, nas duas exposições. Marque os dois trechos em que essa combinação aparece.',
-  panels:[panel('Unidades ativas','unid.',0,24),panel('Frequência de disparo','Hz',0,30),panel('Força produzida','%',0,100)],
-  sample(role,p,episode){
-    const x=V.unidades,h=hump(p);
-    const frequencyOnly=role===0||(role===3&&episode===0);
-    const change=role===2?0:h;
-    const drive=frequencyOnly?x.impulso:x.impulso+x.recruta*change;
-    const hz=Math.round(x.hz0+(frequencyOnly?x.hzSobe*change:role===2?0:x.hzLeve*change));
-    return recruited(drive,hz);
-  }},
- {unit:'II', title:'Disparo e tensão', type:'objective',
-  prompt:'Em qual registro o segundo disparo chegou com tensão ainda presente, nas duas exposições? Marque a chegada do segundo disparo em cada uma.',
-  panels:[panel('Disparos registrados','',0,1.1),panel('Tensão da fibra','rel.',0,2)],
-  sample(role,p,episode){
-    if(rest(p))return [0,0];
-    const d=V.disparo;
-    const second=role===0||(role===3&&episode===0)?d.cedo:role===2?2:d.tarde;
-    const spike=Number(between(p,.15,.19)||between(p,second,second+.04));
-    const twitch=t=>t>0&&t<.43?pulso(t,.055,.12)*Math.min(1,(.43-t)/.07):0;
-    return [spike,twitch(p-.15)+twitch(p-second)];
-  }}
-];
-
-function clipAt(seed,index) {
-  const random=rng((seed+Math.imul(index+1,0x9e3779b9))>>>0);
-  random();random();
-  const roles=[0,1,2,3];
-  for(let i=3;i>0;i--){const j=Math.floor(random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]];}
-  return roles.map(role=>({role, starts:[1.3+Math.floor(random()*9)*.15,7.2+Math.floor(random()*9)*.15]}));
-}
-function values(index,scene,t) {
-  const startIndex=t>=6?1:0;
-  const phase=(t-scene.starts[startIndex])/exposicao;
-  const role=(scene.role===3&&startIndex===0)||(scene.role===2&&startIndex===1)?0:scene.role;
-  return questions[index].sample(role,phase,startIndex);
-}
-preparar(0);
 /* ==LOGICA-FIM== */
-
 const $=id=>document.getElementById(id);
-const storage='labra-recuperacao-visual-av1-v2';
-const fmt=(v,n=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n});
-const novaSemente=()=>crypto.getRandomValues(new Uint32Array(1))[0];
-function storageOk(){try{localStorage.setItem(storage+'-teste','1');localStorage.removeItem(storage+'-teste');return true;}catch{return false;}}
-const hasStorage=storageOk();
-let rolls=0, descartarOk=false;
-function fresh(seed){
-  const agora=Date.now();
-  return {version:2,seed,codigo:codigoDeSemente(seed),geradas:rolls+1,candidate:$('candidate').value.trim(),startedAt:agora,until:agora+3600000,index:0,
-    answers:questions.map(()=>({scene:'',first:null,second:null,text:'',firstEdit:null,lastEdit:null})),finished:false,finishedAt:null,downloaded:false,
-    log:{saidas:0,msFora:0,colagens:0,caracteresColados:0,msPorQuestao:questions.map(()=>0),eventos:[]}};
+const ESC=2,W=480,PH=46,FH=74;
+const fmt=(v,d)=>Number(v).toFixed(d).replace('.',',');
+function tamanho(q,c){return [W,(c.figura?FH:0)+q.canais.length*PH+8];}
+function faixaY(seed,i,j,k,q,c){
+ const ch=c.canais[k],r=sorteio(seed,'y'+i+'_'+j+'_'+k);
+ if(ch.tipo==='eventos')return [0,1];
+ let lo=minimo(ch),hi=maximo(ch);const spec=q.canais[k];
+ let span=Math.max(hi-lo,spec.minSpan||1e-6);const mid=(hi+lo)/2;
+ lo=mid-span/2;hi=mid+span/2;
+ const pa=U(r,.12,.4),pb=U(r,.12,.4);return [lo-span*pa,hi+span*pb];
 }
-let session;
-try {
-  const saved=JSON.parse(localStorage.getItem(storage));
-  if(saved?.version===2&&saved.answers?.length===questions.length&&Number.isInteger(saved.seed)&&saved.log)session=saved;
-} catch { /* A sessão atual ainda pode ser usada quando o armazenamento estiver bloqueado. */ }
-if(session)preparar(session.seed);
-const save=()=>{try{localStorage.setItem(storage,JSON.stringify(session));}catch{}};
-let time=0, last=0, lastDraw=0, token=0, playing=false, clips=[];
-const colors=['#8de5d5','#ffd183','#9bc6ff','#edaccf'];
-const formatData=(v,p)=>fmt(v,p.max<=2?2:1)+(p.unit?' '+p.unit:'');
-function graph(question,scene){
-  const parts=[];
-  for(const [k,p] of question.panels.entries()){
-    const y=16+k*43, x0=84,x1=456;
-    const yy=v=>y+38-(v-p.min)/(p.max-p.min)*31;
-    const start=time-traceWindow;
-    const points=Array.from({length:85},(_,i)=>{
-      const t=start+i/84*traceWindow;
-      const value=values(session.index,scene,Math.max(0,t))[k];
-      return (x0+i/84*(x1-x0)).toFixed(1)+','+yy(value).toFixed(1);
-    });
-    const current=values(session.index,scene,time)[k];
-    parts.push('<text x="8" y="'+(y+18)+'" fill="#d5e9f1" font-size="11">'+(k+1)+'</text>',
-      '<path d="M'+x0+' '+(y+36)+'H'+x1+' M'+x0+' '+(y+9)+'H'+x1+'" stroke="#426372" stroke-width="1" opacity=".6"/>',
-      '<text x="8" y="'+(y+34)+'" fill="'+colors[k]+'" font-size="10">'+formatData(current,p)+'</text>',
-      '<polyline fill="none" stroke="'+colors[k]+'" stroke-width="2" points="'+points.join(' ')+'"/>');
-  }
-  const height=question.panels.length*43+35;
-  return '<svg viewBox="0 0 476 '+height+'" aria-hidden="true"><title>Sinais no tempo</title>'+parts.join('')+
-    '<text x="84" y="'+(height-8)+'" fill="#bcced6" font-size="10">'+fmt(Math.max(0,time-traceWindow))+' s</text>'+
-    '<text x="418" y="'+(height-8)+'" fill="#bcced6" font-size="10">'+fmt(time)+' s</text></svg>';
+function desenharCena(ctx,seed,i,j,q,c,p,cur){
+ const [w,h]=tamanho(q,c);ctx.setTransform(ESC,0,0,ESC,0,0);ctx.clearRect(0,0,w,h);
+ const t=p*c.dur;let y0=0;
+ if(c.figura){desenharFigura(ctx,c,t,w,U(sorteio(seed,'fig'+i+'_'+j),.6,1.5));y0=FH;}
+ const L=[];
+ q.canais.forEach((spec,k)=>{
+  const ch=c.canais[k],top=y0+k*PH+4,hh=PH-8,[lo,hi]=faixaY(seed,i,j,k,q,c);
+  ctx.strokeStyle='#243447';ctx.lineWidth=1;ctx.strokeRect(6.5,top+.5,w-13,hh);
+  const X=tt=>6+(w-12)*tt/c.dur,Y=v=>top+hh-(hh-4)*(v-lo)/(hi-lo)-2;
+  ctx.strokeStyle=['#4cc3ff','#ffb454','#7be0a3'][k%3];ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.6;
+  if(ch.tipo==='eventos'){ch.t.forEach(te=>{if(te<=t){ctx.beginPath();ctx.moveTo(X(te),top+4);ctx.lineTo(X(te),top+hh-4);ctx.stroke();}});}
+  else{ctx.beginPath();const n=Math.floor(t/ch.dt);for(let s=0;s<=n&&s<ch.y.length;s+=Math.max(1,Math.floor(ch.y.length/400))){const x=X(s*ch.dt),yy=Y(ch.y[s]);s?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.stroke();}
+  if(cur!==null){const tc=cur*c.dur;let txt='';
+   if(ch.tipo==='linha'&&!spec.semValor)txt=fmt(valorLinha(ch,tc),spec.dec??1)+' '+spec.unid;
+   else if(ch.tipo==='linha')txt=valorLinha(ch,tc)>.5?'ligado':'desligado';
+   else txt=ch.t.some(te=>Math.abs(te-tc)<c.dur/120)?'disparo':'—';
+   L.push((spec.nome?spec.nome+': ':'')+txt);}
+ });
+ if(cur!==null){const x=6+(w-12)*cur;ctx.strokeStyle='#ffffffaa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,h);ctx.stroke();
+  ctx.fillStyle='#000000bb';ctx.fillRect(6,y0+1,w-12,13);ctx.fillStyle='#fff';ctx.font='10px system-ui';
+  ctx.fillText('t = '+fmt(cur*c.dur,q.tempoDec)+' '+q.tempoUnid+'   '+L.join('   '),9,y0+11);}
 }
-function membrane(scene) {
-  const positions=values(session.index,scene,time);
-  const molecules=positions.map((x,i)=>x===null?'':'<circle cx="'+(240+x*135).toFixed(1)+'" cy="'+(53+i*37)+'" r="15" fill="'+colors[i]+'"/><text x="'+(240+x*135).toFixed(1)+'" y="'+(58+i*37)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#112b31">'+['G','Na⁺'][i]+'</text>').join('');
-  return '<svg viewBox="0 0 476 125" aria-hidden="true"><text x="18" y="26" fill="#d5e9f1" font-size="13">Exterior</text><text x="386" y="26" fill="#d5e9f1" font-size="13">Interior</text><path d="M227 12V113M253 12V113" stroke="#75a8ab" stroke-width="4"/><rect x="218" y="32" width="44" height="78" rx="10" fill="#355f70" stroke="#9cbdc2"/>'+molecules+'</svg>';
+function desenharFigura(ctx,c,t,w,es){
+ const f=c.figura.nome,cy=FH/2;ctx.lineWidth=2;
+ if(f==='celula'){const v=valorLinha(c.canais[0],t);const r=26*es*Math.sqrt(v/100);ctx.fillStyle='#7fb3d5';ctx.strokeStyle='#cfe8ff';ctx.beginPath();ctx.arc(w/2,cy,r,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#1b4f72';ctx.beginPath();ctx.arc(w/2,cy,r*.3,0,6.283);ctx.fill();}
+ else if(f==='axonio'){const x0=40,x1=w-40;ctx.strokeStyle='#8a99aa';ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(x1,cy);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('P',x0-4,cy-14);ctx.fillText('D',x1-4,cy-14);
+  const a=c.figura.tP,f2=c.figura.chega?clamp((t-a)/c.figura.lat,0,1):clamp((t-a)/c.figura.lat*.6,0,.6);
+  if(t>=a){ctx.fillStyle=c.figura.chega||f2<.6?'#ffb454':'#555';ctx.beginPath();ctx.arc(x0+(x1-x0)*f2,cy,6,0,6.283);ctx.fill();}}
+ else if(f==='sarcomero'){const L=valorLinha(c.canais[0],t),s=70*es,hw=L*s/2;ctx.strokeStyle='#e74c3c';ctx.beginPath();ctx.moveTo(w/2-hw,cy-24);ctx.lineTo(w/2-hw,cy+24);ctx.moveTo(w/2+hw,cy-24);ctx.lineTo(w/2+hw,cy+24);ctx.stroke();
+  ctx.lineWidth=5;ctx.strokeStyle='#8e44ad';const a=.8*s/1;ctx.beginPath();ctx.moveTo(w/2-a,cy);ctx.lineTo(w/2+a,cy);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#f5b7b1';
+  ctx.beginPath();ctx.moveTo(w/2-hw,cy-8);ctx.lineTo(w/2-hw+1.0*s,cy-8);ctx.moveTo(w/2-hw,cy+8);ctx.lineTo(w/2-hw+1.0*s,cy+8);ctx.moveTo(w/2+hw,cy-8);ctx.lineTo(w/2+hw-1.0*s,cy-8);ctx.moveTo(w/2+hw,cy+8);ctx.lineTo(w/2+hw-1.0*s,cy+8);ctx.stroke();}
+ else if(f==='alavanca'){const x=valorLinha(c.canais[0],t),F=valorLinha(c.canais[1],t);ctx.strokeStyle='#8a99aa';ctx.beginPath();ctx.moveTo(30,cy+18);ctx.lineTo(w-30,cy+18);ctx.stroke();
+  ctx.fillStyle='#ffb454';ctx.fillRect(w/2-14+x*2.5*es,cy-6,28,24);ctx.fillStyle='#e74c3c';ctx.fillRect(30,cy-30,Math.max(1,F/Math.max(1,c.meta.Fpk)*60),6);}
 }
-function capture() {
-  const question=questions[session.index];
-  return clips.map((scene,i)=>{
-    const v=values(session.index,scene,time);
-    const description=question.panels.length?question.panels.map((p,k)=>p.label+' '+formatData(v[k],p)).join(', '):
-      v.map((n,k)=>['G','Na⁺'][k]+' '+(n===null?'fora do registro':n<-.16?'no exterior':n>.16?'no interior':'na passagem')).join(', ');
-    return 'Cena '+letters[i]+' — '+description;
-  }).join('. ');
+const estado={seed:0,i:0,resp:[],tempos:[],t0:0,saidas:0,colagens:0,anim:null,p:0,cenas:[]};
+function novoCodigo(){return codigoDeSemente((Math.random()*4294967296)>>>0);}
+function mostrarCodigo(){const s=sementeDeCodigo($('examcode').value);$('codeinfo').textContent=s===null?'Código inválido ou vazio.':'Código reconhecido.';}
+$('examcode').value=novoCodigo();mostrarCodigo();
+$('examcode').addEventListener('input',mostrarCodigo);
+$('regen').onclick=()=>{$('examcode').value=novoCodigo();mostrarCodigo();};
+$('begin').onclick=()=>{
+ const s=sementeDeCodigo($('examcode').value);if(s===null){mostrarCodigo();return;}
+ estado.seed=s;estado.resp=QUESTOES.map(()=>({sel:[],nenhuma:false,med:''}));estado.tempos=QUESTOES.map(()=>0);
+ $('intro').hidden=true;$('exam').hidden=false;ir(0);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)estado.saidas++;});
+document.addEventListener('paste',()=>{estado.colagens++;});
+function salvar(){const r=estado.resp[estado.i];r.sel=[...document.querySelectorAll('#chosen input[data-l]:checked')].map(e=>e.dataset.l);r.nenhuma=$('none').checked;r.med=$('med').value;}
+function ir(i){
+ if(estado.i!==i||estado.cenas.length){estado.tempos[estado.i]+=Date.now()-estado.t0;}
+ estado.i=i;estado.t0=Date.now();pararAnim();
+ const q=QUESTOES[i],m=montar(estado.seed,i),r=estado.resp[i];estado.cenas=m.ctxs;estado.m=m;
+ $('where').textContent=`Questão ${i+1} de ${QUESTOES.length} · Unidade ${q.unidade}`;$('remaining').textContent='';
+ $('statement').textContent=q.enunciado;$('ask').textContent=m.pergunta;
+ $('scenes').innerHTML=m.ctxs.map((c,j)=>{const [w,h]=tamanho(q,c);return `<div class="cena"><b>Cena ${LETRAS[j]}</b><canvas id="c${j}" width="${w*ESC}" height="${h*ESC}" role="img" aria-label="Cena ${LETRAS[j]}: sinais no tempo"></canvas></div>`;}).join('');
+ $('chosen').innerHTML=LETRAS.map(l=>`<label class="opt"><input type="checkbox" data-l="${l}" ${r.sel.includes(l)?'checked':''}> Cena ${l}</label>`).join('')+`<label class="opt"><input type="checkbox" id="none" ${r.nenhuma?'checked':''}> Nenhuma</label>`;
+ $('chosen').onchange=e=>{if(e.target.id==='none'&&e.target.checked)document.querySelectorAll('#chosen input[data-l]').forEach(x=>x.checked=false);else if(e.target.dataset.l&&e.target.checked)$('none').checked=false;salvar();};
+ $('medlabel').textContent=m.gabarito.medida.texto;$('medunit').textContent=m.gabarito.medida.unidade;$('med').value=r.med;
+ $('prev').disabled=i===0;$('next').textContent=i===QUESTOES.length-1?'Finalizar':'Próxima →';
+ estado.p=0;$('seek').value=0;m.ctxs.forEach((c,j)=>{const cv=$('c'+j);ligarRegua(cv,j);});redesenhar(null,null);
 }
-function draw(){
-  const question=questions[session.index];
-  $('clock').textContent=fmt(time)+' s';
-  $('seek').value=String(time);
-  for(const [i,scene] of clips.entries()) $('signal-'+i).innerHTML=question.panels.length?graph(question,scene):membrane(scene);
-  if($('at-time').parentElement.open)$('at-time').textContent=capture();
+function redesenhar(j0,cur){const q=QUESTOES[estado.i];estado.cenas.forEach((c,j)=>desenharCena($('c'+j).getContext('2d'),estado.seed,estado.i,j,q,c,estado.p,j===j0?cur:null));}
+function ligarRegua(cv,j){
+ const f=e=>{const r=cv.getBoundingClientRect();return clamp(((e.clientX-r.left)/r.width*W-6)/(W-12),0,1);};
+ cv.addEventListener('pointermove',e=>{redesenhar(j,f(e));});cv.addEventListener('pointerdown',e=>{redesenhar(j,f(e));});
+ cv.addEventListener('pointerleave',()=>redesenhar(null,null));
 }
-function stop(){playing=false;cancelAnimationFrame(token);$('play').textContent='Reproduzir';}
-function frame(stamp){
-  if(!playing)return;
-  if(last)time=Math.min(duration,time+(stamp-last)/1000);
-  last=stamp;
-  if(stamp-lastDraw>=42||time>=duration){draw();lastDraw=stamp;}
-  if(time>=duration)stop();else token=requestAnimationFrame(frame);
+function pararAnim(){if(estado.anim){cancelAnimationFrame(estado.anim);estado.anim=null;}$('play').textContent='▶ Reproduzir';}
+$('play').onclick=()=>{
+ if(estado.anim){pararAnim();return;}
+ if(estado.p>=1)estado.p=0;$('play').textContent='⏸ Pausar';let ult=performance.now();
+ const passo=n=>{estado.p=Math.min(1,estado.p+(n-ult)/9000);ult=n;$('seek').value=Math.round(estado.p*1000);redesenhar(null,null);if(estado.p<1)estado.anim=requestAnimationFrame(passo);else pararAnim();};
+ estado.anim=requestAnimationFrame(passo);
+};
+$('zero').onclick=()=>{pararAnim();estado.p=0;$('seek').value=0;redesenhar(null,null);};
+$('seek').oninput=()=>{pararAnim();estado.p=$('seek').value/1000;redesenhar(null,null);};
+$('prev').onclick=()=>{salvar();ir(estado.i-1);};
+$('next').onclick=()=>{salvar();if(estado.i<QUESTOES.length-1)ir(estado.i+1);else finalizar();};
+function corrigir(i){
+ const m=montar(estado.seed,i),r=estado.resp[i],g=m.gabarito;
+ const sel=r.nenhuma?[]:r.sel.slice().sort(),certo=g.ids.slice().sort();
+ const vazio=!r.nenhuma&&!r.sel.length;
+ const idOk=!vazio&&sel.join()===certo.join();
+ const v=parseFloat(String(r.med).replace(',','.'));const medOk=Number.isFinite(v)&&Math.abs(v-g.medida.valor)<=g.medida.tol;
+ return {idOk,medOk,g};
 }
-
-/* Registro de integridade: são indícios para uma conversa com o aluno, nunca prova de fraude. */
-let leftAt=0, qStart=Date.now(), lastSave=0;
-const ativo=()=>Boolean(session&&!session.finished&&!$('exam').hidden);
-function evento(tipo,extra){const e=session.log.eventos;if(e.length<300)e.push({t:Date.now(),q:session.index+1,tipo,...extra});}
-function saiu(){if(ativo()&&!leftAt){leftAt=Date.now();evento('saiu');}}
-function voltou(){if(leftAt&&ativo()){const ms=Date.now()-leftAt;session.log.saidas++;session.log.msFora+=ms;evento('voltou',{ms});save();}leftAt=0;}
-window.addEventListener('blur',saiu);window.addEventListener('focus',voltou);
-document.addEventListener('visibilitychange',()=>document.hidden?saiu():voltou());
-window.addEventListener('beforeunload',e=>{if(ativo()){e.preventDefault();e.returnValue='';}});
-function acumular(){const agora=Date.now();if(ativo()&&!leftAt)session.log.msPorQuestao[session.index]+=agora-qStart;qStart=agora;}
-
-function go(index){
-  if(!session||session.finished||index<0||index>=questions.length)return;
-  acumular();stop();time=0;session.index=index;save();
-  clips=clipAt(session.seed,index);
-  const q=questions[index], a=session.answers[index];
-  $('where').textContent='Avaliação '+session.codigo+' · Unidade '+q.unit+' · Questão '+(index+1)+' de '+questions.length;
-  $('statement').textContent=q.prompt;
-  const legend=q.panels.map((ch,k)=>(k+1)+'. '+ch.label).join(' · ');
-  $('scenes').innerHTML=letters.map((letter,i)=>'<section class="scene"><h3>Cena '+letter+'</h3><div id="signal-'+i+'"></div></section>').join('')+
-    '<p class="muted" style="grid-column:1/-1">'+(legend||'G = glicose · Na⁺ = sódio. Em cada cena, o interior está à direita.')+'</p>';
-  $('chosen').value=a.scene;
-  for(const id of ['first','second'])$(id).value=a[id]??'';
-  $('written').value=a.text;
-  $('open-label').hidden=q.type!=='open';
-  $('back').disabled=index===0;$('next').disabled=index===questions.length-1;
-  $('confirm-end').hidden=true;
-  for(const b of $('navigation').children)b.setAttribute('aria-current',Number(b.dataset.index)===index?'step':'false');
-  draw();$('statement').focus();
+function finalizar(){
+ estado.tempos[estado.i]+=Date.now()-estado.t0;pararAnim();
+ let pts=0;const linhas=QUESTOES.map((q,i)=>{const c=corrigir(i);pts+=(c.idOk?.5:0)+(c.medOk?.5:0);
+  return `<tr><td>${i+1}</td><td>${c.idOk?'✔':'✘'}</td><td>${c.medOk?'✔':'✘'}</td><td>${Math.round(estado.tempos[i]/1000)} s</td></tr>`;}).join('');
+ $('exam').hidden=true;$('summary').hidden=false;
+ $('summary').innerHTML=`<h1>Resultado</h1><p>Código <b>${codigoDeSemente(estado.seed)}</b> · nota ${fmt(pts,1)} de ${QUESTOES.length}</p><table style="width:100%"><tr><th>Q</th><th>Cenas</th><th>Medida</th><th>Tempo</th></tr>${linhas}</table><p class="mu">Saídas da tela: ${estado.saidas} · colagens: ${estado.colagens}</p>`;
 }
-function answerComplete(a,i){return Boolean(a.scene&&Number.isFinite(a.first)&&Number.isFinite(a.second)&&(questions[i].type!=='open'||a.text.trim()));}
-function finalize(){
-  acumular();voltou();stop();
-  session.finished=true;session.finishedAt=Date.now();save();$('exam').hidden=true;$('intro').hidden=true;$('summary').hidden=false;
-  $('summary-text').textContent='Avaliação '+session.codigo+': '+session.answers.filter(answerComplete).length+' de 10 questões com todos os campos preenchidos. O arquivo inclui também as respostas parciais. Baixe o arquivo e entregue ao professor.';
-}
-function tick(){
-  if(!session||session.finished)return;
-  acumular();
-  const s=Math.max(0,Math.ceil((session.until-Date.now())/1000));
-  $('remaining').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-  if(Date.now()-lastSave>5000){lastSave=Date.now();save();}
-  if(s===0)finalize();
-}
-function baixar(){
-  acumular();
-  const exportado=Object.assign({},session,{exportadoEm:Date.now()});
-  const blob=new Blob([JSON.stringify(exportado,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download='recuperacao-1-'+session.codigo+'.json';
-  a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  session.downloaded=true;save();
-}
-function novoCodigo(){$('examcode').value=codigoDeSemente(novaSemente());$('code-error').hidden=true;}
-function mostrarEntrada(){
-  $('intro').hidden=false;$('exam').hidden=true;$('summary').hidden=true;
-  const pendente=Boolean(session?.finished&&!session.downloaded);
-  $('download-previous').hidden=!pendente;$('previous-warning').hidden=true;$('begin').textContent='Começar';descartarOk=false;
-}
-$('regen').addEventListener('click',()=>{rolls++;novoCodigo();$('examcode').focus();});
-$('begin').addEventListener('click',()=>{
-  const seed=sementeDeCodigo($('examcode').value);
-  if(seed===null){$('code-error').textContent='Esse código não confere. Confira os 8 caracteres ou toque em “Gerar nova avaliação”.';$('code-error').hidden=false;$('examcode').focus();return;}
-  if(session?.finished&&!session.downloaded&&!descartarOk){
-    descartarOk=true;$('previous-warning').hidden=false;$('begin').textContent='Começar mesmo assim';return;
-  }
-  $('code-error').hidden=true;
-  preparar(seed);session=fresh(seed);qStart=Date.now();leftAt=0;
-  $('intro').hidden=true;$('exam').hidden=false;$('storage-warning').hidden=hasStorage;go(0);tick();
-});
-$('play').addEventListener('click',()=>{
-  if(playing){stop();return;}
-  if(time>=duration)time=0;
-  last=0;playing=true;$('play').textContent='Pausar';token=requestAnimationFrame(frame);
-});
-$('zero').addEventListener('click',()=>{stop();time=0;draw();});
-$('seek').addEventListener('input',e=>{stop();time=Number(e.target.value);draw();});
-$('at-time').parentElement.addEventListener('toggle',()=>{if($('at-time').parentElement.open)$('at-time').textContent=capture();});
-$('answer').addEventListener('submit',e=>e.preventDefault());
-$('answer').addEventListener('input',()=>{
-  const timeValue=id=>{const n=$(id).valueAsNumber;return Number.isFinite(n)&&n>=0&&n<=duration?n:null;};
-  const antes=session.answers[session.index],agora=Date.now();
-  session.answers[session.index]={scene:$('chosen').value,first:timeValue('first'),second:timeValue('second'),text:$('written').value,firstEdit:antes.firstEdit??agora,lastEdit:agora};
-  save();
-});
-$('written').addEventListener('paste',e=>{
-  if(!ativo())return;
-  const colado=e.clipboardData?.getData('text')||'';
-  session.log.colagens++;session.log.caracteresColados+=colado.length;evento('colou',{caracteres:colado.length});save();
-});
-for(const b of document.querySelectorAll('[data-mark]'))b.addEventListener('click',()=>{
-  stop();$(b.dataset.mark).value=String(Math.round(time*20)/20);$(b.dataset.mark).dispatchEvent(new Event('input',{bubbles:true}));
-});
-for(let i=0;i<questions.length;i++){
-  const b=document.createElement('button');b.type='button';b.dataset.index=i;b.textContent=i+1;b.setAttribute('aria-label','Questão '+(i+1));
-  b.addEventListener('click',()=>go(i));$('navigation').append(b);
-}
-$('back').addEventListener('click',()=>go(session.index-1));
-$('next').addEventListener('click',()=>go(session.index+1));
-$('finish').addEventListener('click',()=>{
-  stop();$('confirm-end').hidden=false;
-  $('completion').textContent=session.answers.filter(answerComplete).length+' de 10 questões completas. Finalizar a tentativa?';
-  $('keep').focus();
-});
-$('keep').addEventListener('click',()=>{$('confirm-end').hidden=true;$('finish').focus();});
-$('close').addEventListener('click',finalize);
-$('download').addEventListener('click',baixar);
-$('snapshot').addEventListener('click',baixar);
-$('download-previous').addEventListener('click',baixar);
-$('new-attempt').addEventListener('click',()=>{rolls=0;novoCodigo();mostrarEntrada();$('begin').focus();});
-novoCodigo();
-if(session){
-  $('intro').hidden=true;
-  if(session.finished)finalize();
-  else {$('exam').hidden=false;$('storage-warning').hidden=hasStorage;go(session.index);tick();}
-}
-setInterval(tick,250);
-</script></body></html>
+window.__prova={estado,montar,corrigir};
+</script></main></body></html>
