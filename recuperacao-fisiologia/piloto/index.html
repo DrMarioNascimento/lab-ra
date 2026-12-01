@@ -189,8 +189,8 @@ function ctxConducao(seed){
  const r=sorteio(seed,'conducao'),tipos=['lenta','media','rapida','media','rapida'];
  return [0,1,2,3].map(()=>{
   const tipo=escolher(r,tipos);
-  const v=Math.exp(U(r,Math.log(10),Math.log(120)));
-  const lat=DIST/v*1000,tP=6,tD=tP+lat,dur=Math.max(60*U(r,.45,2.2),tD+14),dt=.02,pkP=U(r,28,40),pkD=U(r,28,40),chega=tipo!=='bloqueio';
+  const v=Math.exp(U(r,Math.log(20),Math.log(110)));
+  const lat=DIST/v*1000,tP=6,tD=tP+lat,dur=Math.max(40*U(r,.8,4),tD+14),dt=.02,pkP=U(r,28,40),pkD=U(r,28,40),chega=tipo!=='bloqueio';
   const P=linha(dur,dt,t=>pa(t-tP,pkP));
   const D=linha(dur,dt,t=>chega?pa(t-tD,pkD):-70+4*Math.exp(-Math.pow((t-tD-1)/1.5,2)));
   return {tipo,dur,janela:janelaDe(r,20),canais:[P,D],figura:{nome:'axonio',tP,lat,chega},meta:{v,lat,chega}};
@@ -260,7 +260,7 @@ function simularSomacao(f,tauD,tauF,dur){
 function ctxSomacao(seed){
  const r=sorteio(seed,'somacao');
  return [0,1,2,3].map(()=>{
-  const tauD=U(r,.035,.05),tauF=U(r,.03,.05),dur=Math.exp(U(r,Math.log(.6),Math.log(5)));let f,sim,razao;
+  const tauD=U(r,.035,.05),tauF=U(r,.03,.05),dur=Math.exp(U(r,Math.log(.8),Math.log(8)));let f,sim,razao;
   for(let k=0;k<1;k++){
    f=Math.exp(U(r,Math.log(5),Math.log(70)));sim=simularSomacao(f,tauD,tauF,dur);
    const t1=sim.ts[0],t2=sim.ts[1];let pico=0;
