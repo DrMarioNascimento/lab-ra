@@ -108,11 +108,11 @@ function ctxOsmose(seed){
  });
 }
 const Q1={unidade:'I',tempoUnid:'s',tempoDec:2,
- enunciado:'Observe as quatro células.',pergunta:T=>`Em quais cenas o volume da célula termina acima de ${T}% do volume inicial?`,metrica:c=>c.meta.final,margem:[3,0],dec:0,
+ enunciado:'Observe as quatro células.',pergunta:T=>`Em quais cenas o volume da célula termina acima de ${T}% do volume inicial?`,metrica:c=>c.meta.final,inicio:()=>100,margem:[3,0],dec:0,
  canais:[{nome:'Volume',unid:'%',minSpan:14,dec:1}],
  contextos:ctxOsmose,
  medida(seed,ctxs){const r=sorteio(seed,'medida1'),t=Math.round(U(r,5.5,9.5)*2)/2;
-  return {t,texto:L=>`Na cena ${L}, qual é o volume da célula, em % do volume inicial, aos ${String(t).replace('.',',')} s?`,unidade:'%',valor:c=>valorLinha(c.canais[0],t),tol:()=>3,elegivel:()=>true};}};
+  return {t,texto:L=>`Na cena ${L}, qual é o volume da célula, em % do volume inicial, aos ${String(t).replace('.',',')} s?`,unidade:'%',valor:c=>valorLinha(c.canais[0],t),tol:()=>3,elegivel:c=>Math.abs(valorLinha(c.canais[0],t)-100)>8};}};
 
 /* ---------- 2 · potencial de repouso (Goldman) ---------- */
 const GHK={Ki:140,Nai:12,Nao:145,Cli:4,Clo:110,pCl:.45};
@@ -126,11 +126,11 @@ function ctxRepouso(seed){
   else if(tipo==='Naperm')pNa=U(r,.25,.5);else if(tipo==='Kperm')pK=U(r,2,4);
   const v0=ghk(Ko0,1,pNa0),v1=ghk(Ko,pK,pNa);
   const vm=linha(dur,dt,t=>t<tStep?v0:v1+(v0-v1)*Math.exp(-(t-tStep)/tau));
-  return {tipo,dur,janela:janelaDe(r,3),canais:[vm],figura:null,meta:{delta:v1-v0,v1}};
+  return {tipo,dur,janela:janelaDe(r,3),canais:[vm],figura:null,meta:{delta:v1-v0,v1,v0}};
  });
 }
 const Q2={unidade:'I',tempoUnid:'s',tempoDec:2,
- enunciado:'Observe a membrana.',pergunta:T=>`Em quais cenas o potencial de membrana termina acima de ${T} mV?`,metrica:c=>c.meta.v1,margem:[3,0],dec:0,
+ enunciado:'Observe a membrana.',pergunta:T=>`Em quais cenas o potencial de membrana termina acima de ${T} mV?`,metrica:c=>c.meta.v1,inicio:c=>c.meta.v0,margem:[3,0],dec:0,
  canais:[{nome:'Potencial de membrana',unid:'mV',minSpan:24,dec:1}],
  contextos:ctxRepouso,
  medida(seed){const r=sorteio(seed,'medida2'),t=Math.round(U(r,6,10)*2)/2;
@@ -346,6 +346,7 @@ function montar(seed,i){
    for(let k=0;k<3;k++){const lo=ord[k],hi=ord[k+1];if(hi>=1e5&&!(lo<1e5))continue;const hi2=Math.min(hi,lo+12),m=Math.max(q.margem[0],q.margem[1]*lo);if(lo>=1e5)continue;const a=lo+m,bb=hi2-m;if(bb<a)continue;const r=sorteio(seed,'T'+i+k0+k);const f=10**q.dec,t=Math.round((a+(bb-a)*r())*f)/f;if(t-lo>=m-1e-9&&hi2-t>=m-1e-9)opc.push(t);}
    T=opc.length?opc[Math.floor(sorteio(seed,'To'+i+k0)()*opc.length)]:null;
   }else T=limiarDe(q,vals,sorteio(seed,'T'+i+k0));
+ if(T!==null&&q.inicio&&!ctxs.some(c=>q.metrica(c)>q.inicio(c)+2&&q.metrica(c)<T))T=null;
  const mm=T===null?null:q.medida(seed,ctxs);if(mm&&!ctxs.some(c=>mm.elegivel(c)))T=null;
  }
  if(T===null)throw new Error('sem limiar viável q'+i);
