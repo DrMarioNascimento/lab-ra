@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Piloto da Recuperação 1 · Lab-RA</title>
+<title>Recuperação 1 · Piloto completo · Lab-RA</title>
 <style>
 :root{color-scheme:dark;--ink:#edf5f4;--muted:#b9ccce;--teal:#82e2cc;--card:#13262d;--line:#3d5961}
 *{box-sizing:border-box}body{margin:0;background:#0a171c;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
@@ -24,15 +24,15 @@ dt{font-weight:700}dd{margin:0 0 .65rem}.takeaway{color:var(--muted)}[hidden]{di
 <body>
 <main>
 <a href="../">← Recuperação de Fisiologia</a>
-<h1>Piloto da Recuperação 1</h1>
+<h1>Recuperação 1</h1>
 <p class="tag">Unidades I e II · Teste sem nota</p>
 <div id="intro" class="prompt">
-<p>Você vai resolver dois casos. Em cada um, escolha o que medir, leia o resultado e responda ao que ele permite concluir. O resultado só aparece depois que você confirma o teste.</p>
-<p>Você tem até 12 minutos para os dois casos. Ao final, veja a pontuação do piloto e as explicações. As respostas ficam nesta sessão do navegador.</p>
+<p>Resolva os dez casos das Unidades I e II. Em cada caso, escolha um teste, leia a medição e diga o que ela permite concluir. Depois responda à situação de aplicação.</p>
+<p>Você tem até 60 minutos. A pontuação e as explicações aparecem ao final. Este piloto vale 10 pontos de simulação e as respostas ficam nesta página até você reiniciar ou recarregar.</p>
 <button id="start" type="button">Iniciar piloto</button>
 </div>
 <div id="assessment" hidden>
-<div class="progress"><span id="progress"></span><span id="timer" role="timer" aria-label="Tempo restante">12:00</span></div>
+<div class="progress"><span id="progress"></span><span id="timer" role="timer" aria-label="Tempo restante">60:00</span></div>
 <h2 id="title" tabindex="-1"></h2>
 <p id="situation"></p>
 <section id="reading" class="readout" aria-labelledby="reading-title" hidden>
@@ -47,7 +47,7 @@ dt{font-weight:700}dd{margin:0 0 .65rem}.takeaway{color:var(--muted)}[hidden]{di
 </div>
 <section class="prompt" id="report" hidden>
 <h2 tabindex="-1" id="report-title">Resultado do piloto</h2>
-<p id="total"></p>
+<p id="total"></p><p id="unit-scores"></p>
 <div id="details"></div>
 <button id="restart" type="button">Testar outra versão</button>
 </section>
@@ -55,8 +55,8 @@ dt{font-weight:700}dd{margin:0 0 .65rem}.takeaway{color:var(--muted)}[hidden]{di
 </main>
 <script>
 const el = id => document.getElementById(id);
-const duration = 12 * 60;
-const bank = [
+const duration = 60 * 60;
+const pilotCases = [
   {
     title:'Transporte de glicose',
     situation:'Uma célula virtual está captando glicose. Você quer descobrir se, nesta célula, a entrada depende do gradiente de Na⁺. Você pode executar um teste.',
@@ -74,7 +74,7 @@ const bank = [
     },
     conclusionQuestion:'O que esta medição permite concluir sobre a entrada de glicose?',
     conclusions:[
-      {id:'dependent',text:'A entrada de glicose depende do gradiente de Na⁺ neste modelo.'},
+      {id:'dependent',text:'Ao reduzir apenas o gradiente de Na⁺, a entrada de glicose caiu neste modelo.'},
       {id:'independent',text:'A entrada de glicose se manteve quando apenas o gradiente de Na⁺ diminuiu.'},
       {id:'unknown',text:'Essa medição ainda não permite saber se a entrada de glicose depende do gradiente de Na⁺.'}
     ],
@@ -128,6 +128,132 @@ const bank = [
   }
 ];
 
+function experiment(config) {
+  const choices = texts => texts.map((text,i)=>({id:String(i),text}));
+  return {
+    title: config.title,
+    situation: config.situation,
+    testQuestion: 'Qual teste você quer executar?',
+    tests: choices(config.tests),
+    useful: ['0'],
+    results(variant,test) {
+      return config.data[Number(test)][variant].map((value,i)=>[config.labels[Number(test)][i],value]);
+    },
+    conclusionQuestion: config.question || 'O que o registro permite concluir?',
+    conclusions: choices(config.conclusions),
+    conclusion(variant,test) { return test === '0' ? String(variant) : '2'; },
+    transfer(variant) {
+      const [question,correct,wrong1,wrong2,explanation] = config.applications[variant];
+      return {question,answers:[{id:'correct',text:correct},{id:'other1',text:wrong1},{id:'other2',text:wrong2}],explanation};
+    },
+    testExplanation: config.reason
+  };
+}
+const extra = [
+experiment({
+title:'Da célula ao exercício',
+situation:'Durante uma corrida, o corpo começa a perder mais água pela pele. Em dois modelos, a perda é a mesma. Em um, repõe-se só parte da água perdida. No outro, repõe-se a água na mesma quantidade, sem alterar os solutos no período estudado. Descubra o que ocorreu no modelo desta sessão.',
+tests:['Comparar a concentração de solutos efetivos no líquido extracelular e o volume celular antes e depois.','Confirmar se a produção de suor aumentou.','Medir a temperatura inicial da sala.'],
+labels:[['Antes','Depois'],['Durante o exercício'],['Antes do exercício']],
+data:[[['300 mOsm/L · volume celular 100%','315 mOsm/L · volume celular 95%'],['300 mOsm/L · volume celular 100%','300 mOsm/L · volume celular 100%']],[['Aumentou'],['Aumentou']],[['25 °C'],['25 °C']]],
+conclusions:['O meio externo à célula ficou mais concentrado e houve saída líquida de água da célula.','A concentração extracelular e o volume celular se mantiveram.','A medida não permite concluir se a concentração extracelular e o volume celular mudaram.'],
+reason:'A concentração extracelular e o volume celular permitem acompanhar o efeito da reposição sobre a distribuição de água.',
+applications:[
+['Em outra atividade, mais calor chega à pele. Em qual situação o suor ajuda diretamente a perder calor?', 'Quando a água do suor evapora.', 'Quando o suor fica na pele sem evaporar.', 'Quando o suor é produzido, mesmo sem perda de calor para o ambiente.', 'A evaporação retira calor da superfície da pele.'],
+['Em outra célula, uma proteína será secretada. Qual trajeto explica a liberação dessa proteína?', 'Retículo endoplasmático rugoso → Golgi → vesícula secretora.', 'Mitocôndria → lisossomo → núcleo.', 'Ribossomo livre → núcleo → difusão pela membrana.', 'Proteínas da via secretora passam pelo retículo rugoso, Golgi e vesículas.']
+]}),
+experiment({
+title:'Água e permeabilidade da membrana',
+situation:'Duas células virtuais foram colocadas em soluções com solutos que não atravessam livremente a membrana. As soluções X e Y se comportam de modo diferente. Descubra em qual delas a célula ganhou água.',
+tests:['Medir o volume celular antes e depois nas duas soluções.','Contar quantas células começaram o ensaio em cada solução.','Medir apenas a temperatura das duas soluções.'],
+labels:[['Volume em X','Volume em Y'],['Células no início em X','Células no início em Y'],['Temperatura de X','Temperatura de Y']],
+data:[[['100 → 116 unidades','100 → 84 unidades'],['100 → 85 unidades','100 → 115 unidades']],[['20','20'],['20','20']],[['25 °C','25 °C'],['25 °C','25 °C']]],
+question:'Qual conjunto de dados mostra uma solução hipotônica em relação à célula?',
+conclusions:['X, porque a célula nela aumentou de volume.','Y, porque a célula nela aumentou de volume.','A medida escolhida não mostra em qual solução houve ganho de água.'],
+reason:'Com os solutos externos retidos, o aumento do volume evidencia a entrada líquida de água.',
+applications:[
+['Uma molécula pequena e lipossolúvel atravessa uma bicamada sem proteínas, a favor do gradiente. Como ela passou?', 'Por difusão simples.', 'Por difusão facilitada.', 'Por transporte vesicular.', 'A molécula cruza diretamente os lipídios, sem usar um carreador.'],
+['Uma célula recolhe uma gota de líquido externo numa vesícula. Qual processo foi observado?', 'Pinocitose.', 'Filtração por pressão.', 'Exocitose.', 'A captação vesicular de líquido é chamada de pinocitose.']
+]}),
+experiment({
+title:'Potencial de ação no neurônio',
+situation:'Após um estímulo, o registro de um neurônio muda durante o retorno ao repouso. Queremos localizar a mudança no traçado. Os dois registros foram obtidos com o mesmo estímulo.',
+tests:['Comparar o potencial ao longo do tempo no neurônio de referência e no neurônio testado.','Medir apenas a temperatura do banho.','Medir apenas o potencial imediatamente antes do estímulo.'],
+labels:[['Antes do estímulo','Pico','Descida até −60 mV','Menor valor após a descida'],['Referência','Teste'],['Referência','Teste']],
+data:[[['−70 mV em ambos','+30 mV em ambos','Referência 2,0 ms · teste 3,1 ms','−80 mV em ambos'],['−70 mV em ambos','+30 mV em ambos','2,0 ms em ambos','Referência −80 mV · teste −71 mV']],[['25 °C','25 °C'],['25 °C','25 °C']],[['−70 mV','−70 mV'],['−70 mV','−70 mV']]],
+question:'Em qual etapa aparece a principal diferença em relação ao traçado de referência?',
+conclusions:['Na repolarização, que ficou mais lenta.','Na hiperpolarização após o disparo, que ficou menor.','A medida escolhida não permite localizar a diferença temporal.'],
+reason:'O registro ao longo do tempo distingue o trecho de descida do trecho abaixo do repouso.',
+applications:[
+['Em outro neurônio, o potencial sobe rapidamente após cruzar o limiar. Que fluxo costuma predominar nessa subida?', 'Entrada de Na⁺ por canais dependentes de voltagem.', 'Saída de Na⁺ por canais dependentes de voltagem.', 'Entrada de K⁺ por canais de vazamento.', 'A abertura regenerativa de canais de Na⁺ produz a despolarização rápida.'],
+['Um estímulo fraco provoca pequena despolarização, seguida de retorno ao repouso sem subida rápida. Qual resposta foi registrada?', 'Potencial graduado abaixo do limiar.', 'Potencial de ação com platô.', 'Propagação saltatória.', 'Uma resposta sublimiar muda o potencial sem iniciar um disparo regenerativo.']
+]}),
+experiment({
+title:'Em que ponto o impulso parou?',
+situation:'Um estímulo é aplicado antes do eletrodo P. O eletrodo D fica mais adiante no mesmo axônio. D não registrou disparo. Os eletrodos estão funcionando e a janela de registro foi suficiente. Descubra se o impulso chegou a ser gerado.',
+tests:['Medir se houve disparo em P com o mesmo estímulo.','Confirmar a distância entre os dois eletrodos.','Repetir o registro apenas em D sem mudar o estímulo.'],
+labels:[['Registro em P','Registro em D'],['Distância P–D'],['Novo registro em D']],
+data:[[['Disparo aos 2 ms','Sem disparo'],['Sem disparo','Sem disparo']],[['6 cm'],['6 cm']],[['Sem disparo'],['Sem disparo']]],
+conclusions:['O impulso foi gerado e a propagação falhou entre P e D.','O disparo não foi registrado já em P. O resultado é compatível com falha de geração antes de P.','A medida escolhida não distingue falta de geração de falha entre P e D.'],
+reason:'Um registro proximal localiza se o potencial de ação chegou ao primeiro eletrodo.',
+applications:[
+['Em outro ensaio, os dois axônios têm mesmo diâmetro, mas só um é mielinizado. Onde o potencial de ação se regenera no axônio mielinizado?', 'Nos nodos de Ranvier.', 'Em toda a extensão dos internodos.', 'Somente no corpo celular.', 'A corrente se espalha pelo internodo e a regeneração ocorre nos nodos.'],
+['Em outro ensaio, a distância entre P e D é de 6 cm. P dispara aos 2 ms e D aos 5 ms. Qual é a velocidade média no trecho?', '20 m/s.', '12 m/s.', '2 m/s.', 'A distância é 0,06 m e o intervalo é 0,003 s. A velocidade média é 20 m/s.']
+]}),
+experiment({
+title:'Estrutura muscular e sarcômero',
+situation:'Em uma preparação de músculo esquelético, dois registros foram feitos durante condições diferentes. Em uma, o sarcômero encurta. Na outra, o comprimento é mantido. Descubra qual registro mostra o encurtamento.',
+tests:['Comparar a distância entre linhas Z e a largura da banda A em cada registro.','Conferir em que tecido foram coletados os dois registros.','Conferir apenas a temperatura da preparação.'],
+labels:[['Registro A','Registro B'],['A','B'],['A','B']],
+data:[[['Linhas Z se aproximam · banda A constante','Distância Z–Z e banda A constantes'],['Distância Z–Z e banda A constantes','Linhas Z se aproximam · banda A constante']],[['Músculo esquelético','Músculo esquelético'],['Músculo esquelético','Músculo esquelético']],[['25 °C','25 °C'],['25 °C','25 °C']]],
+conclusions:['O sarcômero encurtou em A.', 'O sarcômero encurtou em B.', 'A medida escolhida não mostra em qual registro o sarcômero encurtou.'],
+reason:'As linhas Z delimitam o sarcômero. A largura da banda A permanece estável durante o deslizamento dos filamentos.',
+applications:[
+['Uma terceira preparação mostra células estriadas, ramificadas e com discos intercalares. Que tecido é esse?', 'Músculo cardíaco.', 'Músculo liso.', 'Músculo esquelético.', 'A combinação de ramificações e discos intercalares caracteriza músculo cardíaco.'],
+['Durante o encurtamento, as linhas Z se aproximam. O que se espera da banda I?', 'Diminui, pois aumenta a sobreposição dos filamentos.', 'Aumenta na mesma proporção que a banda A.', 'Permanece constante porque representa todo o filamento grosso.', 'A banda I corresponde à região de filamentos finos sem sobreposição com os grossos.']
+]}),
+experiment({
+title:'Do cálcio à força',
+situation:'O potencial de ação da fibra muscular é normal, mas a resposta mecânica está alterada. No modelo, houve uma única mudança: a fibra liberou menos Ca²⁺ do retículo, ou demorou mais para recolhê-lo. Descubra o que ocorreu.',
+tests:['Registrar o Ca²⁺ no citosol desde o começo da contração até o relaxamento.','Confirmar apenas se houve potencial de ação muscular.','Conferir apenas a temperatura da solução.'],
+labels:[['Referência','Fibra examinada'],['Referência','Fibra examinada'],['Referência','Fibra examinada']],
+data:[[['Pico 100% · retorno em 70 ms','Pico 45% · retorno em 70 ms'],['Pico 100% · retorno em 70 ms','Pico 100% · retorno em 130 ms']],[['Presente','Presente'],['Presente','Presente']],[['25 °C','25 °C'],['25 °C','25 °C']]],
+conclusions:['Houve redução da liberação inicial de Ca²⁺.', 'A retirada do Ca²⁺ do citosol demorou mais.', 'A medida escolhida não distingue liberação e recaptação.'],
+reason:'O pico e o tempo de retorno descrevem momentos diferentes do ciclo do Ca²⁺.',
+applications:[
+['Em outra fibra, o Ca²⁺ se liga à troponina C. O que isso favorece?', 'O deslocamento da tropomiosina e a exposição de sítios na actina.', 'A saída da miosina do sarcômero.', 'O bloqueio dos sítios de ligação da actina.', 'A troponina regula a posição da tropomiosina sobre a actina.'],
+['No ciclo de pontes cruzadas, qual evento permite à cabeça de miosina soltar a actina?', 'Ligação de uma nova molécula de ATP à miosina.', 'Ligação de Na⁺ à troponina.', 'Saída de Ca²⁺ pela placa motora.', 'A ligação de ATP à miosina promove a dissociação da ponte.']
+]}),
+experiment({
+title:'Recrutamento, somação e controle motor',
+situation:'A força aumentou depois de uma mudança na estimulação. No modelo, apenas um fator mudou. Ou foram ativadas mais unidades motoras, ou os estímulos passaram a chegar mais juntos nas mesmas unidades.',
+tests:['Comparar o número de unidades ativas e o intervalo entre estímulos.','Comparar somente a força produzida.','Confirmar que a posição inicial era a mesma.'],
+labels:[['Antes','Depois'],['Antes','Depois'],['Antes','Depois']],
+data:[[['12 unidades · 80 ms','20 unidades · 80 ms'],['12 unidades · 80 ms','12 unidades · 35 ms']],[['20 unidades de força','35 unidades de força'],['20 unidades de força','35 unidades de força']],[['90°','90°'],['90°','90°']]],
+conclusions:['O aumento foi produzido pelo recrutamento de mais unidades motoras.', 'O aumento foi produzido pela maior frequência de estímulos nas mesmas unidades.', 'A medida escolhida não distingue as duas possibilidades.'],
+reason:'A força aumentou nas duas situações. É preciso saber quais unidades estavam ativas e com que frequência foram estimuladas.',
+applications:[
+['Durante uma tarefa, o músculo é alongado inesperadamente. Qual receptor detecta diretamente a mudança de comprimento?', 'Fuso muscular.', 'Órgão tendíneo de Golgi.', 'Receptor nicotínico da placa.', 'O fuso responde ao comprimento e à sua variação. O órgão tendíneo de Golgi responde à tensão.'],
+['Qual tipo de fibra costuma sustentar melhor uma atividade prolongada, com maior resistência à fadiga?', 'Tipo I.', 'Tipo IIx.', 'Tipo IIa, porque é sempre mais oxidativa que a tipo I.', 'As fibras tipo I têm, em geral, perfil mais oxidativo e maior resistência à fadiga.']
+]}),
+experiment({
+title:'Ações musculares e alavancas',
+situation:'Os flexores do cotovelo permanecem ativos enquanto a pessoa controla um halter. Nesta fase, o músculo pode estar encurtando ou alongando. Descubra o que aconteceu no registro desta sessão.',
+tests:['Medir a mudança de comprimento dos flexores enquanto estão ativos.','Pesar o halter utilizado.','Medir apenas quanto tempo a fase durou.'],
+labels:[['Ativação dos flexores','Comprimento durante a fase'],['Massa do halter'],['Duração']],
+data:[[['Presente durante toda a fase','Diminuiu de 28 para 26 cm'],['Presente durante toda a fase','Aumentou de 26 para 28 cm']],[['4 kg'],['4 kg']],[['2 s'],['2 s']]],
+conclusions:['A ação dos flexores foi concêntrica.','A ação dos flexores foi excêntrica.','A medida escolhida não indica se os flexores encurtaram ou alongaram.'],
+reason:'Encurtamento ativo e alongamento ativo distinguem, respectivamente, ações concêntrica e excêntrica.',
+applications:[
+['Se a mesma força externa passa a atuar com um braço de momento maior, como muda o torque externo?', 'O torque aumenta.', 'O torque diminui.', 'O torque se mantém porque a força não mudou.', 'Torque é o produto da força pelo braço de momento perpendicular.'],
+['Em outro ensaio, o comprimento do tecido fica fixo e a tensão cai ao longo do tempo. O que foi observado?', 'Relaxamento de tensão.', 'Fluência sob carga constante.', 'Somação de abalos musculares.', 'No relaxamento de tensão, a deformação é mantida e a tensão diminui.']
+]})
+];
+
+const bank = [extra[0],extra[1],pilotCases[0],extra[2],extra[3],
+  extra[4],pilotCases[1],extra[5],extra[6],extra[7]];
+const maxCasePoints = 4;
+const scoreText = value => new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(value);
 let variants = bank.map(() => Math.floor(Math.random()*2));
 let caseIndex, step, test, records, deadline, interval;
 
@@ -143,7 +269,7 @@ function shuffle(input) {
 function showStage() {
   const item = bank[caseIndex];
   const variant = variants[caseIndex];
-  el('progress').textContent = 'Caso ' + (caseIndex+1) + ' de 2 · Etapa ' + (step+1) + ' de 3';
+  el('progress').textContent = 'Unidade ' + (caseIndex<5?'I':'II') + ' · Caso ' + (caseIndex+1) + ' de ' + bank.length + ' · Etapa ' + (step+1) + ' de 3';
   el('title').textContent = item.title;
   el('situation').textContent = item.situation;
   const transfer = step === 2 ? item.transfer(variant) : null;
@@ -194,8 +320,10 @@ function finish(expired) {
   clearInterval(interval);
   el('assessment').hidden=true;
   el('report').hidden=false;
-  const total=records.flat().reduce((sum,entry)=>sum+Number(entry.correct),0);
-  el('total').textContent=(expired?'Tempo encerrado. ':'')+'Você fez '+total+' de 6 pontos nesta simulação.';
+  const score=items=>items.flat().reduce((sum,entry)=>sum+entry.points,0)/maxCasePoints;
+  const total=score(records);
+  el('total').textContent=(expired?'Tempo encerrado. ':'')+'Você fez '+scoreText(total)+' de 10 pontos nesta simulação.';
+  el('unit-scores').textContent='Unidade I: '+scoreText(score(records.slice(0,5)))+' de 5 · Unidade II: '+scoreText(score(records.slice(5)))+' de 5';
   el('details').replaceChildren(...records.map((entries,index)=>{
     const group=document.createElement('section');
     const name=document.createElement('h3');
@@ -203,7 +331,7 @@ function finish(expired) {
     const list=document.createElement('dl');
     for (const [stage,entry] of entries.entries()) {
       const label=document.createElement('dt');
-      label.textContent=['Medição','Conclusão','Aplicação'][stage] + (entry.correct?' · 1 ponto':' · 0 ponto');
+      label.textContent=['Medição','Conclusão','Aplicação'][stage] + ' · ' + scoreText(entry.points/maxCasePoints) + ' de ' + scoreText([.25,.5,.25][stage]);
       const text=document.createElement('dd');
       text.textContent=entry.explanation;
       list.append(label,text);
@@ -229,12 +357,12 @@ el('form').addEventListener('submit',event=>{
   const variant=variants[caseIndex];
   if (step===0) {
     test=answer;
-    records[caseIndex].push({correct:item.useful.includes(test),explanation:item.testExplanation});
+    records[caseIndex].push({points:item.useful.includes(test)?1:0,explanation:item.testExplanation});
   } else if (step===1) {
     const expected=item.conclusion(variant,test);
-    records[caseIndex].push({correct:answer===expected,explanation:item.conclusions.find(p=>p.id===expected).text});
+    records[caseIndex].push({points:answer===expected?(item.useful.includes(test)?2:.5):0,explanation:item.conclusions.find(p=>p.id===expected).text});
   } else {
-    records[caseIndex].push({correct:answer==='correct',explanation:item.transfer(variant).explanation});
+    records[caseIndex].push({points:answer==='correct'?1:0,explanation:item.transfer(variant).explanation});
   }
   step++;
   if (step===3) {caseIndex++;step=0;test=null;}
