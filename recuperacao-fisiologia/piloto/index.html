@@ -17,7 +17,7 @@ label.opt{display:inline-flex;gap:6px;align-items:center;background:#0c131b;bord
 input[type=range]{flex:1;min-width:120px}.mu{color:var(--mu);font-size:.9rem}[hidden]{display:none!important}
 </style></head><body><main>
 <section id="intro" class="card"><h1>Recuperação 1 · Fisiologia Humana · Unidades I e II</h1>
-<p class="mu">Cada questão mostra quatro cenas (A a D), cada uma simulada numa situação diferente. Observe a animação. Passe o dedo ou o mouse sobre um gráfico para ler tempo e valor. Não há eixos numerados.</p>
+<p class="mu">Cada questão mostra quatro cenas (A a D), cada uma simulada numa situação diferente. Observe a animação. Passe o dedo ou o mouse sobre um gráfico para ler tempo e valor. Não há eixos numerados. Cada questão tem tempo limitado, não dá para voltar e a animação roda poucas vezes.</p>
 <label>Código da avaliação <input id="examcode" type="text" autocomplete="off" placeholder="XXXX-XXXX"></label>
 <div class="row" style="margin:8px 0"><button id="regen">Gerar nova avaliação</button><span id="codeinfo" class="mu"></span></div>
 <label>Seu nome <input id="candidate" type="text" autocomplete="off"></label>
@@ -424,7 +424,8 @@ function desenharFigura(ctx,c,t,w,es){
  else if(f==='alavanca'){const x=valorLinha(c.canais[0],t),F=valorLinha(c.canais[1],t);ctx.strokeStyle='#8a99aa';ctx.beginPath();ctx.moveTo(30,cy+18);ctx.lineTo(w-30,cy+18);ctx.stroke();
   ctx.fillStyle='#ffb454';ctx.fillRect(w/2-14+x*2.5*es,cy-6,28,24);ctx.fillStyle='#e74c3c';ctx.fillRect(30,cy-30,Math.max(1,F/Math.max(1,c.meta.Fpk)*60),6);}
 }
-const estado={seed:0,i:0,resp:[],tempos:[],t0:0,saidas:0,colagens:0,anim:null,p:0,cenas:[]};
+const TEMPO=Math.max(10,Number(new URLSearchParams(location.search).get('tempo'))||270),MAXPLAYS=3;
+const estado={timer:null,fim:0,plays:0,seed:0,i:0,resp:[],tempos:[],t0:0,saidas:0,colagens:0,anim:null,p:0,cenas:[]};
 function novoCodigo(){return codigoDeSemente((Math.random()*4294967296)>>>0);}
 function mostrarCodigo(){const s=sementeDeCodigo($('examcode').value);$('codeinfo').textContent=s===null?'Código inválido ou vazio.':'Código reconhecido.';}
 $('examcode').value=novoCodigo();mostrarCodigo();
@@ -440,15 +441,15 @@ document.addEventListener('paste',()=>{estado.colagens++;});
 function salvar(){const r=estado.resp[estado.i];r.sel=[...document.querySelectorAll('#chosen input[data-l]:checked')].map(e=>e.dataset.l);r.nenhuma=$('none').checked;r.med=$('med').value;}
 function ir(i){
  if(estado.i!==i||estado.cenas.length){estado.tempos[estado.i]+=Date.now()-estado.t0;}
- estado.i=i;estado.t0=Date.now();pararAnim();
+ estado.i=i;estado.t0=Date.now();pararAnim();estado.plays=0;iniciarRelogio();
  const q=QUESTOES[i],m=montar(estado.seed,i),r=estado.resp[i];estado.cenas=m.ctxs;estado.m=m;
- $('where').textContent=`Questão ${i+1} de ${QUESTOES.length} · Unidade ${q.unidade}`;$('remaining').textContent='';
+ $('where').textContent=`Questão ${i+1} de ${QUESTOES.length} · Unidade ${q.unidade}`;
  $('statement').textContent=q.enunciado;$('ask').textContent=m.pergunta;
  $('scenes').innerHTML=m.ctxs.map((c,j)=>{const [w,h]=tamanho(q,c);return `<div class="cena"><b>Cena ${LETRAS[j]}</b><canvas id="c${j}" width="${w*ESC}" height="${h*ESC}" role="img" aria-label="Cena ${LETRAS[j]}: sinais no tempo"></canvas></div>`;}).join('');
  $('chosen').innerHTML=LETRAS.map(l=>`<label class="opt"><input type="checkbox" data-l="${l}" ${r.sel.includes(l)?'checked':''}> Cena ${l}</label>`).join('')+`<label class="opt"><input type="checkbox" id="none" ${r.nenhuma?'checked':''}> Nenhuma</label>`;
  $('chosen').onchange=e=>{if(e.target.id==='none'&&e.target.checked)document.querySelectorAll('#chosen input[data-l]').forEach(x=>x.checked=false);else if(e.target.dataset.l&&e.target.checked)$('none').checked=false;salvar();};
  $('medlabel').textContent=m.gabarito.medida.texto;$('medunit').textContent=m.gabarito.medida.unidade;$('med').value=r.med;
- $('prev').disabled=i===0;$('next').textContent=i===QUESTOES.length-1?'Finalizar':'Próxima →';
+ $('prev').hidden=true;$('next').textContent=i===QUESTOES.length-1?'Finalizar':'Próxima →';
  estado.p=0;$('seek').value=0;m.ctxs.forEach((c,j)=>{const cv=$('c'+j);ligarRegua(cv,j);});redesenhar(null,null);
 }
 function redesenhar(j0,cur){const q=QUESTOES[estado.i];estado.cenas.forEach((c,j)=>desenharCena($('c'+j).getContext('2d'),estado.seed,estado.i,j,q,c,estado.p,j===j0?cur:null));}
@@ -457,17 +458,19 @@ function ligarRegua(cv,j){
  cv.addEventListener('pointermove',e=>{redesenhar(j,f(e));});cv.addEventListener('pointerdown',e=>{redesenhar(j,f(e));});
  cv.addEventListener('pointerleave',()=>redesenhar(null,null));
 }
-function pararAnim(){if(estado.anim){cancelAnimationFrame(estado.anim);estado.anim=null;}$('play').textContent='▶ Reproduzir';}
+function pararAnim(){if(estado.anim){cancelAnimationFrame(estado.anim);estado.anim=null;}$('play').textContent=estado.plays>=MAXPLAYS&&estado.p>=1?'Reproduções esgotadas':'▶ Reproduzir';}
+function iniciarRelogio(){clearInterval(estado.timer);estado.fim=Date.now()+TEMPO*1000;const mostra=()=>{const s=Math.max(0,Math.ceil((estado.fim-Date.now())/1000));$('remaining').textContent=`Tempo desta questão: ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · reproduções restantes: ${Math.max(0,MAXPLAYS-estado.plays)}`;if(s<=0){clearInterval(estado.timer);avancar();}};mostra();estado.timer=setInterval(mostra,500);}
+function avancar(){salvar();if(estado.i<QUESTOES.length-1)ir(estado.i+1);else finalizar();}
 $('play').onclick=()=>{
  if(estado.anim){pararAnim();return;}
+ if(estado.p>=1||estado.p===0){if(estado.plays>=MAXPLAYS)return;estado.plays++;$('play').title=`Reproduções restantes: ${MAXPLAYS-estado.plays}`;}
  if(estado.p>=1)estado.p=0;$('play').textContent='⏸ Pausar';let ult=performance.now();
  const passo=n=>{estado.p=Math.min(1,estado.p+(n-ult)/9000);ult=n;$('seek').value=Math.round(estado.p*1000);redesenhar(null,null);if(estado.p<1)estado.anim=requestAnimationFrame(passo);else pararAnim();};
  estado.anim=requestAnimationFrame(passo);
 };
 $('zero').onclick=()=>{pararAnim();estado.p=0;$('seek').value=0;redesenhar(null,null);};
 $('seek').oninput=()=>{pararAnim();estado.p=$('seek').value/1000;redesenhar(null,null);};
-$('prev').onclick=()=>{salvar();ir(estado.i-1);};
-$('next').onclick=()=>{salvar();if(estado.i<QUESTOES.length-1)ir(estado.i+1);else finalizar();};
+$('next').onclick=avancar;
 function corrigir(i){
  const m=montar(estado.seed,i),r=estado.resp[i],g=m.gabarito;
  const sel=r.nenhuma?[]:r.sel.slice().sort(),certo=g.ids.slice().sort();
@@ -477,7 +480,7 @@ function corrigir(i){
  return {idOk,medOk,g};
 }
 function finalizar(){
- estado.tempos[estado.i]+=Date.now()-estado.t0;pararAnim();
+ clearInterval(estado.timer);estado.tempos[estado.i]+=Date.now()-estado.t0;pararAnim();
  let pts=0;const linhas=QUESTOES.map((q,i)=>{const c=corrigir(i);pts+=(c.idOk?.5:0)+(c.medOk?.5:0);
   return `<tr><td>${i+1}</td><td>${c.idOk?'✔':'✘'}</td><td>${c.medOk?'✔':'✘'}</td><td>${Math.round(estado.tempos[i]/1000)} s</td></tr>`;}).join('');
  $('exam').hidden=true;$('summary').hidden=false;

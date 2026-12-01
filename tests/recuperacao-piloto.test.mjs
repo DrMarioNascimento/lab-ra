@@ -35,3 +35,8 @@ test('página não entrega valores na tela',()=>{
  assert.ok(html.includes('Gerar nova avaliação'));
  assert.ok(!/gabarito/.test(html.slice(html.indexOf('<body>'),html.indexOf('<script'))));
 });
+test('tempo por questão, sem voltar e com reproduções limitadas',()=>{
+ assert.ok(/const TEMPO=/.test(html)&&/MAXPLAYS=3/.test(html));
+ assert.ok(html.includes("$('prev').hidden=true"));
+ assert.ok(html.includes('avancar'));
+});
