@@ -235,15 +235,15 @@ function ctxSarcomero(seed){
   const [L0,L1]=tipo==='plato'?[U(r,2.02,2.2),U(r,2.05,2.23)]:tipo==='subida'?[U(r,1.45,1.62),U(r,1.5,1.65)]:
    tipo==='descida'?[U(r,2.75,3),U(r,2.95,3.3)]:tipo==='passaDesc'?[U(r,2.7,3),U(r,2.05,2.2)]:[U(r,1.45,1.6),U(r,2.05,2.2)];
   const dt=.01,dur=6,Lt=t=>L0+(L1-L0)*suave((t-1)/3);
-  const comp=linha(dur,dt,Lt),forca=linha(dur,dt,t=>100*forcaComprimento(Lt(t))*suave(t/.4));
-  return {tipo,dur,janela:janelaDe(r,3),canais:[comp,forca],figura:{nome:'sarcomero'},meta:{max:maximo(forca),fim:100*forcaComprimento(L1)}};
+  const gF=U(r,.5,1.05),comp=linha(dur,dt,Lt),forca=linha(dur,dt,t=>100*gF*forcaComprimento(Lt(t))*suave(t/.4));
+  return {tipo,dur,janela:janelaDe(r,3),canais:[comp,forca],figura:{nome:'sarcomero'},meta:{max:maximo(forca),fim:100*gF*forcaComprimento(L1)}};
  });
 }
 const Q7={unidade:'II',tempoUnid:'s',tempoDec:2,
- enunciado:'Observe o sarcômero.',pergunta:T=>`Em quais cenas a força, no último instante, passa de ${T}% da força máxima?`,metrica:c=>c.meta.fim,margem:[5,0],dec:0,
+ enunciado:'Observe o sarcômero.',pergunta:T=>`Em quais cenas a força, no último instante, passa de ${T}% da força máxima do sarcômero ideal?`,metrica:c=>c.meta.fim,margem:[5,0],dec:0,
  canais:[{nome:'Comprimento',unid:'µm',minSpan:.5,dec:2},{nome:'Força',unid:'%',minSpan:30,dec:1}],
  contextos:ctxSarcomero,
- medida(){return {texto:L=>`Na cena ${L}, qual é a força no último instante, em % da força máxima?`,unidade:'%',valor:c=>c.meta.fim,tol:()=>5,elegivel:()=>true};}};
+ medida(){return {texto:L=>`Na cena ${L}, qual é a força no último instante, em % da força máxima do sarcômero ideal?`,unidade:'%',valor:c=>c.meta.fim,tol:()=>5,elegivel:()=>true};}};
 
 /* ---------- 8 · somação e tétano ---------- */
 function simularSomacao(f,tauD,tauF,dur){
