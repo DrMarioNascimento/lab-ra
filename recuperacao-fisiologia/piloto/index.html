@@ -57,7 +57,7 @@ nav{display:flex;gap:.35rem;flex-wrap:wrap}nav button{width:2.25rem;padding:.25r
 </section>
 <section id="summary" class="box" hidden>
 <h2>Respostas prontas para entrega</h2><p id="summary-text"></p>
-<button type="button" id="download" class="primary">Baixar respostas</button>
+<div class="actions"><button type="button" id="download" class="primary">Baixar respostas</button><button type="button" id="new-attempt">Fazer nova tentativa</button></div>
 </section>
 <noscript>Ative o JavaScript para reproduzir os registros e registrar suas respostas.</noscript>
 </main>
@@ -394,6 +394,9 @@ $('download').addEventListener('click',()=>{
   const blob=new Blob([JSON.stringify(session,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download='recuperacao-1-'+session.seed.toString(16)+'.json';
   a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('new-attempt').addEventListener('click',()=>{
+  $('intro').hidden=false;$('summary').hidden=true;$('begin').focus();
 });
 if(session){
   $('intro').hidden=true;
