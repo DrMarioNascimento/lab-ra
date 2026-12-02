@@ -345,6 +345,10 @@ function montar(seed,i){
   if(q.menor){ // limiar sobre latências: ordena por latência crescente
    const lat=ctxs.map(c=>q.metrica(c)),ord=lat.slice().sort((a,b)=>a-b),opc=[];
    for(let k=0;k<3;k++){const lo=ord[k],hi=ord[k+1];if(hi>=1e5&&!(lo<1e5))continue;const hi2=Math.min(hi,lo+12),m=Math.max(q.margem[0],q.margem[1]*lo);if(lo>=1e5)continue;const a=lo+m,bb=hi2-m;if(bb<a)continue;const r=sorteio(seed,'T'+i+k0+k);const f=10**q.dec,t=Math.round((a+(bb-a)*r())*f)/f;if(t-lo>=m-1e-9&&hi2-t>=m-1e-9)opc.push(t);}
+   {const m0=Math.max(q.margem[0],q.margem[1]*ord[0]),rr=sorteio(seed,'Te'+i+k0),f=10**q.dec;
+    const ex=[];if(ord[0]<1e5&&ord[0]-m0>ord[0]*.5+m0)ex.push(Math.round((ord[0]*.5+(ord[0]-m0-ord[0]*.5)*rr())*f)/f);
+    if(ord[3]<1e5)ex.push(Math.round((ord[3]+m0+10*rr())*f)/f);
+    const pool=(opc.length&&(ex.length===0||rr()>.4))?opc.slice():opc.concat(ex);opc.length=0;pool.forEach(x=>opc.push(x));}
    T=opc.length?opc[Math.floor(sorteio(seed,'To'+i+k0)()*opc.length)]:null;
   }else T=limiarDe(q,vals,sorteio(seed,'T'+i+k0));
  if(T!==null&&q.inicio){const sub=ctxs.filter(c=>q.metrica(c)>q.inicio(c)+2);if(!sub.some(c=>q.metrica(c)<T))T=null;}
