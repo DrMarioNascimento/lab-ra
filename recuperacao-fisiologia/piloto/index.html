@@ -283,7 +283,7 @@ function ctxRecrutamento(seed){
  const th=[U(r,8,14),U(r,36,46),U(r,64,74)],rmin=[U(r,7,9),U(r,8,10),U(r,9,12)],cap=[30,40,55],g=U(r,.28,.4);
  return [0,1,2,3].map(()=>{
   let D;do{D=U(r,20,95);}while(Math.abs(D-th[2])<6||Math.abs(D-th[1])<6||Math.abs(D-th[0])<4);
-  const dur=U(r,2.5,6.5),dt=.001,ev=[[],[],[]],fase=[0,0,0],taxa=(u,d)=>d>th[u]?Math.min(cap[u],rmin[u]+g*(d-th[u])):0;
+  const dur=Math.exp(U(r,Math.log(1),Math.log(10))),dt=.001,ev=[[],[],[]],fase=[0,0,0],taxa=(u,d)=>d>th[u]?Math.min(cap[u],rmin[u]+g*(d-th[u])):0;
   for(let i=0;i<=Math.round(dur/dt);i++){
    const t=i*dt,d=D*suave(t/dur);
    for(let u=0;u<3;u++){const f=taxa(u,d);if(f>0){fase[u]+=f*dt;if(fase[u]>=1){fase[u]-=1;ev[u].push(t);}}else fase[u]=.5;}
