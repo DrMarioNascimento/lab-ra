@@ -178,7 +178,7 @@ function ctxRefratario(seed){
  });
 }
 const Q4={unidade:'I',tempoUnid:'ms',tempoDec:2,
- enunciado:'Observe os dois estímulos.',pergunta:T=>`Em quais cenas a resposta ao segundo estímulo passa de ${T} mV?`,metrica:c=>c.meta.pico2,margem:[3,0],dec:0,
+ enunciado:'Observe os dois estímulos.',pergunta:T=>`Em quais cenas a resposta ao segundo estímulo passa de ${T} mV?`,metrica:c=>c.meta.pico2,margem:[3,0],dec:0,valida:(cs,T)=>T>-40&&cs.filter(c=>c.meta.ap2).length>=2&&cs.some(c=>c.meta.ap2&&c.meta.pico2<T)&&cs.some(c=>c.meta.pico2>T),
  canais:[{nome:'Potencial de membrana',unid:'mV',minSpan:30,dec:1},{nome:'Estímulo',unid:'',semValor:true,minSpan:1}],
  contextos:ctxRefratario,
  medida(){return {texto:L=>`Na cena ${L}, qual é o intervalo entre o início dos dois estímulos, em ms?`,unidade:'ms',valor:c=>c.meta.d,tol:()=>.35,elegivel:()=>true};}};
@@ -303,12 +303,13 @@ function ctxContracao(seed){
  return [0,1,2,3].map(()=>{
   const tipo=escolher(r,tipos),Fpk=U(r,150,600),dt=.01,dur=6,n=Math.round(dur/dt)+1;
   const F=new Float32Array(n),x=new Float32Array(n);
-  const P=tipo==='conc'?U(r,.45,.7)*Fpk:tipo==='exc'?U(r,1.25,1.6)*Fpk:1e9,vmax=U(r,25,40),vexc=U(r,25,40);
+  const P=tipo==='conc'?U(r,.45,.7)*Fpk:tipo==='exc'?U(r,1.25,1.6)*Fpk:1e9,vmax=U(r,6,40),vexc=U(r,6,40),compl=U(r,0,7);
   let pos=0;
   for(let i=0;i<n;i++){
    const t=i*dt,f=Fpk*suave((t-.5)/1.5);F[i]=f;x[i]=pos;
    if(tipo==='conc'&&f>P)pos=Math.max(-35,pos-dt*vmax*(f-P)/(f+.25*Fpk));
    if(tipo==='exc'&&f>.05*Fpk)pos=Math.min(25,pos+dt*vexc*(P-f)/P);
+   if(tipo==='iso')pos=compl*f/Fpk;
   }
   const dmax=Math.max(...x),dmin=Math.min(...x);
   return {tipo,dur,janela:janelaDe(r,3),canais:[{tipo:'linha',dt,y:x},{tipo:'linha',dt,y:F}],figura:{nome:'alavanca'},meta:{alonga:dmax>8,Fpk,delta:Math.abs(x[n-1])}};
@@ -346,7 +347,8 @@ function montar(seed,i){
    for(let k=0;k<3;k++){const lo=ord[k],hi=ord[k+1];if(hi>=1e5&&!(lo<1e5))continue;const hi2=Math.min(hi,lo+12),m=Math.max(q.margem[0],q.margem[1]*lo);if(lo>=1e5)continue;const a=lo+m,bb=hi2-m;if(bb<a)continue;const r=sorteio(seed,'T'+i+k0+k);const f=10**q.dec,t=Math.round((a+(bb-a)*r())*f)/f;if(t-lo>=m-1e-9&&hi2-t>=m-1e-9)opc.push(t);}
    T=opc.length?opc[Math.floor(sorteio(seed,'To'+i+k0)()*opc.length)]:null;
   }else T=limiarDe(q,vals,sorteio(seed,'T'+i+k0));
- if(T!==null&&q.inicio&&!ctxs.some(c=>q.metrica(c)>q.inicio(c)+2&&q.metrica(c)<T))T=null;
+ if(T!==null&&q.inicio){const sub=ctxs.filter(c=>q.metrica(c)>q.inicio(c)+2);if(!(sub.some(c=>q.metrica(c)<T)&&sub.some(c=>q.metrica(c)>T)))T=null;}
+ if(T!==null&&q.valida&&!q.valida(ctxs,T))T=null;
  const mm=T===null?null:q.medida(seed,ctxs);if(mm&&!ctxs.some(c=>mm.elegivel(c)))T=null;
  }
  if(T===null)throw new Error('sem limiar viável q'+i);
