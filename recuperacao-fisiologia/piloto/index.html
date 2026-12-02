@@ -178,7 +178,7 @@ function ctxRefratario(seed){
  });
 }
 const Q4={unidade:'I',tempoUnid:'ms',tempoDec:2,
- enunciado:'Observe os dois estímulos.',pergunta:T=>`Em quais cenas a resposta ao segundo estímulo passa de ${T} mV?`,metrica:c=>c.meta.pico2,margem:[3,0],dec:0,valida:(cs,T)=>T>-40&&cs.filter(c=>c.meta.ap2).length>=2&&cs.some(c=>c.meta.ap2&&c.meta.pico2<T)&&cs.some(c=>c.meta.pico2>T),
+ enunciado:'Observe os dois estímulos.',pergunta:T=>`Em quais cenas a resposta ao segundo estímulo passa de ${T} mV?`,metrica:c=>c.meta.pico2,margem:[3,0],dec:0,valida:(cs,T)=>T>-40&&cs.filter(c=>c.meta.ap2).length>=2&&cs.some(c=>c.meta.ap2&&c.meta.pico2<T),
  canais:[{nome:'Potencial de membrana',unid:'mV',minSpan:30,dec:1},{nome:'Estímulo',unid:'',semValor:true,minSpan:1}],
  contextos:ctxRefratario,
  medida(){return {texto:L=>`Na cena ${L}, qual é o intervalo entre o início dos dois estímulos, em ms?`,unidade:'ms',valor:c=>c.meta.d,tol:()=>.35,elegivel:()=>true};}};
@@ -333,7 +333,7 @@ function limiarDe(q,vals,r){
   const f=10**q.dec,T=Math.round((a+(bb-a)*r())*f)/f;
   if(T-lo>=m-1e-9&&hi-T>=m-1e-9)(k===0||k===4?bordas:opcoes).push(T);
  }
- const todas=(opcoes.length&&r()<.85)||!bordas.length?opcoes:bordas;
+ const todas=opcoes.length&&r()<.65?opcoes:opcoes.concat(bordas);
  return todas.length?todas[Math.floor(r()*todas.length)]:null;
 }
 function montar(seed,i){
@@ -347,7 +347,7 @@ function montar(seed,i){
    for(let k=0;k<3;k++){const lo=ord[k],hi=ord[k+1];if(hi>=1e5&&!(lo<1e5))continue;const hi2=Math.min(hi,lo+12),m=Math.max(q.margem[0],q.margem[1]*lo);if(lo>=1e5)continue;const a=lo+m,bb=hi2-m;if(bb<a)continue;const r=sorteio(seed,'T'+i+k0+k);const f=10**q.dec,t=Math.round((a+(bb-a)*r())*f)/f;if(t-lo>=m-1e-9&&hi2-t>=m-1e-9)opc.push(t);}
    T=opc.length?opc[Math.floor(sorteio(seed,'To'+i+k0)()*opc.length)]:null;
   }else T=limiarDe(q,vals,sorteio(seed,'T'+i+k0));
- if(T!==null&&q.inicio){const sub=ctxs.filter(c=>q.metrica(c)>q.inicio(c)+2);if(!(sub.some(c=>q.metrica(c)<T)&&sub.some(c=>q.metrica(c)>T)))T=null;}
+ if(T!==null&&q.inicio){const sub=ctxs.filter(c=>q.metrica(c)>q.inicio(c)+2);if(!sub.some(c=>q.metrica(c)<T))T=null;}
  if(T!==null&&q.valida&&!q.valida(ctxs,T))T=null;
  const mm=T===null?null:q.medida(seed,ctxs);if(mm&&!ctxs.some(c=>mm.elegivel(c)))T=null;
  }
@@ -394,7 +394,7 @@ function faixaY(seed,i,j,k,q,c){
 function desenharCena(ctx,seed,i,j,q,c,p,cur){
  const [w,h]=tamanho(q,c);ctx.setTransform(ESC,0,0,ESC,0,0);ctx.clearRect(0,0,w,h);
  const t=p*c.dur;let y0=0;
- if(c.figura){desenharFigura(ctx,c,t,w,U(sorteio(seed,'fig'+i+'_'+j),.6,1.5));y0=FH;}
+ if(c.figura){desenharFigura(ctx,c,t,w,U(sorteio(seed,'fig'+i+'_'+j),.4,2.4));y0=FH;}
  const L=[];
  q.canais.forEach((spec,k)=>{
   const ch=c.canais[k],top=y0+k*PH+4,hh=PH-8,[lo,hi]=faixaY(seed,i,j,k,q,c);
@@ -415,7 +415,7 @@ function desenharCena(ctx,seed,i,j,q,c,p,cur){
 }
 function desenharFigura(ctx,c,t,w,es){
  const f=c.figura.nome,cy=FH/2;ctx.lineWidth=2;
- if(f==='celula'){const v=valorLinha(c.canais[0],t);const r=26*es*Math.sqrt(v/100);ctx.fillStyle='#7fb3d5';ctx.strokeStyle='#cfe8ff';ctx.beginPath();ctx.arc(w/2,cy,r,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#1b4f72';ctx.beginPath();ctx.arc(w/2,cy,r*.3,0,6.283);ctx.fill();}
+ if(f==='celula'){const v=valorLinha(c.canais[0],t);const r=Math.min(34,26*es*Math.sqrt(v/100));ctx.fillStyle='#7fb3d5';ctx.strokeStyle='#cfe8ff';ctx.beginPath();ctx.arc(w/2,cy,r,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#1b4f72';ctx.beginPath();ctx.arc(w/2,cy,r*.3,0,6.283);ctx.fill();}
  else if(f==='axonio'){const x0=40,x1=w-40;ctx.strokeStyle='#8a99aa';ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(x1,cy);ctx.stroke();
   ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText('P',x0-4,cy-14);ctx.fillText('D',x1-4,cy-14);
   const a=c.figura.tP,f2=c.figura.chega?clamp((t-a)/c.figura.lat,0,1):clamp((t-a)/c.figura.lat*.6,0,.6);
