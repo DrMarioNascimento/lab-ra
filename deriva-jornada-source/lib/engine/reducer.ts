@@ -1,0 +1,446 @@
+import { CHARS, CHAR_ORDER, STORM_CLUE } from './data'
+import { POSTS, RHYTHMS, TECHNIQUES } from './rules'
+import {
+  DEPARTURE_OPPORTUNITY,
+  DEPARTURE_OPPORTUNITY_2,
+  OPPORTUNITIES,
+  voteRule,
+  nextOpportunity,
+  type OppDef,
+} from './opportunities'
+import { OPP_PRESSURE, BAND_TENSION } from './pressure'
+import { MAX_HOUR, clamp } from './rules'
+import {
+  addDiary,
+  addTension,
+  advanceHour,
+  advanceIsland,
+  assignTask,
+  cancelTask,
+  delegate,
+  depart,
+  type DelegateGoal,
+  enterBoarding,
+  giveSupply,
+  newGame,
+  prepareDeparture,
+  autoQuota,
+  functionHolder,
+  recordOrder,
+  stageOf,
+  registerObjection,
+  setPost,
+  startLeg2,
+  whenLabel,
+} from './sim'
+import type {
+  VoteRecord,
+  CharId,
+  CrossingState,
+  GameState,
+  Mark,
+  Post,
+  Rhythm,
+  StageId,
+  Supplies,
+  TaskId,
+} from './types'
+
+type OrderPatch = Partial<
+  Pick<
+    CrossingState,
+    'technique' | 'stance' | 'navFocus' | 'cascoAction' | 'timing' | 'restId' | 'talkId' | 'rhythmOrdered' | 'quota'
+  >
+>
+
+/** Aplica as ordens na hora, sem aceite, e registra cada uma. Valor nulo devolve a decisão à pessoa da função. */
+function applyOrders(s: GameState, patch: OrderPatch) {
+  const c = s.crossing
+  if (!c) return
+  const holder = (fn: Post) => functionHolder(s, fn)?.id ?? null
+  const name = (id: CharId | null | undefined) => (id ? CHARS[id].name : 'ninguém')
+  for (const key of Object.keys(patch) as (keyof OrderPatch)[]) {
+    const value = patch[key] as string | null | undefined
+    if (value === undefined) continue
+    ;(c as unknown as Record<string, unknown>)[key] = value
+    if (value === null) continue
+    switch (key) {
+      case 'technique':
+        recordOrder(
+          s,
+          holder('remo'),
+          `técnica ${TECHNIQUES[value as 'longa' | 'curta'].label.toLowerCase()} no Remo`,
+          value === 'curta' ? 'tecnica-curta' : 'tecnica',
+        )
+        break
+      case 'stance':
+        recordOrder(
+          s,
+          holder('remo'),
+          value === 'contornar' ? 'contornar a correnteza no Remo' : 'remar com a correnteza no Remo',
+          value === 'contornar' ? 'contornar' : 'seguir',
+        )
+        break
+      case 'navFocus':
+        recordOrder(s, holder('navegacao'), `Navegação olha a ${value}`, 'foco')
+        break
+      case 'cascoAction':
+        recordOrder(
+          s,
+          holder('casco'),
+          `Casco ${value === 'reforcar' ? 'reforça' : value === 'vedar' ? 'veda' : 'esgota'}`,
+          value === 'reforcar' ? 'reforcar' : 'casco',
+        )
+        break
+      case 'timing':
+        recordOrder(s, holder('provisoes'), `entrega ${value} do esforço`, 'entrega')
+        break
+      case 'restId':
+        recordOrder(s, value as CharId, `${name(value as CharId)} repousa nesta hora`, 'repouso')
+        break
+      case 'talkId':
+        recordOrder(s, holder('provisoes'), `Provisões conversa com ${name(value as CharId)}`, 'conversa')
+        break
+    }
+  }
+}
+
+export type Action =
+  | { type: 'START' }
+  | { type: 'PICK_CAPTAIN'; id: CharId }
+  | { type: 'ASSIGN'; id: CharId; task: TaskId }
+  | { type: 'CANCEL'; id: CharId }
+  | { type: 'DELEGATE'; goal: DelegateGoal }
+  | { type: 'ADVANCE' }
+  | { type: 'SUPPLY'; id: CharId; kind: 'water' | 'food' }
+  | { type: 'PREPARE_DEPARTURE' }
+  | { type: 'BACK_TO_ISLAND' }
+  | { type: 'SET_LOAD'; kind: keyof Supplies; value: number }
+  | { type: 'SET_LOAD_ALL'; load: Supplies }
+  | { type: 'OBJECT'; orderId: number; who: CharId; context?: string }
+  | { type: 'DEPART' }
+  | { type: 'CONTINUE' }
+  | { type: 'SET_RHYTHM'; rhythm: Rhythm }
+  | { type: 'SET_POST'; id: CharId; post: Post }
+  | {
+      type: 'SET_FN'
+      patch: OrderPatch
+    }
+  | { type: 'SET_QUOTA'; id: CharId; kind: 'water' | 'food'; on: boolean }
+  | { type: 'CONSULT' }
+  | { type: 'CHOOSE'; optionId: string; targets?: CharId[] }
+  | { type: 'CAST_VOTE'; choice: string }
+  | { type: 'RESOLVE_VOTE' }
+  | { type: 'SET_MOOD'; stage: StageId; mood: string }
+  | { type: 'SET_REFLECTION'; decisionId: string; text: string }
+  | { type: 'RESTORE'; state: GameState }
+  | { type: 'RESTART' }
+
+function openOpportunity(s: GameState, id: string) {
+  const p = OPP_PRESSURE[id]
+  if (p) addTension(s, BAND_TENSION[p.band])
+  s.opportunity = { id, step: 'choose', consulted: false, vote: null, votingOptionId: null }
+}
+
+function openDeparture(s: GameState) {
+  prepareDeparture(s)
+  const id = s.leg === 2 ? DEPARTURE_OPPORTUNITY_2 : DEPARTURE_OPPORTUNITY
+  if (s.seenOpportunities.includes(id)) enterBoarding(s)
+  else openOpportunity(s, id)
+}
+
+function settle(s: GameState) {
+  const next = nextOpportunity(s)
+  if (next) {
+    openOpportunity(s, next.id)
+    return
+  }
+  if (s.phase === 'island' && !s.opportunity && s.hour >= MAX_HOUR) openDeparture(s)
+}
+
+interface Resolution {
+  timedOut?: boolean
+  label: string
+  marks: Mark[]
+  effect: (s: GameState) => string
+  vote?: VoteRecord
+}
+
+function finalize(s: GameState, def: OppDef, res: Resolution) {
+  const consulted = s.opportunity?.consulted ?? false
+  const info = def.info(s)
+  const when = whenLabel(s)
+  const effectText = res.effect(s)
+  const id = `d${s.decisions.length + 1}`
+  s.decisions.push({
+    id,
+    opportunityId: def.id,
+    stage: /^(c2|c3|m1)/.test(def.id) ? stageOf(s) : def.stage,
+    title: def.title,
+    when,
+    info,
+    consulted,
+    optionId: res.label,
+    optionLabel: res.label,
+    effectText,
+    marks: res.marks,
+    observes: def.observes,
+    timedOut: res.timedOut,
+    vote: res.vote,
+  })
+  if (!def.id.startsWith('m1')) s.seenOpportunities.push(def.id)
+  addDiary(s, 'decisao', `${def.title}: ${res.label}. ${effectText}`, id, when)
+  s.opportunity = null
+}
+
+export function reducer(state: GameState, action: Action): GameState {
+  if (action.type === 'RESTART') return newGame()
+  if (action.type === 'RESTORE') {
+    const saved = { ...newGame(), ...action.state }
+    const oldStormClue = 'Nuvens carregadas a oeste: a rota aberta pega tempestade a partir da quarta hora.'
+    saved.clues = [...new Set(saved.clues.map((clue) => (clue === oldStormClue ? STORM_CLUE : clue)))]
+    return saved
+  }
+  const s = structuredClone(state)
+  const lock = !!s.opportunity
+
+  switch (action.type) {
+    case 'START':
+      s.phase = 'captain'
+      break
+
+    case 'PICK_CAPTAIN':
+      s.captain = action.id
+      s.phase = 'island'
+      addDiary(s, 'sistema', 'Cinco pessoas chegam à Ilha do Recomeço. O último barco se partiu na costa.')
+      break
+
+    case 'ASSIGN':
+      if (lock) break
+      assignTask(s, action.id, action.task)
+      break
+
+    case 'DELEGATE':
+      if (lock || s.phase !== 'island') break
+      delegate(s, action.goal)
+      break
+
+    case 'CANCEL':
+      if (lock) break
+      cancelTask(s, action.id)
+      break
+
+    case 'SUPPLY':
+      if (lock) break
+      giveSupply(s, action.id, action.kind)
+      break
+
+    case 'ADVANCE':
+      if (lock) break
+      if (s.phase === 'island') advanceIsland(s)
+      else if (s.phase === 'crossing') advanceHour(s)
+      settle(s)
+      break
+
+    case 'PREPARE_DEPARTURE':
+      if (lock || s.phase !== 'island') break
+      openDeparture(s)
+      break
+
+    case 'BACK_TO_ISLAND':
+      if (s.phase === 'boarding') s.phase = 'island'
+      break
+
+    case 'SET_LOAD':
+      if (s.phase !== 'boarding') break
+      s.load[action.kind] = clamp(Math.round(action.value), 0, s.supplies[action.kind])
+      break
+
+    case 'SET_LOAD_ALL':
+      if (s.phase !== 'boarding') break
+      for (const k of ['water', 'food', 'wood'] as const) {
+        s.load[k] = clamp(Math.round(action.load[k]), 0, s.supplies[k])
+      }
+      break
+
+    case 'DEPART':
+      if (s.phase === 'boarding') depart(s)
+      break
+
+    case 'CONTINUE':
+      if (s.phase !== 'summary') break
+      if (s.summaryStage === 'ilha1' || s.summaryStage === 'ilha2') {
+        s.phase = 'crossing'
+        s.summaryStage = null
+        settle(s)
+      } else if (s.summaryStage === 'travessia1' && s.outcome?.kind !== 'interrompida') {
+        startLeg2(s)
+        settle(s)
+      } else {
+        s.phase = 'ending'
+      }
+      break
+
+    case 'SET_FN':
+      if (s.crossing && !lock) applyOrders(s, action.patch)
+      break
+
+    case 'SET_QUOTA':
+      if (s.crossing && !lock) {
+        const prov = functionHolder(s, 'provisoes')
+        const quota = { ...(s.crossing.quota ?? autoQuota(s)) }
+        quota[action.id] = { ...quota[action.id], [action.kind]: action.on }
+        s.crossing.quota = quota
+        const water = CHAR_ORDER.filter((id) => quota[id]?.water).length
+        const food = CHAR_ORDER.filter((id) => quota[id]?.food).length
+        recordOrder(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, 'cota', true)
+      }
+      break
+
+    case 'SET_RHYTHM':
+      if (s.crossing && !lock) {
+        const wasOrdered = s.crossing.rhythmOrdered && s.crossing.rhythm === action.rhythm
+        s.crossing.rhythm = action.rhythm
+        s.crossing.rhythmOrdered = true
+        if (!wasOrdered) {
+          recordOrder(
+            s,
+            functionHolder(s, 'remo')?.id ?? null,
+            `ritmo ${RHYTHMS[action.rhythm].label.toLowerCase()} no Remo`,
+            action.rhythm === 'intenso' ? 'ritmo-intenso' : 'ritmo',
+          )
+        }
+      }
+      break
+
+    case 'SET_POST':
+      if (!lock && s.phase === 'crossing') {
+        const before = s.crew[action.id].post
+        const other = CHAR_ORDER.map((x) => s.crew[x]).find((x) => x.id !== action.id && x.post === action.post)
+        setPost(s, action.id, action.post)
+        if (s.crew[action.id].post !== before) {
+          const kind = action.post === 'remo' ? 'assumir-remo' : action.post === 'casco' ? 'assumir-casco' : 'trocar'
+          recordOrder(
+            s,
+            action.id,
+            `${CHARS[action.id].name} assume ${POSTS[action.post].label}${other ? ` e ${CHARS[other.id].name} assume ${POSTS[before].label}` : ''}`,
+            kind,
+          )
+        }
+      }
+      break
+
+    case 'OBJECT':
+      if (s.phase === 'crossing' || s.phase === 'island') {
+        const order = (s.orders ?? []).find((o) => o.id === action.orderId)
+        if (order && order.target === action.who) {
+          registerObjection(s, action.orderId, action.who, action.context ?? 'registrada com um toque')
+        }
+      }
+      break
+
+    case 'CONSULT':
+      if (s.opportunity && !s.opportunity.consulted) {
+        s.opportunity.consulted = true
+        addTension(s, -3)
+        for (const id of CHAR_ORDER) s.crew[id].trust = clamp(s.crew[id].trust + 2)
+      }
+      break
+
+    case 'CHOOSE': {
+      const op = s.opportunity
+      if (!op) break
+      const def = OPPORTUNITIES[op.id]
+      const opt = def.options.find((o) => o.id === action.optionId)
+      if (!opt || (opt.available && !opt.available(s))) break
+      if (opt.voteOption && def.vote) {
+        op.step = 'vote'
+        op.votingOptionId = opt.id
+        op.vote = {
+          question: def.vote.question,
+          choices: def.vote.choices(s),
+          lines: [],
+          tally: {},
+          winner: null,
+        }
+        break
+      }
+      const targets = action.targets?.filter((id) => id in s.crew)
+      if (opt.needs && targets?.length !== opt.needs.count) break
+      const marks = opt.marksFor && targets ? opt.marksFor(s, targets) : opt.marks
+      finalize(s, def, { label: opt.label, marks, effect: (st) => opt.effect(st, targets) })
+      settle(s)
+      break
+    }
+
+    case 'CAST_VOTE': {
+      const op = s.opportunity
+      if (!op || op.step !== 'vote' || !op.vote || op.vote.winner || !s.captain) break
+      const def = OPPORTUNITIES[op.id]
+      if (!def.vote) break
+      const lines = CHAR_ORDER.map((who) =>
+        who === s.captain
+          ? { who, choice: action.choice, reason: 'voto de quem comanda' }
+          : { who, ...def.vote!.cast(s, who) },
+      )
+      const tally: Record<string, number> = {}
+      for (const l of lines) tally[l.choice] = (tally[l.choice] ?? 0) + 1
+      const top = Math.max(...Object.values(tally))
+      const leaders = Object.keys(tally).filter((k) => tally[k] === top)
+      const byTrust = leaders.every((l) => l in s.crew)
+        ? [...leaders].sort((a, b) => s.crew[b as CharId].trust - s.crew[a as CharId].trust)[0]
+        : undefined
+      op.vote = {
+        ...op.vote,
+        lines,
+        tally,
+        winner:
+          leaders.length === 1
+            ? leaders[0]
+            : (byTrust ?? (leaders.includes(action.choice) ? action.choice : leaders[0])),
+      }
+      break
+    }
+
+    case 'RESOLVE_VOTE': {
+      const op = s.opportunity
+      if (!op || !op.vote?.winner) break
+      const def = OPPORTUNITIES[op.id]
+      const voteOpt = def.options.find((o) => o.id === op.votingOptionId)
+      const winnerOpt = def.options.find((o) => o.id === op.vote!.winner)
+      const winnerLabel = op.vote.choices.find((c) => c.id === op.vote!.winner)?.label ?? ''
+      if (!voteOpt || !winnerOpt) break
+      const choiceLabel = (id: string) => op.vote!.choices.find((c) => c.id === id)?.label ?? id
+      const summary = op.vote.lines.map((l) => `${CHARS[l.who].name}: ${choiceLabel(l.choice)}`).join('; ')
+      const record: VoteRecord = {
+        question: op.vote.question,
+        rule: voteRule(def, s),
+        ballots: op.vote.lines.map((l) => ({ who: l.who, choice: choiceLabel(l.choice), reason: l.reason })),
+        result: `${winnerLabel} (${op.vote.choices.map((c) => `${c.label} ${op.vote!.tally[c.id] ?? 0}`).join(' x ')})`,
+        captainBallot: choiceLabel(op.vote.lines.find((l) => l.who === s.captain)?.choice ?? ''),
+        executed: winnerLabel,
+      }
+      s.lastTally = { ...op.vote.tally }
+      addDiary(s, 'voto', `Votação (${op.vote.question}): ${summary}.`)
+      addTension(s, -4)
+      for (const id of CHAR_ORDER) s.crew[id].trust = clamp(s.crew[id].trust + 3)
+      finalize(s, def, {
+        label: `Votação aberta, resultado: ${winnerLabel}`,
+        marks: voteOpt.marks,
+        effect: winnerOpt.effect,
+        vote: record,
+      })
+      settle(s)
+      break
+    }
+
+    case 'SET_MOOD':
+      s.mood[action.stage] = action.mood
+      break
+
+    case 'SET_REFLECTION':
+      s.reflections[action.decisionId] = action.text
+      break
+  }
+  return s
+}

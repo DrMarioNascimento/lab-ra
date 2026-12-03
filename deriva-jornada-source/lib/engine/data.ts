@@ -1,0 +1,344 @@
+import { STORM_FORECAST } from './rules'
+import type { Axis, CharId, Crew, Post, TaskId } from './types'
+
+export interface CharDef {
+  id: CharId
+  name: string
+  role: string
+  bio: string
+  initial: Pick<Crew, 'energy' | 'hydration' | 'food'>
+  post: Crew['post']
+}
+
+export const CHARS: Record<CharId, CharDef> = {
+  aru: {
+    id: 'aru',
+    name: 'Aru',
+    role: 'Força e braço',
+    bio: 'Aguenta o dobro e raramente reclama. Costuma assumir o que sobra.',
+    initial: { energy: 92, hydration: 78, food: 72 },
+    post: 'remo',
+  },
+  naira: {
+    id: 'naira',
+    name: 'Naira',
+    role: 'Cartas e correntes',
+    bio: 'Lê o mar como quem lê um rosto. Fala pouco, mas pede quando precisa.',
+    initial: { energy: 82, hydration: 76, food: 74 },
+    post: 'navegacao',
+  },
+  kael: {
+    id: 'kael',
+    name: 'Kael',
+    role: 'Corda e baldes',
+    bio: 'O mais novo. Corre antes de pensar e se arrepende rápido.',
+    initial: { energy: 88, hydration: 72, food: 70 },
+    post: 'casco',
+  },
+  mirah: {
+    id: 'mirah',
+    name: 'Mirah',
+    role: 'Mãos e olhos',
+    bio: 'Percebe rachaduras e sinais antes de todo mundo. Vive contando o estoque.',
+    initial: { energy: 78, hydration: 80, food: 76 },
+    post: 'provisoes',
+  },
+  torin: {
+    id: 'torin',
+    name: 'Torin',
+    role: 'Memória do grupo',
+    bio: 'O mais velho. Lembra de tudo o que foi combinado e cobra com calma.',
+    initial: { energy: 72, hydration: 70, food: 68 },
+    post: 'comando',
+  },
+}
+
+export const CHAR_ORDER: CharId[] = ['aru', 'naira', 'kael', 'mirah', 'torin']
+
+export interface TaskDef {
+  id: TaskId
+  label: string
+  station: string
+  desc: string
+  hours: number
+  energy: number
+  hydration: number
+  wood: number
+  heavy: boolean
+}
+
+export const TASKS: Record<TaskId, TaskDef> = {
+  'wood-near': {
+    id: 'wood-near',
+    label: 'Cortar madeira próxima',
+    station: 'Machado e árvore',
+    desc: 'Até 4 madeiras. Só uma pessoa usa o machado por vez.',
+    hours: 2,
+    energy: -18,
+    hydration: 4,
+    wood: 0,
+    heavy: true,
+  },
+  'wood-fallen': {
+    id: 'wood-fallen',
+    label: 'Recolher madeira caída',
+    station: 'Machado e árvore',
+    desc: '1 madeira, sem esforço pesado.',
+    hours: 1,
+    energy: -6,
+    hydration: 0,
+    wood: 0,
+    heavy: false,
+  },
+  'food-near': {
+    id: 'food-near',
+    label: 'Colher alimento (próximo)',
+    station: 'Cesto e alimento',
+    desc: 'Cocos e abacaxis perto da praia. Até 4 rações.',
+    hours: 2,
+    energy: -12,
+    hydration: 2,
+    wood: 0,
+    heavy: true,
+  },
+  'food-far': {
+    id: 'food-far',
+    label: 'Colher alimento (distante)',
+    station: 'Cesto e alimento',
+    desc: 'Mais fartura, mais caminho. Até 7 rações.',
+    hours: 3,
+    energy: -22,
+    hydration: 5,
+    wood: 0,
+    heavy: true,
+  },
+  'water-near': {
+    id: 'water-near',
+    label: 'Buscar água na trilha',
+    station: 'Recipientes e água',
+    desc: 'Encher recipientes e voltar. Até 5 porções.',
+    hours: 2,
+    energy: -12,
+    hydration: 2,
+    wood: 0,
+    heavy: true,
+  },
+  repair: {
+    id: 'repair',
+    label: 'Reparar o casco',
+    station: 'Estaleiro',
+    desc: 'Gasta 4 madeiras. Casco +25.',
+    hours: 2,
+    energy: -16,
+    hydration: 0,
+    wood: 4,
+    heavy: true,
+  },
+  reinforce: {
+    id: 'reinforce',
+    label: 'Reforçar o casco',
+    station: 'Estaleiro',
+    desc: 'Gasta 6 madeiras. Casco +30.',
+    hours: 3,
+    energy: -22,
+    hydration: 2,
+    wood: 6,
+    heavy: true,
+  },
+  rebuild: {
+    id: 'rebuild',
+    label: 'Reconstruir o barco',
+    station: 'Estaleiro',
+    desc: 'Gasta 12 madeiras e leva 4 horas. Leva o casco a 90.',
+    hours: 4,
+    energy: -28,
+    hydration: 3,
+    wood: 12,
+    heavy: true,
+  },
+  'build-shelter': {
+    id: 'build-shelter',
+    label: 'Construir abrigo',
+    station: 'Abrigo',
+    desc: 'Gasta 5 madeiras. Depois, cada repouso na ilha rende +18 de energia em vez de +12.',
+    hours: 3,
+    energy: -16,
+    hydration: 2,
+    wood: 5,
+    heavy: true,
+  },
+  'build-fire': {
+    id: 'build-fire',
+    label: 'Acender fogueira',
+    station: 'Fogueira',
+    desc: 'Gasta 2 madeiras. A comida dura mais: a fome de todos cai pela metade, na ilha e no mar.',
+    hours: 1,
+    energy: -6,
+    hydration: 1,
+    wood: 2,
+    heavy: false,
+  },
+  fish: {
+    id: 'fish',
+    label: 'Pescar',
+    station: 'Linha e vara',
+    desc: 'Até 5 rações com a maré a favor (10h às 16h) e só 2 fora dela. Só há uma vara.',
+    hours: 2,
+    energy: -10,
+    hydration: 1,
+    wood: 0,
+    heavy: false,
+  },
+  observe: {
+    id: 'observe',
+    label: 'Observar o horizonte',
+    station: 'Luneta e carta',
+    desc: 'Uma pista nova na carta. Reduz a incerteza da rota.',
+    hours: 1,
+    energy: -4,
+    hydration: 0,
+    wood: 0,
+    heavy: false,
+  },
+  rest: {
+    id: 'rest',
+    label: 'Repousar no abrigo',
+    station: 'Abrigo',
+    desc: 'Duas horas de descanso: +12 de energia (+18 com abrigo construído).',
+    hours: 2,
+    energy: 12,
+    hydration: 0,
+    wood: 0,
+    heavy: false,
+  },
+}
+
+export const TASK_ORDER: TaskId[] = [
+  'wood-near',
+  'wood-fallen',
+  'food-near',
+  'food-far',
+  'water-near',
+  'repair',
+  'reinforce',
+  'rebuild',
+  'build-shelter',
+  'build-fire',
+  'fish',
+  'observe',
+  'rest',
+]
+
+export const STORM_CLUE = `Nuvens carregadas a oeste. Nas duas rotas: ${STORM_FORECAST}`
+
+export const CLUES = [
+  'A luneta mostra ondas quebrando a leste: há recifes na rota curta.',
+  'A maré enche entre 10h e 16h. Fora desse intervalo a corrente é contrária.',
+  'Naira marcou na carta: a rota externa pega mar grosso na terceira hora de viagem.',
+  'Do alto do farol: o canal estreita na terceira hora e a corrente ajuda quem tem alguém na carta.',
+  STORM_CLUE,
+]
+
+export interface LensDef {
+  id: Axis
+  label: string
+  short: string
+  desc: string
+  question: string
+}
+
+/** Cinco lentes do radar final. Aparecem só depois do desfecho. */
+export const LENSES: LensDef[] = [
+  {
+    id: 'virtudes',
+    label: 'Virtudes',
+    short: 'Virtudes',
+    desc: 'Formas de coragem, prudência, justiça e generosidade que podem ser discutidas no percurso.',
+    question: 'Que formas de prudência, coragem ou generosidade podem ser discutidas neste percurso?',
+  },
+  {
+    id: 'dever',
+    label: 'Dever',
+    short: 'Dever',
+    desc: 'Regras, acordos e responsabilidades presentes nas situações.',
+    question: 'Que compromisso ou dever estava presente? Havia deveres em conflito?',
+  },
+  {
+    id: 'consequencias',
+    label: 'Consequências',
+    short: 'Efeitos',
+    desc: 'Efeitos esperados ou observados e quem os recebeu.',
+    question: 'Que efeitos eram previsíveis? O que aconteceu? Quem assumiu cada custo?',
+  },
+  {
+    id: 'cuidado',
+    label: 'Cuidado',
+    short: 'Cuidado',
+    desc: 'Necessidades, vínculos e vulnerabilidades em jogo.',
+    question: 'Quais necessidades e vínculos estavam em jogo? Quem precisou de atenção?',
+  },
+  {
+    id: 'discurso',
+    label: 'Discurso',
+    short: 'Diálogo',
+    desc: 'Quem teve acesso à informação e oportunidade de falar.',
+    question: 'Quem teve acesso à informação e oportunidade de se expressar?',
+  },
+]
+
+/** Quatro princípios da bioética, como painel complementar. */
+export const PRINCIPLES: LensDef[] = [
+  {
+    id: 'autonomia',
+    label: 'Autonomia',
+    short: 'Autonomia',
+    desc: 'Participação da pessoa envolvida na decisão sobre si.',
+    question: 'A pessoa envolvida pôde participar da decisão sobre si?',
+  },
+  {
+    id: 'beneficencia',
+    label: 'Beneficência',
+    short: 'Beneficência',
+    desc: 'Benefícios buscados para as pessoas envolvidas.',
+    question: 'Que benefícios eram buscados para as pessoas envolvidas?',
+  },
+  {
+    id: 'nao-maleficencia',
+    label: 'Não maleficência',
+    short: 'Não maleficência',
+    desc: 'Danos conhecidos, possíveis ou observados.',
+    question: 'Que danos eram conhecidos, possíveis ou observados?',
+  },
+  {
+    id: 'justica',
+    label: 'Justiça',
+    short: 'Justiça',
+    desc: 'Distribuição de encargos, oportunidades e recursos.',
+    question: 'Como encargos, oportunidades e recursos foram distribuídos?',
+  },
+]
+
+export const AXES: LensDef[] = [...LENSES, ...PRINCIPLES]
+
+export const STAGE_LABEL = {
+  ilha1: 'Ilha do Recomeço',
+  travessia1: 'Primeira travessia',
+  ilha2: 'Ilha do Farol',
+  travessia2: 'Travessia final',
+} as const
+
+export const MOODS = ['Tranquila', 'Tensa', 'Pesada', 'Orgulhosa', 'Preocupada']
+
+/** Posto em que cada pessoa tem mais experiência: rende 15% a mais ali e 5% a menos nos demais. */
+export const SKILL: Record<CharId, Post> = {
+  aru: 'remo',
+  naira: 'navegacao',
+  kael: 'casco',
+  mirah: 'provisoes',
+  torin: 'navegacao',
+}
+
+export function skillFactor(id: CharId, post: Post) {
+  if (post === 'comando') return 1
+  return post === SKILL[id] ? 1.15 : 0.95
+}

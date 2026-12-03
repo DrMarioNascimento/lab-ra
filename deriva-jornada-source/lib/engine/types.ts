@@ -1,0 +1,213 @@
+export type CharId = 'aru' | 'naira' | 'kael' | 'mirah' | 'torin'
+export type Lens = 'virtudes' | 'dever' | 'consequencias' | 'cuidado' | 'discurso'
+export type Principle = 'autonomia' | 'beneficencia' | 'nao-maleficencia' | 'justica'
+export type Axis = Lens | Principle
+export type StageId = 'ilha1' | 'travessia1' | 'ilha2' | 'travessia2'
+export type Phase = 'intro' | 'captain' | 'island' | 'boarding' | 'summary' | 'crossing' | 'ending'
+
+export type TaskId =
+  | 'wood-near'
+  | 'wood-fallen'
+  | 'food-near'
+  | 'food-far'
+  | 'water-near'
+  | 'repair'
+  | 'reinforce'
+  | 'observe'
+  | 'fish'
+  | 'rebuild'
+  | 'build-shelter'
+  | 'build-fire'
+  | 'rest'
+
+/** Cinco funções (GDD v3, seção 4). O capitão só comanda; as outras quatro pessoas ocupam uma função cada. */
+export type Post = 'comando' | 'remo' | 'navegacao' | 'casco' | 'provisoes'
+export type Technique = 'longa' | 'curta'
+export type Stance = 'seguir' | 'contornar'
+export type NavFocus = 'carta' | 'luneta'
+export type CascoAction = 'esgotar' | 'vedar' | 'reforcar'
+export type DeliveryTiming = 'antes' | 'durante' | 'depois'
+export type Current = 'favoravel' | 'lateral' | 'contraria' | 'nenhuma'
+export interface Quota {
+  water: boolean
+  food: boolean
+}
+export type Rhythm = 'tranquilo' | 'constante' | 'intenso'
+export type RouteId = 'recifes' | 'externa' | 'canal' | 'aberta'
+
+export interface ActiveTask {
+  taskId: TaskId
+  remaining: number
+  total: number
+  reservedWood: number
+}
+
+export interface Crew {
+  id: CharId
+  energy: number
+  hydration: number
+  food: number
+  condition: number
+  task: ActiveTask | null
+  post: Post
+  incapacitated: boolean
+  heavyCount: number
+  tension: number
+  trust: number
+  swapped: boolean
+}
+
+export interface Supplies {
+  water: number
+  food: number
+  wood: number
+}
+
+export interface Mark {
+  axis: Axis
+  criterion: string
+}
+
+export interface VoteRecord {
+  question: string
+  rule: string
+  ballots: { who: CharId; choice: string; reason: string }[]
+  result: string
+  captainBallot: string
+  executed: string
+}
+
+export interface DecisionRecord {
+  id: string
+  opportunityId: string
+  stage: StageId
+  title: string
+  when: string
+  info: string[]
+  consulted: boolean
+  optionId: string
+  optionLabel: string
+  effectText: string
+  marks: Mark[]
+  observes: Axis[]
+  timedOut?: boolean
+  vote?: VoteRecord
+}
+
+export type DiaryKind = 'tarefa' | 'evento' | 'decisao' | 'voto' | 'sistema' | 'ordem'
+
+/** Ordem do capitão. A objeção é só registro: não muda pontos, desgaste nem classificação. */
+export interface OrderRecord {
+  id: number
+  stage: StageId
+  when: string
+  target: CharId | null
+  text: string
+  objection: { who: CharId; context: string } | null
+  kind?: string
+  diaryId?: number
+}
+
+export interface DiaryEntry {
+  id: number
+  when: string
+  stage: StageId
+  kind: DiaryKind
+  text: string
+  decisionId?: string
+}
+
+export interface VoteLine {
+  who: CharId
+  choice: string
+  reason: string
+}
+
+export interface VoteState {
+  question: string
+  choices: { id: string; label: string }[]
+  lines: VoteLine[]
+  tally: Record<string, number>
+  winner: string | null
+}
+
+export interface ActiveOpportunity {
+  id: string
+  step: 'choose' | 'vote'
+  consulted: boolean
+  vote: VoteState | null
+  votingOptionId: string | null
+}
+
+export interface HourReport {
+  hour: number
+  advance: number
+  lines: string[]
+}
+
+export interface CrossingState {
+  route: RouteId | null
+  routeLength: number
+  distance: number
+  hourIdx: number
+  rhythm: Rhythm
+  water: number
+  fissure: boolean
+  fissureSeen: boolean
+  fissureOpenedAt: number | null
+  tideFactor: number
+  report: HourReport | null
+  reefHit: boolean
+  /** Escolhas de cada função. Se ninguém muda, a hora seguinte repete a anterior. */
+  /** Vazio (null ou ausente) = a pessoa da função decide pela condição do momento. */
+  rhythmOrdered?: boolean
+  technique?: Technique | null
+  stance?: Stance | null
+  navFocus?: NavFocus | null
+  cascoAction?: CascoAction | null
+  timing?: DeliveryTiming | null
+  quota?: Record<CharId, Quota> | null
+  restId?: CharId | null
+  talkId?: CharId | null
+}
+
+export type OutcomeKind = 'chegada' | 'perdas' | 'interrompida'
+
+export interface Outcome {
+  kind: OutcomeKind
+  title: string
+  text: string
+}
+
+export interface GameState {
+  phase: Phase
+  captain: CharId | null
+  leg: 1 | 2
+  captainVotePending: boolean
+  /** Ordens do capitão e objeções registradas. Material de discussão; nunca entra em pontuação. */
+  orders?: OrderRecord[]
+  /** Quem já abriu votação sobre o comando em cada trecho ("etapa:pessoa"). */
+  mutinyOpened?: string[]
+  /** Finalistas do segundo turno da escolha de capitão. */
+  runoff?: CharId[] | null
+  /** Apuração da última votação, lida pelo efeito da opção vencedora. */
+  lastTally?: Record<string, number>
+  crew: Record<CharId, Crew>
+  supplies: Supplies
+  load: Supplies
+  hull: number
+  structures: { shelter: boolean; fire: boolean }
+  hour: number
+  departureHour: number | null
+  clues: string[]
+  crossing: CrossingState | null
+  opportunity: ActiveOpportunity | null
+  seenOpportunities: string[]
+  decisions: DecisionRecord[]
+  diary: DiaryEntry[]
+  mood: Partial<Record<StageId, string>>
+  reflections: Record<string, string>
+  summaryStage: StageId | null
+  outcome: Outcome | null
+  nextId: number
+}
