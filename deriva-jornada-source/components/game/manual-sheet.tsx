@@ -23,7 +23,7 @@ export function ManualSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="bottom" className="max-h-[92dvh] rounded-t-3xl">
+      <SheetContent side="bottom" showCloseButton={false} className="max-h-[92dvh] rounded-t-3xl">
         <div className="flex max-h-[92dvh] flex-col gap-4 overflow-y-auto p-5 pb-8">
           <SheetHeader className="p-0">
             <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Manual</p>
@@ -34,7 +34,7 @@ export function ManualSheet({
           </SheetHeader>
           <ul className="flex flex-col gap-2 text-sm leading-relaxed">
             {ITEMS.map((t) => (
-              <li key={t} className="bg-secondary rounded-xl p-3 text-pretty">
+              <li key={t} className="rounded-xl border border-white/15 bg-[linear-gradient(180deg,oklch(0.4_0.06_230),oklch(0.3_0.05_234))] p-3 text-pretty shadow-[inset_0_1px_0_#ffffff33,0_3px_0_oklch(0.14_0.03_242),0_6px_10px_#0005]">
                 {t}
               </li>
             ))}
