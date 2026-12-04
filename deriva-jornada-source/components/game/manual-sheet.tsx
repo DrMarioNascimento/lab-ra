@@ -12,14 +12,25 @@ const ITEMS = [
   'Tudo fica no diário. Depois do desfecho, o diário e a Bússola mostram o seu jeito de decidir.',
 ]
 
+const ITEMS_SALA = [
+  'Seu barco está à deriva e a tripulação é você e as pessoas da sua mesa. Cada pessoa cuida de uma função: remo, navegação, casco ou provisões.',
+  'Seu celular mostra o painel da sua função. O resto você só descobre perguntando para quem cuida dele, então conversem o tempo todo.',
+  'O capitão dá as ordens e elas valem na hora. Quem discorda registra uma objeção com um toque, e ela fica no diário.',
+  'Nas votações, cada pessoa tem um voto. A regra de empate aparece antes. Quem sente que o comando não está dando certo pode abrir uma votação para trocar o capitão.',
+  'Antes de zarpar, cada pessoa pede a própria água, comida e lenha. O barco aguenta 30 de carga, e quem comanda fecha a carga final.',
+  'Não há placar e não há vencedor. No fim, o diário e a Bússola mostram como o grupo decidiu.',
+]
+
 export function ManualSheet({
   open,
   onClose,
   confirmLabel = 'Entendi',
+  sala = false,
 }: {
   open: boolean
   onClose: () => void
   confirmLabel?: string
+  sala?: boolean
 }) {
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
@@ -29,19 +40,20 @@ export function ManualSheet({
             <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Manual</p>
             <SheetTitle className="font-heading text-2xl font-semibold text-balance">Como funciona o DERIVA</SheetTitle>
             <SheetDescription className="text-foreground/90 pt-1 text-base leading-relaxed text-pretty">
-              Nesta atividade você comanda a tripulação de um barco à deriva.
+              {sala ? 'Nesta atividade você vive o papel de uma pessoa da tripulação de um barco à deriva.' : 'Nesta atividade você comanda a tripulação de um barco à deriva.'}
             </SheetDescription>
           </SheetHeader>
           <ul className="flex flex-col gap-2 text-sm leading-relaxed">
-            {ITEMS.map((t) => (
+            {(sala ? ITEMS_SALA : ITEMS).map((t) => (
               <li key={t} className="rounded-xl border border-[#1b263b33] bg-[linear-gradient(180deg,#f4efe0,#e8e0cb)] p-3 text-pretty shadow-[inset_0_1px_0_#ffffffcc,0_3px_0_#a99c7a,0_6px_10px_#0003]">
                 {t}
               </li>
             ))}
           </ul>
           <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
-            Duas tripulações, com a mesma ilha e o mesmo mar, já chegaram ao fim da travessia em estados muito
-            diferentes. O que decide isso começa em terra.
+            {sala
+              ? 'Cada barco da sala enfrenta o mesmo mar e as mesmas ilhas. Alguns chegam inteiros, outros nem chegam. O que muda é como a tripulação conversa e decide.'
+              : 'Duas tripulações, com a mesma ilha e o mesmo mar, já chegaram ao fim da travessia em estados muito diferentes. O que decide isso começa em terra.'}
           </p>
           <Button className="h-12 text-base" onClick={onClose}>
             {confirmLabel}

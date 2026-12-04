@@ -14,4 +14,8 @@ Pedido de carga: no embarque, cada pessoa com função pede sua água, comida e 
 
 Barcos: o sistema escolhe o tamanho conforme a turma (de 3 a 5 pessoas, equilibrados (27 pessoas = 6 barcos: 5, 5, 5, 4, 4, 4)), então ninguém fica só observando.
 
-Limites desta etapa: todas as visões de um barco usam o mesmo documento (a informação desigual entre funções ainda não é separada); o manual do "i" é o do solo.
+Informação por função: cada celular mostra o painel do próprio cargo (remo: avanço da hora; navegação: distância percorrida; casco: casco, água no barco e fissura; provisões: estoque de água, comida e madeira) e diz a quem perguntar sobre o resto. Todos veem o próprio estado, as cenas, as votações, as ordens e o diário. O documento do barco ainda é o mesmo para todos, então a separação é de tela, não de dados.
+
+Manual do "i": a tela das pessoas tem o manual próprio da sala (o botão "i" no topo); o modo solo mantém o dele.
+
+Limites desta etapa: o manual do solo ("você comanda") continua só no solo.

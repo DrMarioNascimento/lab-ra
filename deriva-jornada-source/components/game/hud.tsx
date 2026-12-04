@@ -44,7 +44,7 @@ export function Hud({ title, subtitle }: { title: string; subtitle: string }) {
         <Chip icon={<GameIcon name="madeira" size={22} />} value={supplies.wood} label="Madeira" />
         <Chip icon={<GameIcon name="casco-reforco" size={22} />} value={hull} label="Casco" />
       </dl>
-      <ManualSheet open={manual} onClose={() => setManual(false)} />
+      <ManualSheet open={manual} onClose={() => setManual(false)} sala={state.mode === 'grupo'} />
     </header>
   )
 }

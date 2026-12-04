@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ManualSheet } from '@/components/game/manual-sheet'
 import { CHARS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { cargoRequests, stageOf } from '@/lib/engine/sim'
 import type { Action } from '@/lib/engine/reducer'
-import type { CharId, GameState } from '@/lib/engine/types'
+import type { CharId, GameState, Post } from '@/lib/engine/types'
 import { BoatChart } from '@/components/game/boat-chart'
 import { CartaoDaFuncao } from '@/components/game/function-cards'
 import { EndingScreen } from '@/components/game/ending-screen'
@@ -138,14 +140,14 @@ function Historia({ meuChar, onEntendi }: { meuChar: CharId | null; onEntendi: (
   )
 }
 
-/** Cada barco tem uma cor e um número: a pessoa procura as outras do mesmo barco, senta junto e toca em "Achei". */
+/** Cada barco tem uma cor e um número: a pessoa procura as outras do mesmo barco, senta junto e toca em "Achei minha tripulação". */
 function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarco; eu: string; codigo: string; barco: number; nomes: string[] }) {
   const cor = corDoBarco(barco)
   const achei = !!visao.achou?.[eu]
   const faltam = Object.keys(visao.quem).filter((p) => !visao.achou?.[p]).length
   return (
     <Pagina>
-      <Topo rotulo="Seu barco" titulo={`Barco ${barco} · ${cor.nome}`} />
+      <Topo rotulo="Sua tripulação" titulo={`Barco ${barco} · ${cor.nome}`} />
       <Cartao>
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="flex size-32 items-center justify-center rounded-full border-4 border-white/30 shadow-[inset_0_2px_0_#ffffff44,0_6px_0_#0007]" style={{ background: cor.hex }} aria-hidden="true">
@@ -153,17 +155,17 @@ function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarc
           </div>
           <Icone nome="bote-carregado" tam={64} />
           <p className="text-sm leading-relaxed text-pretty">
-            Procure as pessoas com a cor <b>{cor.nome}</b> e o número <b>{barco}</b>, que também aparecem no telão. Sentem juntas.
+            Procure as pessoas da sua tripulação: elas têm a cor <b>{cor.nome}</b> e o número <b>{barco}</b>, que também aparecem no telão. Sentem juntas.
           </p>
-          <p className="text-muted-foreground text-xs">Seu barco: {nomes.join(', ')}</p>
+          <p className="text-muted-foreground text-xs">Sua tripulação: {nomes.join(', ')}</p>
         </div>
         {achei ? (
           <p className="bg-secondary rounded-xl p-3 text-center text-sm" role="status">
-            Barco encontrado. {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} do barco tocar em “Achei”.` : 'A votação vai começar.'}
+            Tripulação encontrada. {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} tocar em “Achei minha tripulação”.` : 'A votação vai começar.'}
           </p>
         ) : (
           <Button size="lg" className="h-12 text-base" onClick={() => enviarAcao(codigo, { tipo: 'ACHEI' })}>
-            Achei meu barco
+            Achei minha tripulação
           </Button>
         )}
       </Cartao>
@@ -235,6 +237,7 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
   const post = eu?.post ?? 'comando'
   const ordens = meuChar ? (s.orders ?? []).filter((o) => o.target === meuChar).slice(-3).reverse() : []
   const c = s.crossing
+  const [manual, setManual] = useState(false)
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-4">
       <header className="flex items-center gap-3">
@@ -248,6 +251,15 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
           </p>
         </div>
         {meuChar && post !== 'comando' && <GameIcon name={POST_ICON[post]} size={44} />}
+        <button
+          type="button"
+          onClick={() => setManual(true)}
+          aria-label="Abrir o manual"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] shadow-[inset_0_1px_0_#ffffff44,0_3px_0_#060e18,0_6px_10px_#0006] transition-all active:translate-y-[2px] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#060e18]"
+        >
+          <Info className="size-5" aria-hidden="true" />
+        </button>
+        <ManualSheet open={manual} onClose={() => setManual(false)} sala />
       </header>
 
       <RouteStrip />
@@ -263,6 +275,8 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
 
       <DecisaoRemota meuChar={meuChar} />
 
+      {meuChar && <InformacaoDoCargo post={post} />}
+
       {s.phase === 'island' && eu?.task && (
         <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão te passou uma tarefa na ilha. Ela termina daqui a {eu.task.remaining} hora(s).</p>
       )}
@@ -273,10 +287,6 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
 
       {s.phase === 'crossing' && c && (
         <>
-          <BoatChart place="Travessia" hull={s.hull} water={c.water} cracked={c.fissure && c.fissureSeen} />
-          <p className="text-muted-foreground text-center text-xs tabular-nums">
-            Distância {c.distance.toFixed(1).replace('.', ',')} / {c.routeLength || '?'}
-          </p>
           {meuChar && post !== 'comando' && (
             <section aria-label="Sua função">
               <h2 className="font-heading mb-2 text-lg font-semibold">Sua função</h2>
@@ -285,7 +295,10 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
           )}
           {c.report && (
             <section className="bg-secondary rounded-2xl p-4" aria-live="polite">
-              <h2 className="font-heading mb-2 text-base font-semibold">Hora {c.report.hour}: avanço {c.report.advance.toFixed(1).replace('.', ',')}</h2>
+              <h2 className="font-heading mb-2 text-base font-semibold">
+                Hora {c.report.hour}
+                {post === 'remo' || post === 'navegacao' ? `: avanço ${c.report.advance.toFixed(1).replace('.', ',')}` : ''}
+              </h2>
               <ul className="text-muted-foreground flex flex-col gap-1 text-sm leading-snug">
                 {c.report.lines.map((l, i) => (
                   <li key={i}>{l}</li>
@@ -478,5 +491,64 @@ function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
         </Button>
       )}
     </section>
+  )
+}
+
+const LEMBRETE: Record<'remo' | 'navegacao' | 'casco' | 'provisoes', string> = {
+  remo: 'o avanço do barco',
+  navegacao: 'a distância e o caminho',
+  casco: 'o casco e a água no barco',
+  provisoes: 'o estoque de água, comida e madeira',
+}
+
+/** Cada cargo enxerga só o painel da sua função. O resto, a pessoa descobre perguntando para quem cuida dele. */
+function InformacaoDoCargo({ post }: { post: Post }) {
+  const { state: s } = useGame()
+  const c = s.crossing
+  const f = (n: number) => n.toFixed(1).replace('.', ',')
+  const outros = (['remo', 'navegacao', 'casco', 'provisoes'] as const).filter((p) => p !== post)
+  const dono = (p: Post) => Object.values(s.crew).find((x) => x.post === p)
+  return (
+    <>
+      {post === 'casco' && (
+        c && s.phase === 'crossing' ? (
+          <BoatChart place="Travessia" hull={s.hull} water={c.water} cracked={c.fissure && c.fissureSeen} />
+        ) : (
+          <section className="bg-card flex flex-col gap-1 rounded-2xl border p-3" aria-label="Casco">
+            <Meter label="Casco" value={s.hull} tone="energy" />
+          </section>
+        )
+      )}
+      {post === 'provisoes' && (
+        <section className="bg-card grid grid-cols-3 gap-2 rounded-2xl border p-3 text-center" aria-label="Estoque do barco">
+          {([['water', 'Água'], ['food', 'Comida'], ['wood', 'Madeira']] as const).map(([k, nome]) => (
+            <div key={k} className="bg-secondary rounded-xl p-2">
+              <p className="text-muted-foreground text-xs">{nome}</p>
+              <p className="font-heading text-2xl font-bold tabular-nums">{s.supplies[k]}</p>
+            </div>
+          ))}
+        </section>
+      )}
+      {post === 'navegacao' && c && s.phase === 'crossing' && (
+        <section className="bg-card rounded-2xl border p-3 text-center" aria-label="Distância">
+          <p className="text-muted-foreground text-xs">Distância percorrida</p>
+          <p className="font-heading text-2xl font-bold tabular-nums">
+            {f(c.distance)} <span className="text-muted-foreground text-base font-normal">de {c.routeLength || '?'}</span>
+          </p>
+        </section>
+      )}
+      {post !== 'comando' && (
+        <p className="text-muted-foreground bg-secondary rounded-2xl p-3 text-xs leading-snug">
+          Seu painel mostra {LEMBRETE[post as 'remo']}. Para saber de outra coisa, pergunte a quem cuida dela:{' '}
+          {outros
+            .map((p) => {
+              const d = dono(p)
+              return `${LEMBRETE[p]} (${d ? CHARS[d.id].name : 'ninguém no barco'})`
+            })
+            .join('; ')}
+          .
+        </p>
+      )}
+    </>
   )
 }
