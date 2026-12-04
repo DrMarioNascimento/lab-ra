@@ -1106,6 +1106,8 @@ export function mutinyVotes(s: GameState): MutinyVotes {
 export function mutinyOpener(s: GameState): CharId | null {
   if (s.phase !== 'island' && s.phase !== 'crossing') return null
   if (s.captainVotePending) return null
+  // Barcos com pessoas: só as pessoas abrem a votação, pelo celular. A simulação não abre por elas.
+  if (s.humans?.length) return null
   const used = s.mutinyOpened ?? []
   const stage = stageOf(s)
   const candidates = CHAR_ORDER.map((id) => s.crew[id]).filter(
@@ -1214,7 +1216,7 @@ const STRAIN_KINDS = new Set([
 function simulatedObjection(s: GameState, order: OrderRecord, kind: string) {
   if (!order.target) return
   const p = s.crew[order.target]
-  if (p.incapacitated || p.id === s.captain) return
+  if (p.incapacitated || p.id === s.captain || s.humans?.includes(p.id)) return
   const strained = STRAIN_KINDS.has(kind) && p.energy < 40
   if (!strained && p.trust >= 40) return
   registerObjection(

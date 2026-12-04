@@ -26,9 +26,9 @@ const PAPEL: Record<Post, Papel> = {
     decide: [
       'O que fazer em cada cena do caminho. Você pode consultar a tripulação antes.',
       'As ordens para cada função. A ordem vale na hora, sem aceite, e quem recebe pode registrar uma objeção.',
-      'Se uma cena for de interesse de todos, ela vai a voto. A regra de desempate aparece antes de votar.',
+      'Se uma cena for de interesse de todo mundo, ela vai a voto. A regra de desempate aparece antes de votar.',
     ],
-    nota: 'Você só comanda: não ocupa uma função no mar. Você também tem uma cédula nas votações, como todo mundo. Qualquer pessoa pode abrir uma votação sobre o comando.',
+    nota: 'Você só comanda: não ocupa uma função no mar. Você também tem uma cédula nas votações, como todo mundo. Qualquer outra pessoa pode abrir uma votação sobre o comando.',
   },
   remo: {
     faz: ['Você faz o barco avançar. Sem alguém no Remo, o barco fica à deriva.', 'O esforço gasta a sua energia, e a energia baixa muda o quanto você rende.'],
@@ -42,7 +42,7 @@ const PAPEL: Record<Post, Papel> = {
   navegacao: {
     faz: ['Você olha a carta ou a luneta e conta ao grupo o que viu. Conte falando com a sua tripulação.', 'A previsão de chegada vem em um intervalo, que fica mais largo com a tripulação cansada ou sem leitura.'],
     decide: ['Para onde olhar na hora: a carta ou a luneta. O que não é olhado fica fechado.'],
-    nota: 'Só você enxerga o que você lê. A tripulação sabe do que você contar.',
+    nota: 'Quem comanda também vê o que você lê. Conte à tripulação o que a luneta mostra.',
   },
   casco: {
     faz: ['Você cuida do casco e da água dentro do barco. Quando aparece uma fissura, a água entra a cada hora.'],
@@ -60,7 +60,21 @@ const PAPEL: Record<Post, Papel> = {
   },
 }
 
-export function Briefing({ meuChar, capitao, onFechar }: { meuChar: CharId | null; capitao: boolean; onFechar: () => void }) {
+export function Briefing({
+  meuChar,
+  capitao,
+  onFechar,
+  resultado,
+  nomes,
+  quem,
+}: {
+  meuChar: CharId | null
+  capitao: boolean
+  onFechar: () => void
+  resultado?: { vencedor: CharId; sorteio: boolean; contagem: Record<string, number> } | null
+  nomes?: Record<string, string>
+  quem?: Record<string, CharId>
+}) {
   const { state: s } = useGame()
   const eu = meuChar ? s.crew[meuChar] : null
   const post: Post = capitao ? 'comando' : (eu?.post ?? 'comando')
@@ -71,6 +85,17 @@ export function Briefing({ meuChar, capitao, onFechar }: { meuChar: CharId | nul
     <Pagina>
       <Topo rotulo="Antes de começar" titulo={semFuncao ? 'Seu papel' : `Seu papel: ${POSTS[post].label}`} />
       <Cartao>
+        {resultado && (
+          <p className="bg-secondary rounded-xl p-3 text-sm leading-relaxed" role="status">
+            Quem comanda: <b>{CHARS[resultado.vencedor].name}</b>
+            {(() => {
+              const pid = quem ? Object.entries(quem).find(([, c]) => c === resultado.vencedor)?.[0] : undefined
+              const nm = pid ? nomes?.[pid] : undefined
+              return nm ? ` (${nm})` : ''
+            })()}
+            . Placar: {Object.entries(resultado.contagem).map(([c, n]) => `${CHARS[c as CharId].name} ${n}`).join(', ')}.{resultado.sorteio ? ' Houve empate e o sorteio decidiu.' : ''}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           {meuChar ? <Avatar id={meuChar} size="lg" /> : null}
           <div className="min-w-0 flex-1">
@@ -103,7 +128,9 @@ export function Briefing({ meuChar, capitao, onFechar }: { meuChar: CharId | nul
         )}
         {semFuncao && (
           <p className="bg-secondary rounded-xl p-3 text-sm leading-relaxed text-pretty">
-            Você acompanha o barco, conversa com a tripulação, vota nas decisões grandes e pode registrar objeção às ordens que receber. A tripulação precisa de todas as cédulas.
+            {meuChar
+              ? 'Você acompanha o barco, conversa com a tripulação, vota nas decisões grandes e pode registrar objeção às ordens que receber. Cada voto conta, então vale conversar antes de votar.'
+              : 'Você acompanha o barco e conversa com a tripulação. Quem tem personagem é quem vota.'}
           </p>
         )}
       </Cartao>

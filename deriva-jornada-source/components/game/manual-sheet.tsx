@@ -13,12 +13,12 @@ const ITEMS = [
 ]
 
 const ITEMS_SALA = [
-  'Seu barco está à deriva e a tripulação é você e as pessoas da sua mesa. Cada pessoa cuida de uma função: remo, navegação, casco ou provisões.',
-  'Seu celular mostra o painel da sua função. O resto você só descobre perguntando para quem cuida dele, então conversem o tempo todo.',
+  'A tripulação do DERIVA está à deriva e você é uma pessoa dela. Em geral, quem não comanda cuida de uma função: remo, navegação, casco ou provisões.',
+  'Seu celular destaca o painel da sua função. Conversem para saber o resto.',
   'O capitão dá as ordens e elas valem na hora. Quem discorda registra uma objeção com um toque, e ela fica no diário.',
-  'Nas votações, cada pessoa tem um voto. A regra de empate aparece antes. Quem sente que o comando não está dando certo pode abrir uma votação para trocar o capitão.',
-  'Antes de zarpar, cada pessoa pede a própria água, comida e lenha. O barco aguenta 30 de carga, e quem comanda fecha a carga final.',
-  'Não há placar e não há vencedor. No fim, o diário e a Bússola mostram como o grupo decidiu.',
+  'Nas votações, cada pessoa tem um voto. A regra de empate aparece antes. Qualquer pessoa pode abrir uma votação para trocar o capitão. As consultas mostram vozes do jogo, não o que a pessoa pensa. Se o barco tem menos de 5 pessoas, as vozes sem pessoa votam pela simulação.',
+  'Antes de zarpar, cada pessoa com função pede a própria água, comida e madeira. O barco aguenta 30 de carga, e quem comanda fecha a carga final.',
+  'Não há placar e não há vencedor. No fim, o diário e a Bússola mostram como você e o grupo decidiram.',
 ]
 
 export function ManualSheet({
@@ -52,7 +52,7 @@ export function ManualSheet({
           </ul>
           <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
             {sala
-              ? 'Cada barco da sala enfrenta o mesmo mar e as mesmas ilhas. Alguns chegam inteiros, outros nem chegam. O que muda é como a tripulação conversa e decide.'
+              ? 'Cada barco da sala enfrenta o mesmo mar e as mesmas ilhas. O que muda é como a tripulação conversa e decide.'
               : 'Duas tripulações, com a mesma ilha e o mesmo mar, já chegaram ao fim da travessia em estados muito diferentes. O que decide isso começa em terra.'}
           </p>
           <Button className="h-12 text-base" onClick={onClose}>

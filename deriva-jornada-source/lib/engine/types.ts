@@ -139,6 +139,8 @@ export interface ActiveOpportunity {
   consulted: boolean
   vote: VoteState | null
   votingOptionId: string | null
+  /** Quem abriu a votação sobre o comando pelo celular (fora da chegada à ilha). */
+  openedBy?: CharId
 }
 
 export interface HourReport {

@@ -26,3 +26,7 @@ Escala de traços: A (alto), M (médio), B (baixo). Big Five: Abertura, Conscien
 - Torin, honestidade-humildade alta e curiosidade social alta: i1-combinado (lembra o combinado e pergunta quem muda o plano), f1-paiol (o nome é de alguém), nevoa-sino e oasis-nascente (observa sinais dos outros: cinzas, barco). Torin fica sem função de bordo até haver vaga (exceção de enredo do GDD).
 - Segredos: o de Torin (a cabeça pesada que não quer dizer) aparece só na fala de Torin em consultas de energia; nenhuma outra pessoa o recebe.
 - Tipo/perfil do cânone: cada ficha segue o arquétipo de sua função (Aru remo, Naira navegação, Kael casco, Mirah provisões e cuidado, Torin comando), conforme o GDD.
+
+## Exceção no modo tripulação
+
+No modo tripulação, uma pessoa real conduz o personagem e joga como quiser, sem precisar seguir os traços da ficha (exceção do item 2.4 das escalas). As consultas e as falas das cenas mostram a voz do personagem calculada pelo estado do jogo, mesmo quando há pessoa conduzindo. O manual da sala avisa que essas falas são vozes do jogo, não o que a pessoa pensa. Os votos e as ações de quem não tem pessoa no barco vêm da simulação.

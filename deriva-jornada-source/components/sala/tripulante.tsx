@@ -23,7 +23,7 @@ import { GameContext, PapelContext, useGame } from '@/components/game/store'
 import { enviarAcao, ouvirBarco } from '@/lib/sala/transporte'
 import type { Eleicao, VisaoBarco } from '@/lib/sala/partida'
 import { corDoBarco, porBarco } from '@/lib/sala/lobby'
-import { todosAcharam } from '@/lib/sala/partida'
+import { presentes, todosAcharam } from '@/lib/sala/partida'
 import { Briefing } from './briefing'
 import { Cartao, Icone, Pagina, Topo } from './comum'
 import { eleicaoAberta } from '@/lib/sala/partida'
@@ -142,7 +142,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
         ) : eleicaoAberta(visao) ? (
           <Eleita visao={visao} eu={eu} codigo={codigo} />
         ) : (!jaBriefou || briefing) && s.phase !== 'ending' ? (
-          <Briefing meuChar={meuChar} capitao={capitao} onFechar={fecharBriefing} />
+          <Briefing meuChar={meuChar} capitao={capitao} onFechar={fecharBriefing} resultado={visao.eleicao?.resultado ?? null} nomes={visao.nomes} quem={visao.quem} />
         ) : s.phase === 'ending' ? (
           <EndingScreen />
         ) : capitao ? (
@@ -152,7 +152,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
             <OpportunitySheet />
           </>
         ) : (
-          <TelaDaFuncao meuChar={meuChar} onPapel={() => setBriefing(true)} />
+          <TelaDaFuncao meuChar={meuChar} onPapel={() => setBriefing(true)} visao={visao} />
         )}
       </PapelContext.Provider>
     </GameContext.Provider>
@@ -183,7 +183,7 @@ function Historia({ meuChar, onEntendi }: { meuChar: CharId | null; onEntendi: (
           O último barco se partiu na costa. A tripulação chega à Ilha do Recomeço, com pouca água e pouca comida. O caminho até o continente passa por outras ilhas e por um mar que muda de uma partida para outra.
         </p>
         <p className="text-sm leading-relaxed text-pretty">
-          Vocês vão consertar o barco, juntar provisões, escolher quando zarpar e atravessar o mar. Uma pessoa comanda. Cada outra cuida de uma função e todo mundo vota nas decisões grandes.
+          Vocês vão consertar o barco, juntar provisões, escolher quando zarpar e atravessar o mar. Uma pessoa comanda. Cada outra pessoa cuida de uma função e todo mundo vota nas decisões grandes.
         </p>
         {meuChar && <p className="text-muted-foreground text-sm leading-snug text-pretty">{CHARS[meuChar].role}. {CHARS[meuChar].bio}</p>}
         <p className="bg-secondary text-muted-foreground rounded-xl p-3 text-xs leading-relaxed text-pretty">
@@ -197,11 +197,20 @@ function Historia({ meuChar, onEntendi }: { meuChar: CharId | null; onEntendi: (
   )
 }
 
+/** "Maria é Aru, João é Naira…": quem conduz cada personagem. Sem o mapa, só os nomes. */
+function quemEQuem(visao: VisaoBarco, nomes: string[]) {
+  const n = visao.nomes
+  if (!n) return nomes.join(', ')
+  return Object.entries(visao.quem)
+    .map(([id, c]) => `${n[id] ?? id} é ${CHARS[c].name}`)
+    .join(', ')
+}
+
 /** Cada barco tem uma cor e um número: a pessoa procura as outras do mesmo barco, senta junto e toca em "Achei minha tripulação". */
 function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarco; eu: string; codigo: string; barco: number; nomes: string[] }) {
   const cor = corDoBarco(barco)
   const achei = !!visao.achou?.[eu]
-  const faltam = Object.keys(visao.quem).filter((p) => !visao.achou?.[p]).length
+  const faltam = presentes(visao).filter((p) => !visao.achou?.[p]).length
   return (
     <Pagina>
       <Topo rotulo="Sua tripulação" titulo={`Barco ${barco} · ${cor.nome}`} />
@@ -212,9 +221,9 @@ function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarc
           </div>
           <Icone nome="bote-carregado" tam={64} />
           <p className="text-sm leading-relaxed text-pretty">
-            Procure as pessoas da sua tripulação: elas têm a cor <b>{cor.nome}</b> e o número <b>{barco}</b>, que também aparecem no telão. Sentem juntas.
+            Procure as pessoas da sua tripulação: elas têm a cor <b>{cor.nome}</b> e o número <b>{barco}</b>, que também aparecem no telão. Sentem-se perto.
           </p>
-          <p className="text-muted-foreground text-xs">Sua tripulação: {nomes.join(', ')}</p>
+          <p className="text-muted-foreground text-xs">Sua tripulação: {quemEQuem(visao, nomes)}</p>
         </div>
         {achei ? (
           <p className="bg-secondary rounded-xl p-3 text-center text-sm" role="status">
@@ -234,10 +243,10 @@ function Eleita({ visao, eu, codigo }: { visao: VisaoBarco; eu: string; codigo: 
   const e = visao.eleicao as Eleicao
   const voto = e.votos[eu]
   const sou = visao.quem[eu]
-  const faltam = Object.keys(visao.quem).filter((p) => !(p in e.votos)).length
+  const faltam = presentes(visao).filter((p) => !(p in e.votos)).length
   return (
     <Pagina>
-      <Topo rotulo="Abertura" titulo="Quem comanda a expedição?" />
+      <Topo rotulo={visao.estado.phase === 'captain' ? 'Abertura' : 'Troca de comando'} titulo="Quem comanda a expedição?" />
       <Cartao>
         {sou ? (
           <p className="text-sm leading-relaxed">
@@ -247,7 +256,7 @@ function Eleita({ visao, eu, codigo }: { visao: VisaoBarco; eu: string; codigo: 
           <p className="text-sm leading-relaxed">Você acompanha este barco sem personagem. Os votos são das pessoas da tripulação.</p>
         )}
         <p className="text-muted-foreground text-xs leading-snug">
-          Cada pessoa tem um voto. Quem tiver mais votos comanda. Em empate, o sistema sorteia e mostra o sorteio para todos. Quem comanda também recebe uma cédula nas votações.
+          Cada pessoa tem um voto. Quem tiver mais votos comanda. Em empate, o sistema sorteia e mostra o resultado para todo mundo. Quem comanda também recebe uma cédula nas votações.
         </p>
       </Cartao>
       <ul className="flex flex-col gap-3">
@@ -261,7 +270,7 @@ function Eleita({ visao, eu, codigo }: { visao: VisaoBarco; eu: string; codigo: 
             >
               <Avatar id={id} size="lg" />
               <span className="flex flex-col gap-0.5">
-                <span className="font-heading text-lg font-semibold">{CHARS[id].name}</span>
+                <span className="font-heading text-lg font-semibold">{CHARS[id].name}{(() => { const pid = Object.entries(visao.quem).find(([, c]) => c === id)?.[0]; const nm = pid ? visao.nomes?.[pid] : undefined; return nm ? <span className="text-muted-foreground text-sm font-normal"> · {nm}</span> : null })()}</span>
                 <span className="text-primary text-xs font-medium">{CHARS[id].role}</span>
                 <span className="text-muted-foreground text-sm leading-snug text-pretty">{CHARS[id].bio}</span>
               </span>
@@ -288,7 +297,7 @@ const faseTexto = (s: GameState) =>
         : `${isFinalCrossing(s) ? 'Travessia final' : 'Travessia'} · hora ${(s.crossing?.hourIdx ?? 0) + 1}`
 
 /** Tela de quem não comanda: a própria função, as ordens que recebeu, a votação aberta e o que acontece no barco. */
-function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: () => void }) {
+function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onPapel: () => void; visao?: VisaoBarco | null }) {
   const { state: s, dispatch } = useGame()
   const eu = meuChar ? s.crew[meuChar] : null
   const post = eu?.post ?? 'comando'
@@ -332,12 +341,12 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
 
       <DecisaoRemota meuChar={meuChar} />
 
-      {meuChar && <InformacaoDoCargo post={post} />}
+      {meuChar && <InformacaoDoCargo post={post} visao={visao} />}
 
       {s.phase === 'island' && eu?.task && (
         <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão te passou uma tarefa na ilha. Ela termina daqui a {eu.task.remaining} hora(s).</p>
       )}
-      {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. O capitão distribui as tarefas e passa as horas.</p>}
+      {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. Use a hora para conversar com a tripulação e acompanhar as decisões.</p>}
       {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
       {s.phase === 'boarding' && meuChar && <PedidoDeCarga meuChar={meuChar} />}
       {(s.phase === 'island' || s.phase === 'crossing') && meuChar && <AbrirVotacaoDoComando meuChar={meuChar} />}
@@ -495,7 +504,7 @@ function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
         Seu pedido de carga
       </h2>
       <p className="text-muted-foreground text-sm leading-snug text-pretty">
-        Peça o que a sua função quer levar. O limite do barco é {CAPACITY} de carga. A carga final é do capitão. Se ele não decidir até as 18:00, parte a mediana dos pedidos, cortada em {CAPACITY}.
+        Peça o que a sua função quer levar. O limite do barco é {CAPACITY} de carga. A carga final é de quem comanda, que pode usar a mediana dos pedidos, cortada em {CAPACITY}.
       </p>
       <ul className="flex flex-col gap-2">
         {itens.map((i) => (
@@ -529,7 +538,7 @@ function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
     <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Votação sobre o comando">
       <h2 className="font-heading text-base font-semibold">Votação sobre o comando</h2>
       <p className="text-muted-foreground text-xs leading-snug text-pretty">
-        Qualquer pessoa pode abrir, uma vez por trecho. Todo mundo vota, inclusive o capitão, e vence a maioria. A votação leva 1 hora do relógio{s.phase === 'crossing' ? ': o barco segue à deriva' : ''}. Se a troca vencer, a tripulação escolhe quem assume em dois turnos.
+        Qualquer pessoa, menos quem comanda, pode abrir, uma vez por trecho. Todo mundo vota, inclusive o capitão, e vence a maioria. A votação leva 1 hora do relógio{s.phase === 'crossing' ? ': o barco segue à deriva' : ''}. Se a troca vencer, a tripulação escolhe por voto quem assume.
       </p>
       {jaUsou ? (
         <p className="text-muted-foreground text-sm">Você já abriu uma votação neste trecho.</p>
@@ -559,7 +568,7 @@ const LEMBRETE: Record<'remo' | 'navegacao' | 'casco' | 'provisoes', string> = {
 }
 
 /** Cada cargo enxerga só o painel da sua função. O resto, a pessoa descobre perguntando para quem cuida dele. */
-function InformacaoDoCargo({ post }: { post: Post }) {
+function InformacaoDoCargo({ post, visao }: { post: Post; visao?: VisaoBarco | null }) {
   const { state: s } = useGame()
   const c = s.crossing
   const f = (n: number) => n.toFixed(1).replace('.', ',')
@@ -600,7 +609,9 @@ function InformacaoDoCargo({ post }: { post: Post }) {
           {outros
             .map((p) => {
               const d = dono(p)
-              return `${LEMBRETE[p]} (${d ? CHARS[d.id].name : 'ninguém no barco'})`
+              const pessoa = d ? Object.entries(visao?.quem ?? {}).find(([, c]) => c === d.id)?.[0] : undefined
+              const nomeDela = pessoa ? visao?.nomes?.[pessoa] : undefined
+              return `${LEMBRETE[p]} (${d && s.humans?.includes(d.id) ? `${CHARS[d.id].name}${nomeDela ? `, ${nomeDela}` : ''}` : 'o jogo cuida: pergunte a quem comanda'})`
             })
             .join('; ')}
           .

@@ -76,7 +76,7 @@ const PREVIEWS: Record<string, Preview> = {
   'm1-motim:votar-trocar': (s) =>
     `Seu voto é por passar o comando e conta como um dos 3 necessários. A votação usa 1 hora (${s.phase === 'crossing' ? 'o barco segue à deriva' : 'o relógio da ilha corre'}).`,
   'm1-motim:conversar': () =>
-    'Usa 1 hora antes de votar. Depois da conversa, a votação acontece com o que cada pessoa pensar então.',
+    'Usa 1 hora antes de votar. Depois da conversa, a votação acontece com o que cada pessoa pensar então. O seu voto conta por manter.',
 
   't1-rota:recifes': (s) =>
     `10 unidades. Recifes possíveis a leste (notas na carta: ${s.clues.length}). Casco: ${s.hull}.`,

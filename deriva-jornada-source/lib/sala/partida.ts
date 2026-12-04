@@ -1,8 +1,8 @@
 // Partida do modo tripulação (pura, sem rede). O aparelho do professor é o "cérebro": guarda um jogo por barco,
 // aplica as ações que chegam dos celulares e publica a visão de cada barco.
-import { CHAR_ORDER } from '@/lib/engine/data'
+import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { reducer, type Action } from '@/lib/engine/reducer'
-import { cargoRequests, newGame } from '@/lib/engine/sim'
+import { addDiary, cargoRequests, newGame } from '@/lib/engine/sim'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
 import { porBarco, type Lobby } from './lobby'
 
@@ -23,6 +23,8 @@ export interface BarcoJogo {
   achou: Record<string, true>
   /** Pessoas tiradas da partida pelo professor (podem voltar). O personagem delas reage pela simulação. */
   fora: string[]
+  /** id da pessoa → nome, para dizer "Maria é Aru" nos celulares. */
+  nomes?: Record<string, string>
   /** Contador que muda a cada ação aceita; o celular usa para saber que há novidade. */
   versao: number
 }
@@ -38,10 +40,11 @@ export interface VisaoBarco {
   eleicao: Eleicao | null
   achou: Record<string, true>
   fora: string[]
+  nomes?: Record<string, string>
   versao: number
 }
 
-export const visaoDe = (b: BarcoJogo): VisaoBarco => ({ estado: b.estado, quem: b.quem, eleicao: b.eleicao, achou: b.achou ?? {}, fora: b.fora ?? [], versao: b.versao })
+export const visaoDe = (b: BarcoJogo): VisaoBarco => ({ estado: b.estado, quem: b.quem, eleicao: b.eleicao, achou: b.achou ?? {}, fora: b.fora ?? [], nomes: b.nomes, versao: b.versao })
 
 /** Monta um jogo por barco: mesma rota e mesmo clima para todos (semente da sala), pessoas ligadas aos personagens em ordem. */
 export function iniciarPartida(l: Lobby): Partida {
@@ -62,6 +65,7 @@ export function iniciarPartida(l: Lobby): Partida {
       eleicao: { candidatos: humanos, votos: {}, resultado: null },
       achou: {},
       fora: [],
+      nomes: Object.fromEntries(pessoas.map((p) => [p.id, p.nome])),
       versao: 1,
     }
   }
@@ -125,6 +129,9 @@ function fecharEleicao(b: BarcoJogo) {
     b.estado.phase === 'captain'
       ? reducer(b.estado, { type: 'PICK_CAPTAIN', id: vencedor })
       : reducer(b.estado, { type: 'SET_CAPTAIN', id: vencedor, motivo: 'Nova votação do capitão' })
+  const nome = (id: string) => CHARS[id as CharId].name
+  const placar = Object.entries(contagem).map(([id, n]) => `${nome(id)} ${n}`).join(', ')
+  addDiary(b.estado, 'voto', `Eleição do capitão: ${placar}.${sorteio ? ' Empate resolvido por sorteio.' : ''} ${nome(vencedor)} comanda.`)
   b.versao++
 }
 

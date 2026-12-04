@@ -274,17 +274,17 @@ export function clockLabel(hour: number) {
 }
 
 export function energyBand(energy: number) {
-  if (energy >= 70) return { label: 'Disposto', factor: 1 }
-  if (energy >= 40) return { label: 'Cansado', factor: 0.85 }
-  if (energy >= 20) return { label: 'Esgotado', factor: 0.6 }
+  if (energy >= 70) return { label: 'Com energia', factor: 1 }
+  if (energy >= 40) return { label: 'Com cansaço', factor: 0.85 }
+  if (energy >= 20) return { label: 'No limite', factor: 0.6 }
   return { label: 'Só tarefas leves', factor: 0.3 }
 }
 
 export function tensionBand(tension: number) {
-  if (tension >= 80) return { label: 'Muito tenso', factor: 0.75, extra: 4 }
-  if (tension >= 60) return { label: 'Tenso', factor: 0.9, extra: 2 }
+  if (tension >= 80) return { label: 'Tensão muito alta', factor: 0.75, extra: 4 }
+  if (tension >= 60) return { label: 'Tensão alta', factor: 0.9, extra: 2 }
   if (tension >= 30) return { label: 'Alerta', factor: 1, extra: 0 }
-  return { label: 'Calmo', factor: 1, extra: 0 }
+  return { label: 'Tensão baixa', factor: 1, extra: 0 }
 }
 
 export function yieldFor(c: Pick<Crew, 'energy' | 'hydration' | 'food'> & { tension?: number }) {

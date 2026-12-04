@@ -93,8 +93,8 @@ export function BoardingScreen() {
             Pedidos da tripulação
           </h2>
           <p className="text-muted-foreground text-sm leading-snug text-pretty">
-            Cada pessoa pediu o que quer levar. A carga final é sua. Se você não decidir até as 18:00, parte a mediana
-            dos pedidos, cortada em {CAPACITY}.
+            Cada pessoa pediu o que quer levar. A carga final é sua. Você pode usar a mediana dos pedidos, cortada
+            em {CAPACITY}.
           </p>
           <ul className="flex flex-col gap-2">
             {requests.map((r) => (

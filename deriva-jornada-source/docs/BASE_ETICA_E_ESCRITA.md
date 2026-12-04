@@ -50,7 +50,7 @@ Tensão se escreve com fatos: "a água está chegando à segunda tábua", "falta
 - Consultar abre informação coerente com quem responde e devolve a escolha ao jogador.
 - A regra de desempate e o efeito da votação são mostrados antes do voto.
 - O registro distingue o voto de cada participante, o resultado coletivo e a ordem efetivamente dada pelo capitão. Não se infere que alguém concordou com o resultado só por pertencer à tripulação.
-- Modo turma: cada pessoa vota no próprio dispositivo (ainda não implementado).
+- Modo tripulação: cada pessoa vota no próprio celular (implementado; ver `docs/SALA.md`).
 
 ## 4. Devolutiva depois da jornada
 
@@ -103,13 +103,13 @@ Princípios novos que valem para o código:
 - Cuidados: abertura diz que é simulação para aprender e discutir; quem sentir que o tema pesa pode só observar ou conversar com quem conduz.
 
 Feito no solo (03/12/2026): os 14 eventos novos do catálogo (ilha-chuva, ilha-trilha, ilha-bolhas, ilha-carta, mar1-calmaria, mar1-vela, mar1-recife, mar1-neblina, mar1-ritmo, farol-reforco, farol-tontura, mar2-sinais, mar2-noite, mar2-porcoes) em `lib/engine/opportunities-extra.ts`, com tensão reduzida (`EXTRA_BAND_TENSION`) para não empilhar desgaste entre etapas; luneta circular no card da Navegação (`luneta.tsx`); carta com trajeto animado na primeira travessia (`route-map.tsx`); ícones 3D das funções e das cenas; voz própria de cada pessoa nas consultas (`voiceLine` em `data.ts`); fichas em `docs/avaliacao/FICHAS_PERSONAGENS.md`. Relatório das escalas em `docs/avaliacao/`.
-Ainda falta: telas do modo turma, troca por aceite/recusa, gesto de passar o remo, balanceamento fino da rota aberta, modo turma (sala, QR, painel do professor, `/simulador`).
+Ainda falta: troca por aceite/recusa, gesto de passar o remo e balanceamento fino da rota aberta. O modo tripulação (sala, QR, painel do professor, telas por pessoa, `/simulador`) está feito: ver `docs/SALA.md`.
 
 Feito no solo:
 - Lentes e bioética (seção 1), regras de escrita, votação com regra antes do voto e registro separado.
 - Sem pressão de tempo artificial (contagem regressiva e opção padrão removidas).
 - Frase de papel, manual com "Entendi" e botão "i" no cabeçalho, aviso de cuidado.
-- Pedido de carga: quatro pedidos por função (Remo, Navegação, Casco, Provisões e cuidado) ao lado do quadro do capitão, "Usar o pedido", "Usar a mediana", regra das 18:00 visível, pedidos e carga final no diário. Pesos e multiplicadores (até 20 = 1,0; 21 a 25 = 1,10; 26 a 30 = 1,25; acima de 30 bloqueia).
+- Pedido de carga: quatro pedidos por função (Remo, Navegação, Casco, Provisões e cuidado) ao lado do quadro do capitão, "Usar o pedido", "Usar a mediana", a carga final é de quem comanda (a mediana é um botão, sem prazo), pedidos e carga final no diário. Pesos e multiplicadores (até 20 = 1,0; 21 a 25 = 1,10; 26 a 30 = 1,25; acima de 30 bloqueia).
 - Troca de capitão a cada ilha em dois turnos (primeiro turno em quatro nomes, dois mais votados, segundo turno por maioria, sorteio anunciado em empate pela segunda vaga). Motim com regra pública (qualquer pessoa pode pedir; 3 votos de 5).
 - Ilha com as seis estações e custos da tabela da seção 8 do GDD.
 - Cinco funções no mar (Capitão, Remo, Navegação, Casco, Provisões e cuidado). O capitão só comanda e designa quem ocupa cada função; quem não é designado cobre a função pela experiência. Escolhas por função, com "se não decidir" repetindo a hora anterior:
@@ -120,13 +120,13 @@ Feito no solo:
   - Pedido de troca por cansaço do remo, com meia hora sem rendimento para as duas pessoas.
 
 Ainda não feito (ordem sugerida pelo plano do GDD):
-- Telas separadas por pessoa (modo grupo): hoje, no solo, o capitão vê as cinco funções numa só tela e ordena todas.
+- Telas separadas por pessoa (modo tripulação): feito, cada celular destaca o painel do próprio cargo. No solo, o capitão vê as cinco funções numa só tela e ordena todas.
 - Troca de função por cansaço com aceite ou recusa da outra pessoa (hoje o capitão ordena a troca); "Poupar", "Marcar sinal", "Dizer ao grupo", "Pedir confirmação" e "Avisar o capitão".
 - Alça de remada (arrastar, soltar, esperar) como controle de toque.
 - Ajuda entre funções com posto descoberto; "assumir a função no lugar da pessoa" no solo.
-- Motim aberto pelo jogador a qualquer momento (hoje a tripulação simulada abre quando as condições do estado se cumprem, e a regra é mostrada); limite de um motim por trecho.
+- Votação sobre o comando aberta pela pessoa a qualquer momento: feito no modo tripulação (celular, uma vez por trecho por pessoa). Sem pessoas no barco, a simulação abre quando as condições do estado se cumprem.
 - Balanceamento por simulação com centenas de partidas (escassez, fadiga que atrasa o barco, estoque inicial), catálogo de eventos com nota nos dez temas da régua.
-- Modo turma (Firebase, QR Code, telão, /simulador, painel por barco e por sala, competição só com medidas objetivas).
+- Modo tripulação: Firebase, QR Code, telão, `/simulador` e painel por barco e por sala estão feitos; a competição só com medidas objetivas segue em aberto.
 - Ícones em padrão 3D e lista de prompts para os que faltam.
 
 ## 9. Ordens, objeções e motim (GDD v3)

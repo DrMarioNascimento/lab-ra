@@ -239,6 +239,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'PICK_CAPTAIN':
       s.captain = action.id
       s.phase = 'island'
+      if (s.humans?.length) assignFunctions(s)
       addDiary(s, 'sistema', `Cinco pessoas chegam à ${startOf(s).name}. ${startOf(s).arrival}`)
       break
 
@@ -469,7 +470,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'SET_CAPTAIN': {
       const before = s.captain
       s.captain = action.id
-      if (s.phase === 'crossing') assignFunctions(s)
+      if (s.phase === 'crossing' || s.humans?.length) assignFunctions(s)
       addDiary(
         s,
         'voto',
@@ -501,6 +502,7 @@ export function reducer(state: GameState, action: Action): GameState {
         step: 'vote',
         consulted: false,
         votingOptionId: 'votar-troca',
+        openedBy: who,
         vote: { question: def.vote!.question, choices: def.vote!.choices(s), lines: [], tally: {}, winner: null },
       }
       break

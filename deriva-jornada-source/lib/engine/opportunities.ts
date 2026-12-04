@@ -617,7 +617,7 @@ const T2: OppDef = {
     text: (s) => {
       const prov = capableCrew(s).find((c) => c.post === 'provisoes')
       return prov
-        ? `${nameOf(prov.id)} está em Provisões e cuidado e pode ajudar a esgotar. Se ela ajudar a esgotar, a cota de água e comida fica parada nesta hora.`
+        ? `${nameOf(prov.id)} está em Provisões e cuidado e pode ajudar a esgotar. Se a pessoa ajudar a esgotar, a cota de água e comida fica parada nesta hora.`
         : 'Ninguém está em Provisões e cuidado: qualquer ajuda deixa uma função vazia.'
     },
   },
@@ -873,12 +873,12 @@ const M1: OppDef = {
     ]
   },
   consult: {
-    label: 'Ouvir o que cada pessoa diz antes de votar',
+    label: 'Ouvir as vozes do barco antes de votar',
     text: (s) => {
       const v = mutinyVotes(s)
       const who = mutinyOpener(s)!
       const ids = [...new Set([who, ...v.yes])]
-      return ids.map((id) => `${nameOf(id)} diz: ${v.reasons[id] ?? 'confiança baixa no comando'}.`).join(' ')
+      return ids.map((id) => `${nameOf(id)}: "${voiceLine(id, 'comando', s.crew[id].trust)}"`).join(' ')
     },
   },
   options: [
@@ -1039,13 +1039,15 @@ const C1: OppDef = {
   observes: ['dever', 'discurso', 'autonomia'],
   trigger: (s) => s.phase === 'island' && s.leg === 2,
   scene: (s) =>
-    `A tripulação chega à ${islandOf(s).name}. Em cada ilha, antes de qualquer plano, a tripulação pode pedir a troca do comando de ${s.captain ? nameOf(s.captain) : 'quem comanda'}. Cada pessoa tem um voto, inclusive o capitão.`,
+    s.opportunity?.openedBy
+      ? `${nameOf(s.opportunity.openedBy)} abriu uma votação sobre o comando de ${s.captain ? nameOf(s.captain) : 'quem comanda'}. A votação leva 1 hora do relógio. Cada pessoa tem um voto, inclusive o capitão.`
+      : `A tripulação chega à ${islandOf(s).name}. Antes de qualquer plano, a tripulação vota se troca o comando de ${s.captain ? nameOf(s.captain) : 'quem comanda'}. Cada pessoa tem um voto, inclusive o capitão.`,
   info: (s) => {
     const others = capableCrew(s).filter((c) => c.id !== s.captain)
     return others.map((c) => `${nameOf(c.id)}: confiança nas ordens ${c.trust}, tensão ${Math.round(c.tension)}`)
   },
   consult: {
-    label: 'Ouvir o que cada pessoa diz',
+    label: 'Ouvir as vozes do barco',
     text: (s) =>
       capableCrew(s)
         .filter((c) => c.id !== s.captain)
@@ -1127,12 +1129,17 @@ function topTwo(s: GameState, ids: CharId[]): { finalists: CharId[]; drawn: bool
   return { finalists, drawn }
 }
 
+/** Quem pode assumir se o capitão atual sair: só as pessoas do barco (ou todas, sem pessoas definidas). */
+const candidatosAoComando = (s: GameState) => CHAR_ORDER.filter((id) => id !== s.captain && (!s.humans?.length || s.humans.includes(id)))
+/** Os dois nomes do voto final: os finalistas, ou os dois candidatos quando só há dois (barco de 3). */
+const finalistas = (s: GameState): CharId[] => ((s.runoff?.length ?? 0) === 2 ? (s.runoff as CharId[]) : candidatosAoComando(s).slice(0, 2))
+
 const C2: OppDef = {
   id: 'c2-quem',
   stage: 'ilha2',
   title: 'Quem assume o comando? Primeiro turno',
   observes: ['dever', 'discurso', 'autonomia'],
-  trigger: (s) => s.captainVotePending && !s.runoff?.length,
+  trigger: (s) => !!s.captainVotePending && !s.runoff?.length && candidatosAoComando(s).length > 2,
   scene: (s) =>
     `A maioria votou pela troca. Primeiro turno: cada pessoa vota em um nome. ${s.captain ? nameOf(s.captain) : 'O capitão atual'} não concorre. Os dois mais votados passam ao segundo turno.`,
   info: (s) =>
@@ -1179,20 +1186,20 @@ const C2: OppDef = {
 const C3: OppDef = {
   id: 'c3-segundo-turno',
   stage: 'ilha2',
-  title: 'Quem assume o comando? Segundo turno',
+  title: 'Quem assume o comando? Votação final',
   observes: ['dever', 'discurso', 'autonomia'],
-  trigger: (s) => !!s.captainVotePending && (s.runoff?.length ?? 0) === 2,
+  trigger: (s) => !!s.captainVotePending && (s.runoff?.length ?? 0) === 2 || (!!s.captainVotePending && !s.runoff?.length && candidatosAoComando(s).length === 2),
   scene: (s) =>
-    `Segundo turno entre ${(s.runoff ?? []).map(nameOf).join(' e ')}. Cada pessoa vota em um dos dois nomes, e a maioria decide.`,
+    `${(s.runoff?.length ?? 0) === 2 ? 'Segundo turno' : 'Votação final'} entre ${finalistas(s).map(nameOf).join(' e ')}. Cada pessoa vota em um dos dois nomes, e a maioria decide.`,
   info: (s) =>
-    (s.runoff ?? []).map((id) => `${nameOf(id)}: confiança ${s.crew[id].trust}, energia ${Math.round(s.crew[id].energy)}`),
+    finalistas(s).map((id) => `${nameOf(id)}: confiança ${s.crew[id].trust}, energia ${Math.round(s.crew[id].energy)}`),
   options: [
     {
       id: 'votar-final',
-      label: 'Abrir o segundo turno da escolha do novo capitão',
+      label: 'Abrir a votação final da escolha do novo capitão',
       voteOption: true,
       marks: [
-        fact('discurso', 'O novo comando foi decidido por maioria entre os dois mais votados.'),
+        fact('discurso', 'O novo comando foi decidido por maioria entre as duas pessoas que chegaram à votação final.'),
         fact('autonomia', 'A tripulação escolheu quem passaria a decidir por ela.'),
       ],
       effect: () => '',
@@ -1206,17 +1213,17 @@ const C3: OppDef = {
         s.captain = id
         s.captainVotePending = false
         s.runoff = null
-        if (s.phase === 'crossing') assignFunctions(s)
+        if (s.phase === 'crossing' || s.humans?.length) assignFunctions(s)
         for (const x of CHAR_ORDER) s.crew[x].trust = Math.min(100, s.crew[x].trust + 8)
-        return `${nameOf(id)} assume o comando na Ilha do Farol.`
+        return `${nameOf(id)} assume o comando.`
       },
     })),
   ],
   vote: {
-    question: 'Quem assume? Segundo turno',
-    choices: (s) => (s.runoff ?? []).map((id) => ({ id, label: CHARS[id].name })),
+    question: 'Quem assume? Votação final',
+    choices: (s) => finalistas(s).map((id) => ({ id, label: CHARS[id].name })),
     cast: (s, who) => {
-      const [a, b] = s.runoff ?? []
+      const [a, b] = finalistas(s)
       const score = (id: CharId) => s.crew[id].trust + s.crew[id].energy
       const pick = score(a) >= score(b) ? a : b
       return { choice: pick, reason: `confiança ${s.crew[pick].trust}, energia ${Math.round(s.crew[pick].energy)}` }
@@ -1636,6 +1643,11 @@ for (const def of Object.values(OPPORTUNITIES)) {
 
 export function nextOpportunity(s: GameState): OppDef | null {
   if (s.opportunity) return null
+  // Troca de comando aprovada: a escolha do novo capitão vem antes de qualquer outra cena.
+  if (s.captainVotePending) {
+    const nova = [C2, C3].find((o) => !s.seenOpportunities.includes(o.id) && allowed(o, s) && o.trigger(s))
+    if (nova) return nova
+  }
   return ORDER.find((o) => !s.seenOpportunities.includes(o.id) && allowed(o, s) && o.trigger(s)) ?? null
 }
 
