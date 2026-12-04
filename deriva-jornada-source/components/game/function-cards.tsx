@@ -9,7 +9,7 @@ import type { CascoAction, CharId, DeliveryTiming, NavFocus, Post, Stance, Techn
 import { GameIcon, POST_ICON } from './game-icon'
 import { Avatar, Meter } from './primitives'
 import { RhythmPanel } from './rhythm-panel'
-import { useGame } from './store'
+import { useGame, useSouCapitao } from './store'
 
 const WORKERS: Exclude<Post, 'comando'>[] = ['remo', 'navegacao', 'casco', 'provisoes']
 
@@ -97,6 +97,7 @@ function Shell({ fn, children }: { fn: Post; children: React.ReactNode }) {
   const { state, dispatch } = useGame()
   const holder = CHAR_ORDER.map((id) => state.crew[id]).find((x) => x.post === fn)
   const workers = CHAR_ORDER.filter((id) => id !== state.captain && !state.crew[id].incapacitated)
+  const capitao = useSouCapitao()
   return (
     <li className="bg-card flex flex-col gap-3 rounded-2xl border p-3">
       <div className="flex items-center gap-3">
@@ -106,7 +107,7 @@ function Shell({ fn, children }: { fn: Post; children: React.ReactNode }) {
           <p className="text-muted-foreground text-xs leading-snug">{POSTS[fn].hint}</p>
         </div>
       </div>
-      {fn !== 'comando' && (
+      {fn !== 'comando' && capitao && (
         <PersonSelect
           label="Quem ocupa a função"
           value={holder?.id ?? null}
@@ -122,6 +123,7 @@ function Shell({ fn, children }: { fn: Post; children: React.ReactNode }) {
 
 function PersonStatus({ id }: { id: CharId }) {
   const { state, dispatch } = useGame()
+  const capitao = useSouCapitao()
   const m = state.crew[id]
   const band = energyBand(m.energy)
   return (
@@ -138,7 +140,7 @@ function PersonStatus({ id }: { id: CharId }) {
                 : band.label}
           </span>
         </div>
-        <div className="flex gap-1">
+        {capitao && <div className="flex gap-1">
           <Button
             variant="secondary"
             size="icon"
@@ -159,7 +161,7 @@ function PersonStatus({ id }: { id: CharId }) {
             <GameIcon name="coco" size={22} />
             <span className="sr-only">Dar ração a {CHARS[id].name}</span>
           </Button>
-        </div>
+        </div>}
       </div>
       <div className="flex flex-col gap-1">
         <Meter label="Energia" value={m.energy} tone="energy" />
@@ -496,6 +498,20 @@ export function FunctionCards() {
         <ProvisionsCard />
       </ul>
     </section>
+  )
+}
+
+/** Cartão da função de uma pessoa real (modo tripulação): só o que ela decide. */
+export function CartaoDaFuncao({ fn }: { fn: Post }) {
+  const { state } = useGame()
+  if (!state.crossing) return null
+  return (
+    <ul className="flex flex-col gap-3">
+      {fn === 'remo' && <RemoCard />}
+      {fn === 'navegacao' && <NavCard />}
+      {fn === 'casco' && <CascoCard />}
+      {fn === 'provisoes' && <ProvisionsCard />}
+    </ul>
   )
 }
 

@@ -15,14 +15,18 @@ import type { GameState } from '@/lib/engine/types'
 
 const SAVE_KEY = 'deriva:partida:v2'
 
-interface GameContextValue {
+export interface GameContextValue {
   state: GameState
   dispatch: Dispatch<Action>
   saved: GameState | null
   clearSave: () => void
 }
 
-const GameContext = createContext<GameContextValue | null>(null)
+export const GameContext = createContext<GameContextValue | null>(null)
+
+/** Quem está olhando a tela. No solo e no aparelho do capitão é o capitão: vê e usa os controles de comando. */
+export const PapelContext = createContext<{ capitao: boolean }>({ capitao: true })
+export const useSouCapitao = () => useContext(PapelContext).capitao
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, newGame)

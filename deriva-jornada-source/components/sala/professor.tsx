@@ -9,6 +9,8 @@ import {
   expulsar,
   MINUTOS_POR_PONTOS,
   mover,
+  tirarDaPartida,
+  voltarParaPartida,
   novaSala,
   podeComecar,
   porBarco,
@@ -20,6 +22,7 @@ import {
 } from '@/lib/sala/lobby'
 import { BotaoProfessor, Cartao, Icone, Pagina, Qr, Topo, urlEntrada, urlTelao } from './comum'
 import { Resultados } from './resultados'
+import { abrirEleicao, aplicarAcao, barcoDaPessoa, iniciarPartida, ler, repetirVotacao, sincronizar, visaoDe, type Partida } from '@/lib/sala/partida'
 
 const CH = 'deriva-prof-sala'
 
@@ -30,14 +33,87 @@ export function Professor() {
   const lobbyRef = useRef<Lobby | null>(null)
   const sala = useRef<Anfitriao | null>(null)
   const [aba, setAba] = useState<'sala' | 'resultados'>('sala')
+  const partida = useRef<Partida | null>(null)
+  const [, setVersao] = useState(0)
+  const salvarEm = useRef<ReturnType<typeof setTimeout> | 0>(0)
+
+  const guardarPartida = useCallback(() => {
+    if (salvarEm.current) return
+    salvarEm.current = setTimeout(() => {
+      salvarEm.current = 0
+      const l = lobbyRef.current
+      if (!l || !partida.current) return
+      try {
+        localStorage.setItem('deriva-partida:' + l.codigo, JSON.stringify(partida.current))
+      } catch {}
+    }, 1000)
+  }, [])
+
+  const publicarBarcos = useCallback((so?: number) => {
+    const p = partida.current
+    if (!p || !sala.current) return
+    for (const [n, b] of Object.entries(p.barcos)) if (so == null || Number(n) === so) sala.current.publicarBarco(Number(n), visaoDe(b))
+  }, [])
+
+  /** Uma ação chegou de um celular: o cérebro (este aparelho) confere a permissão, aplica e publica o barco. */
+  const aoAcao = useCallback(
+    (acao: Record<string, any>, idJogo: string) => {
+      const l = lobbyRef.current
+      const p = partida.current
+      if (!l || !p || l.fase !== 'jogo') return
+      const barco = barcoDaPessoa(l, idJogo)
+      if (!barco) return
+      const r = aplicarAcao(p, barco, idJogo, acao)
+      if (!r.ok) return
+      publicarBarcos(barco)
+      guardarPartida()
+      setVersao((v) => v + 1)
+    },
+    [publicarBarcos, guardarPartida],
+  )
+
+  const comecar = () => {
+    const l = lobbyRef.current!
+    partida.current = iniciarPartida(l)
+    publicarBarcos()
+    guardarPartida()
+    mudar((x) => ({ ...x, fase: 'jogo' }))
+  }
+
+  const tirarPessoa = (id: string) =>
+    mudar((l) => (l.fase === 'jogo' ? tirarDaPartida(l, id) : expulsar(l, id)))
+  const voltarPessoa = (id: string) => mudar((l) => voltarParaPartida(l, id))
+  const refazerEleicao = (n: number) => {
+    if (!partida.current) return
+    abrirEleicao(partida.current, n)
+    publicarBarcos(n)
+    guardarPartida()
+    setVersao((v) => v + 1)
+  }
+  const repetir = (n: number) => {
+    if (!partida.current) return
+    repetirVotacao(partida.current, n)
+    publicarBarcos(n)
+    guardarPartida()
+    setVersao((v) => v + 1)
+  }
 
   const aplicar = useCallback((l: Lobby) => {
     lobbyRef.current = l
     setLobby(l)
+    // alguém foi tirado da partida, voltou ou mudou de barco: o jogo acerta quem é pessoa real
+    if (l.fase === 'jogo' && partida.current) {
+      const mudados = sincronizar(partida.current, l)
+      if (mudados.length) {
+        mudados.forEach((n) => publicarBarcos(n))
+        guardarPartida()
+        setVersao((v) => v + 1)
+      }
+    }
     try {
       localStorage.setItem(CH + ':' + l.codigo, JSON.stringify(l))
     } catch {}
-  }, [])
+  }, [publicarBarcos, guardarPartida])
 
   // publica para o telão e para os celulares sempre que a sala muda
   useEffect(() => {
@@ -62,14 +138,18 @@ export function Professor() {
         try {
           const salvo = localStorage.getItem(CH + ':' + guardado)
           lobbyRef.current = salvo ? { ...novaSala(guardado), ...JSON.parse(salvo) } : novaSala(guardado)
-          s = await retomarSala(guardado, aoEntrar, () => {})
+          s = await retomarSala(guardado, aoEntrar, aoAcao)
+          try {
+            const salva = localStorage.getItem('deriva-partida:' + guardado)
+            if (salva && lobbyRef.current?.fase === 'jogo') partida.current = JSON.parse(salva)
+          } catch {}
         } catch {
           s = null
         }
       }
       if (!s) {
         lobbyRef.current = novaSala('')
-        s = await abrirSala('deriva-tripulacao', aoEntrar, () => {})
+        s = await abrirSala('deriva-tripulacao', aoEntrar, aoAcao)
         lobbyRef.current = novaSala(s.codigo)
       }
       sala.current = s
@@ -77,12 +157,13 @@ export function Professor() {
         localStorage.setItem(CH, s.codigo)
       } catch {}
       aplicar(lobbyRef.current!)
+      publicarBarcos()
       setFase('painel')
     } catch (e) {
       setErro((e as Error).message || 'Não consegui abrir a sala.')
       setFase('login')
     }
-  }, [aoEntrar, aplicar])
+  }, [aoEntrar, aoAcao, aplicar, publicarBarcos])
 
   const login = async () => {
     setErro('')
@@ -158,7 +239,7 @@ export function Professor() {
 
       {aba === 'resultados' ? (
         <Cartao>
-          <Resultados lobby={lobby} />
+          <Resultados lobby={lobby} onTirar={tirarPessoa} onVoltar={voltarPessoa} onNovaEleicao={refazerEleicao} onRepetir={repetir} leituras={partida.current ? Object.entries(partida.current.barcos).map(([n, b]) => ler(b, Number(n))) : []} />
         </Cartao>
       ) : (
         <>
@@ -199,8 +280,11 @@ export function Professor() {
               <ul className="flex flex-col gap-1">
                 {lobby.participantes.map((p) => (
                   <li key={p.id} className="flex items-center gap-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate">{p.nome}</span>
-                    {lobby.barcos > 0 && (
+                    <span className="min-w-0 flex-1 truncate">
+                      {p.nome}
+                      {p.fora ? <span className="text-muted-foreground"> · fora</span> : null}
+                    </span>
+                    {lobby.barcos > 0 && lobby.fase === 'sala' && (
                       <select
                         aria-label={`Barco de ${p.nome}`}
                         value={p.barco ?? ''}
@@ -215,13 +299,19 @@ export function Professor() {
                         ))}
                       </select>
                     )}
-                    <button
-                      aria-label={`Tirar ${p.nome} da sala`}
-                      onClick={() => mudar((l) => expulsar(l, p.id))}
-                      className="text-destructive h-9 rounded-lg border px-2 text-xs"
-                    >
-                      Tirar
-                    </button>
+                    {lobby.fase === 'jogo' && p.fora ? (
+                      <button aria-label={`Recolocar ${p.nome} na partida`} onClick={() => voltarPessoa(p.id)} className="h-9 rounded-lg border px-2 text-xs">
+                        Recolocar
+                      </button>
+                    ) : (
+                      <button
+                        aria-label={`Tirar ${p.nome} da ${lobby.fase === 'jogo' ? 'partida' : 'sala'}`}
+                        onClick={() => tirarPessoa(p.id)}
+                        className="text-destructive h-9 rounded-lg border px-2 text-xs"
+                      >
+                        Tirar
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -282,11 +372,15 @@ export function Professor() {
           </Cartao>
 
           <Cartao>
-            <Button className="h-12" disabled={!pronto.ok} onClick={() => mudar((l) => ({ ...l, fase: 'jogo' }))}>
+            <Button className="h-12" disabled={!pronto.ok || lobby.fase !== 'sala'} onClick={comecar}>
               Começar a partida
             </Button>
             {!pronto.ok && <p className="text-muted-foreground text-xs">{pronto.motivo}</p>}
-            {lobby.fase === 'jogo' && <p className="text-sm">Partida marcada como iniciada. As telas de função chegam na próxima etapa.</p>}
+            {lobby.fase === 'jogo' && (
+              <p className="text-sm">
+                Partida em andamento: {lobby.pontos} pontos, trajeto sorteado igual para todos os barcos. Acompanhe na aba Resultados.
+              </p>
+            )}
             <Button
               variant="destructive"
               className="h-11"

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BASE } from '@/lib/asset'
 import { marcarPresencaTelao, normalizar, ouvirEstado } from '@/lib/sala/transporte'
-import { porBarco, type Lobby } from '@/lib/sala/lobby'
+import { corDoBarco, porBarco, type Lobby } from '@/lib/sala/lobby'
 import { Icone, Qr, urlEntrada } from './comum'
 
 /** Telão: ocupa a tela inteira, com páginas por tema (Entrar, Barcos) e botão de tela cheia. */
@@ -105,9 +105,12 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
         ) : (
           <ul className="grid h-full w-full grid-cols-3 content-center gap-[2vmin]">
             {barcos.map((b) => (
-              <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border p-[2vmin]">
-                <div className="flex items-center gap-2 text-[3.4vmin] font-bold">
-                  <Icone nome="bote-carregado" tam={48} /> Barco {b}
+              <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin]" style={{ borderColor: corDoBarco(b).hex }}>
+                <div className="flex items-center gap-[1.5vmin] text-[3.4vmin] font-bold">
+                  <span className="flex size-[7vmin] shrink-0 items-center justify-center rounded-full text-[4vmin] text-white" style={{ background: corDoBarco(b).hex }}>
+                    {b}
+                  </span>
+                  <Icone nome="bote-carregado" tam={48} /> Barco {b} · {corDoBarco(b).nome}
                 </div>
                 <div className="text-muted-foreground text-[2.4vmin]">{porBarco(lobby, b).map((p) => p.nome).join(' · ')}</div>
               </li>

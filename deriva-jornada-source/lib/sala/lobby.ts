@@ -3,6 +3,8 @@ export interface Participante {
   id: string
   nome: string
   barco: number | null
+  /** Tirada da partida pelo professor (abandono, problema técnico). Pode voltar com o mesmo nome. */
+  fora?: boolean
 }
 
 export interface Lobby {
@@ -23,6 +25,19 @@ export interface Lobby {
 /** Duração estimada da partida, em minutos, para cada tamanho de rota. */
 export const MINUTOS_POR_PONTOS: Record<3 | 4 | 5, string> = { 3: '50 a 70', 4: '75 a 90', 5: '100 a 120' }
 
+/** Cor de cada barco, para a pessoa achar o seu no telão e no celular. */
+export const CORES_BARCO = [
+  { nome: 'vermelho', hex: '#e5484d' },
+  { nome: 'azul', hex: '#3e8ef7' },
+  { nome: 'verde', hex: '#30a46c' },
+  { nome: 'amarelo', hex: '#f5c518' },
+  { nome: 'roxo', hex: '#8e4ec6' },
+  { nome: 'laranja', hex: '#f76b15' },
+  { nome: 'rosa', hex: '#e93d82' },
+  { nome: 'turquesa', hex: '#12a594' },
+]
+export const corDoBarco = (n: number) => CORES_BARCO[(n - 1) % CORES_BARCO.length]
+
 export const TAM_MIN = 3
 export const TAM_MAX = 6
 
@@ -37,18 +52,30 @@ export function entrar(
   reassumir: boolean,
   atual?: string,
 ): { lobby: Lobby; ok: boolean; id?: string; erro?: string; cod?: number } {
-  if (atual && l.participantes.some((p) => p.id === atual)) return { lobby: l, ok: true, id: atual }
+  if (atual && l.participantes.some((p) => p.id === atual)) return { lobby: voltarParaPartida(l, atual), ok: true, id: atual }
   if (l.fase === 'encerrada') return { lobby: l, ok: false, erro: 'Esta sala foi encerrada pelo professor.' }
   if (!nome) return { lobby: l, ok: false, erro: 'Digite seu nome.' }
   const ex = l.participantes.find((p) => chave(p.nome) === chave(nome))
   if (ex) {
-    if (reassumir) return { lobby: l, ok: true, id: ex.id }
+    if (reassumir) return { lobby: voltarParaPartida(l, ex.id), ok: true, id: ex.id }
     return { lobby: l, ok: false, erro: 'Já existe esse nome na sala.', cod: 412 }
   }
   if (!l.liberada && l.fase === 'sala') return { lobby: l, ok: false, erro: 'A entrada não está liberada.' }
   if (l.fase === 'jogo') return { lobby: l, ok: false, erro: 'A partida já começou.' }
   const id = 'p' + (l.participantes.reduce((m, p) => Math.max(m, Number(p.id.slice(1)) || 0), 0) + 1)
   return { lobby: { ...l, participantes: [...l.participantes, { id, nome, barco: null }] }, ok: true, id }
+}
+
+/** Durante a partida: tira a pessoa do jogo sem apagar o lugar dela. O personagem passa a reagir pela simulação. */
+export const tirarDaPartida = (l: Lobby, id: string): Lobby => ({
+  ...l,
+  participantes: l.participantes.map((p) => (p.id === id ? { ...p, fora: true } : p)),
+})
+
+/** A pessoa volta para o mesmo barco e o mesmo personagem, sem perder nada. */
+export function voltarParaPartida(l: Lobby, id: string): Lobby {
+  if (!l.participantes.some((p) => p.id === id && p.fora)) return l
+  return { ...l, participantes: l.participantes.map((p) => (p.id === id ? { ...p, fora: false } : p)) }
 }
 
 export const expulsar = (l: Lobby, id: string): Lobby => ({ ...l, participantes: l.participantes.filter((p) => p.id !== id) })

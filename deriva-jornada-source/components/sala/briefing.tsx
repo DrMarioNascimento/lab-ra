@@ -1,0 +1,130 @@
+'use client'
+
+import { Button } from '@/components/ui/button'
+import { CHARS } from '@/lib/engine/data'
+import { POSTS } from '@/lib/engine/rules'
+import type { CharId, Post } from '@/lib/engine/types'
+import { GameIcon, POST_ICON } from '@/components/game/game-icon'
+import { Avatar } from '@/components/game/primitives'
+import { useGame } from '@/components/game/store'
+import { Cartao, Pagina, Topo } from './comum'
+
+interface Papel {
+  faz: string[]
+  decide: string[]
+  nota: string
+}
+
+/** O que cada papel faz e decide. Só fatos do jogo, sem dizer o que seria certo decidir. */
+const PAPEL: Record<Post, Papel> = {
+  comando: {
+    faz: [
+      'Na ilha, você passa tarefas para a tripulação e toca em Passar para o tempo andar.',
+      'Antes de zarpar, você decide o que levar no barco. O limite do barco é 30 de carga.',
+      'No mar, você escolhe a rota e toca em Remar 1 hora para cada hora andar.',
+    ],
+    decide: [
+      'O que fazer em cada cena do caminho. Você pode consultar a tripulação antes.',
+      'As ordens para cada função. A ordem vale na hora, sem aceite, e quem recebe pode registrar uma objeção.',
+      'Se uma cena for de interesse de todos, ela vai a voto. A regra de desempate aparece antes de votar.',
+    ],
+    nota: 'Você só comanda: não ocupa uma função no mar. Você também tem uma cédula nas votações, como todo mundo. Qualquer pessoa pode abrir uma votação sobre o comando.',
+  },
+  remo: {
+    faz: ['Você faz o barco avançar. Sem alguém no Remo, o barco fica à deriva.', 'O esforço gasta a sua energia, e a energia baixa muda o quanto você rende.'],
+    decide: [
+      'O ritmo: tranquilo, constante ou intenso.',
+      'A técnica: remada longa ou curta.',
+      'A postura diante da correnteza: remar com ela ou contornar.',
+    ],
+    nota: 'Se ninguém mudar nada, a hora seguinte repete a anterior. Se o capitão der uma ordem, ela vale na hora.',
+  },
+  navegacao: {
+    faz: ['Você olha a carta ou a luneta e conta ao grupo o que viu. Conte falando com a sua tripulação.', 'A previsão de chegada vem em um intervalo, que fica mais largo com a tripulação cansada ou sem leitura.'],
+    decide: ['Para onde olhar na hora: a carta ou a luneta. O que não é olhado fica fechado.'],
+    nota: 'Só você enxerga o que você lê. A tripulação sabe do que você contar.',
+  },
+  casco: {
+    faz: ['Você cuida do casco e da água dentro do barco. Quando aparece uma fissura, a água entra a cada hora.'],
+    decide: ['Esgotar a água, vedar a fissura (usa madeira) ou reforçar o casco. Uma coisa por hora.'],
+    nota: 'Se ninguém escolher, quem está no Casco age pela condição do momento.',
+  },
+  provisoes: {
+    faz: ['Você cuida de água, ração e descanso de quem está no barco.'],
+    decide: [
+      'A cota de água e de ração de cada pessoa.',
+      'A hora da entrega: antes, durante ou depois do esforço.',
+      'Quem repousa nesta hora (a função dessa pessoa fica descoberta) e com quem você conversa.',
+    ],
+    nota: 'O estoque do barco é limitado. A cota que você marca sai dele.',
+  },
+}
+
+export function Briefing({ meuChar, capitao, onFechar }: { meuChar: CharId | null; capitao: boolean; onFechar: () => void }) {
+  const { state: s } = useGame()
+  const eu = meuChar ? s.crew[meuChar] : null
+  const post: Post = capitao ? 'comando' : (eu?.post ?? 'comando')
+  const semFuncao = !capitao && post === 'comando'
+  const papel = semFuncao ? null : PAPEL[post]
+  const meio = (s.points ?? 3) - 2
+  return (
+    <Pagina>
+      <Topo rotulo="Antes de começar" titulo={semFuncao ? 'Seu papel' : `Seu papel: ${POSTS[post].label}`} />
+      <Cartao>
+        <div className="flex items-center gap-3">
+          {meuChar ? <Avatar id={meuChar} size="lg" /> : null}
+          <div className="min-w-0 flex-1">
+            <p className="font-heading text-lg font-semibold">{meuChar ? CHARS[meuChar].name : 'Você acompanha'}</p>
+            {meuChar && <p className="text-muted-foreground text-xs">{CHARS[meuChar].role}</p>}
+          </div>
+          {!semFuncao && <GameIcon name={POST_ICON[post]} size={48} />}
+        </div>
+        {meuChar && <p className="text-sm leading-relaxed text-pretty">Nesta atividade você vive o papel de {CHARS[meuChar].name}{capitao ? ', no comando do barco' : semFuncao ? ', sem função no mar por enquanto' : `, na função de ${POSTS[post].label}`}.</p>}
+        {papel && (
+          <>
+            <div>
+              <h2 className="font-heading mb-1 text-base font-semibold">O que você faz</h2>
+              <ul className="text-sm leading-relaxed [&>li]:mb-1">
+                {papel.faz.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="font-heading mb-1 text-base font-semibold">O que você decide</h2>
+              <ul className="text-sm leading-relaxed [&>li]:mb-1">
+                {papel.decide.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </div>
+            <p className="bg-secondary rounded-xl p-3 text-sm leading-relaxed text-pretty">{papel.nota}</p>
+          </>
+        )}
+        {semFuncao && (
+          <p className="bg-secondary rounded-xl p-3 text-sm leading-relaxed text-pretty">
+            Você acompanha o barco, conversa com a tripulação, vota nas decisões grandes e pode registrar objeção às ordens que receber. A tripulação precisa de todas as cédulas.
+          </p>
+        )}
+      </Cartao>
+
+      <Cartao>
+        <h2 className="font-heading text-base font-semibold">A história até aqui</h2>
+        <p className="text-sm leading-relaxed text-pretty">
+          O último barco se partiu na costa e a tripulação chegou à Ilha do Recomeço. O casco está em {Math.round(s.hull)}. No estoque há {s.supplies.water} águas, {s.supplies.food} rações e {s.supplies.wood} de madeira. Ninguém sabe o que há do outro lado do mar.
+        </p>
+        <p className="text-sm leading-relaxed text-pretty">
+          O caminho vai da Ilha do Recomeço ao continente em {s.points ?? 3} pontos, com {meio} {meio === 1 ? 'ilha' : 'ilhas'} no meio. Elas só aparecem quando a tripulação chega perto. Em cada ilha vocês passam horas com a maré andando, fazem tarefas e decidem quando zarpar. Entre as ilhas há travessias, e o mar muda de uma partida para outra.
+        </p>
+        <p className="text-sm leading-relaxed text-pretty">
+          No fim da viagem, o diário e a Bússola mostram o que cada decisão foi, para o grupo conversar. Nada aqui vale nota, vitória ou ranking. O jogo não diz o que seria certo: quem decide é a tripulação.
+        </p>
+        <p className="text-muted-foreground text-xs leading-snug">Se você sair da partida por problema de conexão, o professor pode recolocar você no mesmo barco e no mesmo papel.</p>
+        <Button size="lg" className="h-12 text-base" onClick={onFechar}>
+          Entendi
+        </Button>
+      </Cartao>
+    </Pagina>
+  )
+}
+

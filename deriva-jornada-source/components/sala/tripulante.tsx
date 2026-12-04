@@ -1,0 +1,404 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { CHARS } from '@/lib/engine/data'
+import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
+import { POSTS, isFinalCrossing, stopOf } from '@/lib/engine/rules'
+import type { Action } from '@/lib/engine/reducer'
+import type { CharId, GameState } from '@/lib/engine/types'
+import { BoatChart } from '@/components/game/boat-chart'
+import { CartaoDaFuncao } from '@/components/game/function-cards'
+import { EndingScreen } from '@/components/game/ending-screen'
+import { GameIcon, POST_ICON } from '@/components/game/game-icon'
+import { OpportunitySheet } from '@/components/game/opportunity-sheet'
+import { Screen } from '@/components/game/game'
+import { Avatar, Meter } from '@/components/game/primitives'
+import { RecentLog } from '@/components/game/recent-log'
+import { RouteStrip } from '@/components/game/route-strip'
+import { GameContext, PapelContext, useGame } from '@/components/game/store'
+import { enviarAcao, ouvirBarco } from '@/lib/sala/transporte'
+import type { Eleicao, VisaoBarco } from '@/lib/sala/partida'
+import { corDoBarco, porBarco } from '@/lib/sala/lobby'
+import { todosAcharam } from '@/lib/sala/partida'
+import { Briefing } from './briefing'
+import { Cartao, Icone, Pagina, Topo } from './comum'
+import { eleicaoAberta } from '@/lib/sala/partida'
+
+/**
+ * Celular de uma pessoa durante a partida. O estado vem do aparelho do professor (que roda o jogo do barco);
+ * as ações voltam por ele, que confere a permissão. Quem comanda usa as telas do modo solo; as outras pessoas
+ * veem a própria função, votam e registram objeções.
+ */
+export function Tripulante({ codigo, barco, eu, nomes }: { codigo: string; barco: number; eu: string; nomes: string[] }) {
+  const [visao, setVisao] = useState<VisaoBarco | null>(null)
+  const [leu, setLeu] = useState(false)
+  const [briefing, setBriefing] = useState(false)
+  const [jaBriefou, setJaBriefou] = useState(true)
+
+  useEffect(() => {
+    let off: (() => void) | undefined
+    ouvirBarco<VisaoBarco>(codigo, barco, setVisao).then((f) => (off = f))
+    return () => off?.()
+  }, [codigo, barco])
+
+  const kBrief = `deriva-papel-${codigo}-${eu}`
+  useEffect(() => {
+    try {
+      setJaBriefou(!!sessionStorage.getItem(kBrief))
+    } catch {}
+  }, [kBrief])
+  const fecharBriefing = () => {
+    try {
+      sessionStorage.setItem(kBrief, '1')
+    } catch {}
+    setJaBriefou(true)
+    setBriefing(false)
+  }
+
+  const meuChar: CharId | null = visao?.quem[eu] ?? null
+  const dispatch = useMemo(() => (a: Action) => void enviarAcao(codigo, a as unknown as Record<string, any>), [codigo])
+  const noop = useMemo(() => () => {}, [])
+
+  if (!visao) {
+    return (
+      <Pagina>
+        <Topo rotulo={`Barco ${barco}`} titulo="Conectando ao barco…" />
+      </Pagina>
+    )
+  }
+  const s = visao.estado
+  const capitao = !!meuChar && s.captain === meuChar
+
+  return (
+    <GameContext.Provider value={{ state: s, dispatch, saved: null, clearSave: noop }}>
+      <PapelContext.Provider value={{ capitao }}>
+        {s.phase === 'captain' && !leu ? (
+          <Historia meuChar={meuChar} onEntendi={() => setLeu(true)} />
+        ) : s.phase === 'captain' && !todosAcharam(visao) ? (
+          <ProcureSeuBarco visao={visao} eu={eu} codigo={codigo} barco={barco} nomes={nomes} />
+        ) : s.phase === 'captain' ? (
+          <Eleita visao={visao} eu={eu} codigo={codigo} />
+        ) : eleicaoAberta(visao) ? (
+          <Eleita visao={visao} eu={eu} codigo={codigo} />
+        ) : (!jaBriefou || briefing) && s.phase !== 'ending' ? (
+          <Briefing meuChar={meuChar} capitao={capitao} onFechar={fecharBriefing} />
+        ) : s.phase === 'ending' ? (
+          <EndingScreen />
+        ) : capitao ? (
+          <>
+            <Faixa />
+            <Screen />
+            <OpportunitySheet />
+          </>
+        ) : (
+          <TelaDaFuncao meuChar={meuChar} onPapel={() => setBriefing(true)} />
+        )}
+      </PapelContext.Provider>
+    </GameContext.Provider>
+  )
+}
+
+/** Aviso fixo no alto: quem a pessoa é e quem comanda. */
+function Faixa() {
+  const { state } = useGame()
+  const cap = state.captain
+  return (
+    <p className="bg-primary/20 text-center text-xs font-medium" role="status">
+      Você comanda o barco. {cap ? `Capitão: ${CHARS[cap].name}.` : ''}
+    </p>
+  )
+}
+
+/** Antes de tudo: a história, o contexto e o papel de cada pessoa. */
+function Historia({ meuChar, onEntendi }: { meuChar: CharId | null; onEntendi: () => void }) {
+  return (
+    <Pagina>
+      <Topo rotulo="Jornada entre ilhas" titulo="DERIVA" />
+      <Cartao>
+        <p className="text-base leading-relaxed text-pretty">
+          Nesta atividade você vive o papel de {meuChar ? <b>{CHARS[meuChar].name}</b> : 'quem acompanha'} na tripulação do DERIVA.
+        </p>
+        <p className="text-sm leading-relaxed text-pretty">
+          O último barco se partiu na costa. A tripulação chega à Ilha do Recomeço, com pouca água e pouca comida. O caminho até o continente passa por outras ilhas e por um mar que muda de uma partida para outra.
+        </p>
+        <p className="text-sm leading-relaxed text-pretty">
+          Vocês vão consertar o barco, juntar provisões, escolher quando zarpar e atravessar o mar. Uma pessoa comanda. Cada outra cuida de uma função e todo mundo vota nas decisões grandes.
+        </p>
+        {meuChar && <p className="text-muted-foreground text-sm leading-snug text-pretty">{CHARS[meuChar].role}. {CHARS[meuChar].bio}</p>}
+        <p className="bg-secondary text-muted-foreground rounded-xl p-3 text-xs leading-relaxed text-pretty">
+          Esta é uma simulação para aprender e discutir. Se o tema pesar para você, pode só observar ou conversar com quem conduz a atividade. Não há cronômetro: os prazos vêm do mar, da maré e do pôr do sol.
+        </p>
+        <Button size="lg" className="h-12 text-base" onClick={onEntendi}>
+          Entendi
+        </Button>
+      </Cartao>
+    </Pagina>
+  )
+}
+
+/** Cada barco tem uma cor e um número: a pessoa procura as outras do mesmo barco, senta junto e toca em "Achei". */
+function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarco; eu: string; codigo: string; barco: number; nomes: string[] }) {
+  const cor = corDoBarco(barco)
+  const achei = !!visao.achou?.[eu]
+  const faltam = Object.keys(visao.quem).filter((p) => !visao.achou?.[p]).length
+  return (
+    <Pagina>
+      <Topo rotulo="Seu barco" titulo={`Barco ${barco} · ${cor.nome}`} />
+      <Cartao>
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex size-32 items-center justify-center rounded-full border-4 border-white/30 shadow-[inset_0_2px_0_#ffffff44,0_6px_0_#0007]" style={{ background: cor.hex }} aria-hidden="true">
+            <span className="font-heading text-6xl font-bold text-white drop-shadow">{barco}</span>
+          </div>
+          <Icone nome="bote-carregado" tam={64} />
+          <p className="text-sm leading-relaxed text-pretty">
+            Procure as pessoas com a cor <b>{cor.nome}</b> e o número <b>{barco}</b>, que também aparecem no telão. Sentem juntas.
+          </p>
+          <p className="text-muted-foreground text-xs">Seu barco: {nomes.join(', ')}</p>
+        </div>
+        {achei ? (
+          <p className="bg-secondary rounded-xl p-3 text-center text-sm" role="status">
+            Barco encontrado. {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} do barco tocar em “Achei”.` : 'A votação vai começar.'}
+          </p>
+        ) : (
+          <Button size="lg" className="h-12 text-base" onClick={() => enviarAcao(codigo, { tipo: 'ACHEI' })}>
+            Achei meu barco
+          </Button>
+        )}
+      </Cartao>
+    </Pagina>
+  )
+}
+
+function Eleita({ visao, eu, codigo }: { visao: VisaoBarco; eu: string; codigo: string }) {
+  const e = visao.eleicao as Eleicao
+  const voto = e.votos[eu]
+  const sou = visao.quem[eu]
+  const faltam = Object.keys(visao.quem).filter((p) => !(p in e.votos)).length
+  return (
+    <Pagina>
+      <Topo rotulo="Abertura" titulo="Quem comanda a expedição?" />
+      <Cartao>
+        {sou ? (
+          <p className="text-sm leading-relaxed">
+            Nesta atividade você vive o papel de <b>{CHARS[sou].name}</b>, {CHARS[sou].role.toLowerCase()}. Escolha quem vai comandar. Você pode votar em si.
+          </p>
+        ) : (
+          <p className="text-sm leading-relaxed">Você acompanha este barco sem personagem. Os votos são das pessoas da tripulação.</p>
+        )}
+        <p className="text-muted-foreground text-xs leading-snug">
+          Cada pessoa tem um voto. Quem tiver mais votos comanda. Em empate, o sistema sorteia e mostra o sorteio para todos. Quem comanda também recebe uma cédula nas votações.
+        </p>
+      </Cartao>
+      <ul className="flex flex-col gap-3">
+        {e.candidatos.map((id) => (
+          <li key={id}>
+            <button
+              type="button"
+              disabled={!sou || !!voto}
+              onClick={() => enviarAcao(codigo, { tipo: 'ELEICAO', voto: id })}
+              className={`bg-card flex min-h-16 w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors disabled:opacity-60 ${voto === id ? 'border-primary bg-primary/15' : ''}`}
+            >
+              <Avatar id={id} size="lg" />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-heading text-lg font-semibold">{CHARS[id].name}</span>
+                <span className="text-primary text-xs font-medium">{CHARS[id].role}</span>
+                <span className="text-muted-foreground text-sm leading-snug text-pretty">{CHARS[id].bio}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {voto ? (
+        <p className="text-muted-foreground text-center text-sm" role="status">
+          Seu voto foi registrado. {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'}.` : ''}
+        </p>
+      ) : null}
+    </Pagina>
+  )
+}
+
+const faseTexto = (s: GameState) =>
+  s.phase === 'island'
+    ? `Ponto ${stopOf(s)} de ${s.points ?? 3} · na ilha`
+    : s.phase === 'boarding'
+      ? 'Carregando o barco'
+      : s.phase === 'summary'
+        ? 'Resumo da etapa'
+        : `${isFinalCrossing(s) ? 'Travessia final' : 'Travessia'} · hora ${(s.crossing?.hourIdx ?? 0) + 1}`
+
+/** Tela de quem não comanda: a própria função, as ordens que recebeu, a votação aberta e o que acontece no barco. */
+function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: () => void }) {
+  const { state: s, dispatch } = useGame()
+  const eu = meuChar ? s.crew[meuChar] : null
+  const post = eu?.post ?? 'comando'
+  const ordens = meuChar ? (s.orders ?? []).filter((o) => o.target === meuChar).slice(-3).reverse() : []
+  const c = s.crossing
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-4">
+      <header className="flex items-center gap-3">
+        {meuChar ? <Avatar id={meuChar} size="lg" /> : <Icone nome="bote-carregado" tam={48} />}
+        <div className="min-w-0 flex-1">
+          <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">{faseTexto(s)}</p>
+          <h1 className="font-heading truncate text-xl font-semibold">{meuChar ? CHARS[meuChar].name : 'Você acompanha'}</h1>
+          <p className="text-muted-foreground text-xs">
+            {meuChar ? (post === 'comando' ? 'Sem função agora: ajude pelo voto e pela conversa' : POSTS[post].label) : 'Sem personagem neste barco'}
+            {s.captain ? ` · capitão: ${CHARS[s.captain].name}` : ''}
+          </p>
+        </div>
+        {meuChar && post !== 'comando' && <GameIcon name={POST_ICON[post]} size={44} />}
+      </header>
+
+      <RouteStrip />
+
+      {eu && (
+        <section className="bg-card flex flex-col gap-1 rounded-2xl border p-3" aria-label="Como você está">
+          <Meter label="Energia" value={eu.energy} tone="energy" />
+          <Meter label="Hidratação" value={eu.hydration} tone="water" />
+          <Meter label="Alimentação" value={eu.food} tone="food" />
+          <Meter label="Tensão" value={eu.tension} tone="danger" />
+        </section>
+      )}
+
+      <DecisaoRemota meuChar={meuChar} />
+
+      {s.phase === 'island' && eu?.task && (
+        <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão te passou uma tarefa na ilha. Ela termina daqui a {eu.task.remaining} hora(s).</p>
+      )}
+      {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. O capitão distribui as tarefas e passa as horas.</p>}
+      {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
+
+      {s.phase === 'crossing' && c && (
+        <>
+          <BoatChart place="Travessia" hull={s.hull} water={c.water} cracked={c.fissure && c.fissureSeen} />
+          <p className="text-muted-foreground text-center text-xs tabular-nums">
+            Distância {c.distance.toFixed(1).replace('.', ',')} / {c.routeLength || '?'}
+          </p>
+          {meuChar && post !== 'comando' && (
+            <section aria-label="Sua função">
+              <h2 className="font-heading mb-2 text-lg font-semibold">Sua função</h2>
+              <CartaoDaFuncao fn={post} />
+            </section>
+          )}
+          {c.report && (
+            <section className="bg-secondary rounded-2xl p-4" aria-live="polite">
+              <h2 className="font-heading mb-2 text-base font-semibold">Hora {c.report.hour}: avanço {c.report.advance.toFixed(1).replace('.', ',')}</h2>
+              <ul className="text-muted-foreground flex flex-col gap-1 text-sm leading-snug">
+                {c.report.lines.map((l, i) => (
+                  <li key={i}>{l}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+
+      {s.phase === 'summary' && s.outcome && (
+        <section className="bg-secondary rounded-2xl p-4">
+          <h2 className="font-heading text-base font-semibold">{s.outcome.title}</h2>
+          <p className="text-muted-foreground mt-1 text-sm leading-snug">{s.outcome.text}</p>
+          <p className="mt-2 text-sm">O capitão decide quando seguir.</p>
+        </section>
+      )}
+
+      {ordens.length > 0 && meuChar && (
+        <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Ordens que você recebeu">
+          <h2 className="font-heading text-base font-semibold">Ordens que você recebeu</h2>
+          <p className="text-muted-foreground text-xs leading-snug">A ordem do capitão vale na hora. Você pode registrar uma objeção com um toque. Ela só fica no registro.</p>
+          <ul className="flex flex-col gap-2">
+            {ordens.map((o) => (
+              <li key={o.id} className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1">
+                  <span className="text-muted-foreground block text-xs tabular-nums">{o.when}</span>
+                  {o.text}
+                </span>
+                {o.objection ? (
+                  <span className="text-muted-foreground text-xs">objeção registrada</span>
+                ) : (
+                  <Button size="sm" variant="outline" className="h-10" onClick={() => dispatch({ type: 'OBJECT', orderId: o.id, who: meuChar })}>
+                    Registrar objeção
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <RecentLog count={3} title="Últimas decisões e eventos" />
+      <Button variant="outline" className="h-11" onClick={onPapel}>
+        Ver meu papel e a história
+      </Button>
+    </div>
+  )
+}
+
+/** Cena aberta no barco: quem não comanda lê o que o capitão lê e vota quando chega a votação. */
+function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
+  const { state: s, dispatch } = useGame()
+  const op = s.opportunity
+  if (!op) return null
+  const def = OPPORTUNITIES[op.id]
+  const voto = op.vote?.ballots?.[meuChar ?? '']
+  const humanos = s.humans ?? []
+  const faltam = humanos.filter((h) => !s.crew[h].incapacitated && !(h in (op.vote?.ballots ?? {}))).length
+  return (
+    <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Decisão em andamento" aria-live="polite">
+      <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Decisão do barco</p>
+      <h2 className="font-heading text-xl leading-tight font-semibold text-balance">{def.title}</h2>
+      <p className="text-foreground/90 text-sm leading-relaxed text-pretty">{def.scene(s)}</p>
+      <ul className="bg-secondary flex flex-col gap-1 rounded-xl p-3 text-sm">
+        {def.info(s).map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+      {op.consulted && def.consult && <p className="border-primary/40 border-t pt-3 text-sm text-pretty">{def.consult.text(s)}</p>}
+      {op.step === 'choose' && <p className="text-muted-foreground text-sm">O capitão escolhe o que fazer. Você acompanha.</p>}
+      {op.step === 'vote' && op.vote && (
+        <div className="flex flex-col gap-3">
+          <p className="font-heading text-lg font-semibold">{op.vote.question}</p>
+          {!op.vote.winner ? (
+            <>
+              <p className="text-muted-foreground text-sm leading-snug text-pretty">{voteRule(def, s)}</p>
+              {meuChar && !voto ? (
+                <ul className="flex flex-col gap-2">
+                  {op.vote.choices.map((ch) => (
+                    <li key={ch.id}>
+                      <Button variant="outline" className="h-14 w-full justify-start text-base" onClick={() => dispatch({ type: 'CAST_VOTE', choice: ch.id })}>
+                        <GameIcon name="pergaminho" size={28} className="h-auto w-6" />
+                        Votar: {ch.label}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm" role="status">
+                  {voto ? 'Seu voto foi registrado.' : 'Você acompanha sem voto.'} {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} votar.` : ''}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-2">
+                {op.vote.lines.map((l) => (
+                  <li key={l.who} className="bg-secondary flex items-center gap-3 rounded-xl p-2.5">
+                    <Avatar id={l.who} size="sm" />
+                    <span className="flex min-w-0 flex-col text-sm">
+                      <span className="font-medium">
+                        {CHARS[l.who].name}: {op.vote!.choices.find((x) => x.id === l.choice)?.label}
+                      </span>
+                      <span className="text-muted-foreground text-xs">{l.reason}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm">
+                Resultado: <strong>{op.vote.choices.find((x) => x.id === op.vote!.winner)?.label}</strong> ({op.vote.choices.map((x) => `${x.label} ${op.vote!.tally[x.id] ?? 0}`).join(' x ')}). O capitão segue o resultado.
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}

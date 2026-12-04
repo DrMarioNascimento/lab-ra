@@ -129,6 +129,8 @@ export interface VoteState {
   lines: VoteLine[]
   tally: Record<string, number>
   winner: string | null
+  /** Modo tripulação: votos já dados por pessoas reais (quem ainda não votou não aparece). */
+  ballots?: Record<string, string>
 }
 
 export interface ActiveOpportunity {
@@ -195,6 +197,8 @@ export interface GameState {
   route?: IslandId[]
   /** Ponto em que a tripulação está (ou de onde parte): 1 é a Ilha do Recomeço. Ausente = 1. */
   stop?: number
+  /** Modo tripulação: personagens conduzidos por pessoas reais. Ausente no solo. As outras reagem pela simulação. */
+  humans?: CharId[]
   phase: Phase
   captain: CharId | null
   leg: 1 | 2

@@ -6,6 +6,7 @@ import { BASE } from '@/lib/asset'
 import { entrarNaSala, lerSala, normalizar, ouvirEstado } from '@/lib/sala/transporte'
 import { porBarco, type Lobby } from '@/lib/sala/lobby'
 import { Cartao, Icone, Pagina, Topo } from './comum'
+import { Tripulante } from './tripulante'
 
 export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?: string }) {
   const [codigo, setCodigo] = useState(normalizar(codigoInicial))
@@ -140,6 +141,26 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
       </Pagina>
     )
   }
+  if (lobby?.fase === 'jogo' && eu?.fora) {
+    return (
+      <Pagina>
+        <Topo rotulo={`Sala ${codigo}`} titulo={`Olá, ${eu.nome}`} />
+        <Cartao>
+          <div className="flex items-center gap-3">
+            <Icone nome="ampulheta" tam={48} />
+            <div>
+              <h2 className="font-heading text-lg font-bold">Você está fora da partida</h2>
+              <p className="text-muted-foreground text-sm">O professor tirou você por enquanto, por exemplo por problema de conexão. Seu lugar no Barco {eu.barco} está guardado.</p>
+            </div>
+          </div>
+          <Button className="h-12" disabled={ocupado} onClick={() => entrar(true, codigo, eu.nome)}>
+            Voltar para o meu barco
+          </Button>
+        </Cartao>
+      </Pagina>
+    )
+  }
+  if (lobby?.fase === 'jogo' && eu?.barco) return <Tripulante codigo={codigo} barco={eu.barco} eu={id} nomes={porBarco(lobby, eu.barco).map((p) => p.nome)} />
   const equipe = eu?.barco ? porBarco(lobby!, eu.barco) : []
   return (
     <Pagina>

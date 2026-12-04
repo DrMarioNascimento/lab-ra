@@ -258,6 +258,8 @@ export interface Anfitriao {
   codigo: string
   uid: string
   publicar(estado: unknown): void
+  /** Visão de um barco (documento próprio, para não passar do limite de tamanho do Firestore). */
+  publicarBarco(barco: number, visao: unknown): void
   entradaLiberada(sim: boolean): Promise<void>
   ouvirTelao(cb: (d: Record<string, any> | null) => void): () => void
   encerrar(): void
@@ -342,9 +344,29 @@ function ligarAnfitriao(b: Banco, codigo: string, uid: string, aoEntrar: AoEntra
     ultimoEm = Date.now()
     b.gravar(`salas/${codigo}/pub/estado`, { j, em: b.agora() }).catch(() => {})
   }
+  const barcos = new Map<number, { ultimo: string; pendente: string | null; timer: ReturnType<typeof setTimeout> | 0; em: number }>()
+  const gravarBarco = (n: number) => {
+    const x = barcos.get(n)
+    if (!x) return
+    x.timer = 0
+    if (x.pendente == null) return
+    const j = x.pendente
+    x.pendente = null
+    x.ultimo = j
+    x.em = Date.now()
+    b.gravar(`salas/${codigo}/pub/barco${n}`, { j, em: b.agora() }).catch(() => {})
+  }
   return {
     codigo,
     uid,
+    publicarBarco(n, visao) {
+      const j = JSON.stringify(visao)
+      let x = barcos.get(n)
+      if (!x) barcos.set(n, (x = { ultimo: '', pendente: null, timer: 0, em: 0 }))
+      if (j === x.ultimo || j === x.pendente) return
+      x.pendente = j
+      if (!x.timer) x.timer = setTimeout(() => gravarBarco(n), Math.max(0, PUB_MIN_MS - (Date.now() - x.em)))
+    },
     publicar(estado) {
       const j = JSON.stringify(estado)
       if (j === ultimo || j === pendente) return
@@ -361,6 +383,7 @@ function ligarAnfitriao(b: Banco, codigo: string, uid: string, aoEntrar: AoEntra
     encerrar() {
       desligar.forEach((f) => f && f())
       if (timer) clearTimeout(timer)
+      barcos.forEach((x) => x.timer && clearTimeout(x.timer))
     },
   }
 }
@@ -383,6 +406,25 @@ export async function ouvirEstado<T = any>(codigo: string, cb: (e: T) => void, e
   await b.identificar()
   return b.ouvir(
     `salas/${codigo}/pub/estado`,
+    (d) => {
+      if (d && d.j) {
+        try {
+          cb(JSON.parse(d.j))
+        } catch {
+          /* publicação ilegível */
+        }
+      }
+    },
+    erro,
+  )
+}
+
+/** Visão de um barco: cada celular lê só a do próprio barco. */
+export async function ouvirBarco<T = any>(codigo: string, barco: number, cb: (e: T) => void, erro?: (e: unknown) => void) {
+  const b = await conectar()
+  await b.identificar()
+  return b.ouvir(
+    `salas/${codigo}/pub/barco${barco}`,
     (d) => {
       if (d && d.j) {
         try {

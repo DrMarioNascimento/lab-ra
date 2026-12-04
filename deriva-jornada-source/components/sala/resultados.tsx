@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { porBarco, type Lobby } from '@/lib/sala/lobby'
+import type { Leitura } from '@/lib/sala/partida'
+import { CHARS } from '@/lib/engine/data'
 import { Icone } from './comum'
 
 type Visao = 'turma' | 'barcos' | 'um'
@@ -11,7 +13,33 @@ type Visao = 'turma' | 'barcos' | 'um'
  * o professor acompanha a evolução de todas as embarcações, abre uma só ou olha a sala inteira.
  * Nesta etapa mostra a composição; as leituras da viagem (ilha, casco, tripulação, decisões) entram com a partida.
  */
-export function Resultados({ lobby }: { lobby: Lobby }) {
+const FASE: Record<string, string> = {
+  intro: 'começando',
+  captain: 'escolhendo o capitão',
+  island: 'na ilha',
+  boarding: 'carregando o barco',
+  crossing: 'em travessia',
+  summary: 'no resumo da etapa',
+  ending: 'terminou',
+}
+
+const onde = (x: Leitura) => `${FASE[x.fase] ?? x.fase} · ponto ${x.ponto} de ${x.pontos}`
+
+export function Resultados({
+  lobby,
+  leituras = [],
+  onTirar,
+  onVoltar,
+  onNovaEleicao,
+  onRepetir,
+}: {
+  lobby: Lobby
+  leituras?: Leitura[]
+  onTirar?: (id: string) => void
+  onVoltar?: (id: string) => void
+  onNovaEleicao?: (barco: number) => void
+  onRepetir?: (barco: number) => void
+}) {
   const [visao, setVisao] = useState<Visao>('turma')
   const [barco, setBarco] = useState(1)
   const barcos = Array.from({ length: lobby.barcos }, (_, i) => i + 1)
@@ -44,9 +72,25 @@ export function Resultados({ lobby }: { lobby: Lobby }) {
             <Numero v={lobby.barcos} r="barcos" />
             <Numero v={lobby.fase === 'jogo' ? 'em viagem' : 'na sala'} r="momento" />
           </div>
-          <p className="text-muted-foreground text-sm">
-            Durante a partida, aqui aparecem o mapa dos barcos, as leituras da sala inteira (desfechos, alcance, tempos) e quem está parado ou com dificuldade.
-          </p>
+          {leituras.length > 0 ? (
+            <>
+              <ul className="flex flex-col gap-1 text-sm">
+                {Object.entries(
+                  leituras.reduce<Record<string, number>>((m, x) => ({ ...m, [FASE[x.fase] ?? x.fase]: (m[FASE[x.fase] ?? x.fase] ?? 0) + 1 }), {}),
+                ).map(([f, q]) => (
+                  <li key={f} className="bg-card flex justify-between rounded-lg border px-3 py-2">
+                    <span>{f}</span>
+                    <b>{q} {q === 1 ? 'barco' : 'barcos'}</b>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-muted-foreground text-xs">
+                Objeções registradas: {leituras.reduce((a, x) => a + x.objecoes, 0)} em {leituras.reduce((a, x) => a + x.ordens, 0)} ordens dadas. É material de conversa, sem nota e sem ranking.
+              </p>
+            </>
+          ) : (
+            <p className="text-muted-foreground text-sm">Quando a partida começar, aqui aparecem em que ponto cada barco está e os desfechos da sala.</p>
+          )}
         </div>
       ) : visao === 'barcos' ? (
         <ul className="grid grid-cols-2 gap-2">
@@ -63,6 +107,7 @@ export function Resultados({ lobby }: { lobby: Lobby }) {
                   <Icone nome="bote-carregado" tam={28} /> Barco {b}
                 </span>
                 <span className="text-muted-foreground text-xs">{porBarco(lobby, b).length} pessoas</span>
+                {leituras.find((x) => x.barco === b) && <span className="text-xs">{onde(leituras.find((x) => x.barco === b)!)}</span>}
               </button>
             </li>
           ))}
@@ -81,16 +126,58 @@ export function Resultados({ lobby }: { lobby: Lobby }) {
               </option>
             ))}
           </select>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-col gap-1">
             {porBarco(lobby, barco).map((p) => (
-              <li key={p.id} className="bg-card rounded-full border px-3 py-1 text-sm">
-                {p.nome}
+              <li key={p.id} className="bg-card flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
+                <span className="min-w-0 flex-1 truncate">
+                  {p.nome}
+                  {p.fora ? <span className="text-muted-foreground"> · fora da partida</span> : null}
+                </span>
+                {lobby.fase === 'jogo' &&
+                  (p.fora ? (
+                    <button onClick={() => onVoltar?.(p.id)} className="h-9 rounded-lg border px-2 text-xs">
+                      Recolocar
+                    </button>
+                  ) : (
+                    <button onClick={() => onTirar?.(p.id)} className="text-destructive h-9 rounded-lg border px-2 text-xs">
+                      Tirar da partida
+                    </button>
+                  ))}
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground text-sm">
-            Durante a partida, este painel abre a evolução do barco: ilha, progresso, casco, tripulação, pedidos de carga, decisões e votos.
-          </p>
+          {lobby.fase === 'jogo' && (
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => onRepetir?.(barco)} className="bg-card h-12 rounded-xl border text-sm font-semibold">
+                Repetir a votação aberta
+              </button>
+              <button onClick={() => onNovaEleicao?.(barco)} className="bg-card h-12 rounded-xl border text-sm font-semibold">
+                Nova votação do capitão
+              </button>
+            </div>
+          )}
+          {lobby.fase === 'jogo' && (
+            <p className="text-muted-foreground text-xs leading-snug">
+              Tirar da partida serve para abandono ou problema técnico: o personagem passa a reagir pela simulação e a pessoa pode voltar quando quiser, para o mesmo barco e o mesmo personagem. Se sair quem comanda, abre sozinha uma nova votação do capitão.
+            </p>
+          )}
+          {leituras.find((x) => x.barco === barco) ? (
+            (() => {
+              const x = leituras.find((y) => y.barco === barco)!
+              return (
+                <ul className="flex flex-col gap-1 text-sm">
+                  <li>Momento: {onde(x)}</li>
+                  <li>Capitão: {x.capitao ? CHARS[x.capitao].name : 'ainda não escolhido'}</li>
+                  <li>Casco: {x.casco}</li>
+                  <li>Decisões registradas: {x.decisoes}</li>
+                  <li>Objeções: {x.objecoes} em {x.ordens} ordens dadas</li>
+                  {x.desfecho && <li>Desfecho: {x.desfecho}</li>}
+                </ul>
+              )
+            })()
+          ) : (
+            <p className="text-muted-foreground text-sm">Quando a partida começar, este painel mostra a evolução do barco.</p>
+          )}
         </div>
       )}
     </div>

@@ -16,6 +16,7 @@ import {
   addTension,
   advanceHour,
   advanceIsland,
+  assignFunctions,
   assignTask,
   cancelTask,
   delegate,
@@ -27,7 +28,7 @@ import {
   prepareDeparture,
   autoQuota,
   functionHolder,
-  recordOrder,
+  recordOrder as recordOrderOf,
   stageOf,
   registerObjection,
   setPost,
@@ -56,9 +57,15 @@ type OrderPatch = Partial<
 >
 
 /** Aplica as ordens na hora, sem aceite, e registra cada uma. Valor nulo devolve a decisão à pessoa da função. */
-function applyOrders(s: GameState, patch: OrderPatch) {
+/** Decisão da própria pessoa da função (modo tripulação): fica no diário, mas não é ordem do capitão. */
+function recordOwn(s: GameState, target: CharId | null, text: string) {
+  addDiary(s, 'decisao', `${target ? CHARS[target].name : 'A função'} decide: ${text}.`)
+}
+
+function applyOrders(s: GameState, patch: OrderPatch, own = false) {
   const c = s.crossing
   if (!c) return
+  const recordOrder: typeof recordOrderOf = own ? (st, target, text) => recordOwn(st, target, text) : recordOrderOf
   const holder = (fn: Post) => functionHolder(s, fn)?.id ?? null
   const name = (id: CharId | null | undefined) => (id ? CHARS[id].name : 'ninguém')
   for (const key of Object.keys(patch) as (keyof OrderPatch)[]) {
@@ -123,16 +130,24 @@ export type Action =
   | { type: 'OBJECT'; orderId: number; who: CharId; context?: string }
   | { type: 'DEPART' }
   | { type: 'CONTINUE' }
-  | { type: 'SET_RHYTHM'; rhythm: Rhythm }
+  | { type: 'SET_RHYTHM'; rhythm: Rhythm; own?: boolean }
   | { type: 'SET_POST'; id: CharId; post: Post }
   | {
       type: 'SET_FN'
       patch: OrderPatch
+      /** Modo tripulação: a escolha é da pessoa da função, não uma ordem do capitão. */
+      own?: boolean
     }
-  | { type: 'SET_QUOTA'; id: CharId; kind: 'water' | 'food'; on: boolean }
+  | { type: 'SET_QUOTA'; id: CharId; kind: 'water' | 'food'; on: boolean; own?: boolean }
   | { type: 'CONSULT' }
   | { type: 'CHOOSE'; optionId: string; targets?: CharId[] }
-  | { type: 'CAST_VOTE'; choice: string }
+  | { type: 'CAST_VOTE'; choice: string; who?: CharId }
+  /** Modo tripulação (só o cérebro da sala manda): quem são as pessoas reais agora. */
+  | { type: 'SET_HUMANS'; humans: CharId[] }
+  /** Modo tripulação (só o cérebro da sala manda): resultado de uma nova escolha de capitão. */
+  | { type: 'SET_CAPTAIN'; id: CharId; motivo?: string }
+  /** Modo tripulação (só o cérebro da sala manda): repete a votação aberta. */
+  | { type: 'REVOTE' }
   | { type: 'RESOLVE_VOTE' }
   | { type: 'SET_MOOD'; stage: StageId; mood: string }
   | { type: 'SET_REFLECTION'; decisionId: string; text: string }
@@ -295,7 +310,7 @@ export function reducer(state: GameState, action: Action): GameState {
       break
 
     case 'SET_FN':
-      if (s.crossing && !lock) applyOrders(s, action.patch)
+      if (s.crossing && !lock) applyOrders(s, action.patch, action.own)
       break
 
     case 'SET_QUOTA':
@@ -306,7 +321,8 @@ export function reducer(state: GameState, action: Action): GameState {
         s.crossing.quota = quota
         const water = CHAR_ORDER.filter((id) => quota[id]?.water).length
         const food = CHAR_ORDER.filter((id) => quota[id]?.food).length
-        recordOrder(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, 'cota', true)
+        if (action.own) recordOwn(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`)
+        else recordOrderOf(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, 'cota', true)
       }
       break
 
@@ -316,12 +332,10 @@ export function reducer(state: GameState, action: Action): GameState {
         s.crossing.rhythm = action.rhythm
         s.crossing.rhythmOrdered = true
         if (!wasOrdered) {
-          recordOrder(
-            s,
-            functionHolder(s, 'remo')?.id ?? null,
-            `ritmo ${RHYTHMS[action.rhythm].label.toLowerCase()} no Remo`,
-            action.rhythm === 'intenso' ? 'ritmo-intenso' : 'ritmo',
-          )
+          const who = functionHolder(s, 'remo')?.id ?? null
+          const text = `ritmo ${RHYTHMS[action.rhythm].label.toLowerCase()} no Remo`
+          if (action.own) recordOwn(s, who, text)
+          else recordOrderOf(s, who, text, action.rhythm === 'intenso' ? 'ritmo-intenso' : 'ritmo')
         }
       }
       break
@@ -333,7 +347,7 @@ export function reducer(state: GameState, action: Action): GameState {
         setPost(s, action.id, action.post)
         if (s.crew[action.id].post !== before) {
           const kind = action.post === 'remo' ? 'assumir-remo' : action.post === 'casco' ? 'assumir-casco' : 'trocar'
-          recordOrder(
+          recordOrderOf(
             s,
             action.id,
             `${CHARS[action.id].name} assume ${POSTS[action.post].label}${other ? ` e ${CHARS[other.id].name} assume ${POSTS[before].label}` : ''}`,
@@ -391,11 +405,28 @@ export function reducer(state: GameState, action: Action): GameState {
       if (!op || op.step !== 'vote' || !op.vote || op.vote.winner || !s.captain) break
       const def = OPPORTUNITIES[op.id]
       if (!def.vote) break
-      const lines = CHAR_ORDER.map((who) =>
-        who === s.captain
-          ? { who, choice: action.choice, reason: 'voto de quem comanda' }
-          : { who, ...def.vote!.cast(s, who) },
-      )
+      if (!op.vote.choices.some((c) => c.id === action.choice)) break
+      const humans = s.humans
+      let lines
+      if (humans?.length) {
+        // Modo tripulação: cada pessoa vota no próprio aparelho; as outras reagem pela simulação quando todas votaram.
+        const voter = action.who
+        if (!voter || !humans.includes(voter)) break
+        op.vote.ballots = { ...(op.vote.ballots ?? {}), [voter]: action.choice }
+        const waiting = humans.filter((h) => !s.crew[h].incapacitated && !(h in op.vote!.ballots!))
+        if (waiting.length) break
+        lines = CHAR_ORDER.map((who) =>
+          humans.includes(who) && op.vote!.ballots![who]
+            ? { who, choice: op.vote!.ballots![who], reason: who === s.captain ? 'voto de quem comanda' : 'voto da própria pessoa' }
+            : { who, ...def.vote!.cast(s, who) },
+        )
+      } else {
+        lines = CHAR_ORDER.map((who) =>
+          who === s.captain
+            ? { who, choice: action.choice, reason: 'voto de quem comanda' }
+            : { who, ...def.vote!.cast(s, who) },
+        )
+      }
       const tally: Record<string, number> = {}
       for (const l of lines) tally[l.choice] = (tally[l.choice] ?? 0) + 1
       const top = Math.max(...Object.values(tally))
@@ -403,6 +434,7 @@ export function reducer(state: GameState, action: Action): GameState {
       const byTrust = leaders.every((l) => l in s.crew)
         ? [...leaders].sort((a, b) => s.crew[b as CharId].trust - s.crew[a as CharId].trust)[0]
         : undefined
+      const captainChoice = lines.find((l) => l.who === s.captain)?.choice ?? action.choice
       op.vote = {
         ...op.vote,
         lines,
@@ -410,7 +442,42 @@ export function reducer(state: GameState, action: Action): GameState {
         winner:
           leaders.length === 1
             ? leaders[0]
-            : (byTrust ?? (leaders.includes(action.choice) ? action.choice : leaders[0])),
+            : (byTrust ?? (leaders.includes(captainChoice) ? captainChoice : leaders[0])),
+      }
+      break
+    }
+
+    case 'SET_HUMANS': {
+      s.humans = action.humans
+      const op = s.opportunity
+      if (op?.step === 'vote' && op.vote && !op.vote.winner) {
+        const ballots = Object.fromEntries(Object.entries(op.vote.ballots ?? {}).filter(([k]) => action.humans.includes(k as CharId)))
+        op.vote.ballots = ballots
+        const who = Object.keys(ballots)[0] as CharId | undefined
+        const waiting = action.humans.filter((h) => !s.crew[h].incapacitated && !(h in ballots))
+        // se quem faltava saiu e todas as que ficaram já votaram, a votação fecha agora
+        if (who && !waiting.length) return reducer(s, { type: 'CAST_VOTE', choice: ballots[who], who })
+      }
+      break
+    }
+
+    case 'SET_CAPTAIN': {
+      const before = s.captain
+      s.captain = action.id
+      if (s.phase === 'crossing') assignFunctions(s)
+      addDiary(
+        s,
+        'voto',
+        `${action.motivo ?? 'Nova escolha de comando'}: ${CHARS[action.id].name} assume o comando${before && before !== action.id ? ` no lugar de ${CHARS[before].name}` : ''}.`,
+      )
+      break
+    }
+
+    case 'REVOTE': {
+      const op = s.opportunity
+      if (op?.step === 'vote' && op.vote && !op.vote.winner) {
+        op.vote = { ...op.vote, ballots: {}, lines: [], tally: {}, winner: null }
+        addDiary(s, 'voto', 'A votação foi repetida a pedido de quem conduz a atividade.')
       }
       break
     }

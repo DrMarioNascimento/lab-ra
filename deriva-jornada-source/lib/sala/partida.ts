@@ -1,0 +1,278 @@
+// Partida do modo tripulação (pura, sem rede). O aparelho do professor é o "cérebro": guarda um jogo por barco,
+// aplica as ações que chegam dos celulares e publica a visão de cada barco.
+import { CHAR_ORDER } from '@/lib/engine/data'
+import { reducer, type Action } from '@/lib/engine/reducer'
+import { newGame } from '@/lib/engine/sim'
+import type { CharId, GameState, Post } from '@/lib/engine/types'
+import { porBarco, type Lobby } from './lobby'
+
+/** Eleição inicial do capitão: um turno, só entre pessoas reais do barco; empate vai a sorteio anunciado. */
+export interface Eleicao {
+  candidatos: CharId[]
+  /** id da pessoa → personagem em quem votou */
+  votos: Record<string, CharId>
+  resultado: { vencedor: CharId; sorteio: boolean; contagem: Record<string, number> } | null
+}
+
+export interface BarcoJogo {
+  estado: GameState
+  /** id da pessoa (p1, p2…) → personagem que ela conduz. Quem passa de cinco acompanha sem personagem. */
+  quem: Record<string, CharId>
+  eleicao: Eleicao | null
+  /** Quem já achou o próprio barco (procurar e sentar junto vem antes da votação). */
+  achou: Record<string, true>
+  /** Pessoas tiradas da partida pelo professor (podem voltar). O personagem delas reage pela simulação. */
+  fora: string[]
+  /** Contador que muda a cada ação aceita; o celular usa para saber que há novidade. */
+  versao: number
+}
+
+export interface Partida {
+  barcos: Record<number, BarcoJogo>
+}
+
+/** Visão publicada de um barco (cada celular lê só o do próprio barco). */
+export interface VisaoBarco {
+  estado: GameState
+  quem: Record<string, CharId>
+  eleicao: Eleicao | null
+  achou: Record<string, true>
+  fora: string[]
+  versao: number
+}
+
+export const visaoDe = (b: BarcoJogo): VisaoBarco => ({ estado: b.estado, quem: b.quem, eleicao: b.eleicao, achou: b.achou ?? {}, fora: b.fora ?? [], versao: b.versao })
+
+/** Monta um jogo por barco: mesma rota e mesmo clima para todos (semente da sala), pessoas ligadas aos personagens em ordem. */
+export function iniciarPartida(l: Lobby): Partida {
+  const barcos: Record<number, BarcoJogo> = {}
+  for (let b = 1; b <= l.barcos; b++) {
+    const pessoas = porBarco(l, b)
+    const quem: Record<string, CharId> = {}
+    pessoas.slice(0, CHAR_ORDER.length).forEach((p, i) => {
+      quem[p.id] = CHAR_ORDER[i]
+    })
+    const humanos = Object.values(quem)
+    let estado = newGame('grupo', l.semente, l.pontos)
+    estado = reducer(estado, { type: 'START' })
+    estado = { ...estado, humans: humanos }
+    barcos[b] = {
+      estado,
+      quem,
+      eleicao: { candidatos: humanos, votos: {}, resultado: null },
+      achou: {},
+      fora: [],
+      versao: 1,
+    }
+  }
+  return { barcos }
+}
+
+export const barcoDaPessoa = (l: Lobby, id: string) => l.participantes.find((p) => p.id === id)?.barco ?? null
+
+/** O que cada função pode decidir sozinha (as demais escolhas são do capitão). */
+const CHAVES_DA_FUNCAO: Record<Exclude<Post, 'comando'>, string[]> = {
+  remo: ['technique', 'stance'],
+  navegacao: ['navFocus'],
+  casco: ['cascoAction'],
+  provisoes: ['timing', 'restId', 'talkId', 'quota'],
+}
+
+/** Ações que qualquer pessoa pode mandar: o voto, a objeção e a reflexão. */
+const DE_TODOS = new Set<Action['type']>(['CAST_VOTE', 'OBJECT', 'SET_MOOD', 'SET_REFLECTION'])
+/** Ações que ninguém manda pela rede. */
+const PROIBIDAS = new Set<Action['type']>(['NEW_GAME', 'RESTART', 'RESTORE', 'START', 'PICK_CAPTAIN', 'SET_HUMANS', 'SET_CAPTAIN', 'REVOTE'])
+
+export interface Resultado {
+  ok: boolean
+  motivo?: string
+}
+
+/** Todas as pessoas do barco já se encontraram: só então abre a votação do capitão. */
+export const presentes = (b: { quem: Record<string, CharId>; fora?: string[] }) => Object.keys(b.quem).filter((p) => !(b.fora ?? []).includes(p))
+
+export const todosAcharam = (b: { quem: Record<string, CharId>; achou?: Record<string, true>; fora?: string[] }) =>
+  presentes(b).every((p) => b.achou?.[p])
+
+/** Aplica o voto da eleição inicial. Fecha quando todas as pessoas reais votaram. */
+function votarEleicao(b: BarcoJogo, pessoa: string, voto: CharId): Resultado {
+  const e = b.eleicao
+  if (!e || e.resultado) return { ok: false, motivo: 'Não há eleição aberta.' }
+  if (!(pessoa in b.quem)) return { ok: false, motivo: 'Você acompanha sem voto.' }
+  if (!todosAcharam(b)) return { ok: false, motivo: 'Esperem todas as pessoas acharem o barco.' }
+  if (!e.candidatos.includes(voto)) return { ok: false, motivo: 'Esse nome não concorre.' }
+  if ((b.fora ?? []).includes(pessoa)) return { ok: false, motivo: 'Você está fora da partida.' }
+  e.votos[pessoa] = voto
+  fecharEleicao(b)
+  return { ok: true }
+}
+
+/** Fecha a eleição quando todas as pessoas presentes votaram. Quem foi tirada da partida não conta. */
+function fecharEleicao(b: BarcoJogo) {
+  const e = b.eleicao
+  if (!e || e.resultado) return
+  const pres = presentes(b)
+  if (!pres.length || pres.some((p) => !(p in e.votos))) return
+  const contagem: Record<string, number> = {}
+  for (const p of pres) contagem[e.votos[p]] = (contagem[e.votos[p]] ?? 0) + 1
+  const topo = Math.max(...Object.values(contagem))
+  const lideres = Object.keys(contagem).filter((k) => contagem[k] === topo) as CharId[]
+  // sorteio anunciado e reproduzível: depende só da semente e do número de pessoas
+  const sorteio = lideres.length > 1
+  const vencedor = sorteio ? lideres[((b.estado.seed ?? 0) + lideres.length) % lideres.length] : lideres[0]
+  e.resultado = { vencedor, sorteio, contagem }
+  b.estado =
+    b.estado.phase === 'captain'
+      ? reducer(b.estado, { type: 'PICK_CAPTAIN', id: vencedor })
+      : reducer(b.estado, { type: 'SET_CAPTAIN', id: vencedor, motivo: 'Nova votação do capitão' })
+  b.versao++
+}
+
+/** Abre uma nova eleição do capitão entre as pessoas presentes (pedido do professor, ou quem comandava saiu). */
+export function abrirEleicao(p: Partida, barco: number): Resultado {
+  const b = p.barcos[barco]
+  if (!b) return { ok: false, motivo: 'Barco não encontrado.' }
+  const candidatos = presentes(b).map((id) => b.quem[id])
+  if (!candidatos.length) return { ok: false, motivo: 'Ninguém presente neste barco.' }
+  b.eleicao = { candidatos, votos: {}, resultado: null }
+  b.versao++
+  return { ok: true }
+}
+
+export const eleicaoAberta = (b: { eleicao: Eleicao | null }) => !!b.eleicao && !b.eleicao.resultado
+
+/** Repete a votação que está aberta (a eleição do capitão ou uma votação de cena). */
+export function repetirVotacao(p: Partida, barco: number): Resultado {
+  const b = p.barcos[barco]
+  if (!b) return { ok: false, motivo: 'Barco não encontrado.' }
+  if (eleicaoAberta(b)) {
+    b.eleicao!.votos = {}
+    b.versao++
+    return { ok: true }
+  }
+  const op = b.estado.opportunity
+  if (op?.step === 'vote' && op.vote && !op.vote.winner) {
+    b.estado = reducer(b.estado, { type: 'REVOTE' })
+    b.versao++
+    return { ok: true }
+  }
+  return { ok: false, motivo: 'Não há votação aberta neste barco.' }
+}
+
+/**
+ * Confere quem está presente em cada barco (a sala mudou: alguém foi tirado ou voltou) e acerta o jogo:
+ * o personagem de quem saiu passa a reagir pela simulação; se saiu quem comandava, abre uma nova eleição.
+ * Devolve os barcos que mudaram.
+ */
+export function sincronizar(p: Partida, l: Lobby): number[] {
+  const mudados: number[] = []
+  for (const [n, b] of Object.entries(p.barcos)) {
+    const barco = Number(n)
+    const fora = Object.keys(b.quem).filter((id) => {
+      const x = l.participantes.find((q) => q.id === id)
+      return !x || !!x.fora || x.barco !== barco
+    })
+    const igual = fora.length === (b.fora ?? []).length && fora.every((id) => (b.fora ?? []).includes(id))
+    if (igual) continue
+    b.fora = fora
+    const humanos = presentes(b).map((id) => b.quem[id])
+    b.estado = reducer(b.estado, { type: 'SET_HUMANS', humans: humanos })
+    if (b.eleicao && !b.eleicao.resultado) {
+      for (const id of fora) delete b.eleicao.votos[id]
+      b.eleicao.candidatos = humanos
+      fecharEleicao(b)
+    } else if (b.estado.phase !== 'captain' && b.estado.phase !== 'ending' && humanos.length && b.estado.captain && !humanos.includes(b.estado.captain)) {
+      abrirEleicao(p, barco)
+    }
+    b.versao++
+    mudados.push(barco)
+  }
+  return mudados
+}
+
+/**
+ * Aplica uma ação de uma pessoa ao jogo do barco, depois de conferir se ela pode.
+ * Capitão: comanda tudo. Outras pessoas: votam, registram objeção às ordens que receberam e decidem a própria função.
+ */
+export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Record<string, any>): Resultado {
+  const b = p.barcos[barco]
+  if (!b) return { ok: false, motivo: 'Barco não encontrado.' }
+  const eu = b.quem[pessoa]
+  if (acao.tipo !== 'ACHEI' && acao.tipo !== 'ELEICAO' && eleicaoAberta(b) && b.estado.phase !== 'captain') return { ok: false, motivo: 'O jogo espera a votação do capitão.' }
+  if ((b.fora ?? []).includes(pessoa)) return { ok: false, motivo: 'Você está fora da partida.' }
+
+  if (acao.tipo === 'ACHEI') {
+    b.achou = { ...(b.achou ?? {}), [pessoa]: true }
+    b.versao++
+    return { ok: true }
+  }
+
+  if (acao.tipo === 'ELEICAO') {
+    const r = votarEleicao(b, pessoa, acao.voto as CharId)
+    if (r.ok) b.versao++
+    return r
+  }
+
+  const a = acao as Action
+  if (!a || typeof a.type !== 'string' || PROIBIDAS.has(a.type)) return { ok: false, motivo: 'Ação não permitida.' }
+  const s = b.estado
+  if (!eu) return { ok: false, motivo: 'Você acompanha sem personagem.' }
+  const ehCapitao = s.captain === eu
+
+  let final: Action = a
+  if (a.type === 'CAST_VOTE') final = { ...a, who: eu }
+  else if (a.type === 'OBJECT') final = { ...a, who: eu }
+  else if (!ehCapitao) {
+    const post = s.crew[eu].post
+    if (DE_TODOS.has(a.type)) {
+      // segue
+    } else if (post !== 'comando' && a.type === 'SET_RHYTHM' && post === 'remo') final = { ...a, own: true }
+    else if (post !== 'comando' && a.type === 'SET_QUOTA' && post === 'provisoes') final = { ...a, own: true }
+    else if (post !== 'comando' && a.type === 'SET_FN') {
+      const permitidas = CHAVES_DA_FUNCAO[post as Exclude<Post, 'comando'>]
+      const patch = Object.fromEntries(Object.entries(a.patch).filter(([k]) => permitidas.includes(k)))
+      if (!Object.keys(patch).length) return { ok: false, motivo: 'Essa escolha é de outra função.' }
+      final = { type: 'SET_FN', patch, own: true }
+    } else return { ok: false, motivo: 'Só o capitão faz isso.' }
+  }
+  if (a.type === 'RESOLVE_VOTE' || a.type === 'CHOOSE' || a.type === 'CONSULT') {
+    if (!ehCapitao) return { ok: false, motivo: 'Só o capitão faz isso.' }
+  }
+
+  const antes = s
+  b.estado = reducer(s, final)
+  if (b.estado !== antes) b.versao++
+  return { ok: true }
+}
+
+/** Resumo para o painel do professor. */
+export interface Leitura {
+  barco: number
+  fase: GameState['phase']
+  ponto: number
+  pontos: number
+  capitao: CharId | null
+  hora: number
+  casco: number
+  decisoes: number
+  objecoes: number
+  ordens: number
+  desfecho: string | null
+}
+
+export function ler(b: BarcoJogo, barco: number): Leitura {
+  const s = b.estado
+  return {
+    barco,
+    fase: s.phase,
+    ponto: s.stop ?? 1,
+    pontos: s.points ?? 3,
+    capitao: s.captain,
+    hora: s.crossing ? s.crossing.hourIdx : s.hour,
+    casco: Math.round(s.hull),
+    decisoes: s.decisions.length,
+    objecoes: (s.orders ?? []).filter((o) => o.objection).length,
+    ordens: (s.orders ?? []).length,
+    desfecho: s.outcome ? s.outcome.title : null,
+  }
+}

@@ -11,7 +11,7 @@ import { OpportunitySheet } from './opportunity-sheet'
 import { GameProvider, useGame } from './store'
 import { SummaryScreen } from './summary-screen'
 
-function Screen() {
+export function Screen() {
   const { state } = useGame()
   useEffect(() => {
     window.scrollTo({ top: 0 })

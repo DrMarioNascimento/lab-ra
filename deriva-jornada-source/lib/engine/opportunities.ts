@@ -1156,7 +1156,7 @@ const C2: OppDef = {
       marks: [] as Mark[],
       available: () => false,
       effect: (s: GameState) => {
-        const ids = CHAR_ORDER.filter((x) => x !== s.captain)
+        const ids = CHAR_ORDER.filter((x) => x !== s.captain && (!s.humans?.length || s.humans.includes(x)))
         const { finalists, drawn } = topTwo(s, ids)
         s.runoff = finalists
         return `Segundo turno entre ${finalists.map(nameOf).join(' e ')}${drawn ? ' (empate pela segunda vaga resolvido por sorteio)' : ''}.`
@@ -1165,9 +1165,10 @@ const C2: OppDef = {
   ],
   vote: {
     question: 'Quem assume? Primeiro turno',
-    choices: (s) => CHAR_ORDER.filter((id) => id !== s.captain).map((id) => ({ id, label: CHARS[id].name })),
+    choices: (s) => CHAR_ORDER.filter((id) => id !== s.captain && (!s.humans?.length || s.humans.includes(id))).map((id) => ({ id, label: CHARS[id].name })),
     cast: (s, who) => {
-      const pool = CHAR_ORDER.filter((id) => id !== s.captain && id !== who)
+      const pool = CHAR_ORDER.filter((id) => id !== s.captain && id !== who && (!s.humans?.length || s.humans.includes(id)))
+      if (!pool.length) return { choice: CHAR_ORDER.find((id) => id !== s.captain && (!s.humans?.length || s.humans.includes(id)))!, reason: 'única pessoa disponível' }
       const score = (id: CharId) => s.crew[id].trust + s.crew[id].energy
       const pick = [...pool].sort((a, b) => score(b) - score(a))[0]
       return { choice: pick, reason: `confiança ${s.crew[pick].trust}, energia ${Math.round(s.crew[pick].energy)}` }
