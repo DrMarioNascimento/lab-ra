@@ -1,5 +1,6 @@
 'use client'
 
+import type { IconName } from './game-icon'
 import { islandOf } from '@/lib/engine/rules'
 import { useState } from 'react'
 import { FastForward, Sailboat, Users } from 'lucide-react'
@@ -50,7 +51,7 @@ export function IslandScreen() {
               : 'Mar escuro ao entardecer, com uma ilha de palmeiras em primeiro plano'
           }
           imagePosition={state.leg === 1 ? undefined : 'object-[50%_88%]'}
-          emblem={state.leg === 1 ? undefined : islandOf(state).icon === 'ilha-farol' ? 'ilha-farol' : undefined}
+          emblem={state.leg === 1 ? undefined : (islandOf(state).icon as IconName)}
         />
         <section className="bg-card rounded-2xl border p-4" aria-label="Relógio da maré">
           <TideClock hour={state.hour} leg={state.leg} state={state} />

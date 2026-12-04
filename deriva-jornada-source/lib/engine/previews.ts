@@ -42,7 +42,7 @@ const PREVIEWS: Record<string, Preview> = {
         : s.structures.shelter
           ? ' no abrigo: +18 de energia'
           : ': +12 de energia'
-    }. A tarefa fica parada nesse tempo e o relógio da maré segue.`,
+    }. O trabalho de ${nameOf(worstEnergy(s).id)} fica parado nesse tempo e o relógio da maré segue.`,
   'i2-pausa:mais-uma': (s) => {
     const n = s.leg === 2 ? Math.round(islandOf(s).yield.wood) : 1
     return `${nameOf(worstEnergy(s).id)} recolhe madeira por 1 hora (${n === 0 ? 'quase nenhuma madeira nesta ilha' : `cerca de ${n} madeira${n > 1 ? 's' : ''}`}, -6 de energia e -2 de hidratação). Não repousa depois e o relógio da maré avança 1 hora.`

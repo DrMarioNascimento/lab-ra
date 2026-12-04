@@ -1,3 +1,4 @@
+import { GameIcon } from './game-icon'
 import { Boat } from './boat'
 
 interface BoatChartProps {
@@ -8,15 +9,7 @@ interface BoatChartProps {
 }
 
 function Compass() {
-  return (
-    <svg viewBox="0 0 60 60" className="size-14" aria-hidden="true">
-      <circle cx={30} cy={30} r={26} fill="none" stroke="var(--primary)" strokeOpacity={0.5} strokeWidth={1} />
-      <circle cx={30} cy={30} r={22} fill="none" stroke="var(--primary)" strokeOpacity={0.25} strokeWidth={1} strokeDasharray="1 3" />
-      <path d="M30 6 L34 30 L30 54 L26 30 Z" fill="var(--accent)" fillOpacity={0.8} />
-      <path d="M30 6 L34 30 L30 30 Z" fill="var(--boat-sail)" />
-      <line x1={4} y1={30} x2={56} y2={30} stroke="var(--primary)" strokeOpacity={0.4} strokeWidth={1} />
-    </svg>
-  )
+  return <GameIcon name="bussola" size={56} className="h-auto w-12 drop-shadow-[0_6px_8px_rgba(0,0,0,0.5)]" />
 }
 
 export function BoatChart({ place, hull, water, cracked }: BoatChartProps) {
@@ -45,7 +38,7 @@ export function BoatChart({ place, hull, water, cracked }: BoatChartProps) {
       </svg>
 
       <Boat
-        className="absolute top-1/2 left-1/2 w-52 -translate-x-1/2 -translate-y-[58%] animate-drift"
+        className="absolute top-1/2 left-1/2 w-60 -translate-x-1/2 -translate-y-[55%] animate-drift"
         sink={sink}
         cracked={cracked}
         label={`Barco com casco em ${hull} de 100 e ${water} de água embarcada${cracked ? ', com fissura aberta' : ''}.`}

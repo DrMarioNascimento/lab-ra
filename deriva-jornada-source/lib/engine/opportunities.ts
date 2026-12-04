@@ -182,7 +182,7 @@ const I2: OppDef = {
   options: [
     {
       id: 'repouso',
-      label: 'Mandar a pessoa repousar 2 horas e deixar a tarefa parada',
+      label: 'Mandar a pessoa repousar 2 horas e parar a tarefa',
       marks: [
         fact('cuidado', 'A pessoa pediu uma pausa e a decisão a concedeu.'),
         fact('autonomia', 'O pedido da própria pessoa foi atendido.'),
@@ -450,7 +450,7 @@ const T1: OppDef = {
     s.clues.length ? `Na carta: ${s.clues.join(' ')}` : 'Notas na carta: 0.',
   ],
   consult: {
-    label: 'Pedir a observação do posto de vigia',
+    label: 'Pedir a quem observa o que vê da carta',
     text: (s) =>
       s.clues[0]
         ? 'Mirah diz ver ondas quebrando a leste, perto da rota dos recifes.'

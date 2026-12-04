@@ -68,11 +68,11 @@ function CartaTrajeto() {
         {pos && (
           <g style={{ transform: `translate(${pos.x}px, ${pos.y}px)`, transition: 'transform 1.6s ease-in-out' }}>
             <image
-              href={asset('/icons/barco-mapa.webp')}
-              x={-17}
-              y={-17}
-              width={34}
-              height={34}
+              href={asset('/icons/bote-remos.webp')}
+              x={-20}
+              y={-20}
+              width={40}
+              height={40}
               style={{ transform: `rotate(${Math.max(-25, Math.min(25, pos.a))}deg)`, transformOrigin: 'center', transformBox: 'fill-box' }}
             />
           </g>
