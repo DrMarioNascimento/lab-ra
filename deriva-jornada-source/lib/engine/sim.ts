@@ -292,9 +292,8 @@ function completeTask(s: GameState, c: Crew) {
     }
     case 'rest':
       if (s.structures.shelter) c.energy = clamp(c.energy + 6)
-      if (s.leg === 2 && islandOf(s).thieves && !s.structures.shelter) c.energy = clamp(c.energy - 6)
       if (s.leg === 2) c.energy = clamp(c.energy + islandOf(s).restBonus * 2)
-      addDiary(s, 'tarefa', s.leg === 2 && islandOf(s).thieves ? `${who} vigiou a praia e cochilou só um pouco.` : `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
+      addDiary(s, 'tarefa', `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
       break
   }
   c.task = null
@@ -316,11 +315,13 @@ export function tickIsland(s: GameState, hours: number) {
       }
     }
     if (s.leg === 2 && islandOf(s).thieves && s.supplies.food > 0) {
-      const guard = CHAR_ORDER.some((o) => !s.crew[o].incapacitated && s.crew[o].task?.taskId === 'rest')
+      const AWAY = ['wood-near', 'wood-fallen', 'food-near', 'food-far', 'water-near', 'rest']
+      // Vigia quem está acordado na praia: sem tarefa ou em tarefa que não sai dela.
+      const guard = CHAR_ORDER.some((o) => !s.crew[o].incapacitated && !(s.crew[o].task && AWAY.includes(s.crew[o].task!.taskId)))
       if (!guard) {
         const lost = Math.min(2, s.supplies.food)
         s.supplies.food -= lost
-        addDiary(s, 'evento', `Os macacos desceram das árvores e levaram ${lost} ${lost === 1 ? 'ração' : 'rações'} do estoque (agora ${s.supplies.food}). Ninguém vigiava a praia.`)
+        addDiary(s, 'evento', `Os macacos desceram das árvores e levaram ${lost} ${lost === 1 ? 'ração' : 'rações'} do estoque (agora ${s.supplies.food}). Todas as pessoas estavam fora da praia ou dormindo.`)
       }
     }
     for (const id of CHAR_ORDER) {

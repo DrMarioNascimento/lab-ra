@@ -148,8 +148,8 @@ export const ISLANDS: Record<IslandId, Island> = {
   primatas: {
     id: 'primatas', name: 'Ilha dos Primatas', short: 'Primatas',
     arrival: 'Macacos de vários tipos pulam nas árvores da praia e seguem cada passo da tripulação.',
-    summary: 'Há comida e água em volta, mas os macacos roubam o estoque de quem se distrai. Quem dorme deixa a praia sem vigia.',
-    icon: 'ilhota', yield: { water: 1, food: 1.5, wood: 1 }, noRest: false, restNote: '', restBonus: -1,
+    summary: 'Há comida e água em volta, e macacos de vários tipos rondam a praia o tempo todo.',
+    icon: 'ilhota', yield: { water: 1, food: 1.5, wood: 1 }, noRest: false, restNote: '', restBonus: 0,
     tide: [5, 8], extraThirst: 0, hullOnLeave: 0, fog: false, soloOnly: false, thieves: true,
   },
   recifes: {
@@ -176,16 +176,6 @@ export const ISLANDS: Record<IslandId, Island> = {
     restNote: 'A areia seca e o vento não deixam ninguém repousar de verdade sem um abrigo.', restBonus: 0,
     tide: [5, 8], extraThirst: 1, hullOnLeave: 0, fog: false, soloOnly: true,
   },
-}
-
-/** Nome e texto da tarefa de repouso: na Ilha dos Primatas, dormir é também vigiar a praia. */
-export function taskTexts(id: string, label: string, desc: string, s: Pick<GameState, 'island' | 'leg'>) {
-  if (id === 'rest' && s.leg === 2 && s.island === 'primatas')
-    return {
-      label: 'Dormir ou vigiar a praia',
-      desc: 'Duas horas na praia: +6 de energia (+12 com abrigo). Enquanto alguém ficar aqui, os macacos não roubam o estoque.',
-    }
-  return { label, desc }
 }
 
 export const islandOf = (s: Pick<GameState, 'island'>): Island => ISLANDS[s.island ?? 'farol']

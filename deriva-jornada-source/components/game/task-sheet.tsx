@@ -4,7 +4,6 @@ import { Clock } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { CHARS, TASKS, TASK_ORDER } from '@/lib/engine/data'
 import { canAssign } from '@/lib/engine/sim'
-import { taskTexts } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
 import { GameIcon, TASK_ICON } from './game-icon'
 import { useGame } from './store'
@@ -38,14 +37,14 @@ export function TaskSheet({ who, onClose }: { who: CharId | null; onClose: () =>
                       <span className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-3 font-medium">
                           <GameIcon name={TASK_ICON[tid]} size={44} />
-                          {taskTexts(tid, def.label, def.desc, state).label}
+                          {def.label}
                         </span>
                         <span className="text-muted-foreground flex items-center gap-1 text-xs tabular-nums">
                           <Clock className="size-3.5" aria-hidden="true" />
                           {def.hours} h
                         </span>
                       </span>
-                      <span className="text-muted-foreground text-sm leading-snug">{taskTexts(tid, def.label, def.desc, state).desc}</span>
+                      <span className="text-muted-foreground text-sm leading-snug">{def.desc}</span>
                       <span className="text-muted-foreground text-xs">
                         {def.station}
                         {def.energy < 0 ? ` · energia ${def.energy}` : ` · energia +${def.energy}`}
