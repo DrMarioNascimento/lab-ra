@@ -23,7 +23,7 @@ export function Entrada() {
     <Pagina>
       <Topo rotulo="Modo tripulação" titulo="DERIVA" />
       <p className="text-foreground/90 text-sm leading-relaxed">
-        Nesta atividade você vive o papel de uma pessoa da tripulação do DERIVA, junto com a sua turma. Cada barco tem de três a seis pessoas.
+        Nesta atividade você vive o papel de uma pessoa da tripulação do DERIVA, junto com a sua turma. Cada barco tem de três a cinco pessoas.
       </p>
       <Cartao>
         <div className="flex items-start justify-between gap-3">

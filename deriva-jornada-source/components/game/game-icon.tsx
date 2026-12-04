@@ -48,6 +48,13 @@ export type IconName =
   | 'ev-barco'
   | 'ev-barco-perigo'
   | 'ilha-oasis'
+  | 'ilha-albatroz'
+  | 'ilha-primatas'
+  | 'ilha-enseada'
+  | 'ilha-cais'
+  | 'ilha-dunas'
+  | 'ilha-nevoa'
+  | 'ilha-deserta'
   | 'ilha-recomeco'
   | 'ilha-farol-3d'
 
@@ -122,10 +129,10 @@ export const OPP_ICON: Record<string, IconName> = {
   'c1-capitao': 'fn-capitao',
   'c2-quem': 'fn-capitao',
   'c3-segundo-turno': 'fn-capitao',
-  'deserta-sombra': 'ilhota',
-  'nevoa-sino': 'ilhota',
+  'deserta-sombra': 'ilha-deserta',
+  'nevoa-sino': 'ilha-nevoa',
   'oasis-nascente': 'ilha-oasis',
-  'albatroz-ninhos': 'ilhota',
-  'primatas-macacos': 'ilhota',
+  'albatroz-ninhos': 'ilha-albatroz',
+  'primatas-macacos': 'ilha-primatas',
   'recifes-casco': 'casco-reforco',
 }

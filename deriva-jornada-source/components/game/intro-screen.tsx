@@ -96,7 +96,7 @@ export function IntroScreen() {
               Modo tripulação
             </a>
             <p className="text-muted-foreground text-center text-xs">
-              Modo tripulação. Você e a turma, em barcos de três a seis pessoas, com o professor.
+              Modo tripulação. Você e a turma, em barcos de três a cinco pessoas, com o professor.
             </p>
           </div>
         </div>
