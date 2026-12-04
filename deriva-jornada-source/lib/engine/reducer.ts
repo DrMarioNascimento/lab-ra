@@ -20,6 +20,7 @@ import {
   assignTask,
   cancelTask,
   delegate,
+  driftHour,
   depart,
   type DelegateGoal,
   enterBoarding,
@@ -148,6 +149,10 @@ export type Action =
   | { type: 'SET_CAPTAIN'; id: CharId; motivo?: string }
   /** Modo tripulação (só o cérebro da sala manda): repete a votação aberta. */
   | { type: 'REVOTE' }
+  /** Modo tripulação: a pessoa da função faz o próprio pedido de carga no embarque. */
+  | { type: 'SET_REQUEST'; fn: 'remo' | 'navegacao' | 'casco' | 'provisoes'; load: Supplies }
+  /** Modo tripulação: qualquer pessoa que não comanda abre uma votação sobre o comando, uma vez por trecho. */
+  | { type: 'OPEN_MUTINY'; who?: CharId }
   | { type: 'RESOLVE_VOTE' }
   | { type: 'SET_MOOD'; stage: StageId; mood: string }
   | { type: 'SET_REFLECTION'; decisionId: string; text: string }
@@ -470,6 +475,34 @@ export function reducer(state: GameState, action: Action): GameState {
         'voto',
         `${action.motivo ?? 'Nova escolha de comando'}: ${CHARS[action.id].name} assume o comando${before && before !== action.id ? ` no lugar de ${CHARS[before].name}` : ''}.`,
       )
+      break
+    }
+
+    case 'SET_REQUEST': {
+      if (s.phase !== 'boarding') break
+      const clean = (k: keyof Supplies) => clamp(Math.round(action.load[k] ?? 0), 0, s.supplies[k])
+      s.requestsSet = { ...(s.requestsSet ?? {}), [action.fn]: { water: clean('water'), food: clean('food'), wood: clean('wood') } }
+      break
+    }
+
+    case 'OPEN_MUTINY': {
+      const who = action.who
+      if ((s.phase !== 'island' && s.phase !== 'crossing') || lock || s.captainVotePending) break
+      if (!who || who === s.captain || s.crew[who].incapacitated || !s.humans?.includes(who)) break
+      const key = `${stageOf(s)}:${who}`
+      if ((s.mutinyOpened ?? []).includes(key)) break
+      s.mutinyOpened = [...(s.mutinyOpened ?? []), key]
+      s.seenOpportunities = s.seenOpportunities.filter((id) => !id.startsWith('c2') && !id.startsWith('c3'))
+      const def = OPPORTUNITIES['c1-capitao']
+      addDiary(s, 'voto', `${CHARS[who].name} abre uma votação sobre o comando. A votação leva 1 hora do relógio.`)
+      driftHour(s)
+      s.opportunity = {
+        id: 'c1-capitao',
+        step: 'vote',
+        consulted: false,
+        votingOptionId: 'votar-troca',
+        vote: { question: def.vote!.question, choices: def.vote!.choices(s), lines: [], tally: {}, winner: null },
+      }
       break
     }
 

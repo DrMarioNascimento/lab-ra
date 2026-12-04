@@ -1651,7 +1651,7 @@ export function voteRule(def: OppDef, s: GameState): string {
   const effect =
     'O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.'
   if (def.id === 'c2-quem') {
-    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos quatro nomes. Os dois mais votados passam ao segundo turno. Em empate pela segunda vaga, há sorteio. ${effect}`
+    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos ${['', 'um', 'dois', 'três', 'quatro', 'cinco'][def.vote?.choices(s).length ?? 4] || 'quatro'} nomes. Os dois mais votados passam ao segundo turno. Em empate pela segunda vaga, há sorteio. ${effect}`
   }
   if (def.id === 'c3-segundo-turno') {
     return `Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. ${effect}`

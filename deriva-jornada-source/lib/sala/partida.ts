@@ -2,7 +2,7 @@
 // aplica as ações que chegam dos celulares e publica a visão de cada barco.
 import { CHAR_ORDER } from '@/lib/engine/data'
 import { reducer, type Action } from '@/lib/engine/reducer'
-import { newGame } from '@/lib/engine/sim'
+import { cargoRequests, newGame } from '@/lib/engine/sim'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
 import { porBarco, type Lobby } from './lobby'
 
@@ -79,7 +79,7 @@ const CHAVES_DA_FUNCAO: Record<Exclude<Post, 'comando'>, string[]> = {
 }
 
 /** Ações que qualquer pessoa pode mandar: o voto, a objeção e a reflexão. */
-const DE_TODOS = new Set<Action['type']>(['CAST_VOTE', 'OBJECT', 'SET_MOOD', 'SET_REFLECTION'])
+const DE_TODOS = new Set<Action['type']>(['CAST_VOTE', 'OBJECT', 'SET_MOOD', 'SET_REFLECTION', 'OPEN_MUTINY', 'SET_REQUEST'])
 /** Ações que ninguém manda pela rede. */
 const PROIBIDAS = new Set<Action['type']>(['NEW_GAME', 'RESTART', 'RESTORE', 'START', 'PICK_CAPTAIN', 'SET_HUMANS', 'SET_CAPTAIN', 'REVOTE'])
 
@@ -222,6 +222,13 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   let final: Action = a
   if (a.type === 'CAST_VOTE') final = { ...a, who: eu }
   else if (a.type === 'OBJECT') final = { ...a, who: eu }
+  else if (a.type === 'OPEN_MUTINY') {
+    if (ehCapitao) return { ok: false, motivo: 'Quem comanda não abre votação sobre o próprio comando.' }
+    final = { type: 'OPEN_MUTINY', who: eu }
+  } else if (a.type === 'SET_REQUEST') {
+    const minha = cargoRequests(s).find((r) => r.who === eu)
+    if (!minha || minha.fn !== a.fn) return { ok: false, motivo: 'Esse pedido é de outra função.' }
+  }
   else if (!ehCapitao) {
     const post = s.crew[eu].post
     if (DE_TODOS.has(a.type)) {

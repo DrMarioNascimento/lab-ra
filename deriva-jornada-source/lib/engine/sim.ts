@@ -378,6 +378,7 @@ export function prepareDeparture(s: GameState) {
 
 export function enterBoarding(s: GameState) {
   s.phase = 'boarding'
+  s.requestsSet = {}
   s.load = { ...s.supplies }
 }
 
@@ -435,7 +436,7 @@ export function cargoRequests(s: GameState): CargoRequest[] {
     const who = FUNCTION_PREFERENCE[fn].find((id) => !used.has(id) && !s.crew[id].incapacitated)
     if (!who) return []
     used.add(who)
-    const b = BASE_REQUEST[fn]
+    const b = s.requestsSet?.[fn] ?? BASE_REQUEST[fn]
     return [
       {
         who,

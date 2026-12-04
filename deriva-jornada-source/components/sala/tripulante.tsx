@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CHARS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
-import { POSTS, isFinalCrossing, stopOf } from '@/lib/engine/rules'
+import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf } from '@/lib/engine/rules'
+import { cargoRequests, stageOf } from '@/lib/engine/sim'
 import type { Action } from '@/lib/engine/reducer'
 import type { CharId, GameState } from '@/lib/engine/types'
 import { BoatChart } from '@/components/game/boat-chart'
@@ -267,6 +268,8 @@ function TelaDaFuncao({ meuChar, onPapel }: { meuChar: CharId | null; onPapel: (
       )}
       {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. O capitão distribui as tarefas e passa as horas.</p>}
       {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
+      {s.phase === 'boarding' && meuChar && <PedidoDeCarga meuChar={meuChar} />}
+      {(s.phase === 'island' || s.phase === 'crossing') && meuChar && <AbrirVotacaoDoComando meuChar={meuChar} />}
 
       {s.phase === 'crossing' && c && (
         <>
@@ -398,6 +401,81 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
             </>
           )}
         </div>
+      )}
+    </section>
+  )
+}
+
+/** Cada função faz o próprio pedido do que levar. A carga final é do capitão. */
+function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
+  const { state: s, dispatch } = useGame()
+  const r = cargoRequests(s).find((x) => x.who === meuChar)
+  if (!r) return null
+  const itens = [
+    { k: 'water' as const, rotulo: 'Água potável', peso: 1 },
+    { k: 'food' as const, rotulo: 'Rações', peso: 1 },
+    { k: 'wood' as const, rotulo: 'Madeira', peso: 2 },
+  ]
+  const mudar = (k: 'water' | 'food' | 'wood', d: number) =>
+    dispatch({ type: 'SET_REQUEST', fn: r.fn, load: { ...r.load, [k]: Math.max(0, Math.min(s.supplies[k], r.load[k] + d)) } })
+  return (
+    <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Seu pedido de carga">
+      <h2 className="font-heading flex items-center gap-2 text-lg font-semibold">
+        <GameIcon name="pergaminho" size={36} />
+        Seu pedido de carga
+      </h2>
+      <p className="text-muted-foreground text-sm leading-snug text-pretty">
+        Peça o que a sua função quer levar. O limite do barco é {CAPACITY} de carga. A carga final é do capitão. Se ele não decidir até as 18:00, parte a mediana dos pedidos, cortada em {CAPACITY}.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {itens.map((i) => (
+          <li key={i.k} className="bg-secondary flex items-center gap-3 rounded-xl p-3 text-sm">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="font-medium">{i.rotulo}</span>
+              <span className="text-muted-foreground text-xs">peso {i.peso} cada · na praia: {s.supplies[i.k]}</span>
+            </span>
+            <Button variant="outline" size="icon" className="size-11" aria-label={`Menos ${i.rotulo}`} disabled={r.load[i.k] <= 0} onClick={() => mudar(i.k, -1)}>
+              −
+            </Button>
+            <span className="w-7 text-center text-base font-bold tabular-nums">{r.load[i.k]}</span>
+            <Button variant="outline" size="icon" className="size-11" aria-label={`Mais ${i.rotulo}`} disabled={r.load[i.k] >= s.supplies[i.k]} onClick={() => mudar(i.k, 1)}>
+              +
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm tabular-nums">Peso do seu pedido: {cargoWeight(r.load)}</p>
+    </section>
+  )
+}
+
+/** Qualquer pessoa que não comanda pode abrir uma votação sobre o comando, uma vez por trecho. */
+function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
+  const { state: s, dispatch } = useGame()
+  const [confirmando, setConfirmando] = useState(false)
+  const jaUsou = (s.mutinyOpened ?? []).includes(`${stageOf(s)}:${meuChar}`)
+  if (s.captain === meuChar || s.opportunity || s.captainVotePending || !s.humans?.includes(meuChar)) return null
+  return (
+    <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Votação sobre o comando">
+      <h2 className="font-heading text-base font-semibold">Votação sobre o comando</h2>
+      <p className="text-muted-foreground text-xs leading-snug text-pretty">
+        Qualquer pessoa pode abrir, uma vez por trecho. Todo mundo vota, inclusive o capitão, e vence a maioria. A votação leva 1 hora do relógio{s.phase === 'crossing' ? ': o barco segue à deriva' : ''}. Se a troca vencer, a tripulação escolhe quem assume em dois turnos.
+      </p>
+      {jaUsou ? (
+        <p className="text-muted-foreground text-sm">Você já abriu uma votação neste trecho.</p>
+      ) : confirmando ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button className="h-11" onClick={() => { setConfirmando(false); dispatch({ type: 'OPEN_MUTINY' }) }}>
+            Abrir agora
+          </Button>
+          <Button variant="outline" className="h-11" onClick={() => setConfirmando(false)}>
+            Voltar
+          </Button>
+        </div>
+      ) : (
+        <Button variant="outline" className="h-11" onClick={() => setConfirmando(true)}>
+          Abrir votação sobre o comando
+        </Button>
       )}
     </section>
   )

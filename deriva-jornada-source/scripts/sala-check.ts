@@ -6,6 +6,7 @@
 import { CHAR_ORDER } from '../lib/engine/data'
 import { OPPORTUNITIES } from '../lib/engine/opportunities'
 import { entrar, novaSala, sortear, tirarDaPartida, voltarParaPartida } from '../lib/sala/lobby'
+import { cargoRequests } from '../lib/engine/sim'
 import { abrirEleicao, aplicarAcao, eleicaoAberta, iniciarPartida, repetirVotacao, sincronizar } from '../lib/sala/partida'
 
 const n = Number(process.argv[2]) || 5
@@ -46,6 +47,8 @@ espera(aplicarAcao(p, 1, capId, { type: 'ADVANCE' }).ok, 'o capitão não conseg
 // 3. viagem completa: o capitão conduz; todos votam no celular; quem tem função decide a própria
 let passos = 0
 let testouSaida = false
+let testouMotim = false
+let testouPedido = false
 const MAX = 6000
 const humanos = Object.values(b.quem)
 while (b.estado.phase !== 'ending' && passos++ < MAX) {
@@ -87,6 +90,17 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
     }
     continue
   }
+  if (s.phase === 'island' && !testouMotim && s.hour >= 2 && ids.length >= 4) {
+    testouMotim = true
+    const quemAbre = ids.find((id) => b.quem[id] !== s.captain)!
+    espera(!aplicarAcao(p, 1, capAgora, { type: 'OPEN_MUTINY' }).ok, 'capitão abriu votação sobre o próprio comando')
+    espera(aplicarAcao(p, 1, quemAbre, { type: 'OPEN_MUTINY' }).ok, 'pessoa não abriu votação sobre o comando')
+    espera(b.estado.opportunity?.step === 'vote' && b.estado.opportunity.id === 'c1-capitao', 'votação sobre o comando não abriu')
+    const antes = JSON.stringify(b.estado.mutinyOpened)
+    aplicarAcao(p, 1, quemAbre, { type: 'OPEN_MUTINY' })
+    espera(JSON.stringify(b.estado.mutinyOpened) === antes, 'a mesma pessoa abriu duas vezes no mesmo trecho')
+    continue
+  }
   if (s.phase === 'island') {
     if (s.hour >= 5) {
       aplicarAcao(p, 1, capAgora, { type: 'PREPARE_DEPARTURE' })
@@ -95,6 +109,24 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
     for (const c of CHAR_ORDER) if (!s.crew[c].task) aplicarAcao(p, 1, capAgora, { type: 'ASSIGN', id: c, task: 'wood-near' })
     aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
   } else if (s.phase === 'boarding') {
+    if (!testouPedido) {
+      testouPedido = true
+      let achou = 0
+      for (const id of ids) {
+        const c = b.quem[id]
+        if (c === s.captain) continue
+        const r = cargoRequests(s).find((x) => x.who === c)
+        if (!r) continue
+        achou++
+        const outra = (['remo', 'navegacao', 'casco', 'provisoes'] as const).find((f) => f !== r.fn)!
+        espera(!aplicarAcao(p, 1, id, { type: 'SET_REQUEST', fn: outra, load: { water: 1, food: 1, wood: 0 } }).ok, 'pedido de outra função foi aceito')
+        espera(aplicarAcao(p, 1, id, { type: 'SET_REQUEST', fn: r.fn, load: { water: 2, food: 3, wood: 1 } }).ok, 'pedido próprio recusado')
+        const depois = cargoRequests(b.estado).find((x) => x.who === c)!
+        espera(depois.load.water === Math.min(2, s.supplies.water) && depois.load.food === Math.min(3, s.supplies.food), 'pedido não ficou registrado')
+      }
+      espera(achou > 0, 'ninguém tinha função no embarque')
+      espera(!aplicarAcao(p, 1, capAgora, { type: 'SET_REQUEST', fn: 'remo', load: { water: 9, food: 9, wood: 9 } }).ok, 'capitão fez pedido de função')
+    }
     for (const k of ['water', 'food', 'wood'] as const)
       aplicarAcao(p, 1, capAgora, { type: 'SET_LOAD', kind: k, value: k === 'wood' ? 2 : 8 })
     aplicarAcao(p, 1, capAgora, { type: 'DEPART' })
@@ -155,6 +187,7 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
 }
 
 const fim = b.estado
+console.log(fim.diary.filter((d) => /comando|Troca de/i.test(d.text)).map((d) => '  - ' + d.text.slice(0, 110)).join('\n'))
 const donos = (fim.diary ?? []).filter((d) => d.kind === 'decisao' && /decide:/.test(d.text)).length
 console.log(`fase final: ${fim.phase} em ${passos} passos | ponto ${fim.stop}/${fim.points} | decisões ${fim.decisions.length} | escolhas de função no diário: ${donos}`)
 console.log(`tamanho do estado publicado: ${(JSON.stringify({ estado: fim, quem: b.quem }).length / 1024).toFixed(0)} KB`)

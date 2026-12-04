@@ -10,4 +10,6 @@ Professor: "Tirar da partida" (abandono ou problema técnico) mantém o lugar; o
 
 Teste sem navegador: `npx tsx scripts/sala-check.ts [pessoas] [pontos]`.
 
-Limites desta etapa: o pedido de carga é o do solo (calculado), sem tela de pedido por pessoa; o motim é o simulado, aberto pela tripulação simulada; todas as visões de um barco usam o mesmo documento (a informação desigual entre funções ainda não é separada); o manual do "i" é o do solo.
+Pedido de carga: no embarque, cada pessoa com função pede sua água, comida e lenha pelo celular (o capitão não pede). Votação sobre o comando: qualquer pessoa que não seja capitão pode abrir, uma vez por trecho, pelo celular (confirmação em dois passos); a votação custa 1 hora do relógio e, se vencer "trocar", segue para a eleição entre as pessoas.
+
+Limites desta etapa: todas as visões de um barco usam o mesmo documento (a informação desigual entre funções ainda não é separada); o manual do "i" é o do solo.

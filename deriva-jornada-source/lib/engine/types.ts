@@ -199,6 +199,8 @@ export interface GameState {
   stop?: number
   /** Modo tripulação: personagens conduzidos por pessoas reais. Ausente no solo. As outras reagem pela simulação. */
   humans?: CharId[]
+  /** Modo tripulação: pedido de carga que cada função fez no embarque (quando ausente, vale o pedido padrão). */
+  requestsSet?: Partial<Record<'remo' | 'navegacao' | 'casco' | 'provisoes', Supplies>>
   phase: Phase
   captain: CharId | null
   leg: 1 | 2
