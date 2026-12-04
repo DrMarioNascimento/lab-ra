@@ -240,7 +240,7 @@ export function reducer(state: GameState, action: Action): GameState {
       s.captain = action.id
       s.phase = 'island'
       if (s.humans?.length) assignFunctions(s)
-      addDiary(s, 'sistema', `Cinco pessoas chegam à ${startOf(s).name}. ${startOf(s).arrival}`)
+      addDiary(s, 'sistema', `${s.humans?.length ? 'A tripulação chega' : 'Cinco pessoas chegam'} à ${startOf(s).name}. ${startOf(s).arrival}`)
       break
 
     case 'ASSIGN':

@@ -37,7 +37,7 @@ const PAPEL: Record<Post, Papel> = {
       'A técnica: remada longa ou curta.',
       'A postura diante da correnteza: remar com ela ou contornar.',
     ],
-    nota: 'Se você não escolher o ritmo, o jogo baixa o ritmo quando o remo cansa. As outras escolhas ficam como estão. A ordem de quem comanda vale na hora.',
+    nota: 'Se você não escolher o ritmo, o jogo baixa o ritmo quando o remo cansa. As outras escolhas ficam como estão. Se quem comanda mandar outra coisa depois, vale a ordem de quem comanda.',
   },
   navegacao: {
     faz: ['Você olha a carta ou a luneta e conta ao grupo o que viu. Conte falando com a sua tripulação.', 'A previsão de chegada vem em um intervalo, que fica mais largo com a tripulação sem energia ou sem leitura.'],
@@ -144,7 +144,7 @@ export function Briefing({
           O caminho vai da Ilha do Recomeço ao continente em {s.points ?? 3} pontos, com {meio} {meio === 1 ? 'ilha' : 'ilhas'} no meio. Elas só aparecem quando a tripulação chega perto. Em cada ilha vocês passam horas com a maré andando, fazem tarefas e decidem quando zarpar. Entre as ilhas há travessias, e o mar muda de uma partida para outra.
         </p>
         <p className="text-sm leading-relaxed text-pretty">
-          No fim da viagem, o diário e a Bússola mostram o que cada decisão foi, para o grupo conversar. Nada aqui vale nota, vitória ou ranking. O jogo não diz o que seria certo: quem decide é a tripulação.
+          No fim da viagem, o diário e a Bússola mostram o que cada decisão foi, para o grupo conversar. Nada aqui vale nota, vitória ou ranking. O jogo não indica o que fazer: quem decide é a tripulação.
         </p>
         <p className="text-muted-foreground text-xs leading-snug">Se você sair da partida por problema de conexão, o professor pode recolocar você no mesmo barco e no mesmo papel.</p>
         <Button size="lg" className="h-12 text-base" onClick={onFechar}>

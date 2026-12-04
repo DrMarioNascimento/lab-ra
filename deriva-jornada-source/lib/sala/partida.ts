@@ -133,6 +133,7 @@ function fecharEleicao(b: BarcoJogo) {
   if (b.estado.phase !== 'captain') {
     b.estado.captainVotePending = false
     b.estado.runoff = undefined
+    if (b.estado.opportunity?.id === 'c1-capitao' && !b.estado.seenOpportunities.includes('c1-capitao')) b.estado.seenOpportunities.push('c1-capitao')
     if (b.estado.opportunity && ['c1-capitao', 'c2-quem', 'c3-segundo-turno'].includes(b.estado.opportunity.id)) b.estado.opportunity = null
   }
   const nome = (id: string) => CHARS[id as CharId].name

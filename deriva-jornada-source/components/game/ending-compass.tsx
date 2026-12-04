@@ -154,7 +154,7 @@ function LensList({
                           <article className="bg-secondary/60 rounded-xl p-3 text-sm">
                             <h5 className="font-medium">Relato voluntário</h5>
                             <p className="text-muted-foreground">
-                              {state.mode === 'grupo' ? 'O barco relatou' : 'Você relatou'}, sobre esta etapa: {mood[s]!.toLowerCase()}.
+                              {state.mode === 'grupo' ? 'O barco relatou' : 'Você relatou'}, o que ficou desta etapa: {mood[s]!.toLowerCase()}.
                             </p>
                           </article>
                         )}

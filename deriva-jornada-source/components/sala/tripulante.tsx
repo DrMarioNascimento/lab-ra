@@ -411,7 +411,7 @@ function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onP
       {ordens.length > 0 && meuChar && (s.phase === 'island' || s.phase === 'crossing') && (
         <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Ordens que você recebeu">
           <h2 className="font-heading text-base font-semibold">Ordens que você recebeu</h2>
-          <p className="text-muted-foreground text-xs leading-snug">A ordem do capitão vale na hora. Você pode registrar uma objeção com um toque. Ela só fica no registro.</p>
+          <p className="text-muted-foreground text-xs leading-snug">A ordem do capitão vale na hora. Quem comanda e quem ocupa a função mexem nos mesmos controles: vale sempre a última escolha. Você pode registrar uma objeção com um toque. Ela só fica no registro.</p>
           <ul className="flex flex-col gap-2">
             {ordens.map((o) => (
               <li key={o.id} className="flex items-center gap-2 text-sm">
@@ -644,7 +644,7 @@ function InformacaoDoCargo({ post, visao }: { post: Post; visao?: VisaoBarco | n
       )}
       {post !== 'comando' && (
         <p className="text-muted-foreground bg-secondary rounded-2xl p-3 text-xs leading-snug">
-          Seu painel mostra {LEMBRETE[post as 'remo']}. Para saber de outra coisa, pergunte a quem cuida dela:{' '}
+          Seu painel destaca {LEMBRETE[post as 'remo']}. Para ver mais de outra função, pergunte a quem cuida dela:{' '}
           {outros
             .map((p) => {
               const d = dono(p)

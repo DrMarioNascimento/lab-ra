@@ -401,7 +401,8 @@ export function assignFunctions(s: GameState) {
   const used = new Set<CharId>(s.captain ? [s.captain] : [])
   if (s.captain) s.crew[s.captain].post = 'comando'
   for (const fn of ['remo', 'navegacao', 'casco', 'provisoes'] as CrewFunction[]) {
-    const who = FUNCTION_PREFERENCE[fn].find((id) => !used.has(id) && !s.crew[id].incapacitated)
+    const livre = (id: CharId) => !used.has(id) && !s.crew[id].incapacitated
+    const who = CHAR_ORDER.find((id) => livre(id) && s.crew[id].post === fn) ?? FUNCTION_PREFERENCE[fn].find(livre)
     if (!who) continue
     used.add(who)
     s.crew[who].post = fn

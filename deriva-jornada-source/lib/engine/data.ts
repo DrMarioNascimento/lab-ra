@@ -327,7 +327,7 @@ export const STAGE_LABEL = {
   travessia2: 'Travessia final',
 } as const
 
-export const MOODS = ['Tranquila', 'Tensa', 'Pesada', 'Orgulhosa', 'Preocupada']
+export const MOODS = ['Tranquilidade', 'Tensão', 'Peso', 'Orgulho', 'Preocupação']
 
 /** Posto em que cada pessoa tem mais experiência: rende 15% a mais ali e 5% a menos nos demais. */
 export const SKILL: Record<CharId, Post> = {

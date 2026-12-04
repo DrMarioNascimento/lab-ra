@@ -6,7 +6,7 @@ import { base } from './states'
 import type { CharId } from '../lib/engine/types'
 
 const out: string[] = ['# Conteúdo exclusivo do modo tripulação — DERIVA\n']
-for (const humanos of [['aru', 'naira', 'kael', 'mirah', 'torin'], ['aru', 'naira', 'kael']] as CharId[][]) {
+for (const humanos of [['aru', 'naira', 'kael', 'mirah', 'torin'], ['aru', 'naira', 'kael', 'mirah'], ['aru', 'naira', 'kael']] as CharId[][]) {
   out.push(`## Cenas com ${humanos.length} pessoas no barco (${humanos.join(', ')})\n`)
   for (const id of GROUP_ONLY) {
     const def = OPPORTUNITIES[id]
@@ -19,10 +19,10 @@ for (const humanos of [['aru', 'naira', 'kael', 'mirah', 'torin'], ['aru', 'nair
     s.humans = humanos
     s.captain = humanos[humanos.length - 1]
     s.captainVotePending = true
-    s.runoff = undefined
+    s.runoff = id === 'c3-segundo-turno' && humanos.length > 2 ? ([humanos[humanos.length - 1], humanos[0]] as never) : undefined
     s.island = 'farol'
     if (!def.trigger(s)) {
-      out.push(`### ${id} — não abre com ${humanos.length} pessoas (${id === 'c2-quem' ? 'só com mais de 2 nomes a escolher' : 'só com 2 nomes'})\n`)
+      out.push(`### ${id} — não abre aqui com ${humanos.length} pessoas (${id === 'c2-quem' ? 'c2 só abre com mais de 2 nomes a escolher' : 'c3 abre depois da primeira votação, com 4 ou 5 pessoas, ou direto com 3'})\n`)
       continue
     }
     out.push(`### ${id} — ${def.title}\n`)
