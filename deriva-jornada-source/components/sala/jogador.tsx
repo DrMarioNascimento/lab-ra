@@ -160,7 +160,7 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
       </Pagina>
     )
   }
-  if (lobby?.fase === 'jogo' && eu?.barco) return <Tripulante codigo={codigo} barco={eu.barco} eu={id} nomes={porBarco(lobby, eu.barco).map((p) => p.nome)} />
+  if (lobby?.fase === 'jogo' && eu?.barco) return <Tripulante bot={!!auto} codigo={codigo} barco={eu.barco} eu={id} nomes={porBarco(lobby, eu.barco).map((p) => p.nome)} />
   const equipe = eu?.barco ? porBarco(lobby!, eu.barco) : []
   return (
     <Pagina>

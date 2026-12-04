@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ManualSheet } from '@/components/game/manual-sheet'
@@ -33,7 +33,7 @@ import { eleicaoAberta } from '@/lib/sala/partida'
  * as ações voltam por ele, que confere a permissão. Quem comanda usa as telas do modo solo; as outras pessoas
  * veem a própria função, votam e registram objeções.
  */
-export function Tripulante({ codigo, barco, eu, nomes }: { codigo: string; barco: number; eu: string; nomes: string[] }) {
+export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: string; barco: number; eu: string; nomes: string[]; bot?: boolean }) {
   const [visao, setVisao] = useState<VisaoBarco | null>(null)
   const [leu, setLeu] = useState(false)
   const [briefing, setBriefing] = useState(false)
@@ -60,6 +60,63 @@ export function Tripulante({ codigo, barco, eu, nomes }: { codigo: string; barco
   }
 
   const meuChar: CharId | null = visao?.quem[eu] ?? null
+  const visaoRef = useRef(visao)
+  visaoRef.current = visao
+  const leuRef = useRef(leu)
+  leuRef.current = leu
+  // Celular simulado (simulador de aula): toca sozinho, para a partida andar sem gente de verdade.
+  useEffect(() => {
+    if (!bot) return
+    const id = setInterval(() => {
+      const v = visaoRef.current
+      if (!v) return
+      const s = v.estado
+      const me = v.quem[eu]
+      if (s.phase === 'captain' && !leuRef.current) return setLeu(true)
+      if (s.phase === 'captain' && !todosAcharam(v)) {
+        if (!v.achou?.[eu]) void enviarAcao(codigo, { tipo: 'ACHEI' })
+        return
+      }
+      const el = v.eleicao as Eleicao | null
+      if ((s.phase === 'captain' || eleicaoAberta(v)) && el) {
+        if (me && !(eu in el.votos)) void enviarAcao(codigo, { tipo: 'ELEICAO', voto: el.candidatos[Math.floor(Math.random() * el.candidatos.length)] })
+        return
+      }
+      try {
+        sessionStorage.setItem(`deriva-papel-${codigo}-${eu}`, '1')
+      } catch {}
+      setJaBriefou(true)
+      const op = s.opportunity
+      const mandar = (a: Action) => void enviarAcao(codigo, a as unknown as Record<string, any>)
+      if (op && op.vote && !op.vote.winner) {
+        if (me && !(op.vote.ballots && me in op.vote.ballots)) mandar({ type: 'CAST_VOTE', choice: op.vote.choices[Math.floor(Math.random() * op.vote.choices.length)].id })
+        return
+      }
+      if (!me || s.captain !== me) return
+      if (op) {
+        const def = OPPORTUNITIES[op.id]
+        if (op.step === 'choose') {
+          const opts = def.options.filter((o) => !o.available || o.available(s))
+          const pick = opts[0]
+          const exclude = pick.needs?.exclude?.(s) ?? []
+          const ordem: CharId[] = ['aru', 'naira', 'kael', 'mirah', 'torin']
+          const targets = pick.needs ? ordem.filter((x) => !exclude.includes(x)).slice(0, pick.needs.count) : undefined
+          mandar({ type: 'CHOOSE', optionId: pick.id, targets } as Action)
+        } else if (op.vote?.winner) mandar({ type: 'RESOLVE_VOTE' })
+        return
+      }
+      if (s.phase === 'island') {
+        if (s.hour >= 5) return mandar({ type: 'PREPARE_DEPARTURE' })
+        for (const c of Object.keys(s.crew) as CharId[]) if (!s.crew[c].task) mandar({ type: 'ASSIGN', id: c, task: 'wood-near' } as Action)
+        mandar({ type: 'ADVANCE' })
+      } else if (s.phase === 'boarding') {
+        for (const k of ['water', 'food', 'wood'] as const) mandar({ type: 'SET_LOAD', kind: k, value: k === 'wood' ? 2 : 8 } as Action)
+        mandar({ type: 'DEPART' })
+      } else if (s.phase === 'summary') mandar({ type: 'CONTINUE' })
+      else if (s.phase === 'crossing') mandar({ type: 'ADVANCE' })
+    }, 1500 + Math.floor(Math.random() * 1000))
+    return () => clearInterval(id)
+  }, [bot, codigo, eu])
   const dispatch = useMemo(() => (a: Action) => void enviarAcao(codigo, a as unknown as Record<string, any>), [codigo])
   const noop = useMemo(() => () => {}, [])
 

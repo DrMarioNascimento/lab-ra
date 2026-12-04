@@ -16,6 +16,8 @@ Barcos: o sistema escolhe o tamanho conforme a turma (de 3 a 5 pessoas, equilibr
 
 Informação por função: cada celular mostra o painel do próprio cargo (remo: avanço da hora; navegação: distância percorrida; casco: casco, água no barco e fissura; provisões: estoque de água, comida e madeira) e diz a quem perguntar sobre o resto. Todos veem o próprio estado, as cenas, as votações, as ordens e o diário. O documento do barco ainda é o mesmo para todos, então a separação é de tela, não de dados.
 
+Simulador (/simulador): os celulares simulados (parâmetro auto) jogam sozinhos: achar a tripulação, votar, e o capitão simulado conduz a partida.
+
 Manual do "i": a tela das pessoas tem o manual próprio da sala (o botão "i" no topo); o modo solo mantém o dele.
 
 Limites desta etapa: o manual do solo ("você comanda") continua só no solo.
