@@ -1,5 +1,6 @@
 'use client'
 
+import { Luneta } from './luneta'
 import { Button } from '@/components/ui/button'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { CURRENT_LABEL, POSTS, STORM_FORECAST, TECHNIQUES, currentAt, energyBand, tensionBand } from '@/lib/engine/rules'
@@ -330,10 +331,13 @@ function NavCard() {
             </p>
           </>
         ) : (
-          <p>
-            Pela luneta: {c.fissure && c.fissureSeen ? 'a fissura está à vista.' : 'nenhuma fissura à vista.'} Ondas e
-            recifes à frente são vistos aqui. Correnteza e estimativa de chegada ficam fechadas.
-          </p>
+          <>
+            <Luneta route={c.route} hourNo={c.hourIdx + 1} fissureSeen={!!(c.fissure && c.fissureSeen)} />
+            <p>
+              Pela luneta: {c.fissure && c.fissureSeen ? 'a fissura está à vista.' : 'nenhuma fissura à vista.'} Ondas e
+              recifes à frente são vistos aqui. Correnteza e estimativa de chegada ficam fechadas.
+            </p>
+          </>
         )}
       </div>
     </Shell>

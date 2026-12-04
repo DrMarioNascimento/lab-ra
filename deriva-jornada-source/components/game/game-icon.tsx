@@ -32,6 +32,21 @@ export type IconName =
   | 'naufragio'
   | 'pesca'
   | 'reparo'
+  | 'fn-capitao'
+  | 'fn-remo'
+  | 'fn-navegacao'
+  | 'fn-casco'
+  | 'fn-provisoes'
+  | 'ev-chuva'
+  | 'ev-recife'
+  | 'ev-tempestade'
+  | 'ev-fissura'
+  | 'ev-luz'
+  | 'ev-barco'
+  | 'ev-barco-perigo'
+  | 'ilha-oasis'
+  | 'ilha-recomeco'
+  | 'ilha-farol-3d'
 
 /** Ilustração decorativa: o texto ao lado já nomeia o objeto. */
 export function GameIcon({ name, size = 32, className }: { name: IconName; size?: number; className?: string }) {
@@ -64,9 +79,27 @@ export const TASK_ICON: Record<TaskId, IconName> = {
 }
 
 export const POST_ICON: Record<Post, IconName> = {
-  comando: 'ancora',
-  remo: 'bote-remos',
-  navegacao: 'bussola',
-  casco: 'reparo',
-  provisoes: 'cesto',
+  comando: 'fn-capitao',
+  remo: 'fn-remo',
+  navegacao: 'fn-navegacao',
+  casco: 'fn-casco',
+  provisoes: 'fn-provisoes',
+}
+
+/** Ícone de cena da folha de decisão: só objetos do mundo, nunca algo que sugira a escolha. */
+export const OPP_ICON: Record<string, IconName> = {
+  'ilha-chuva': 'ev-chuva',
+  'mar1-recife': 'ev-recife',
+  'mar1-vela': 'ev-barco',
+  'mar1-neblina': 'luneta',
+  'mar2-sinais': 'ev-luz',
+  'mar2-noite': 'ev-luz',
+  't6-tempestade': 'ev-tempestade',
+  't2-fissura': 'ev-fissura',
+  't2b-fissura': 'ev-fissura',
+  'ilha-carta': 'mapa-sepia',
+  'ilha-trilha': 'cesto',
+  'ilha-bolhas': 'bote-remos',
+  'farol-reforco': 'ilha-farol-3d',
+  'farol-tontura': 'ilha-farol-3d',
 }

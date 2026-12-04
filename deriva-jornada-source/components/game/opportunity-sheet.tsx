@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { CHARS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { previewFor } from '@/lib/engine/previews'
-import { GameIcon } from './game-icon'
+import { GameIcon, OPP_ICON } from './game-icon'
 import { TargetPicker } from './target-picker'
 import { Avatar } from './primitives'
 import { useGame } from './store'
@@ -25,6 +25,7 @@ export function OpportunitySheet() {
         {op && def && (
           <div className="flex max-h-[92dvh] flex-col gap-4 overflow-y-auto p-5 pb-8">
             <SheetHeader className="p-0">
+              {OPP_ICON[op.id] && <GameIcon name={OPP_ICON[op.id]} size={72} className="mx-auto" />}
               <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Decisão</p>
               <SheetTitle className="font-heading text-2xl leading-tight font-semibold text-balance">
                 {def.title}

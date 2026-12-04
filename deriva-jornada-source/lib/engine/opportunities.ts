@@ -25,6 +25,7 @@ import {
   worstEnergy,
 } from './sim'
 import type { Axis, CharId, GameState, Mark, StageId } from './types'
+import { EXTRA_OPPS } from './opportunities-extra'
 
 /**
  * Regras de escrita: docs/BASE_ETICA_E_ESCRITA.md.
@@ -1490,13 +1491,17 @@ const T4B = leg2(T4, 't4b-vela', 'travessia2')
 const M1B = leg2(M1, 'm1b-motim', 'travessia2')
 
 export const OPPORTUNITIES: Record<string, OppDef> = Object.fromEntries(
-  [I1, I2, I3, I4, I5, T1, T2, T3, T4, M1, C1, C2, C3, F1, F2, I4B, I5B, I2B, I3B, T5, T6, T2B, T3B, T4B, M1B].map(
+  [I1, I2, I3, I4, I5, T1, T2, T3, T4, M1, C1, C2, C3, F1, F2, I4B, I5B, I2B, I3B, T5, T6, T2B, T3B, T4B, M1B, ...EXTRA_OPPS].map(
     (o) => [o.id, o],
   ),
 )
 
+const SKIP = (process.env.DERIVA_SKIP ?? '').split(',')
+const X = (ids: string[]) => EXTRA_OPPS.filter((o) => ids.includes(o.id) && !SKIP.includes(o.id))
+
 export const ORDER = [
   ...[M1, T1, T2, T3, T4, I5, I1, I2, I3].map(leg1),
+  ...X(['ilha-chuva', 'ilha-trilha', 'ilha-bolhas', 'ilha-carta', 'mar1-calmaria', 'mar1-vela', 'mar1-recife', 'mar1-neblina', 'mar1-ritmo']),
   C1,
   C2,
   C3,
@@ -1511,6 +1516,7 @@ export const ORDER = [
   I5B,
   I2B,
   I3B,
+  ...X(['farol-reforco', 'farol-tontura', 'mar2-sinais', 'mar2-noite', 'mar2-porcoes']),
 ]
 
 export function nextOpportunity(s: GameState): OppDef | null {

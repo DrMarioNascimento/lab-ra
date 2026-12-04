@@ -3,6 +3,7 @@ import { OPPORTUNITIES, voteRule } from './opportunities'
 import { STORM_FORECAST, tideAt } from './rules'
 import { capableCrew, nameOf, worstEnergy } from './sim'
 import type { GameState } from './types'
+import { EXTRA_PREVIEWS } from './opportunities-extra'
 
 /**
  * Prévias de opção: o que o motor executa e o que consome (tempo, estoque, quem participa).
@@ -21,6 +22,7 @@ const vote =
     voteRule(OPPORTUNITIES[oppId], s)
 
 const PREVIEWS: Record<string, Preview> = {
+  ...EXTRA_PREVIEWS,
   'i1-combinado:manter': () => 'Kael e Aru cortam madeira juntos agora. Mirah faz a trilha depois, sem companhia.',
   'i1-combinado:ajudar': () => 'Kael acompanha Mirah na trilha agora. Aru corta madeira sem ajuda.',
   'i1-combinado:reunir': () =>

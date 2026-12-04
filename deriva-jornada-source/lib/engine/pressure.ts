@@ -1,4 +1,5 @@
 import type { GameState } from './types'
+import { EXTRA_PRESSURE } from './opportunities-extra'
 
 /**
  * Régua de pressão: uso interno do motor para calibrar o ritmo das partidas.
@@ -89,10 +90,13 @@ export const OPP_PRESSURE: Record<string, OppPressure> = {
   't3b-agua': { band: 'alta' },
   't4b-vela': { band: 'alta' },
   'm1b-motim': { band: 'limite' },
+  ...Object.fromEntries(Object.entries(EXTRA_PRESSURE).map(([k, band]) => [k, { band }])),
 }
 
 /** Quanto cada faixa de evento tensiona a tripulação ao aparecer. */
 export const BAND_TENSION: Record<PressureBand, number> = { leve: 2, moderada: 5, alta: 10, limite: 15 }
+/** Eventos adicionais entram na régua com a mesma faixa, mas somam menos tensão para não empilhar desgaste. */
+export const EXTRA_BAND_TENSION: Record<PressureBand, number> = { leve: 0, moderada: 1, alta: 2, limite: 3 }
 
 /** Cada repetição do mesmo evento sobe a carga em 2 pontos, no máximo 40. */
 export function repeatedLoad(event: PressureEvent, occurrences: number) {

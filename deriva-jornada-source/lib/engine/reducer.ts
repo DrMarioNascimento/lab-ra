@@ -8,7 +8,8 @@ import {
   nextOpportunity,
   type OppDef,
 } from './opportunities'
-import { OPP_PRESSURE, BAND_TENSION } from './pressure'
+import { OPP_PRESSURE, BAND_TENSION, EXTRA_BAND_TENSION } from './pressure'
+import { EXTRA_PRESSURE } from './opportunities-extra'
 import { MAX_HOUR, clamp } from './rules'
 import {
   addDiary,
@@ -138,7 +139,7 @@ export type Action =
 
 function openOpportunity(s: GameState, id: string) {
   const p = OPP_PRESSURE[id]
-  if (p) addTension(s, BAND_TENSION[p.band])
+  if (p) addTension(s, (id in EXTRA_PRESSURE ? EXTRA_BAND_TENSION : BAND_TENSION)[p.band])
   s.opportunity = { id, step: 'choose', consulted: false, vote: null, votingOptionId: null }
 }
 

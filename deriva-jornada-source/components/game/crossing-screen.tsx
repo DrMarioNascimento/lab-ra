@@ -10,6 +10,7 @@ import { Hud } from './hud'
 import { RecentLog } from './recent-log'
 import { FunctionCards } from './function-cards'
 import { Meter } from './primitives'
+import { RouteMap } from './route-map'
 import { useGame } from './store'
 
 export function CrossingScreen() {
@@ -75,6 +76,8 @@ export function CrossingScreen() {
             </div>
           </div>
         </section>
+
+        {state.leg === 1 && c.route && <RouteMap />}
 
         {c.fissure && c.fissureSeen && (
           <div
