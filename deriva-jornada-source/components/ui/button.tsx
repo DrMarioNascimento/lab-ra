@@ -7,15 +7,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-white/30 bg-[linear-gradient(180deg,oklch(0.88_0.07_220),oklch(0.76_0.09_228))] text-primary-foreground shadow-[inset_0_1px_0_#ffffff66,0_4px_0_oklch(0.38_0.07_235),0_8px_14px_#0007] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_oklch(0.38_0.07_235)]",
+        default: "border-white/30 bg-[linear-gradient(180deg,#bccddf,#8ca3bf)] text-primary-foreground shadow-[inset_0_1px_0_#ffffff66,0_4px_0_#2c4059,0_8px_14px_#0007] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#2c4059]",
         outline:
-          "border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)] shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_oklch(0.13_0.03_242),0_8px_14px_#0006] hover:text-foreground active:shadow-[inset_0_2px_4px_#0005,0_1px_0_oklch(0.13_0.03_242)]",
+          "border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)] shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] hover:text-foreground active:shadow-[inset_0_2px_4px_#0005,0_1px_0_var(--edge)]",
         secondary:
-          "border-white/20 bg-[linear-gradient(180deg,oklch(0.4_0.06_230),oklch(0.3_0.05_234))] text-secondary-foreground shadow-[inset_0_1px_0_#ffffff33,0_4px_0_oklch(0.14_0.03_242),0_8px_14px_#0006] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_oklch(0.14_0.03_242)]",
+          "border-white/20 bg-[linear-gradient(180deg,#415a77,#33475f)] text-secondary-foreground shadow-[inset_0_1px_0_#ffffff33,0_4px_0_var(--edge),0_8px_14px_#0006] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_var(--edge)]",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "border-destructive/30 bg-destructive/15 text-destructive shadow-[inset_0_1px_0_#ffffff22,0_3px_0_oklch(0.2_0.04_28)] hover:bg-destructive/25 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "border-destructive/30 bg-destructive/15 text-destructive shadow-[inset_0_1px_0_#ffffff22,0_3px_0_#4a1f14] hover:bg-destructive/25 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

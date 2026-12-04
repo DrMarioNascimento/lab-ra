@@ -62,7 +62,7 @@ export function SummaryScreen() {
             <li key={id} className="flex items-baseline justify-between gap-2">
               <span>{CHARS[id].name}</span>
               <span className="text-muted-foreground tabular-nums">
-                {state.crew[id].incapacitated ? 'Sem condição de atuar' : `Energia: ${state.crew[id].energy}`}
+                {state.crew[id].incapacitated ? 'Sem condição de atuar' : `Energia: ${Math.round(state.crew[id].energy)}`}
               </span>
             </li>
           ))}

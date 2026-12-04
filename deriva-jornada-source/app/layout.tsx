@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, DM_Sans } from 'next/font/google'
 import './globals.css'
+import { asset } from '@/lib/asset'
 
 const display = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -20,7 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   colorScheme: 'dark',
-  themeColor: "#0b1c2c",
+  themeColor: "#0d1b2a",
 }
 
 export default function RootLayout({
@@ -30,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable} bg-background dark`}>
-      <body className="antialiased">
+      <body className="antialiased" style={{ ['--bg-img' as string]: `url(${asset('/images/abertura-ilha.webp')})` }}>
         {children}
       </body>
     </html>

@@ -34,7 +34,7 @@ export function ManualSheet({
           </SheetHeader>
           <ul className="flex flex-col gap-2 text-sm leading-relaxed">
             {ITEMS.map((t) => (
-              <li key={t} className="rounded-xl border border-white/15 bg-[linear-gradient(180deg,oklch(0.4_0.06_230),oklch(0.3_0.05_234))] p-3 text-pretty shadow-[inset_0_1px_0_#ffffff33,0_3px_0_oklch(0.14_0.03_242),0_6px_10px_#0005]">
+              <li key={t} className="rounded-xl border border-[#1b263b33] bg-[linear-gradient(180deg,#f4efe0,#e8e0cb)] p-3 text-pretty shadow-[inset_0_1px_0_#ffffffcc,0_3px_0_#a99c7a,0_6px_10px_#0003]">
                 {t}
               </li>
             ))}
