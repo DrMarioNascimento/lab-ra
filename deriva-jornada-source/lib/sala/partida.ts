@@ -196,6 +196,13 @@ export function sincronizar(p: Partida, l: Lobby): number[] {
       b.estado.runoff = undefined
     }
     b.estado = reducer(b.estado, { type: 'SET_HUMANS', humans: humanos })
+    const op = b.estado.opportunity
+    if (op && ['c2-quem', 'c3-segundo-turno'].includes(op.id) && op.vote && !op.vote.winner && op.vote.choices.some((c) => !humanos.includes(c.id as CharId))) {
+      // um dos nomes em votação saiu da partida: a troca recomeça se alguém pedir de novo
+      b.estado.opportunity = null
+      b.estado.captainVotePending = false
+      b.estado.runoff = undefined
+    }
     if (b.estado.captainVotePending && !b.estado.opportunity && humanos.length < 3) {
       b.estado.captainVotePending = false
       b.estado.runoff = undefined

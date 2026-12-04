@@ -467,7 +467,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
               .map((o) => (
                 <li key={o.id} className="bg-secondary/60 flex flex-col gap-0.5 rounded-lg px-2.5 py-1.5">
                   <span className="text-foreground/90">{paraOGrupo(o.label, true)}</span>
-                  {previewFor(def.id, o.id, s) && <span className="text-xs leading-snug">{previewFor(def.id, o.id, s)}</span>}
+                  {previewFor(def.id, o.id, s) && <span className="text-xs leading-snug">{paraOGrupo(previewFor(def.id, o.id, s) as string, true)}</span>}
                 </li>
               ))}
           </ul>
@@ -570,7 +570,7 @@ function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
   const { state: s, dispatch } = useGame()
   const [confirmando, setConfirmando] = useState(false)
   const jaUsou = (s.mutinyOpened ?? []).includes(`${stageOf(s)}:${stopOf(s)}:${meuChar}`)
-  if (s.captain === meuChar || s.opportunity || s.captainVotePending || !s.humans?.includes(meuChar)) return null
+  if (s.captain === meuChar || s.opportunity || s.captainVotePending || !s.humans?.includes(meuChar) || s.crew[meuChar].incapacitated) return null
   return (
     <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Votação sobre o comando">
       <h2 className="font-heading text-base font-semibold">Votação sobre o comando</h2>
