@@ -590,7 +590,7 @@ export function autoQuota(s: GameState): Record<CharId, Quota> {
 export function resolved(s: GameState) {
   const c = s.crossing!
   const o = controls(c)
-  const hourNo = c.hourIdx + 1
+  const hourNo = c.hourIdx - (c.lostHours ?? 0) + 1
   const rower = functionHolder(s, 'remo')
   const wood = s.supplies.wood
   const rhythm: Rhythm = c.rhythmOrdered ? c.rhythm : rower && rower.energy < 50 ? 'tranquilo' : 'constante'
@@ -706,7 +706,7 @@ export function projectRhythm(s: GameState, rhythmKey: Rhythm): RhythmProjection
   let energyAfterHour = energy
   let hoursLeft: number | null = null
   for (let i = 0; i < 14; i++) {
-    const hourNo = c.hourIdx + 1 + i
+    const hourNo = c.hourIdx - (c.lostHours ?? 0) + 1 + i
     const { advance, rough } = advanceFor(s, rhythmKey, hourNo, { energy, hydration, food, tension: rower.tension })
     if (i === 0) first = advance
     distance += advance
@@ -741,7 +741,7 @@ export function etaRange(s: GameState, hoursLeft: number | null) {
 export function advanceHour(s: GameState) {
   const c = s.crossing
   if (!c || !c.route) return
-  const hourNo = c.hourIdx + 1
+  const hourNo = c.hourIdx - (c.lostHours ?? 0) + 1
   const lines: string[] = []
   const k = resolved(s)
   const crew = CHAR_ORDER.map((id) => s.crew[id])
@@ -1173,6 +1173,7 @@ export function lostHour(s: GameState) {
   }
   c.water = clamp(c.water + Math.max(0, Math.round((70 - s.hull) / 10)))
   c.hourIdx += 1
+  c.lostHours = (c.lostHours ?? 0) + 1
   c.report = {
     hour: c.hourIdx,
     advance: 0,
@@ -1283,6 +1284,7 @@ export function startNextIsland(s: GameState) {
     c.food = clamp(c.food - 5)
     c.tension = clamp(c.tension - 10)
   }
+  if (s.humans?.length) assignFunctions(s)
   if (s.stop && s.stop >= 3) {
     // Ilhas seguintes: a tripulação já conhece a rotina e aproveita a noite.
     s.supplies.water += 4

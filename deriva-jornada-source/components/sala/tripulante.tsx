@@ -5,7 +5,7 @@ import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 import { ManualSheet } from '@/components/game/manual-sheet'
-import { CHARS } from '@/lib/engine/data'
+import { CHARS, TASKS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { cargoRequests, stageOf } from '@/lib/engine/sim'
@@ -353,7 +353,7 @@ function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onP
       {meuChar && <InformacaoDoCargo post={post} visao={visao} />}
 
       {s.phase === 'island' && eu?.task && (
-        <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão te passou uma tarefa na ilha. Ela termina daqui a {eu.task.remaining} hora(s).</p>
+        <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} hora(s). Na ilha, a tarefa também se conversa.</p>
       )}
       {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. Use a hora para conversar com a tripulação e acompanhar as decisões.</p>}
       {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
@@ -554,7 +554,7 @@ function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
 function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
   const { state: s, dispatch } = useGame()
   const [confirmando, setConfirmando] = useState(false)
-  const jaUsou = (s.mutinyOpened ?? []).includes(`${stageOf(s)}:${meuChar}`)
+  const jaUsou = (s.mutinyOpened ?? []).includes(`${stageOf(s)}:${stopOf(s)}:${meuChar}`)
   if (s.captain === meuChar || s.opportunity || s.captainVotePending || !s.humans?.includes(meuChar)) return null
   return (
     <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Votação sobre o comando">

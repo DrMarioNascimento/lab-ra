@@ -154,6 +154,8 @@ export interface CrossingState {
   routeLength: number
   distance: number
   hourIdx: number
+  /** Horas paradas para votar o comando: não contam para os perigos da rota. */
+  lostHours?: number
   rhythm: Rhythm
   water: number
   fissure: boolean

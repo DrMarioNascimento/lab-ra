@@ -40,7 +40,7 @@ const PAPEL: Record<Post, Papel> = {
     nota: 'Se ninguém mudar nada, a hora seguinte repete a anterior. Se o capitão der uma ordem, ela vale na hora.',
   },
   navegacao: {
-    faz: ['Você olha a carta ou a luneta e conta ao grupo o que viu. Conte falando com a sua tripulação.', 'A previsão de chegada vem em um intervalo, que fica mais largo com a tripulação cansada ou sem leitura.'],
+    faz: ['Você olha a carta ou a luneta e conta ao grupo o que viu. Conte falando com a sua tripulação.', 'A previsão de chegada vem em um intervalo, que fica mais largo com a tripulação sem energia ou sem leitura.'],
     decide: ['Para onde olhar na hora: a carta ou a luneta. O que não é olhado fica fechado.'],
     nota: 'Quem comanda também vê o que você lê. Conte à tripulação o que a luneta mostra.',
   },

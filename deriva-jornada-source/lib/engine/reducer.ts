@@ -198,7 +198,7 @@ function finalize(s: GameState, def: OppDef, res: Resolution) {
   s.decisions.push({
     id,
     opportunityId: def.id,
-    stage: /^(c2|c3|m1)/.test(def.id) ? stageOf(s) : def.stage,
+    stage: /^(c1|c2|c3|m1)/.test(def.id) ? stageOf(s) : def.stage,
     title: def.title,
     when,
     info,
@@ -490,7 +490,7 @@ export function reducer(state: GameState, action: Action): GameState {
       const who = action.who
       if ((s.phase !== 'island' && s.phase !== 'crossing') || lock || s.captainVotePending) break
       if (!who || who === s.captain || s.crew[who].incapacitated || !s.humans?.includes(who)) break
-      const key = `${stageOf(s)}:${who}`
+      const key = `${stageOf(s)}:${stopOf(s)}:${who}`
       if ((s.mutinyOpened ?? []).includes(key)) break
       s.mutinyOpened = [...(s.mutinyOpened ?? []), key]
       s.seenOpportunities = s.seenOpportunities.filter((id) => !id.startsWith('c2') && !id.startsWith('c3'))
