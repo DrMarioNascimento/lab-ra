@@ -5,78 +5,97 @@ import { useEffect, useRef, useState } from 'react'
 import { useGame } from './store'
 import { asset } from '@/lib/asset'
 
-/** Trajetos desenhados sobre a carta da primeira etapa (coordenadas do arquivo da carta, 552 x 503). */
+/** Trajetos desenhados sobre a carta da primeira etapa (coordenadas da imagem da carta, 2140 x 2016). Seguem as linhas tracejadas da própria imagem. */
 const CARTA_ROTAS = {
-  recifes: 'M112.0 367.0 C113.4 366.3 116.2 364.5 120.7 362.5 C125.1 360.5 132.5 357.2 138.6 355.0 C144.7 352.7 150.9 350.9 157.2 349.1 C163.4 347.3 169.7 345.9 176.0 344.2 C182.3 342.5 188.6 341.0 194.7 338.9 C200.8 336.7 207.1 334.5 212.6 331.3 C218.1 328.0 223.5 324.0 227.9 319.3 C232.3 314.7 235.9 309.1 239.0 303.4 C242.1 297.8 244.2 291.6 246.3 285.4 C248.5 279.2 249.6 272.6 251.7 266.3 C253.7 260.0 256.0 253.7 258.7 247.6 C261.5 241.6 264.6 235.7 268.2 230.1 C271.8 224.5 275.9 219.1 280.2 214.1 C284.5 209.0 289.3 204.3 294.1 199.8 C299.0 195.2 304.2 191.0 309.4 186.8 C314.6 182.7 320.0 178.8 325.4 174.9 C330.8 171.0 336.3 167.2 341.8 163.4 C347.3 159.6 352.8 155.8 358.3 152.1 C363.8 148.3 369.3 144.5 374.7 140.7 C380.2 136.8 385.6 133.0 391.0 129.0 C396.4 125.1 403.1 120.1 407.1 117.1 C411.1 114.1 413.7 112.0 415.0 111.0',
-  externa: 'M112.0 367.0 C112.0 366.9 111.8 368.1 112.1 366.2 C112.4 364.4 113.2 359.6 113.9 356.1 C114.6 352.6 115.4 348.9 116.2 345.3 C117.0 341.7 117.9 338.2 118.8 334.6 C119.8 331.1 120.8 327.5 121.9 324.0 C123.1 320.5 124.2 317.1 125.5 313.6 C126.8 310.2 128.1 306.8 129.6 303.4 C131.0 300.0 132.6 296.7 134.2 293.4 C135.8 290.1 137.5 286.9 139.4 283.7 C141.2 280.5 143.1 277.3 145.1 274.3 C147.1 271.2 149.3 268.2 151.5 265.3 C153.7 262.3 156.0 259.5 158.4 256.7 C160.8 253.9 163.3 251.2 165.9 248.6 C168.5 246.0 171.2 243.5 173.9 241.1 C176.7 238.6 179.5 236.3 182.4 234.0 C185.3 231.8 188.2 229.6 191.3 227.5 C194.3 225.4 197.4 223.4 200.5 221.5 C203.6 219.5 206.8 217.7 210.0 215.9 C213.2 214.1 216.4 212.4 219.7 210.7 C223.0 209.0 226.3 207.4 229.6 205.8 C232.9 204.2 236.2 202.7 239.6 201.2 C242.9 199.7 246.3 198.2 249.7 196.8 C253.0 195.3 256.4 193.9 259.8 192.4 C263.2 191.0 266.5 189.5 269.9 188.1 C273.3 186.6 276.7 185.1 280.0 183.6 C283.4 182.1 286.7 180.6 290.0 179.0 C293.3 177.4 296.6 175.8 299.9 174.2 C303.2 172.5 306.4 170.9 309.6 169.2 C312.9 167.5 316.1 165.8 319.3 164.0 C322.5 162.3 325.7 160.5 328.9 158.7 C332.1 156.8 335.2 155.0 338.3 153.1 C341.5 151.2 344.6 149.3 347.7 147.4 C350.8 145.4 353.9 143.5 356.9 141.5 C360.0 139.5 363.1 137.6 366.2 135.6 C369.3 133.6 372.4 131.7 375.5 129.8 C378.6 127.9 381.7 126.0 384.9 124.3 C388.1 122.5 391.4 120.8 394.7 119.2 C398.0 117.6 401.4 116.1 404.7 114.8 C408.0 113.5 412.6 111.9 414.3 111.2 C416.0 110.6 414.9 111.0 415.0 111.0',
+  recifes: 'M 560 1380 L 572 1380 L 584 1378 L 595 1376 L 605 1374 L 615 1372 L 624 1370 L 633 1367 L 642 1365 L 650 1362 L 659 1360 L 667 1358 L 676 1356 L 684 1354 L 692 1351 L 700 1349 L 708 1347 L 717 1345 L 725 1343 L 734 1340 L 742 1338 L 751 1335 L 760 1332 L 768 1329 L 777 1326 L 786 1322 L 794 1319 L 803 1315 L 812 1311 L 820 1307 L 828 1303 L 836 1299 L 844 1294 L 852 1289 L 859 1284 L 867 1279 L 874 1273 L 880 1267 L 887 1261 L 893 1255 L 899 1249 L 904 1242 L 910 1235 L 914 1228 L 919 1221 L 924 1213 L 928 1206 L 932 1198 L 936 1190 L 939 1182 L 942 1174 L 946 1165 L 949 1157 L 952 1148 L 955 1140 L 958 1131 L 960 1122 L 963 1114 L 966 1105 L 968 1096 L 971 1087 L 973 1078 L 976 1069 L 979 1061 L 981 1052 L 984 1043 L 987 1034 L 990 1026 L 993 1017 L 996 1009 L 999 1000 L 1003 992 L 1006 984 L 1010 976 L 1014 968 L 1018 960 L 1022 952 L 1026 944 L 1031 936 L 1035 929 L 1040 921 L 1044 914 L 1049 906 L 1054 899 L 1059 892 L 1064 885 L 1070 878 L 1075 871 L 1080 864 L 1086 857 L 1092 850 L 1098 844 L 1103 837 L 1109 831 L 1115 824 L 1121 818 L 1128 812 L 1134 805 L 1140 799 L 1146 793 L 1153 787 L 1159 781 L 1166 775 L 1173 769 L 1179 763 L 1186 757 L 1193 751 L 1200 746 L 1207 740 L 1214 734 L 1221 729 L 1228 723 L 1235 718 L 1242 712 L 1249 707 L 1256 701 L 1264 696 L 1271 691 L 1278 686 L 1286 680 L 1293 675 L 1300 670 L 1308 665 L 1315 660 L 1322 655 L 1330 650 L 1337 645 L 1345 640 L 1352 635 L 1360 630 L 1367 625 L 1374 620 L 1382 615 L 1389 610 L 1396 605 L 1404 600 L 1411 596 L 1418 591 L 1426 586 L 1433 581',
+  externa: 'M 490 1243 L 492 1234 L 495 1225 L 498 1216 L 501 1207 L 504 1199 L 508 1190 L 511 1182 L 515 1173 L 518 1165 L 522 1157 L 526 1149 L 530 1141 L 534 1133 L 538 1125 L 542 1117 L 547 1110 L 551 1102 L 556 1095 L 561 1087 L 566 1080 L 570 1073 L 576 1066 L 581 1059 L 586 1052 L 591 1045 L 596 1038 L 602 1032 L 608 1025 L 613 1018 L 619 1012 L 625 1006 L 631 999 L 637 993 L 643 987 L 649 981 L 655 975 L 662 969 L 668 963 L 674 957 L 681 951 L 687 946 L 694 940 L 701 935 L 708 929 L 714 924 L 721 919 L 728 913 L 735 908 L 742 903 L 749 898 L 757 893 L 764 888 L 771 883 L 778 879 L 786 874 L 793 869 L 801 865 L 808 860 L 816 856 L 823 851 L 831 847 L 839 842 L 846 838 L 854 834 L 862 830 L 870 826 L 878 822 L 885 818 L 893 814 L 901 810 L 909 806 L 917 802 L 925 799 L 933 795 L 941 791 L 949 788 L 957 784 L 965 781 L 973 777 L 981 774 L 989 770 L 997 767 L 1005 764 L 1013 760 L 1022 757 L 1030 754 L 1038 750 L 1046 747 L 1054 744 L 1062 740 L 1070 737 L 1078 734 L 1086 730 L 1094 727 L 1102 723 L 1110 720 L 1118 716 L 1126 713 L 1134 709 L 1142 705 L 1150 702 L 1158 698 L 1166 694 L 1174 690 L 1181 686 L 1189 682 L 1197 678 L 1205 674 L 1212 670 L 1220 665 L 1228 661 L 1235 656 L 1243 652 L 1251 647 L 1258 643 L 1266 638 L 1274 634 L 1281 629 L 1289 625 L 1297 621 L 1304 617 L 1312 613 L 1320 609 L 1327 605 L 1335 600 L 1342 596 L 1350 591 L 1357 586 L 1364 580 L 1371 574 L 1379 569 L 1386 565',
 } as const
+
+/** Ponto de partida do barco na Ilha do Recomeço. */
+const CARTA_PARTIDA = { x: 560, y: 1380 }
+
+const CARTA_FONTE = 'ui-monospace, "JetBrains Mono", "IBM Plex Mono", Menlo, monospace'
 
 function CartaTrajeto() {
   const { state } = useGame()
   const c = state.crossing
+  const ilha = islandOf(state)
   const route = c?.route === 'recifes' || c?.route === 'externa' ? c.route : null
   const pathRef = useRef<SVGPathElement>(null)
-  const [pos, setPos] = useState<{ x: number; y: number; a: number } | null>(null)
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   const progress = c && c.routeLength ? Math.min(1, c.distance / c.routeLength) : 0
 
   useEffect(() => {
     const p = pathRef.current
     if (!p) return
-    const len = p.getTotalLength()
-    const at = (k: number) => p.getPointAtLength(len * k)
-    const a = at(Math.max(0, progress - 0.02))
-    const b = at(Math.min(1, progress + 0.02))
-    const m = at(progress)
-    setPos({ x: m.x, y: m.y, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI })
+    const m = p.getPointAtLength(p.getTotalLength() * progress)
+    setPos({ x: m.x, y: m.y })
   }, [progress, route])
+
+  const barco = route && pos ? pos : CARTA_PARTIDA
+  const rotulo = {
+    fontFamily: CARTA_FONTE,
+    fontSize: 46,
+    letterSpacing: 3,
+    fill: '#e8c58f',
+    paintOrder: 'stroke' as const,
+    stroke: '#0b1f26',
+    strokeWidth: 8,
+    strokeLinejoin: 'round' as const,
+  }
 
   return (
     <figure className="bg-card overflow-hidden rounded-2xl border p-2">
       <svg
-        viewBox="0 0 552 503"
+        viewBox="0 0 2140 2016"
         role="img"
-        aria-label={`Carta náutica: da Ilha do Recomeço à ${islandOf(state).name} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : 'rota ainda não escolhida'}.`}
+        aria-label={`Carta náutica: da Ilha do Recomeço à ${ilha.name} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : 'rota ainda não escolhida'}.`}
         className="w-full rounded-xl"
       >
-        <image href={asset('/mapa/carta.svg')} x={0} y={0} width={552} height={503} />
-        {(['recifes', 'externa'] as const).map((id) => (
-          <path
-            key={id}
-            d={CARTA_ROTAS[id]}
-            fill="none"
-            stroke="oklch(0.9 0.06 85)"
-            strokeOpacity={route === id ? 0.35 : 0.18}
-            strokeWidth={2}
-            strokeDasharray="4 5"
-            strokeLinecap="round"
-          />
-        ))}
+        <image href={asset('/mapa/carta-nova.webp')} x={0} y={0} width={2140} height={2016} />
+        <text x={440} y={1682} style={rotulo}>
+          RECOMEÇO
+        </text>
+        <text x={1840} y={450} style={rotulo}>
+          {ilha.short.toLocaleUpperCase('pt-BR')}
+        </text>
+        {ilha.id === 'farol' && (
+          <image href={asset('/icons/farol-torre.webp')} x={1690} y={386} width={58} height={150} />
+        )}
         {route && (
-          <path
-            ref={pathRef}
-            d={CARTA_ROTAS[route]}
-            pathLength={1}
-            fill="none"
-            stroke={route === 'recifes' ? '#F3C787' : '#88D5C5'}
-            strokeWidth={3.2}
-            strokeLinecap="round"
-            strokeDasharray={1}
-            strokeDashoffset={1 - progress}
-            style={{ transition: 'stroke-dashoffset 1.6s ease-in-out' }}
-          />
-        )}
-        {pos && (
-          <g style={{ transform: `translate(${pos.x}px, ${pos.y}px)`, transition: 'transform 1.6s ease-in-out' }}>
-            <image
-              href={asset('/icons/bote-remos.webp')}
-              x={-20}
-              y={-20}
-              width={40}
-              height={40}
-              style={{ transform: `rotate(${Math.max(-25, Math.min(25, pos.a))}deg)`, transformOrigin: 'center', transformBox: 'fill-box' }}
+          <>
+            <path
+              d={CARTA_ROTAS[route]}
+              fill="none"
+              stroke="#0b1f26"
+              strokeOpacity={0.55}
+              strokeWidth={20}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pathLength={1}
+              strokeDasharray={1}
+              strokeDashoffset={1 - progress}
+              style={{ transition: 'stroke-dashoffset 1.6s ease-in-out' }}
             />
-          </g>
+            <path
+              ref={pathRef}
+              d={CARTA_ROTAS[route]}
+              pathLength={1}
+              fill="none"
+              stroke={route === 'recifes' ? '#F3C787' : '#88D5C5'}
+              strokeWidth={11}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={1}
+              strokeDashoffset={1 - progress}
+              style={{ transition: 'stroke-dashoffset 1.6s ease-in-out' }}
+            />
+          </>
         )}
+        <g style={{ transform: `translate(${barco.x}px, ${barco.y}px)`, transition: 'transform 1.6s ease-in-out' }}>
+          <ellipse cx={0} cy={-6} rx={70} ry={12} fill="#04121a" fillOpacity={0.45} />
+          <image href={asset('/icons/barco-vela.webp')} x={-80} y={-158} width={160} height={165} />
+        </g>
       </svg>
     </figure>
   )
