@@ -55,3 +55,12 @@ Conferência técnica: auditoria de textos (102 cenas capturadas, 39 decisões),
 - Peças de RA/3D: não se aplicam ao solo.
 
 **Ainda não declaro "todas as escalas passaram": só 1 rodada limpa de 15.**
+
+## Fechamento (rodadas 4 a 7, 2026-12-03/04)
+
+- Rodadas rodadas em paralelo com três avaliadores independentes (escalas 0 a 4 e 6; foco em linguagem, em decisões e ilhas, e escalas completas).
+- Resultado: nenhuma das rodadas 1 a 7 fechou limpa. A contagem de rodadas limpas seguidas ficou em zero; o critério de 5 seguidas NÃO foi atingido.
+- Notas dos avaliadores nas últimas rodadas: Big Five 4,4 a 4,6 (mínimo 4,5, Torin e Aru no limite); GAMS 4,3 a 4,6; jogo limpo e consistência 8,5 (mínimo 9,0). O que sobrou são falhas pequenas, uma ou duas por relatório, e cada rodada trouxe itens novos.
+- Corrigido nesta fase: regra única de ração sem estoque; exposição da noite sem vigia (animal leva 1 ração) e nova opção de abrigo com vigia; números de pausa, madeira por ilha, água, mar e tempestade nas prévias; cenas distintas da segunda travessia; rótulos simétricos; marcas de gênero; Aru e Torin em fala direta.
+- Pendências opcionais registradas: segunda cena própria para Oásis, Recifes, Névoa e Deserta; opção "ninguém sobe" em f2-subida; definição de "tensão" no manual; ícones provisórios de Névoa e Deserta (ilhota), a trocar por 3D.
+- Viabilidade (20 partidas por perfil): etapa 1 cuidadoso 100%; etapa 2 cuidadoso 10% (rota aberta) e 40% (canal); descuidado 0%.

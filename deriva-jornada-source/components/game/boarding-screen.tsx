@@ -42,7 +42,7 @@ export function BoardingScreen() {
   const mult = cargoMultiplier(weight)
   const blocked = mult === null
   const requests = cargoRequests(state)
-  const tide = tideAt(state.hour, state.leg)
+  const tide = tideAt(state.hour, state.leg, state)
   const speed = (3 / (mult ?? 1.25)) * tide.factor
   const eta = (len: number) => Math.ceil(len / speed)
   const pct = Math.min(100, (weight / 40) * 100)

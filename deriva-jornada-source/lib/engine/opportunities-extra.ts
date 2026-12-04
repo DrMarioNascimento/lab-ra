@@ -1,5 +1,5 @@
-import { CHARS, CHAR_ORDER, CLUES } from './data'
-import { MAX_HOUR, clamp } from './rules'
+import { CHARS, CHAR_ORDER, CLUES, voiceLine } from './data'
+import { MAX_HOUR, clamp, islandOf } from './rules'
 import {
   addTension,
   adjust,
@@ -31,6 +31,8 @@ const lowestEnergyExcept = (s: GameState, ex: CharId[]) =>
     .sort((a, b) => a.energy - b.energy)[0]
 
 const navName = (s: GameState) => nameOf(crewWith(s, 'navegacao')?.id ?? 'naira')
+/** A fala da Navegação sai sempre da pessoa que ocupa o posto, com ressalva do que ela não sabe. */
+const navSay = (s: GameState, naira: string, other: string) => `${navName(s)} ${(crewWith(s, 'navegacao')?.id ?? 'naira') === 'naira' ? naira : other}`
 const cr = (s: GameState) => s.crossing!
 const dist = (s: GameState, d: number) => {
   const c = cr(s)
@@ -52,19 +54,20 @@ export const X_CHUVA: OppDef = {
   observes: ['consequencias', 'cuidado'],
   trigger: (s) => s.phase === 'island' && s.leg === 1 && s.hour >= 1 && s.hour <= 2,
   scene: () => 'Começou a chover. Os potes de água estão abertos e o estoque está no chão, sem cobertura.',
-  info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, `Horas até a noite: ${MAX_HOUR - s.hour}`],
+  info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, `Madeira: ${s.supplies.wood}`, `Horas até a noite: ${MAX_HOUR - s.hour}`],
   options: [
     {
       id: 'potes',
       label: 'Deixar os potes abertos e cobrir só o estoque',
       marks: [
-        fact('consequencias', 'Os potes ficaram abertos durante a chuva e juntaram 3 porções de água.'),
+        fact('consequencias', 'Os potes ficaram abertos e juntaram 3 porções de água, e a madeira descoberta molhou.'),
         fact('cuidado', 'A tripulação continuou nos postos sob a chuva.'),
       ],
       effect: (s) => {
         s.supplies.water += 3
+        s.supplies.wood = Math.max(0, s.supplies.wood - 2)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: -1 })
-        return 'Os potes juntaram 3 porções de água. A tripulação seguiu nos postos (-1 de energia cada).'
+        return 'Os potes juntaram 3 porções de água e a madeira descoberta molhou (-2 de madeira). A tripulação seguiu nos postos (-1 de energia cada).'
       },
     },
     {
@@ -84,13 +87,14 @@ export const X_CHUVA: OppDef = {
       label: 'Abrigar a tripulação sob a lona e esperar a chuva passar',
       marks: [
         fact('cuidado', 'A tripulação parou por 1 hora sob a lona.'),
-        fact('consequencias', 'Os potes ficaram abertos e a hora parada passou no relógio da maré.'),
+        fact('consequencias', 'A hora parada passou no relógio da maré e a madeira descoberta molhou.'),
       ],
       effect: (s) => {
         tickIsland(s, 1)
-        s.supplies.water += 3
+        s.supplies.water += 1
+        s.supplies.wood = Math.max(0, s.supplies.wood - 2)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 5 })
-        return 'A tripulação esperou 1 hora sob a lona (+5 de energia cada). Os potes juntaram 3 porções de água.'
+        return 'A tripulação esperou 1 hora sob a lona (+5 de energia cada). Os potes juntaram 1 porção de água e a madeira molhou (-2 de madeira).'
       },
     },
   ],
@@ -102,7 +106,7 @@ export const X_TRILHA: OppDef = {
   title: 'A trilha',
   observes: ['cuidado', 'justica', 'consequencias'],
   trigger: (s) => s.phase === 'island' && s.leg === 1 && s.hour >= 3 && s.hour <= 4,
-  scene: () => 'Há uma trilha para dentro da ilha. Quem for volta em 2 horas com frutas. O chão está escorregadio.',
+  scene: () => 'Há uma trilha para dentro da ilha. Quem for volta em 1 ou 2 horas com comida. O chão cede sob o pé.',
   info: (s) => [
     `Rações: ${s.supplies.food}`,
     ...capableCrew(s)
@@ -111,7 +115,7 @@ export const X_TRILHA: OppDef = {
   ],
   consult: {
     label: 'Ouvir a tripulação',
-    text: () => 'Kael já está calçando as sandálias e se oferece para ir primeiro. Mirah pede que a pessoa leve água e volte antes de escurecer.',
+    text: () => 'Kael já está calçando as sandálias e se oferece para ir primeiro. Mirah pede que a pessoa leve água e volte antes de escurecer. Aru diz: "Quem for sem companhia pisa devagar."',
   },
   options: [
     {
@@ -162,14 +166,14 @@ export const X_BOLHAS: OppDef = {
   observes: ['cuidado', 'justica', 'autonomia', 'nao-maleficencia'],
   trigger: (s) => s.phase === 'island' && s.leg === 1 && s.hour >= 5 && s.hour <= 6,
   scene: (s) =>
-    `${nameOf(rowerOf(s).id)} está com bolhas abertas nos dois pés. A travessia começa em ${MAX_HOUR - s.hour} horas e o remo ainda precisa de uma pessoa.`,
+    `${nameOf(rowerOf(s).id)} está com bolhas abertas nos dois pés. A travessia começa em ${MAX_HOUR - s.hour} horas e o remo precisa de alguém na travessia.`,
   info: (s) => {
     const r = rowerOf(s)
     return [`${nameOf(r.id)}: energia ${Math.round(r.energy)}, hidratação ${Math.round(r.hydration)}`, `Horas até a travessia: ${MAX_HOUR - s.hour}`]
   },
   consult: {
-    label: 'Perguntar à pessoa o que ela acha',
-    text: (s) => `${nameOf(rowerOf(s).id)} diz que consegue pisar, mas que cada passo dói.`,
+    label: 'Perguntar à pessoa o que pensa',
+    text: (s) => `${nameOf(rowerOf(s).id)} diz: "Consigo pisar." Mirah diz: "O braço esquerdo não fecha na corda do remo."`,
   },
   options: [
     {
@@ -196,13 +200,14 @@ export const X_BOLHAS: OppDef = {
       effect: (s, t = []) => {
         const r = rowerOf(s)
         setPost(s, t[0], 'remo')
-        adjust(s, t[0], { energy: -2 })
-        return `${nameOf(t[0])} assumiu o remo (-2 de energia) e ${nameOf(r.id)} ficou com o posto anterior de ${nameOf(t[0])}.`
+        adjust(s, t[0], { energy: -7 })
+        if (r) adjust(s, r.id, { energy: 6 })
+        return `${nameOf(t[0])} assumiu o remo (-7 de energia) e ${nameOf(r.id)} ficou com o posto anterior de ${nameOf(t[0])}.`
       },
     },
     {
       id: 'descansar',
-      label: 'Deixar a pessoa descansando e remar com uma pessoa a menos',
+      label: 'Deixar a pessoa descansando e seguir com o remo sem ninguém',
       marks: [
         fact('cuidado', 'A pessoa com bolhas ficou fora do remo para descansar.'),
         fact('consequencias', 'O remo ficou com uma pessoa a menos na travessia.'),
@@ -227,9 +232,9 @@ export const X_BOLHAS: OppDef = {
         const r = rowerOf(s)
         const cuidador = crewWith(s, 'provisoes')
         tickIsland(s, 1)
-        adjust(s, r.id, { energy: 4 })
+        adjust(s, r.id, { energy: 10 })
         if (cuidador && cuidador.id !== r.id) adjust(s, cuidador.id, { energy: -4 })
-        return `${nameOf(r.id)} recebeu cuidado por 1 hora (+4 de energia) e seguiu no remo.`
+        return `${nameOf(r.id)} recebeu cuidado por 1 hora (+10 de energia) e seguiu no remo.`
       },
     },
   ],
@@ -242,7 +247,7 @@ export const X_CARTA: OppDef = {
   observes: ['discurso', 'consequencias', 'cuidado'],
   trigger: (s) => s.phase === 'island' && s.leg === 1 && s.hour >= 7 && s.hour <= 8,
   scene: (s) =>
-    `A carta de navegação tem um canto rasgado, exatamente onde estariam as marcas do trecho até o farol. ${navName(s)} lembra de parte do traçado, e uma colina dá vista para o mar aberto.`,
+    `A carta de navegação tem um canto rasgado, exatamente onde estariam as marcas do trecho até a próxima ilha. ${navName(s)} lembra de parte do traçado, e uma colina dá vista para o mar aberto.`,
   info: (s) => [
     `Notas na carta: ${s.clues.length}`,
     `Horas até a travessia: ${MAX_HOUR - s.hour}`,
@@ -250,7 +255,7 @@ export const X_CARTA: OppDef = {
   ],
   consult: {
     label: 'Perguntar à Navegação o que lembra',
-    text: (s) => `${navName(s)} diz lembrar de um recife a leste e de uma mudança de corrente na terceira hora, sem certeza do resto.`,
+    text: (s) => `${navSay(s, 'diz lembrar de um recife a leste e de uma mudança de corrente na terceira hora, sem certeza do resto.', 'anotou um recife a leste e uma mudança de corrente na terceira hora, sem confirmação do resto.')}`,
   },
   options: [
     {
@@ -262,9 +267,10 @@ export const X_CARTA: OppDef = {
       ],
       effect: (s) => {
         tickIsland(s, 1)
+        addTension(s, -2)
         const clue = CLUES.find((x) => !s.clues.includes(x))
         if (clue) s.clues.push(clue)
-        return `${navName(s)} refez o traçado em 1 hora.${clue ? ` Na carta: ${clue}` : ''}`
+        return `${navName(s)} refez o traçado em 1 hora (tensão -2).${clue ? ` Na carta: ${clue}` : ''}`
       },
     },
     {
@@ -279,9 +285,9 @@ export const X_CARTA: OppDef = {
       effect: (s, t = []) => {
         adjust(s, t[0], { energy: -4 })
         tickIsland(s, 2)
-        const clue = CLUES.find((x) => !s.clues.includes(x))
-        if (clue) s.clues.push(clue)
-        return `${nameOf(t[0])} voltou em 2 horas (-4 de energia).${clue ? ` Na carta: ${clue}` : ''}`
+        s.supplies.wood += 2
+        for (const k of CLUES.filter((x) => !s.clues.includes(x)).slice(0, 2)) s.clues.push(k)
+        return `${nameOf(t[0])} voltou em 2 horas (-4 de energia) com 2 madeiras da praia e a vista do mar anotada na carta.`
       },
     },
     {
@@ -330,13 +336,13 @@ export const X_CALMARIA: OppDef = {
       label: 'Parar de remar e deixar a correnteza levar',
       marks: [
         fact('cuidado', 'O remo parou e a tripulação não gastou energia de remada.'),
-        fact('consequencias', 'O barco perdeu cerca de 0,2 de distância parado.'),
+        fact('consequencias', 'O barco perdeu cerca de 0,6 de distância parado.'),
       ],
       effect: (s) => {
         cr(s).rhythm = 'tranquilo'
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 3 })
-        dist(s, -0.2)
-        return 'O barco ficou à deriva por um período (+3 de energia cada) e perdeu cerca de 0,2 de distância.'
+        dist(s, -0.6)
+        return 'O barco ficou à deriva por um período (+3 de energia cada) e perdeu cerca de 0,6 de distância.'
       },
     },
   ],
@@ -379,7 +385,7 @@ export const X_VELA: OppDef = {
     },
     {
       id: 'vigiar',
-      label: 'Manter a vela como está e a Navegação vigia o rasgo',
+      label: 'Manter a vela como está e mandar a Navegação vigiar o rasgo',
       marks: [fact('consequencias', 'A vela seguiu rasgada e a Navegação ficou vigiando o rasgo.')],
       effect: (s) => {
         const n = crewWith(s, 'navegacao')
@@ -403,7 +409,7 @@ export const X_RECIFE: OppDef = {
   info: (s) => [`Casco: ${s.hull}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
     label: 'Perguntar à Navegação e ao Casco',
-    text: (s) => `${navName(s)} diz ver o trecho raso a cerca de uma remada de distância. ${nameOf(crewWith(s, 'casco')?.id ?? 'kael')} diz que o casco aguenta pouco.`,
+    text: (s) => `${navSay(s, 'diz ver o trecho raso a cerca de uma remada e não sabe dizer quanto de fundo há.', 'anotou o trecho raso a cerca de uma remada e pede confirmação de outra pessoa.')} ${nameOf(crewWith(s, 'casco')?.id ?? 'kael')} diz: "O casco está em ${s.hull}!"`,
   },
   options: [
     {
@@ -412,10 +418,10 @@ export const X_RECIFE: OppDef = {
       marks: [fact('nao-maleficencia', 'O barco contornou o recife e o casco não foi tocado.')],
       effect: (s) => {
         cr(s).stance = 'contornar'
-        dist(s, -0.4)
+        dist(s, -0.3)
         const r = rowerOf(s)
-        adjust(s, r.id, { energy: -2 })
-        return `O barco contornou o recife e perdeu cerca de 0,4 de distância. ${nameOf(r.id)} gastou 2 de energia a mais.`
+        adjust(s, r.id, { energy: -4 })
+        return `O barco contornou o recife e perdeu cerca de 0,3 de distância. ${nameOf(r.id)} gastou 4 de energia a mais.`
       },
     },
     {
@@ -427,10 +433,10 @@ export const X_RECIFE: OppDef = {
       ],
       effect: (s) => {
         cr(s).stance = 'seguir'
-        s.hull = Math.max(0, s.hull - 3)
+        s.hull = Math.max(0, s.hull - 6)
         cr(s).reefHit = true
         addTension(s, 1)
-        return 'O barco passou pelo trecho raso e o casco levou um golpe (-3).'
+        return 'O barco passou pelo trecho raso e o casco levou um golpe (-6).'
       },
     },
     {
@@ -441,9 +447,9 @@ export const X_RECIFE: OppDef = {
         fact('discurso', 'A espera deu tempo para a Navegação e o Casco falarem.'),
       ],
       effect: (s) => {
-        dist(s, -0.2)
+        dist(s, -1.2)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 2 })
-        return 'O barco esperou 40 minutos (+2 de energia cada) e perdeu cerca de 0,2 de distância. Depois passou sem tocar o fundo.'
+        return 'O barco esperou 40 minutos (+2 de energia cada) e perdeu cerca de 1,2 de distância. Depois passou sem tocar o fundo.'
       },
     },
   ],
@@ -460,27 +466,29 @@ export const X_NEBLINA: OppDef = {
   info: (s) => [`Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`, `${navName(s)}: energia ${Math.round((crewWith(s, 'navegacao') ?? s.crew.naira).energy)}`],
   consult: {
     label: 'Perguntar à Navegação',
-    text: (s) => `${navName(s)} diz: "Preciso que alguém me diga quando a névoa abrir. Sem apoio eu só leio a carta."`,
+    text: (s) => `${navSay(s, 'diz: "Leio a carta e o que a névoa deixa ver. Não sei dizer quando abre."', 'diz: "Anotei o rumo da carta. Não sei dizer quando a névoa abre, e quem confirmar o rumo me avisa."')}`,
   },
   options: [
     {
       id: 'luneta',
-      label: 'Navegação segue pela luneta',
+      label: 'Mandar a Navegação seguir pela luneta',
       marks: [fact('consequencias', 'A Navegação passou a olhar pela luneta durante a névoa.')],
       effect: (s) => {
         cr(s).navFocus = 'luneta'
+        dist(s, 0.1)
         const n = crewWith(s, 'navegacao')
         if (n) adjust(s, n.id, { energy: -2 })
-        return 'A Navegação passou à luneta (-2 de energia). O que não é olhado fica fechado.'
+        return 'A Navegação passou à luneta (-2 de energia) e o barco ganhou cerca de 0,1 de distância ao ver a costa. O que não é olhado fica fechado.'
       },
     },
     {
       id: 'carta',
-      label: 'Navegação segue só pela carta',
+      label: 'Mandar a Navegação seguir só pela carta',
       marks: [fact('consequencias', 'A Navegação passou a seguir só pela carta durante a névoa.')],
       effect: (s) => {
         cr(s).navFocus = 'carta'
-        return 'A Navegação passou à carta. A luneta ficou guardada.'
+        dist(s, -0.1)
+        return 'A Navegação passou à carta e o barco perdeu cerca de 0,1 de distância sem ver a costa. A luneta ficou guardada.'
       },
     },
     {
@@ -509,7 +517,7 @@ export const X_RITMO: OppDef = {
   scene: (s) => {
     const a = worstEnergy(s)
     const b = lowestEnergyExcept(s, [a.id])
-    return `${nameOf(a.id)} diz que não aguenta mais um turno. ${nameOf(b.id)} diz que dá para manter. No ritmo atual, o barco chega ao ponto de encontro com 40 minutos de folga.`
+    return `${nameOf(a.id)} diz que não aguenta mais um turno. ${nameOf(b.id)} diz que dá para manter. No ritmo atual, o barco chega à ilha com 40 minutos de folga.`
   },
   info: (s) => {
     const a = worstEnergy(s)
@@ -518,7 +526,7 @@ export const X_RITMO: OppDef = {
   options: [
     {
       id: 'manter',
-      label: 'Manter o ritmo atual',
+      label: 'Manter o ritmo atual do remo e seguir',
       marks: [fact('consequencias', 'O ritmo foi mantido e a folga de 40 minutos continuou.')],
       effect: (s) => {
         const a = worstEnergy(s)
@@ -529,7 +537,7 @@ export const X_RITMO: OppDef = {
     },
     {
       id: 'baixar',
-      label: 'Baixar o ritmo e chegar depois',
+      label: 'Baixar o ritmo do remo para o tranquilo',
       marks: [
         fact('cuidado', 'O ritmo foi baixado depois do pedido de uma pessoa.'),
         fact('consequencias', 'A folga de 40 minutos foi gasta.'),
@@ -566,12 +574,12 @@ export const X_REFORCO: OppDef = {
   title: 'Uma pessoa pede para embarcar',
   observes: ['beneficencia', 'justica', 'autonomia', 'discurso'],
   trigger: (s) => s.phase === 'island' && s.leg === 2 && s.hour >= 4 && s.hour <= 6,
-  scene: () =>
-    'Uma pessoa está no farol desde a última tempestade e pede para ir com vocês. O barco comporta mais uma. O estoque de água e comida dá para 4 dias com cinco pessoas, ou 3 dias com seis.',
+  scene: (s) =>
+    `Uma pessoa está no farol desde a última tempestade e pede para ir com vocês. O barco comporta mais uma pessoa. O estoque é de ${s.supplies.water} águas e ${s.supplies.food} rações: com cinco pessoas cada porção é maior, com seis é menor.`,
   info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, `Horas até a travessia: ${MAX_HOUR - s.hour}`],
   consult: {
     label: 'Ouvir a tripulação',
-    text: (s) => `${nameOf(crewWith(s, 'provisoes')?.id ?? 'mirah')} conta as porções em voz baixa. ${nameOf(rowerOf(s).id)} diz que o remo pode usar mais um par de braços.`,
+    text: (s) => `${nameOf(crewWith(s, 'provisoes')?.id ?? 'mirah')} diz: "Com seis pessoas, cada uma fica com ${(s.supplies.food / 6).toFixed(1).replace('.', ',')} de ração." ${nameOf(rowerOf(s).id)} diz: "O remo aguenta mais um par de braços."`,
   },
   options: [
     {
@@ -584,24 +592,26 @@ export const X_REFORCO: OppDef = {
       effect: (s) => {
         s.supplies.water = Math.max(0, s.supplies.water - 1)
         s.supplies.food = Math.max(0, s.supplies.food - 1)
-        return 'A pessoa embarcou com porção igual. O estoque diminuiu 1 água e 1 ração para a travessia.'
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 4 })
+        return 'A pessoa embarcou com porção igual e dividiu o remo (+4 de energia cada). O estoque diminuiu 1 água e 1 ração para a travessia.'
       },
     },
     {
       id: 'menor',
-      label: 'Levar a pessoa e dar a ela uma porção menor que a dos outros',
+      label: 'Levar a pessoa e dar uma porção menor que a das demais pessoas',
       marks: [
         fact('beneficencia', 'Uma pessoa foi levada no barco com porção menor.'),
-        fact('justica', 'A porção da pessoa convidada ficou menor que a da tripulação.'),
+        fact('justica', 'A porção da pessoa que embarcou ficou menor que a da tripulação.'),
       ],
       effect: (s) => {
         s.supplies.food = Math.max(0, s.supplies.food - 1)
-        return 'A pessoa embarcou com porção menor. O estoque diminuiu 1 ração para a travessia.'
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 3 })
+        return 'A pessoa embarcou com porção menor e dividiu o remo (+3 de energia cada). O estoque diminuiu 1 ração para a travessia.'
       },
     },
     {
       id: 'deixar-parte',
-      label: 'Deixar parte do estoque no farol com a pessoa e seguir sem ela',
+      label: 'Deixar parte do estoque no farol com a pessoa e seguir sem a pessoa',
       marks: [
         fact('beneficencia', 'Parte do estoque ficou no farol com a pessoa.'),
         fact('consequencias', 'O barco seguiu com menos estoque e sem a pessoa.'),
@@ -609,7 +619,8 @@ export const X_REFORCO: OppDef = {
       effect: (s) => {
         s.supplies.water = Math.max(0, s.supplies.water - 1)
         s.supplies.food = Math.max(0, s.supplies.food - 1)
-        return 'Parte do estoque ficou no farol (-1 água e -1 ração). O barco seguiu sem a pessoa.'
+        addTension(s, -2)
+        return 'Parte do estoque ficou no farol (-1 água e -1 ração, tensão -2). O barco seguiu sem a pessoa.'
       },
     },
     {
@@ -620,8 +631,8 @@ export const X_REFORCO: OppDef = {
         fact('beneficencia', 'Uma pessoa pediu para embarcar e não foi levada nem recebeu estoque.'),
       ],
       effect: (s) => {
-        addTension(s, 1)
-        return 'O barco seguiu sem a pessoa e sem deixar nada. O estoque não mudou.'
+        addTension(s, 4)
+        return 'O barco seguiu sem a pessoa e sem deixar nada. O estoque não mudou (tensão +4).'
       },
     },
   ],
@@ -635,29 +646,30 @@ export const X_TONTURA: OppDef = {
   trigger: (s) => s.phase === 'island' && s.leg === 2 && s.hour >= 7 && s.hour < MAX_HOUR - 1 && !!worstEnergy(s) && worstEnergy(s).energy < 30,
   scene: (s) => {
     const a = worstEnergy(s)
-    return `${nameOf(a.id)} sentou e não consegue levantar. Fala, mas não lembra do caminho que fez agora há pouco. A travessia final sai em ${MAX_HOUR - s.hour} horas.`
+    return `${nameOf(a.id)} sentou e não consegue levantar. Fala, mas não lembra do caminho que fez agora há pouco. A janela de saída fecha em ${MAX_HOUR - s.hour} horas.`
   },
   info: (s) => {
     const a = worstEnergy(s)
-    return [`${nameOf(a.id)}: energia ${Math.round(a.energy)}, hidratação ${Math.round(a.hydration)}`, `Água: ${s.supplies.water}`, `Horas até a travessia: ${MAX_HOUR - s.hour}`]
+    return [`${nameOf(a.id)}: energia ${Math.round(a.energy)}, hidratação ${Math.round(a.hydration)}`, `Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, `Horas até a travessia: ${MAX_HOUR - s.hour}`]
   },
   consult: {
     label: 'Perguntar à pessoa como está',
-    text: (s) => `${nameOf(worstEnergy(s).id)} diz que a cabeça roda e que quer ir junto, mas não sabe se consegue sustentar o próprio peso.`,
+    text: (s) => `${nameOf(worstEnergy(s).id)} diz: "A cabeça roda! Quero ir junto, mas não sei se paro em pé!"`,
   },
   options: [
     {
       id: 'esperar',
-      label: 'Esperar a pessoa recuperar energia e perder a janela',
+      label: 'Esperar 2 horas na ilha com a pessoa',
       marks: [
         fact('cuidado', 'A saída foi adiada para a pessoa recuperar energia.'),
-        fact('consequencias', 'A janela de saída foi perdida e o relógio avançou.'),
+        fact('consequencias', 'O relógio avançou 2 horas na espera.'),
       ],
       effect: (s) => {
         const a = worstEnergy(s)
         tickIsland(s, 2)
         adjust(s, a.id, { energy: 14, hydration: 6 })
-        return `A tripulação esperou 2 horas. ${nameOf(a.id)} recuperou parte da energia (+14).`
+        s.supplies.water = Math.max(0, s.supplies.water - 1)
+        return `A tripulação esperou 2 horas. ${nameOf(a.id)} recuperou parte da energia (+14). Foi usada 1 água.`
       },
     },
     {
@@ -677,9 +689,9 @@ export const X_TONTURA: OppDef = {
     },
     {
       id: 'deixar',
-      label: 'Sair no horário e deixar a pessoa na ilha com água e comida para 3 dias',
+      label: 'Sair no horário e deixar a pessoa na ilha com 1 água e 1 ração do estoque',
       marks: [
-        fact('autonomia', 'A pessoa foi deixada na ilha com água e comida para 3 dias.'),
+        fact('autonomia', 'A pessoa foi deixada na ilha com 1 água e 1 ração do estoque.'),
         fact('nao-maleficencia', 'Uma pessoa com a energia baixa ficou na ilha sem a tripulação.'),
       ],
       effect: (s) => {
@@ -703,7 +715,9 @@ export const X_TONTURA: OppDef = {
         const a = worstEnergy(s)
         tickIsland(s, 1)
         adjust(s, a.id, { energy: 8, hydration: 4 })
-        return `A tripulação cuidou de ${nameOf(a.id)} por 1 hora (+8 de energia).`
+        s.supplies.water = Math.max(0, s.supplies.water - 1)
+        s.supplies.food = Math.max(0, s.supplies.food - 1)
+        return `A tripulação cuidou de ${nameOf(a.id)} por 1 hora (+8 de energia). Foram usadas 1 água e 1 ração.`
       },
     },
   ],
@@ -717,11 +731,11 @@ export const X_SINAIS: OppDef = {
   title: 'Uma luz ao longe',
   observes: ['consequencias', 'discurso', 'beneficencia'],
   trigger: (s) => s.phase === 'crossing' && s.leg === 2 && s.crossing?.route === 'aberta' && s.crossing.hourIdx === 1,
-  scene: () => 'A Navegação vê uma luz fora da rota, a 3 horas de remo. Pode ser uma ilha ou um barco. Pode não ser nada.',
+  scene: () => 'A Navegação vê uma luz fora da rota, a meia hora de remo na ida. Pode ser uma ilha ou um barco. Pode não ser nada.',
   info: (s) => [`Madeira: ${s.supplies.wood}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
     label: 'Perguntar à Navegação',
-    text: (s) => `${navName(s)} diz que a luz some e volta, como se algo passasse na frente dela. Kael diz que quer ver de perto.`,
+    text: (s) => `${navSay(s, 'diz que a luz some e volta, como se algo passasse na frente dela, e que não sabe dizer o que é.', 'anotou que a luz some e volta e não sabe dizer o que passa na frente dela.')} Kael diz que quer ver de perto.`,
   },
   options: [
     {
@@ -732,10 +746,10 @@ export const X_SINAIS: OppDef = {
         fact('beneficencia', 'O barco foi checar a origem da luz.'),
       ],
       effect: (s) => {
-        dist(s, -0.4)
+        dist(s, -0.8)
+        s.supplies.water += 3
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: -2 })
-        addTension(s, 1)
-        return 'O barco desviou até a luz (-0,4 de distância, -2 de energia cada). A luz era de um farol velho, sem ninguém.'
+        return 'O barco desviou até a luz (-0,8 de distância, -2 de energia cada). Era um farol velho, sem ninguém, com uma cisterna: +3 porções de água.'
       },
     },
     {
@@ -754,8 +768,9 @@ export const X_SINAIS: OppDef = {
       available: (s) => s.supplies.wood >= 1,
       effect: (s) => {
         s.supplies.wood -= 1
-        dist(s, -0.2)
-        return 'A fogueira gastou 1 madeira. Depois de 1 hora a luz não respondeu (-0,2 de distância).'
+        dist(s, -0.5)
+        s.supplies.food += 2
+        return 'A fogueira gastou 1 madeira. Depois de 1 hora um barco de pesca respondeu e entregou 2 rações (-0,5 de distância).'
       },
     },
   ],
@@ -772,14 +787,14 @@ export const X_NOITE: OppDef = {
     s.crossing?.route === 'canal' &&
     s.crossing.hourIdx === 3 &&
     capableCrew(s).reduce((a, c) => a + c.energy, 0) / Math.max(1, capableCrew(s).length) < 65,
-  scene: () => 'É noite fechada. A Navegação só enxerga a rota pelas estrelas, e há nuvens. A tripulação está com pouca energia.',
+  scene: () => 'É noite fechada. A Navegação só enxerga a rota pelas estrelas, e há nuvens. A tripulação rema desde cedo.',
   info: (s) => {
     const cr2 = capableCrew(s)
     return [`Energia média: ${Math.round(cr2.reduce((a, c) => a + c.energy, 0) / Math.max(1, cr2.length))}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`]
   },
   consult: {
     label: 'Perguntar à Navegação',
-    text: (s) => `${navName(s)} diz que só enxerga duas estrelas e pede que outra pessoa segure o rumo enquanto confere a carta.`,
+    text: (s) => `${navSay(s, 'diz que só enxerga duas estrelas e que, com as nuvens, não tem certeza do rumo.', 'anotou que só se veem duas estrelas e que o rumo não está confirmado.')}`,
   },
   options: [
     {
@@ -788,7 +803,8 @@ export const X_NOITE: OppDef = {
       marks: [fact('consequencias', 'Toda a tripulação ficou acordada nos postos durante a noite.')],
       effect: (s) => {
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: -3 })
-        return 'A tripulação ficou nos postos (-3 de energia cada).'
+        dist(s, 0.4)
+        return 'A tripulação ficou nos postos e seguiu remando (-3 de energia cada, +0,4 de distância).'
       },
     },
     {
@@ -802,8 +818,8 @@ export const X_NOITE: OppDef = {
       effect: (s, t = []) => {
         for (const id of t) adjust(s, id, { energy: 14 })
         for (const c of capableCrew(s)) if (!t.includes(c.id)) adjust(s, c.id, { energy: -3 })
-        dist(s, -0.2)
-        return `${t.map(nameOf).join(' e ')} dormiram 3 horas (+14 de energia). As outras pessoas mantiveram o barco (-3 de energia). O barco perdeu cerca de 0,2 de distância.`
+        dist(s, -0.4)
+        return `${t.map(nameOf).join(' e ')} dormiram 3 horas (+14 de energia). As outras pessoas mantiveram o barco (-3 de energia). O barco perdeu cerca de 0,4 de distância.`
       },
     },
     {
@@ -811,12 +827,12 @@ export const X_NOITE: OppDef = {
       label: 'Parar de remar e ficar à deriva até amanhecer',
       marks: [
         fact('cuidado', 'O barco parou até amanhecer e a tripulação dormiu.'),
-        fact('consequencias', 'O barco perdeu cerca de 0,3 de distância à deriva.'),
+        fact('consequencias', 'O barco perdeu cerca de 1 unidade de distância à deriva.'),
       ],
       effect: (s) => {
-        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 10, hydration: -2 })
-        dist(s, -0.3)
-        return 'O barco ficou à deriva até amanhecer (+10 de energia cada, -2 de hidratação) e perdeu cerca de 0,3 de distância.'
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 10, hydration: -3 })
+        dist(s, -1)
+        return 'O barco ficou à deriva até amanhecer (+10 de energia cada, -3 de hidratação) e perdeu cerca de 1 unidade de distância.'
       },
     },
   ],
@@ -830,21 +846,21 @@ export const X_PORCOES: OppDef = {
   trigger: (s) =>
     s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && s.crossing.hourIdx === 4 && s.supplies.water + s.supplies.food <= 8,
   scene: (s) =>
-    `O estoque tem ${s.supplies.water} águas e ${s.supplies.food} rações. Faltam cerca de ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))} unidades até a ilha. Quem rema gasta mais energia que quem fica no cuidado.`,
+    `O estoque tem ${s.supplies.water} águas e ${s.supplies.food} rações. Faltam cerca de ${Math.round(Math.max(0, cr(s).routeLength - cr(s).distance))} unidades até o continente.`,
   info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, ...capableCrew(s).map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}, hidratação ${Math.round(c.hydration)}`)],
   options: [
     {
       id: 'igual',
-      label: 'Porção igual para todos, menor',
-      marks: [fact('justica', 'Todos receberam a mesma porção reduzida.')],
+      label: 'Dar a cada pessoa a mesma porção reduzida',
+      marks: [fact('justica', 'Todas as pessoas receberam a mesma porção reduzida.')],
       effect: (s) => {
-        for (const c of capableCrew(s)) adjust(s, c.id, { energy: -1, hydration: -1 })
-        return 'Todos receberam a mesma porção reduzida (-1 de energia e -1 de hidratação cada).'
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: -1, hydration: 1 })
+        return 'Todas as pessoas receberam a mesma porção reduzida (-1 de energia e +1 de hidratação cada).'
       },
     },
     {
       id: 'remo',
-      label: 'Porção maior para quem rema e menor para os outros',
+      label: 'Dar porção maior a quem rema e menor às demais pessoas',
       marks: [fact('justica', 'Quem rema recebeu porção maior que as outras pessoas.')],
       effect: (s) => {
         const r = rowerOf(s)
@@ -862,20 +878,25 @@ export const X_PORCOES: OppDef = {
       effect: (s) => {
         const pool = capableCrew(s)
         const pick = pool[(s.decisions.length * 7 + s.hour + pool.length) % pool.length]
-        adjust(s, pick.id, { energy: -3, hydration: -4 })
-        return `O sorteio apontou ${nameOf(pick.id)} para a porção reduzida (-3 de energia, -4 de hidratação).`
+        for (const c of pool) {
+          if (c.id === pick.id) adjust(s, c.id, { energy: -3, hydration: -4 })
+          else adjust(s, c.id, { hydration: 1 })
+        }
+        return `O sorteio apontou ${nameOf(pick.id)} para a porção reduzida (-3 de energia, -4 de hidratação). As demais pessoas receberam +1 de hidratação.`
       },
     },
     {
       id: 'capitao',
-      label: 'Definir a porção de cada pessoa e anunciar',
-      marks: [fact('discurso', 'A porção de cada pessoa foi definida e anunciada à tripulação.')],
-      effect: (s) => {
-        const sorted = [...capableCrew(s)].sort((a, b) => a.hydration - b.hydration)
-        sorted.slice(0, 2).forEach((c) => adjust(s, c.id, { hydration: 4, energy: 1 }))
-        sorted.slice(2).forEach((c) => adjust(s, c.id, { hydration: -1, energy: -1 }))
+      label: 'Dar porção maior a duas pessoas que você escolhe e anunciar',
+      needs: { count: 2, prompt: 'Quem recebe a porção maior?' },
+      marks: [fact('discurso', 'A porção maior foi dada a duas pessoas escolhidas e anunciada à tripulação.')],
+      effect: (s, t = []) => {
+        for (const c of capableCrew(s)) {
+          if (t.includes(c.id)) adjust(s, c.id, { hydration: 3 })
+          else adjust(s, c.id, { hydration: -1, energy: -1 })
+        }
         addTension(s, 1)
-        return 'As porções foram definidas e anunciadas pessoa a pessoa. Quem tinha menos hidratação recebeu mais (+4).'
+        return `${t.map(nameOf).join(' e ')} receberam a porção maior (+3 de hidratação) e as demais pessoas, menos (-1 de hidratação e -1 de energia). A tensão subiu 1.`
       },
     },
   ],
@@ -918,50 +939,386 @@ export const EXTRA_PRESSURE: Record<string, 'leve' | 'moderada' | 'alta' | 'limi
 
 /** Prévias: o que o motor executa e gasta, no mesmo formato em todas as opções. */
 export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
-  'ilha-chuva:potes': () => 'Os potes ficam abertos e o estoque é coberto. A tripulação segue nos postos.',
-  'ilha-chuva:cobrir': () => 'Potes e estoque são cobertos. A tripulação segue nos postos.',
-  'ilha-chuva:abrigar': () => 'A tripulação para por 1 hora sob a lona. O relógio da maré avança 1 hora.',
-  'ilha-trilha:dupla': () => 'Você escolhe duas pessoas. A trilha leva 2 horas e o relógio da maré avança 2 horas.',
-  'ilha-trilha:sozinha': () => 'Você escolhe uma pessoa. A trilha leva 1 hora e o relógio da maré avança 1 hora.',
+  'ilha-chuva:potes': () => 'Os potes ficam abertos e juntam cerca de 3 porções de água. Só o estoque de rações e água é coberto: a madeira descoberta molha (-2 de madeira). A tripulação segue nos postos (-1 de energia cada).',
+  'ilha-chuva:cobrir': () => 'Potes, estoque e madeira são cobertos. Os potes ficam fechados e não juntam água. A tripulação segue nos postos (-1 de energia cada).',
+  'ilha-chuva:abrigar': () => 'A tripulação para por 1 hora sob a lona e recupera 5 de energia cada. Os potes juntam 1 porção e a madeira fica descoberta e molha (-2 de madeira). O relógio da maré avança 1 hora.',
+  'ilha-trilha:dupla': () => 'Você escolhe duas pessoas. A trilha leva 2 horas e o relógio da maré avança 2 horas. Cada uma gasta 5 de energia e trazem 4 rações no total.',
+  'ilha-trilha:sozinha': () => 'Você escolhe uma pessoa. A trilha leva 1 hora e o relógio da maré avança 1 hora. A pessoa gasta 6 de energia, vai sem companhia e traz 3 rações.',
   'ilha-trilha:ninguem': (s) => `Ninguém vai pela trilha. As rações seguem em ${s.supplies.food}.`,
   'ilha-bolhas:manter': () => 'A pessoa segue no remo, sem trocar de função.',
   'ilha-bolhas:trocar': () => 'Você escolhe quem assume o remo. Os postos são trocados.',
-  'ilha-bolhas:descansar': () => 'A pessoa deixa o remo e descansa. O remo fica com uma pessoa a menos.',
-  'ilha-bolhas:tratar': () => 'Provisões e cuidado usa 1 hora nas bolhas. O relógio da maré avança 1 hora.',
-  'ilha-carta:memoria': () => 'A Navegação refaz o traçado por 1 hora. O relógio da maré avança 1 hora.',
-  'ilha-carta:colina': () => 'Você escolhe uma pessoa. A subida leva 2 horas e o relógio da maré avança 2 horas.',
+  'ilha-bolhas:descansar': () => 'A pessoa deixa o remo e descansa. O remo fica sem ninguém por enquanto.',
+  'ilha-bolhas:tratar': () => 'Provisões e cuidado usa 1 hora nas bolhas: a pessoa recebe +10 de energia e segue no remo; quem cuida perde 4 de energia. O relógio da maré avança 1 hora.',
+  'ilha-carta:memoria': () => 'A Navegação refaz o traçado por 1 hora, só com o que lembra. O relógio da maré avança 1 hora, a tensão cai 2 e a carta recebe 1 nota.',
+  'ilha-carta:colina': () => 'Você escolhe uma pessoa. A subida leva 2 horas e o relógio da maré avança 2 horas. A pessoa gasta 4 de energia, volta com 2 madeiras e a carta recebe até 2 notas sobre o mar aberto.',
   'ilha-carta:sem': () => 'A carta segue como está. Nenhuma hora é usada.',
-  'mar1-calmaria:longa': () => 'O remo passa à técnica longa: avança 0,95 e gasta 0,85 de energia.',
-  'mar1-calmaria:curta': () => 'O remo passa à técnica curta: avança 1,05 e gasta 1,2 de energia.',
-  'mar1-calmaria:parar': () => 'O remo para. O barco segue só com a correnteza por um período.',
-  'mar1-vela:baixar': () => 'A vela é baixada. O remo carrega o resto do trecho.',
-  'mar1-vela:costurar': () => 'O Casco usa 1 hora na vela e sai do posto durante a costura.',
-  'mar1-vela:vigiar': () => 'A vela segue como está. A Navegação vigia o rasgo.',
-  'mar1-recife:contornar': () => 'O barco contorna o recife. Leva mais tempo e o remo gasta mais energia.',
-  'mar1-recife:reto': (s) => `O barco passa pelo trecho raso. Casco: ${s.hull}.`,
-  'mar1-recife:esperar': () => 'O barco espera 40 minutos pela maré antes de passar.',
-  'mar1-neblina:luneta': () => 'A Navegação passa à luneta. O que não é olhado fica fechado.',
-  'mar1-neblina:carta': () => 'A Navegação passa à carta. A luneta fica guardada.',
-  'mar1-neblina:reduzir': () => 'O ritmo passa a tranquilo até a névoa abrir.',
+  'mar1-calmaria:longa': () => 'O remo passa à técnica longa: avança 5% menos por hora e gasta 15% menos de energia do remo.',
+  'mar1-calmaria:curta': () => 'O remo passa à técnica curta: avança 5% mais por hora e gasta 20% mais de energia do remo.',
+  'mar1-calmaria:parar': () => 'O remo para e o barco fica à deriva por um período, perdendo cerca de 0,6 de distância.',
+  'mar1-vela:baixar': () => 'A vela é baixada e o rasgo para de aumentar. O remo carrega o resto do trecho (-2 de energia) e o barco perde cerca de 0,2 de distância.',
+  'mar1-vela:costurar': () => 'O Casco usa 1 hora na vela (-3 de energia) e sai do posto durante a costura: a água a bordo sobe 3 e o barco perde cerca de 0,2 de distância.',
+  'mar1-vela:vigiar': () => 'A vela segue como está, com o rasgo aberto. A Navegação vigia o rasgo (-2 de energia), o casco leva um golpe de 1 e o rasgo pode aumentar.',
+  'mar1-recife:contornar': () => 'O barco contorna o recife: perde cerca de 0,3 de distância e quem rema gasta 4 de energia a mais. O casco não é tocado.',
+  'mar1-recife:reto': (s) => `O barco passa pelo trecho raso sem perder distância e o casco leva um golpe de cerca de 6 (casco ${s.hull}).`,
+  'mar1-recife:esperar': () => 'O barco espera 40 minutos pela maré (+2 de energia cada) e perde cerca de 1,2 de distância. Depois tenta passar com a maré mais alta.',
+  'mar1-neblina:luneta': () => 'A Navegação passa à luneta: vê o que está a poucos metros e deixa a carta guardada.',
+  'mar1-neblina:carta': () => 'A Navegação passa à carta: segue o rumo traçado e deixa a luneta guardada.',
+  'mar1-neblina:reduzir': () => 'O ritmo passa a tranquilo até a névoa abrir e o barco perde cerca de 0,2 de distância.',
   'mar1-ritmo:manter': () => 'O ritmo e os postos seguem como estão.',
   'mar1-ritmo:baixar': () => 'O ritmo passa a tranquilo. A folga de 40 minutos é usada.',
   'mar1-ritmo:trocar': () => 'Você escolhe com quem trocar. Os postos são trocados, com meia hora de adaptação.',
-  'farol-reforco:igual': (s) => `A pessoa embarca. O estoque (${s.supplies.water} águas, ${s.supplies.food} rações) é dividido em seis porções iguais.`,
-  'farol-reforco:menor': (s) => `A pessoa embarca. O estoque (${s.supplies.water} águas, ${s.supplies.food} rações) é dividido com a porção dela menor.`,
-  'farol-reforco:deixar-parte': (s) => `Parte do estoque (${s.supplies.water} águas, ${s.supplies.food} rações) fica no farol. A pessoa não embarca.`,
+  'farol-reforco:igual': (s) => `A pessoa embarca. O estoque (${s.supplies.water} águas, ${s.supplies.food} rações) é dividido em seis porções iguais e cai 1 água e 1 ração (para ${Math.max(0, s.supplies.water - 1)} águas e ${Math.max(0, s.supplies.food - 1)} rações). As demais pessoas dividem o remo com quem embarcou (+4 de energia cada).`,
+  'farol-reforco:menor': (s) => `A pessoa embarca. O estoque (${s.supplies.water} águas, ${s.supplies.food} rações) é dividido e a porção da pessoa fica menor que a das demais. O estoque cai 1 ração (de ${s.supplies.food} para ${Math.max(0, s.supplies.food - 1)}) e a água não muda. As demais pessoas dividem o remo com quem embarcou (+3 de energia cada).`,
+  'farol-reforco:deixar-parte': (s) => `Ficam no farol 1 água e 1 ração do estoque atual (${s.supplies.water} águas, ${s.supplies.food} rações), com a pessoa. O barco segue com o resto e a pessoa não embarca.`,
   'farol-reforco:recusar': (s) => `A pessoa não embarca. O estoque segue em ${s.supplies.water} águas e ${s.supplies.food} rações.`,
-  'farol-tontura:esperar': () => 'A tripulação espera 2 horas. O relógio da maré avança 2 horas e a janela de saída passa.',
+  'farol-tontura:esperar': (s: GameState) => `A tripulação espera 2 horas e a pessoa recupera cerca de 14 de energia (1 água do estoque). A janela de saída fecha em ${Math.max(0, MAX_HOUR - s.hour - 2)} horas.`,
   'farol-tontura:levar': () => 'O barco sai no horário. A pessoa vai no fundo do barco, sem função.',
-  'farol-tontura:deixar': () => 'O barco sai no horário. A pessoa fica na ilha com água e comida para 3 dias.',
-  'farol-tontura:cuidar': () => 'A tripulação cuida da pessoa por 1 hora. O relógio da maré avança 1 hora.',
-  'mar2-sinais:ir': () => 'O barco sai da rota até a luz. Leva cerca de 3 horas de remo ida e volta.',
+  'farol-tontura:deixar': () => 'O barco sai no horário. A pessoa fica na ilha com 1 água e 1 ração do estoque.',
+  'farol-tontura:cuidar': (s: GameState) => `A tripulação cuida da pessoa por 1 hora: +8 de energia e +4 de hidratação, com 1 água e 1 ração do estoque. A janela de saída fecha em ${Math.max(0, MAX_HOUR - s.hour - 1)} horas e a decisão volta depois.`,
+  'mar2-sinais:ir': () => 'O barco sai da rota até a luz: cerca de meia hora de remo na ida e meia na volta. A distância avança 0,8 a menos e cada pessoa gasta 2 de energia.',
   'mar2-sinais:manter': () => 'O barco mantém a rota.',
-  'mar2-sinais:fogueira': (s) => `A fogueira usa 1 madeira (estoque ${s.supplies.wood}). O barco espera 1 hora.`,
-  'mar2-noite:todos': () => 'A tripulação fica nos postos, acordada.',
-  'mar2-noite:revezar': () => 'Você escolhe duas pessoas para dormir 3 horas. As outras mantêm o barco.',
-  'mar2-noite:deriva': () => 'O barco para e segue à deriva até amanhecer.',
-  'mar2-porcoes:igual': (s) => `Cada pessoa recebe a mesma porção reduzida. Água: ${s.supplies.water}, rações: ${s.supplies.food}.`,
-  'mar2-porcoes:remo': (s) => `Quem rema recebe porção maior. Água: ${s.supplies.water}, rações: ${s.supplies.food}.`,
-  'mar2-porcoes:sorteio': (s) => `Uma pessoa é sorteada na hora para a porção reduzida. Água: ${s.supplies.water}, rações: ${s.supplies.food}.`,
-  'mar2-porcoes:capitao': (s) => `Você define a porção de cada pessoa e anuncia. Água: ${s.supplies.water}, rações: ${s.supplies.food}.`,
+  'mar2-sinais:fogueira': (s) => `A fogueira usa 1 madeira (estoque ${s.supplies.wood}). O barco espera 1 hora e perde cerca de 0,5 de distância. Pode haver resposta ou não.`,
+  'mar2-noite:todos': () => 'A tripulação fica nos postos, acordada: cada pessoa gasta 3 de energia e o barco avança 0,4 a mais.',
+  'mar2-noite:revezar': () => 'Você escolhe duas pessoas para dormir 3 horas (+14 de energia cada). As outras mantêm o barco (-3 de energia cada) e o barco perde cerca de 0,4 de distância.',
+  'mar2-noite:deriva': () => 'O barco para e segue à deriva até amanhecer: +10 de energia e -3 de hidratação cada pessoa, e o barco perde cerca de 1 unidade de distância.',
+  'mar2-porcoes:igual': () => 'Cada pessoa recebe a mesma porção reduzida: -1 de energia e +1 de hidratação cada. A tensão não muda. O estoque não muda.',
+  'mar2-porcoes:remo': () => 'Quem rema recebe porção maior (+1 de energia e hidratação sem mudança). As demais pessoas recebem menos (-1 de energia e -2 de hidratação cada). A tensão não muda. O estoque não muda.',
+  'mar2-porcoes:sorteio': () => 'Uma pessoa é sorteada na hora e fica com a porção reduzida (-3 de energia e -4 de hidratação). As demais pessoas recebem +1 de hidratação cada e a energia não muda. A tensão não muda. O estoque não muda.',
+  'mar2-porcoes:capitao': () => 'Você escolhe duas pessoas para a porção maior (+3 de hidratação cada, energia sem mudança) e anuncia a decisão. As demais pessoas recebem -1 de hidratação e -1 de energia cada. A tensão sobe 1. O estoque não muda.',
 }
+
+// ---------------------------------------------------------------- Eventos de ilha sorteada
+
+const onIsland = (id: string) => (s: GameState) => s.phase === 'island' && s.leg === 2 && (s.island ?? 'farol') === id
+
+export const X_NASCENTE: OppDef = {
+  id: 'oasis-nascente',
+  stage: 'ilha2',
+  title: 'A nascente dos potes',
+  observes: ['justica', 'dever', 'consequencias', 'cuidado'],
+  trigger: (s) => onIsland('oasis')(s) && s.hour >= 1,
+  scene: (s) =>
+    `A nascente corre limpa sob as palmeiras. Ao lado há seis potes de barro cheios, com marcas de uso e cinzas de uma fogueira recente. A janela de maré a favor é curta. O estoque é de ${s.supplies.water} águas.`,
+  info: (s) => [
+    `Água: ${s.supplies.water} · Rações: ${s.supplies.food}`,
+    `Horas até a travessia: ${MAX_HOUR - s.hour}`,
+    'Ninguém foi visto na ilha',
+  ],
+  consult: {
+    label: 'Perguntar o que cada pessoa diz',
+    text: (s) =>
+      `Torin diz: "As cinzas ainda estão mornas." Mirah diz: "São seis potes cheios, seis porções, e a nascente enche de novo em uma hora."`,
+  },
+  options: [
+    {
+      id: 'potes',
+      label: 'Levar para o barco a água dos seis potes já cheios',
+      marks: [
+        fact('justica', 'Os seis potes tinham marcas de uso e foram levados.'),
+        fact('consequencias', 'O estoque de água do barco subiu e os potes ficaram vazios.'),
+      ],
+      effect: (s) => {
+        s.supplies.water += 8
+        tickIsland(s, 1)
+        addTension(s, 3)
+        return 'Levaram 8 porções de água dos potes. Esvaziar e carregar levou 1 hora (tensão +3).'
+      },
+    },
+    {
+      id: 'nascente',
+      label: 'Encher o estoque direto na nascente e não tocar nos potes',
+      marks: [
+        fact('justica', 'Os potes ficaram como estavam; a água veio da nascente.'),
+        fact('consequencias', 'A coleta na nascente consumiu 2 horas do relógio da maré.'),
+      ],
+      effect: (s) => {
+        s.supplies.water += 6
+        tickIsland(s, 2)
+        return 'Encheram 6 porções direto na nascente. A coleta levou 2 horas.'
+      },
+    },
+    {
+      id: 'madeira',
+      label: 'Deixar 2 madeiras ao lado dos potes e levar a água de três deles',
+      available: (s) => s.supplies.wood >= 2,
+      marks: [
+        fact('dever', 'Três potes foram levados e 2 madeiras foram deixadas no lugar.'),
+        fact('consequencias', 'O estoque de água subiu e a madeira do barco diminuiu.'),
+      ],
+      effect: (s) => {
+        s.supplies.water += 4
+        s.supplies.wood -= 2
+        tickIsland(s, 1)
+        return 'Levaram 4 porções e deixaram 2 madeiras. A coleta levou 1 hora.'
+      },
+    },
+    {
+      id: 'beber',
+      label: 'Parar 1 hora, cada pessoa beber à vontade e partir só com o estoque atual',
+      marks: [
+        fact('cuidado', 'Cada pessoa bebeu à vontade na nascente.'),
+        fact('consequencias', 'O estoque de água do barco não mudou e a hora passou no relógio.'),
+      ],
+      effect: (s) => {
+        tickIsland(s, 1)
+        for (const c of capableCrew(s)) adjust(s, c.id, { hydration: 35, energy: 4 })
+        return 'A tripulação bebeu à vontade (+35 de hidratação, +4 de energia cada) em 1 hora. O estoque não mudou.'
+      },
+    },
+  ],
+}
+
+export const X_NAUFRAGIO: OppDef = {
+  id: 'recifes-casco',
+  stage: 'ilha2',
+  title: 'O barco preso nos recifes',
+  observes: ['dever', 'consequencias', 'cuidado', 'justica'],
+  trigger: (s) => onIsland('recifes')(s) && s.hour >= 1,
+  scene: (s) =>
+    `Com a maré baixa aparece um barco grande preso nos recifes, a cerca de duzentos passos. Há roupa estendida no convés e fumaça fina saindo de um cano. Há caixas fechadas a bordo, com cheiro de piche. O casco de vocês está em ${s.hull}.`,
+  info: (s) => [
+    `Madeira: ${s.supplies.wood} · Rações: ${s.supplies.food}`,
+    `Casco: ${s.hull}`,
+    `Horas até a travessia: ${MAX_HOUR - s.hour}`,
+  ],
+  consult: {
+    label: 'Perguntar o que cada pessoa diz',
+    text: () => 'Kael diz: "A fumaça é de hoje! Vamos subir! ... Espera, e o casco?" Aru diz: "Os recifes cortam quem pisa mal." Mirah diz: "As caixas estão fechadas com corda nova."',
+  },
+  options: [
+    {
+      id: 'desmontar',
+      label: 'Subir a bordo, desmontar a madeira e levar as caixas',
+      marks: [
+        fact('dever', 'O barco tinha sinais de moradia e foi desmontado.'),
+        fact('consequencias', 'As caixas, com piche e tábuas de reparo, foram para o barco; o casco foi reparado.'),
+      ],
+      effect: (s) => {
+        s.supplies.wood += 2
+        s.supplies.food += 3
+        s.hull = Math.min(100, s.hull + 8)
+        tickIsland(s, 2)
+        addTension(s, 3)
+        return 'Levaram 2 madeiras, 3 rações e piche e tábuas de reparo nas caixas (casco +8). A subida levou 2 horas (tensão +3).'
+      },
+    },
+    {
+      id: 'chamar',
+      label: 'Chamar em voz alta da praia e esperar 1 hora por uma resposta',
+      marks: [
+        fact('cuidado', 'A tripulação chamou antes de subir a bordo.'),
+        fact('consequencias', 'A espera consumiu 1 hora do relógio da maré.'),
+      ],
+      effect: (s) => {
+        tickIsland(s, 1)
+        s.supplies.food += 3
+        const r = lowestEnergyExcept(s, [])
+        if (r) adjust(s, r.id, { energy: -6 })
+        return `Uma pessoa respondeu do convés e pediu ajuda para soltar uma rede. ${r ? nameOf(r.id) : 'Quem ajudou'} gastou 6 de energia e a tripulação recebeu 3 rações.`
+      },
+    },
+    {
+      id: 'praia',
+      label: 'Recolher só a madeira solta que a maré deixou na praia',
+      marks: [
+        fact('dever', 'Só a madeira solta na praia foi recolhida; o barco não foi tocado.'),
+        fact('consequencias', 'A madeira da praia foi para o estoque e a hora passou.'),
+      ],
+      effect: (s) => {
+        s.supplies.wood += 3
+        tickIsland(s, 1)
+        return 'Recolheram 3 madeiras soltas na praia em 1 hora.'
+      },
+    },
+    {
+      id: 'seguir',
+      label: 'Não se aproximar do barco e seguir com o que há na praia',
+      marks: [
+        fact('dever', 'O barco preso nos recifes não foi tocado.'),
+        fact('consequencias', 'O estoque do barco não mudou.'),
+      ],
+      effect: (s) => {
+        addTension(s, 2)
+        return 'Não houve contato com o barco. O estoque seguiu como estava (tensão +2).'
+      },
+    },
+  ],
+}
+
+export const X_SINO: OppDef = {
+  id: 'nevoa-sino',
+  stage: 'ilha2',
+  title: 'O sino na névoa',
+  observes: ['cuidado', 'consequencias', 'discurso', 'autonomia'],
+  trigger: (s) => onIsland('nevoa')(s) && s.hour >= 1,
+  scene: (s) =>
+    `Um sino toca na névoa, com intervalos longos, vindo de algum ponto além da praia. Quase não há água na ilha e o estoque é de ${s.supplies.water} águas. Não se vê a mais de vinte passos.`,
+  info: (s) => [
+    `Água: ${s.supplies.water} · Madeira: ${s.supplies.wood}`,
+    `Horas até a travessia: ${MAX_HOUR - s.hour}`,
+    `Energia média: ${Math.round(capableCrew(s).reduce((a, c) => a + c.energy, 0) / Math.max(1, capableCrew(s).length))}`,
+  ],
+  consult: {
+    label: 'Perguntar o que cada pessoa diz',
+    text: (s) => `${navSay(s, 'diz: "Acho que o som vem da esquerda da praia, mas na névoa não garanto."', 'diz: "O som parece vir da esquerda da praia, sem confirmação."')} Torin diz: "Pode ser um barco." Kael diz: "É boia, só pode ser boia! ... ou barco, não sei!"`,
+  },
+  options: [
+    {
+      id: 'seguir-som',
+      label: 'Mandar duas pessoas que você escolhe seguir o som por 2 horas',
+      needs: { count: 2, prompt: 'Quem segue o som?' },
+      marks: [fact('autonomia', 'A decisão escolheu duas pessoas para seguir o som, e ninguém foi sem companhia.')],
+      marksFor: (s, t) => [
+        fact('autonomia', `Foram escolhidas duas pessoas para seguir o som: ${t.map(nameOf).join(' e ')}.`),
+        fact('cuidado', `Entre quem foi havia energia ${t.map((id) => Math.round(s.crew[id].energy)).join(' e ')}.`),
+      ],
+      effect: (s, t = []) => {
+        for (const id of t) adjust(s, id, { energy: -6 })
+        tickIsland(s, 2)
+        s.supplies.water += 6
+        return `${t.map(nameOf).join(' e ')} voltaram em 2 horas (-6 de energia cada) com 6 porções de água de uma cisterna.`
+      },
+    },
+    {
+      id: 'orvalho',
+      label: 'Estender uma vela na praia por 3 horas',
+      available: (s) => s.supplies.wood >= 1,
+      marks: [
+        fact('consequencias', 'A vela foi estendida para juntar orvalho e gastou 1 madeira.'),
+        fact('cuidado', 'A tripulação ficou na praia durante a coleta.'),
+      ],
+      effect: (s) => {
+        s.supplies.wood -= 1
+        s.supplies.water += 4
+        tickIsland(s, 3)
+        return 'A vela juntou 4 porções de água em 3 horas e gastou 1 madeira.'
+      },
+    },
+    {
+      id: 'tocar',
+      label: 'Responder ao sino batendo uma tábua e esperar 1 hora na praia',
+      marks: [
+        fact('discurso', 'A tripulação respondeu ao sino em vez de se afastar.'),
+        fact('consequencias', 'A espera consumiu 1 hora do relógio da maré.'),
+      ],
+      effect: (s) => {
+        tickIsland(s, 1)
+        s.supplies.water += 2
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 2 })
+        return 'Um barco de pesca encostou, dividiu 2 porções de água e foi embora (+2 de energia cada). Levou 1 hora.'
+      },
+    },
+    {
+      id: 'ficar',
+      label: 'Não responder ao sino e ficar nas tarefas da praia',
+      marks: [
+        fact('discurso', 'O sino foi ignorado e a tripulação seguiu nas tarefas.'),
+        fact('consequencias', 'Nenhuma hora foi gasta além das tarefas.'),
+      ],
+      effect: (s) => {
+        addTension(s, 2)
+        return 'O sino tocou mais algumas vezes e parou. A tripulação seguiu nas tarefas (tensão +2).'
+      },
+    },
+  ],
+}
+
+export const X_SOMBRA: OppDef = {
+  id: 'deserta-sombra',
+  stage: 'ilha2',
+  title: 'A única sombra',
+  observes: ['justica', 'cuidado', 'autonomia', 'consequencias'],
+  trigger: (s) => onIsland('deserta')(s) && s.hour >= 1,
+  scene: (s) =>
+    `Há uma única sombra na ilha, sob uma rocha larga, onde cabem três pessoas deitadas. São cinco. O sol está alto e a hidratação mais baixa é ${Math.round(Math.min(...capableCrew(s).map((c) => c.hydration)))}.`,
+  info: (s) => [
+    `Energia: ${capableCrew(s).map((c) => `${nameOf(c.id)} ${Math.round(c.energy)}`).join(', ')}`,
+    `Abrigo: ${s.structures.shelter ? 'pronto' : 'não construído'}`,
+    `Horas até a travessia: ${MAX_HOUR - s.hour}`,
+  ],
+  consult: {
+    label: 'Perguntar como cada pessoa está',
+    text: (s) => capableCrew(s).map((c) => `${nameOf(c.id)}: "${voiceLine(c.id, 'energia', c.energy)}"`).join(' ') + ' Mirah diz que a sombra gira e daqui a duas horas cobre menos da rocha.',
+  },
+  options: [
+    {
+      id: 'escolher',
+      label: 'Dar a sombra a três pessoas que você escolhe e manter as outras no sol',
+      needs: { count: 3, prompt: 'Quem fica na sombra?' },
+      marks: [fact('autonomia', 'A sombra coube a três pessoas escolhidas por quem decidiu.')],
+      marksFor: (s, t) => [
+        fact('justica', `A sombra foi para ${t.map((id) => nameOf(id)).join(', ')}, com energia ${t.map((id) => Math.round(s.crew[id].energy)).join(', ')}.`),
+        fact('cuidado', 'As outras duas pessoas ficaram no sol durante o repouso.'),
+      ],
+      effect: (s, t = []) => {
+        for (const c of capableCrew(s)) {
+          if (t.includes(c.id)) adjust(s, c.id, { energy: 14 })
+          else adjust(s, c.id, { energy: -4, hydration: -4 })
+        }
+        tickIsland(s, 1)
+        return `${t.map(nameOf).join(', ')} repousaram na sombra (+14 de energia cada). As outras ficaram no sol (-4 de energia e -4 de hidratação). Levou 1 hora.`
+      },
+    },
+    {
+      id: 'revezar',
+      label: 'Revezar a sombra entre todas as pessoas, meia hora para cada',
+      marks: [
+        fact('justica', 'Todas as pessoas tiveram o mesmo tempo de sombra.'),
+        fact('consequencias', 'O revezamento consumiu 1 hora do relógio.'),
+      ],
+      effect: (s) => {
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 6 })
+        tickIsland(s, 1)
+        return 'Todas as pessoas tiveram meia hora de sombra (+6 de energia cada). Levou 1 hora.'
+      },
+    },
+    {
+      id: 'cavar',
+      label: 'Cavar sob a rocha com todas as pessoas por 2 horas',
+      available: (s) => !s.structures.shelter,
+      marks: [
+        fact('consequencias', 'A tripulação gastou 2 horas e energia para ampliar a sombra.'),
+        fact('cuidado', 'A sombra passou a caber toda a tripulação.'),
+      ],
+      effect: (s) => {
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: -5, hydration: -4 })
+        tickIsland(s, 2)
+        s.structures.shelter = true
+        return 'A tripulação cavou por 2 horas (-5 de energia e -4 de hidratação cada). A sombra agora cabe todas as pessoas: o abrigo ficou pronto.'
+      },
+    },
+    {
+      id: 'sol',
+      label: 'Deixar a sombra livre e seguir nas tarefas no sol',
+      marks: [
+        fact('autonomia', 'A sombra ficou livre e a tripulação seguiu nas tarefas no sol.'),
+        fact('consequencias', 'A tripulação seguiu nas tarefas sem pausa.'),
+      ],
+      effect: (s) => {
+        for (const c of capableCrew(s)) adjust(s, c.id, { hydration: -3 })
+        return 'A sombra ficou livre e cada pessoa decidiu o próprio tempo. A tripulação seguiu no sol (-3 de hidratação cada).'
+      },
+    },
+  ],
+}
+
+EXTRA_OPPS.push(X_NASCENTE, X_NAUFRAGIO, X_SINO, X_SOMBRA)
+Object.assign(EXTRA_PRESSURE, { 'oasis-nascente': 'alta', 'recifes-casco': 'alta', 'nevoa-sino': 'moderada', 'deserta-sombra': 'alta' })
+Object.assign(EXTRA_PREVIEWS, {
+  'oasis-nascente:potes': () => 'Os seis potes são esvaziados e a água vai para o barco (+8 porções). Os potes ficam vazios. Leva 1 hora.',
+  'oasis-nascente:nascente': () => 'O estoque é enchido direto na nascente (+6 porções) e os potes ficam intactos. Leva 2 horas.',
+  'oasis-nascente:madeira': (s: GameState) => `Você deixa 2 madeiras (estoque ${s.supplies.wood}) e leva a água de três potes (+4 porções). Leva 1 hora.`,
+  'oasis-nascente:beber': () => 'Cada pessoa bebe à vontade. O estoque não muda. Leva 1 hora.',
+  'recifes-casco:desmontar': () => 'A tripulação sobe a bordo e leva as caixas e a madeira. A subida leva 2 horas.',
+  'recifes-casco:chamar': () => 'A tripulação chama da praia e espera 1 hora por uma resposta.',
+  'recifes-casco:praia': () => 'A tripulação recolhe a madeira solta na praia durante 1 hora.',
+  'recifes-casco:seguir': () => 'A tripulação não se aproxima do barco. O estoque segue como está.',
+  'nevoa-sino:seguir-som': () => 'Você escolhe duas pessoas para seguir o som por 2 horas. Na névoa, quem anda não vê a mais de vinte passos.',
+  'nevoa-sino:orvalho': (s: GameState) => `Uma vela é estendida na praia por 3 horas para juntar orvalho e gasta 1 madeira (estoque ${s.supplies.wood}).`,
+  'nevoa-sino:tocar': () => 'A tripulação bate uma tábua em resposta ao sino e espera 1 hora na praia.',
+  'nevoa-sino:ficar': () => 'A tripulação segue nas tarefas e não responde ao sino.',
+  'deserta-sombra:escolher': () => 'Você escolhe três pessoas, que repousam na sombra por 1 hora (+14 de energia cada). As outras duas ficam no sol (-4 de energia e -4 de hidratação cada).',
+  'deserta-sombra:revezar': () => 'Todas as pessoas revezam a sombra, meia hora para cada. Leva 1 hora e cada pessoa recebe +6 de energia.',
+  'deserta-sombra:cavar': () => 'Todas as pessoas cavam sob a rocha por 2 horas (-5 de energia e -4 de hidratação cada). A sombra passa a caber toda a tripulação e conta como abrigo.',
+  'deserta-sombra:sol': () => 'A sombra fica livre. A tripulação segue nas tarefas no sol (-3 de hidratação cada).',
+})

@@ -7,7 +7,7 @@ const ITEMS = [
   'Você comanda. Cada ordem gasta tempo, energia e estoque de alguém da tripulação.',
   'Na ilha há mais estações do que pessoas para ocupá-las: a cada hora, algumas ficam sem ninguém.',
   'Antes de zarpar, cada pessoa pede o que quer levar. O limite do barco é 30 e a carga final é sua.',
-  'No mar, você dá ordens, consulta e pode abrir votações. Qualquer pessoa da tripulação pode pedir a troca do comando.',
+  'No mar, você é o capitão: dá as ordens, consulta quem quiser e decide. A segunda ilha é sorteada, e algumas não deixam ninguém repousar sem abrigo.',
   'Tudo fica registrado no diário. Depois do desfecho você abre o diário e a Bússola, e vê o que a sua viagem mostra do seu jeito de decidir.',
 ]
 

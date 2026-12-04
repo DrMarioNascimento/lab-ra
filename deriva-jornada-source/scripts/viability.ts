@@ -27,7 +27,9 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
   const rand = rng(seed)
   const careful = profile === 'cuidadoso'
   const d = (s: GameState, a: Parameters<typeof reducer>[1]) => reducer(s, a)
-  let s: GameState = d(d(newGame(), { type: 'START' }), {
+  const g0 = newGame((process.env.DERIVA_MODE as 'solo' | 'grupo') || 'solo', Math.floor(rand() * 2 ** 31))
+  if (process.env.DERIVA_ISLAND) g0.island = process.env.DERIVA_ISLAND as GameState['island']
+  let s: GameState = d(d(g0, { type: 'START' }), {
     type: 'PICK_CAPTAIN',
     id: CHAR_ORDER[Math.floor(rand() * 5)],
   })
@@ -59,6 +61,10 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
     for (const id of order) {
       const c = s.crew[id]
       if (c.task) continue
+      if (careful && c.energy < 55 && !canAssign(s, id, 'rest').ok && !s.structures.shelter && canAssign(s, id, 'build-shelter').ok) {
+        s = d(s, { type: 'ASSIGN', id, task: 'build-shelter' })
+        continue
+      }
       if (careful && c.energy < 50 && canAssign(s, id, 'rest').ok) {
         s = d(s, { type: 'ASSIGN', id, task: 'rest' })
         continue

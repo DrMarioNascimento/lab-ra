@@ -18,9 +18,11 @@ Escala de traços: A (alto), M (médio), B (baixo). Big Five: Abertura, Conscien
 **Mirah** — desejo: que a conta feche. Necessidade: confiar no grupo sem conferir tudo. Segredo: anota a ração de cada pessoa. Voz: números e porções. Nunca diria: "deve dar". Vê: rachaduras, sinais, estoque, quem comeu menos.
 **Torin** — desejo: que o combinado valha. Necessidade: aceitar que o plano muda. Segredo: sente a cabeça pesada e não quer atrasar ninguém. Voz: calma, cobra com data e nome. Nunca diria: "esquece o que combinamos". Vê: o que foi prometido, o nome na porta do paiol.
 
-## Traço extremo → cena em que aparece
-- Aru, tolerância ao estresse alta e modéstia alta: ilha-bolhas (consegue pisar, cada passo dói), i1-combinado (consegue sem Kael), consultas de energia e comida (passa para os outros primeiro).
-- Naira, privação alta e exploração alta: ilha-carta (canto rasgado, lembra de parte do traçado), mar1-recife, mar2-sinais (a luz some e volta), i4-mare (carta em branco).
-- Kael, busca de emoção alta, neuroticismo alto, conscienciosidade baixa: ilha-trilha (se oferece primeiro), mar2-sinais (quer ver de perto), consultas de comando (fala direto, "no limite").
-- Mirah, privação alta e justiça: f1-paiol (conta o estoque), farol-reforco (conta as porções), mar2-porcoes, consultas de comida e água.
-- Torin, honestidade-humildade alta e curiosidade social alta: i1-combinado (lembra o combinado), f1-paiol (o nome é de alguém), mar1-ritmo e farol-tontura (a cabeça pesada que não quer dizer), consultas.
+## Traço extremo → cena em que aparece (conferido com o texto do solo)
+- Aru, tolerância ao estresse alta e modéstia alta: ilha-bolhas (consegue pisar, cada passo dói, o braço esquerdo já nem sente — segredo da ficha), i1-combinado (consegue sem Kael), consultas de energia e comida.
+- Naira, privação alta e exploração alta: ilha-carta (canto rasgado, lembra de parte do traçado), mar1-neblina, mar1-recife, mar2-sinais e mar2-noite (a Navegação responde sempre com ressalva: lê o que vê e diz o que não sabe), i5-noite (a carta é que não tem certeza).
+- Kael, busca de emoção alta, neuroticismo alto, conscienciosidade baixa, arrependimento rápido: ilha-trilha (se oferece primeiro), mar2-sinais (quer ver de perto), f1-paiol, recifes-casco e nevoa-sino (age e volta atrás na mesma fala).
+- Mirah, privação alta e justiça: f1-paiol e oasis-nascente (conta o estoque), farol-reforco (conta as porções), consultas de comida e água (diz o número).
+- Torin, honestidade-humildade alta e curiosidade social alta: i1-combinado (lembra o combinado e pergunta quem muda o plano), f1-paiol (o nome é de alguém), nevoa-sino e oasis-nascente (observa sinais dos outros: cinzas, barco). Torin fica sem função de bordo até haver vaga (exceção de enredo do GDD).
+- Segredos: o de Torin (a cabeça pesada que não quer dizer) aparece só na fala de Torin em consultas de energia; nenhuma outra pessoa o recebe.
+- Tipo/perfil do cânone: cada ficha segue o arquétipo de sua função (Aru remo, Naira navegação, Kael casco, Mirah provisões e cuidado, Torin comando), conforme o GDD.

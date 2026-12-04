@@ -1,5 +1,6 @@
 'use client'
 
+import { islandOf } from '@/lib/engine/rules'
 import { useState } from 'react'
 import { FastForward, Sailboat, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,25 +35,25 @@ export function IslandScreen() {
           status="Terra à vista"
           wind="Ventos de sudeste"
           eyebrow={`Sua parada atual · Ilha 0${state.leg}`}
-          title={state.leg === 1 ? 'Ilha do Recomeço' : 'Ilha do Farol'}
+          title={state.leg === 1 ? 'Ilha do Recomeço' : islandOf(state).name}
           subtitle={
             state.leg === 1
               ? 'O mar trouxe vocês até aqui. O próximo passo é uma escolha.'
-              : 'O farol está apagado e o continente fica depois do canal. A maré a favor é curta e o estoque também.'
+              : islandOf(state).summary
           }
-          tags={state.leg === 1 ? ['Em terra firme', 'Hora de reconstruir'] : ['Em terra firme', 'Maré curta']}
+          tags={state.leg === 1 ? ['Em terra firme', 'Hora de reconstruir'] : islandOf(state).noRest ? ['Em terra firme', 'Sem repouso sem abrigo'] : ['Em terra firme', 'Maré curta']}
           coordinates={state.leg === 1 ? '23° 32′ S · 45° 06′ O' : '23° 41′ S · 45° 21′ O'}
           image={state.leg === 1 ? undefined : asset('/images/abertura-ilha.webp')}
           imageAlt={
             state.leg === 1
               ? undefined
-              : 'Mar escuro ao entardecer, com um farol de pedra sobre uma ilha de palmeiras em primeiro plano'
+              : 'Mar escuro ao entardecer, com uma ilha de palmeiras em primeiro plano'
           }
           imagePosition={state.leg === 1 ? undefined : 'object-[50%_88%]'}
-          emblem={state.leg === 1 ? undefined : 'ilha-farol'}
+          emblem={state.leg === 1 ? undefined : islandOf(state).icon === 'ilha-farol' ? 'ilha-farol' : undefined}
         />
         <section className="bg-card rounded-2xl border p-4" aria-label="Relógio da maré">
-          <TideClock hour={state.hour} leg={state.leg} />
+          <TideClock hour={state.hour} leg={state.leg} state={state} />
           <ul className="mt-3 flex flex-wrap gap-2 text-xs" aria-label="Construções">
             <li
               className={`rounded-full border px-3 py-1.5 ${state.structures.shelter ? 'border-primary bg-primary/15' : 'text-muted-foreground'}`}

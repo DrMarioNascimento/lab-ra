@@ -179,7 +179,16 @@ export interface Outcome {
   text: string
 }
 
+export type GameMode = 'solo' | 'grupo'
+export type IslandId = 'farol' | 'oasis' | 'recifes' | 'nevoa' | 'deserta'
+
 export interface GameState {
+  /** Perfil de parâmetros: o solo é mais rígido; o grupo usa o perfil leve. */
+  mode?: GameMode
+  /** Semente do sorteio da ilha da segunda etapa. */
+  seed?: number
+  /** Ilha da segunda etapa (destino da primeira travessia). Ausente = Farol. */
+  island?: IslandId
   phase: Phase
   captain: CharId | null
   leg: 1 | 2

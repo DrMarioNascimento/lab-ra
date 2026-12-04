@@ -5,7 +5,7 @@ import type { GameState } from '../lib/engine/types'
 
 /** Estado preparado para abrir qualquer cena em teste. */
 export function base(def: { id: string; stage: string }): GameState {
-  let s: GameState = reducer(reducer(newGame(), { type: 'START' }), { type: 'PICK_CAPTAIN', id: 'naira' })
+  let s: GameState = reducer(reducer(newGame(), { type: 'START' }), { type: 'PICK_CAPTAIN', id: 'torin' })
   const leg2 = def.stage === 'ilha2' || def.stage === 'travessia2'
   s.leg = leg2 ? 2 : 1
   s.supplies = { water: 6, food: 5, wood: 6 }

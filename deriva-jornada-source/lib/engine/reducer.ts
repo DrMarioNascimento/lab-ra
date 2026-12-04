@@ -195,9 +195,9 @@ function finalize(s: GameState, def: OppDef, res: Resolution) {
 }
 
 export function reducer(state: GameState, action: Action): GameState {
-  if (action.type === 'RESTART') return newGame()
+  if (action.type === 'RESTART') return newGame(state.mode ?? 'solo')
   if (action.type === 'RESTORE') {
-    const saved = { ...newGame(), ...action.state }
+    const saved = { ...newGame(), mode: 'solo' as const, island: 'farol' as const, ...action.state }
     const oldStormClue = 'Nuvens carregadas a oeste: a rota aberta pega tempestade a partir da quarta hora.'
     saved.clues = [...new Set(saved.clues.map((clue) => (clue === oldStormClue ? STORM_CLUE : clue)))]
     return saved

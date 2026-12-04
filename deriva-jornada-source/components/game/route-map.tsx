@@ -1,5 +1,6 @@
 'use client'
 
+import { islandOf } from '@/lib/engine/rules'
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from './store'
 import { asset } from '@/lib/asset'
@@ -34,7 +35,7 @@ function CartaTrajeto() {
       <svg
         viewBox="0 0 552 503"
         role="img"
-        aria-label={`Carta náutica: da Ilha do Recomeço à Ilha do Farol pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : 'rota ainda não escolhida'}.`}
+        aria-label={`Carta náutica: da Ilha do Recomeço à ${islandOf(state).name} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : 'rota ainda não escolhida'}.`}
         className="w-full rounded-xl"
       >
         <image href={asset('/mapa/carta.svg')} x={0} y={0} width={552} height={503} />
@@ -99,7 +100,7 @@ function SimpleMap() {
       <svg
         viewBox="0 0 280 180"
         role="img"
-        aria-label={`Mapa da rota: ${state.leg === 1 ? 'da Ilha do Recomeço à Ilha do Farol' : 'da Ilha do Farol ao continente'} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : route === 'canal' ? 'rota do canal' : route === 'aberta' ? 'rota aberta' : 'rota não escolhida'}.`}
+        aria-label={`Mapa da rota: ${state.leg === 1 ? 'da Ilha do Recomeço à ${islandOf(state).name}' : 'da Ilha do Farol ao continente'} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : route === 'canal' ? 'rota do canal' : route === 'aberta' ? 'rota aberta' : 'rota não escolhida'}.`}
         className="w-full"
       >
         <path d={direct} fill="none" stroke="var(--border)" strokeWidth={2} strokeDasharray="4 4" />
@@ -114,7 +115,7 @@ function SimpleMap() {
           />
         )}
         <image
-          href={asset(`/icons/${state.leg === 1 ? 'cabana-ilha' : 'ilha-farol'}.webp`)}
+          href={asset(`/icons/${state.leg === 1 ? 'cabana-ilha' : islandOf(state).icon}.webp`)}
           x={16}
           y={86}
           width={48}
@@ -122,7 +123,7 @@ function SimpleMap() {
           preserveAspectRatio="xMidYMid meet"
         />
         <image
-          href={asset(`/icons/${state.leg === 1 ? 'ilha-farol' : 'ilhota'}.webp`)}
+          href={asset(`/icons/${state.leg === 1 ? islandOf(state).icon : 'ilhota'}.webp`)}
           x={216}
           y={44}
           width={48}
@@ -131,10 +132,10 @@ function SimpleMap() {
         />
         {c && <circle cx={x} cy={y} r={6} fill="var(--accent)" />}
         <text x={40} y={146} textAnchor="middle" className="fill-muted-foreground text-[10px]">
-          {state.leg === 1 ? 'Recomeço' : 'Farol'}
+          {state.leg === 1 ? 'Recomeço' : islandOf(state).short}
         </text>
         <text x={240} y={38} textAnchor="middle" className="fill-muted-foreground text-[10px]">
-          {state.leg === 1 ? 'Farol' : 'Continente'}
+          {state.leg === 1 ? islandOf(state).short : 'Continente'}
         </text>
         <text x={140} y={78} textAnchor="middle" className="fill-muted-foreground text-[10px]">
           {state.leg === 1 ? 'recifes' : 'canal'}

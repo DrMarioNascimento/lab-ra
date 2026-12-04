@@ -15,7 +15,7 @@ export const CHARS: Record<CharId, CharDef> = {
     id: 'aru',
     name: 'Aru',
     role: 'Força e braço',
-    bio: 'Aguenta o dobro e raramente reclama. Costuma assumir o que sobra.',
+    bio: 'Fica no remo.',
     initial: { energy: 92, hydration: 78, food: 72 },
     post: 'remo',
   },
@@ -31,7 +31,7 @@ export const CHARS: Record<CharId, CharDef> = {
     id: 'kael',
     name: 'Kael',
     role: 'Corda e baldes',
-    bio: 'O mais novo. Corre antes de pensar e se arrepende rápido.',
+    bio: 'Tem a menor idade da tripulação. Cuida das cordas e dos baldes.',
     initial: { energy: 88, hydration: 72, food: 70 },
     post: 'casco',
   },
@@ -39,7 +39,7 @@ export const CHARS: Record<CharId, CharDef> = {
     id: 'mirah',
     name: 'Mirah',
     role: 'Mãos e olhos',
-    bio: 'Percebe rachaduras e sinais antes de todo mundo. Vive contando o estoque.',
+    bio: 'Observa o casco e conta o estoque.',
     initial: { energy: 78, hydration: 80, food: 76 },
     post: 'provisoes',
   },
@@ -47,7 +47,7 @@ export const CHARS: Record<CharId, CharDef> = {
     id: 'torin',
     name: 'Torin',
     role: 'Memória do grupo',
-    bio: 'O mais velho. Lembra de tudo o que foi combinado e cobra com calma.',
+    bio: 'Tem a maior idade da tripulação. Anota o que foi combinado.',
     initial: { energy: 72, hydration: 70, food: 68 },
     post: 'comando',
   },
@@ -235,7 +235,7 @@ export const CLUES = [
   'A luneta mostra ondas quebrando a leste: há recifes na rota curta.',
   'A maré enche entre 10h e 16h. Fora desse intervalo a corrente é contrária.',
   'Naira marcou na carta: a rota externa pega mar grosso na terceira hora de viagem.',
-  'Do alto do farol: o canal estreita na terceira hora e a corrente ajuda quem tem alguém na carta.',
+  'Do alto da ilha: o canal estreita na terceira hora e a corrente ajuda quem tem alguém na carta.',
   STORM_CLUE,
 ]
 
@@ -323,7 +323,7 @@ export const AXES: LensDef[] = [...LENSES, ...PRINCIPLES]
 export const STAGE_LABEL = {
   ilha1: 'Ilha do Recomeço',
   travessia1: 'Primeira travessia',
-  ilha2: 'Ilha do Farol',
+  ilha2: 'Segunda ilha',
   travessia2: 'Travessia final',
 } as const
 
@@ -345,28 +345,28 @@ export function skillFactor(id: CharId, post: Post) {
 
 /** Voz de cada pessoa nas consultas: o estado dito é o mesmo para todas, o jeito de dizer é de cada uma. */
 export type VoiceTopic = 'energia' | 'comida' | 'agua' | 'comando'
-const VOICE: Record<CharId, Record<VoiceTopic, [string, string, string]>> = {
+export const VOICE: Record<CharId, Record<VoiceTopic, [string, string, string]>> = {
   aru: {
-    energia: ['Sigo.', 'Dá para seguir. Só não conta comigo para dois turnos seguidos.', 'Meus braços não respondem mais.'],
-    comida: ['Comi o que sobrou.', 'Comi pouco. Passa para os outros primeiro.', 'Faz muito que não como.'],
+    energia: ['Sigo.', 'Dá para seguir.', 'Meus braços não respondem mais.'],
+    comida: ['Comi o que sobrou.', 'Comi pouco. Passa para as outras pessoas primeiro.', 'Faz muito que não como.'],
     agua: ['Tenho água.', 'Estou com sede, mas aguento.', 'Minha boca não abre mais.'],
     comando: ['Sigo o combinado.', 'Não confio nas últimas ordens, mas cumpro.', 'Estou no limite. Cumpro até onde der.'],
   },
   naira: {
-    energia: ['Meus olhos seguem firmes para ler o mar.', 'Meus olhos começam a falhar.', 'Preciso parar. Não distingo mais a espuma da onda.'],
-    comida: ['Comi, sim.', 'Comi pouco e já sinto nas mãos.', 'Preciso comer. Estou perdendo o fio da carta.'],
-    agua: ['Tenho água, sim.', 'Estou com sede. Falo pouco para não gastar.', 'Preciso beber agora.'],
+    energia: ['Os olhos aguentam. A carta é que não sei se está certa.', 'Meus olhos começam a falhar.', 'Preciso parar. Não distingo mais a espuma da onda.'],
+    comida: ['Comi, sim, mas não sei se foi o bastante.', 'Comi pouco e já sinto nas mãos.', 'Preciso comer. Estou perdendo o fio da carta.'],
+    agua: ['Tenho água, sim, até onde sei.', 'Estou com sede. Falo pouco para não gastar.', 'Preciso beber agora.'],
     comando: ['Sigo.', 'Não confio nas últimas ordens. Digo uma vez.', 'Estou no meu limite e falo menos ainda.'],
   },
   kael: {
-    energia: ['Estou com energia de sobra, pode mandar!', 'Dá, dá! Só que estou ficando devagar.', 'Não dá mais. Para, por favor.'],
+    energia: ['Estou com energia de sobra, pode mandar!', 'Dá, dá! Só que estou ficando devagar.', 'Não dá mais! Para, por favor!'],
     comida: ['Comi tudo, quero mais!', 'Comi um pouco, mas já bateu fome de novo.', 'Estou com um buraco no estômago.'],
     agua: ['Tenho água de sobra!', 'Estou com sede, rápido!', 'Preciso de água, agora!'],
     comando: ['Sigo!', 'Não confio nas últimas ordens, falo direto!', 'Estou no limite! Não aguento mais!'],
   },
   mirah: {
-    energia: ['Estou com energia para mais um turno.', 'Estou na metade do que tinha de manhã.', 'Fiz a conta: não passo de mais uma hora.'],
-    comida: ['Comi a minha parte e conferi a dos outros.', 'Comi menos que a parte e anotei.', 'Estou sem ração há horas.'],
+    energia: ['Tenho energia para mais um turno e conferi o estoque duas vezes.', 'Estou na metade do que tinha de manhã.', 'Fiz a conta: não passo de mais uma hora.'],
+    comida: ['Comi a minha parte e conferi a de cada pessoa.', 'Comi menos que a parte e anotei.', 'Estou sem ração há horas.'],
     agua: ['Tenho a minha porção inteira.', 'Estou com metade da porção.', 'A minha porção acabou.'],
     comando: ['Sigo o comando e conto o estoque.', 'Não confio nas últimas ordens: a conta não fecha.', 'Estou no limite. Perdi a conta do que sobra.'],
   },

@@ -1,23 +1,5 @@
 import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor } from './data'
-import {
-  CAPACITY,
-  MAX_HOUR,
-  RHYTHMS,
-  TASK_TOOL,
-  cargoMultiplier,
-  cargoWeight,
-  clamp,
-  clockLabel,
-  formatSupplies,
-  tensionBand,
-  tideAt,
-  yieldFor,
-  CURRENT_FACTOR,
-  CURRENT_LABEL,
-  POSTS,
-  TECHNIQUES,
-  currentAt,
-} from './rules'
+import { CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, TECHNIQUES, currentAt, ISLANDS, drawIsland, islandOf, profileOf, PROFILES } from './rules'
 import type {
   CascoAction,
   CharId,
@@ -33,6 +15,7 @@ import type {
   RouteId,
   Rhythm,
   StageId,
+  GameMode,
   Quota,
   Stance,
   Supplies,
@@ -40,7 +23,8 @@ import type {
   TaskId,
 } from './types'
 
-export function newGame(): GameState {
+export function newGame(mode: GameMode = 'solo', seed: number = Math.floor(Math.random() * 2 ** 31)): GameState {
+  const profile = PROFILES[mode]
   const crew = {} as Record<CharId, Crew>
   for (const id of CHAR_ORDER) {
     const def = CHARS[id]
@@ -58,14 +42,17 @@ export function newGame(): GameState {
     }
   }
   return {
+    mode,
+    seed,
+    island: drawIsland(seed, mode),
     phase: 'intro',
     captain: null,
     leg: 1,
     captainVotePending: false,
     crew,
-    supplies: { water: 3, food: 3, wood: 0 },
+    supplies: { ...profile.supplies },
     load: { water: 0, food: 0, wood: 0 },
-    hull: 30,
+    hull: profile.hull,
     structures: { shelter: false, fire: false },
     hour: 0,
     departureHour: null,
@@ -150,6 +137,15 @@ function toolInUse(s: GameState, tool: string, except: CharId) {
   })
 }
 
+const RESOURCE_OF: Partial<Record<TaskId, 'water' | 'food' | 'wood'>> = {
+  'water-near': 'water',
+  'food-near': 'food',
+  'food-far': 'food',
+  fish: 'food',
+  'wood-near': 'wood',
+  'wood-fallen': 'wood',
+}
+
 export function canAssign(s: GameState, id: CharId, taskId: TaskId): { ok: boolean; reason?: string } {
   const c = s.crew[id]
   const def = TASKS[taskId]
@@ -168,6 +164,12 @@ export function canAssign(s: GameState, id: CharId, taskId: TaskId): { ok: boole
   )
     return { ok: false, reason: 'Já está sendo feito por outra pessoa' }
   if (taskId === 'rebuild' && s.hull >= 90) return { ok: false, reason: 'O casco já está em 90 ou mais' }
+  if (s.leg === 2) {
+    const isl = islandOf(s)
+    const res = RESOURCE_OF[taskId]
+    if (res && isl.yield[res] === 0) return { ok: false, reason: 'A ilha não oferece isso' }
+    if (taskId === 'rest' && isl.noRest && !s.structures.shelter) return { ok: false, reason: 'Sem abrigo, ninguém repousa de verdade aqui' }
+  }
   if (taskId === 'observe' && s.clues.length >= CLUES.length) return { ok: false, reason: 'Nada novo no horizonte' }
   return { ok: true }
 }
@@ -221,16 +223,17 @@ function completeTask(s: GameState, c: Crew) {
   const who = nameOf(c.id)
   c.energy = clamp(c.energy + def.energy - (def.energy < 0 ? tensionBand(c.tension).extra : 0))
   c.hydration = clamp(c.hydration - def.hydration)
-  const gain = (max: number) => Math.max(1, Math.round(max * y))
+  const resMul = (r: 'water' | 'food' | 'wood') => (s.leg === 2 ? islandOf(s).yield[r] : 1)
+  const gain = (max: number, r: 'water' | 'food' | 'wood' = 'food') => Math.max(1, Math.round(max * y * resMul(r)))
   switch (def.id) {
     case 'wood-near': {
-      const n = gain(4)
+      const n = gain(4, 'wood')
       s.supplies.wood += n
       addDiary(s, 'tarefa', `${who} derrubou e arrastou ${n} madeiras até a praia.`)
       break
     }
     case 'wood-fallen':
-      s.supplies.wood += 1
+      s.supplies.wood += Math.max(1, Math.round(resMul('wood')))
       addDiary(s, 'tarefa', `${who} recolheu 1 madeira caída.`)
       break
     case 'food-near':
@@ -241,7 +244,7 @@ function completeTask(s: GameState, c: Crew) {
       break
     }
     case 'water-near': {
-      const n = gain(5)
+      const n = gain(5, 'water')
       s.supplies.water += n
       addDiary(s, 'tarefa', `${who} voltou com ${n} ${n === 1 ? 'porção' : 'porções'} de água potável.`)
       break
@@ -273,7 +276,7 @@ function completeTask(s: GameState, c: Crew) {
       addDiary(s, 'tarefa', `${who} acendeu a fogueira: a comida de todos vai durar mais.`)
       break
     case 'fish': {
-      const favorable = tideAt(s.hour, s.leg).favorable
+      const favorable = tideAt(s.hour, s.leg, s).favorable
       const n = gain(favorable ? 5 : 2)
       s.supplies.food += n
       addDiary(s, 'tarefa', `${who} pescou ${n} rações (${favorable ? 'maré a favor' : 'maré contrária'}).`)
@@ -289,6 +292,7 @@ function completeTask(s: GameState, c: Crew) {
     }
     case 'rest':
       if (s.structures.shelter) c.energy = clamp(c.energy + 6)
+      if (s.leg === 2) c.energy = clamp(c.energy + islandOf(s).restBonus * 2)
       addDiary(s, 'tarefa', `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
       break
   }
@@ -301,8 +305,10 @@ export function tickIsland(s: GameState, hours: number) {
     for (const id of CHAR_ORDER) {
       const c = s.crew[id]
       if (c.incapacitated) continue
-      c.hydration = clamp(c.hydration - 2)
-      c.food = clamp(c.food - (s.structures.fire ? 0.5 : 1))
+      const pf = profileOf(s)
+      const extra = s.leg === 2 ? islandOf(s).extraThirst : 0
+      c.hydration = clamp(c.hydration - Math.max(0.5, 2 * pf.thirst + extra))
+      c.food = clamp(c.food - (s.structures.fire ? 0.5 : 1) * pf.hunger)
       if (c.task) {
         c.task.remaining -= 1
         if (c.task.remaining <= 0) completeTask(s, c)
@@ -456,8 +462,12 @@ export function depart(s: GameState) {
   }
   s.supplies = { ...s.load }
   s.departureHour = s.hour
+  if (s.leg === 2 && islandOf(s).hullOnLeave) {
+    s.hull = Math.max(0, s.hull - islandOf(s).hullOnLeave)
+    addDiary(s, 'evento', `Sair da praia raspou o casco nos recifes: -${islandOf(s).hullOnLeave} (agora ${s.hull}).`)
+  }
   assignFunctions(s)
-  const tide = tideAt(s.hour, s.leg)
+  const tide = tideAt(s.hour, s.leg, s)
   s.crossing = {
     route: null,
     routeLength: 0,
@@ -600,7 +610,9 @@ export function effectiveCurrent(s: GameState, hourNo: number) {
     cur = nav && k.navFocus === 'carta' ? 'favoravel' : nav ? 'lateral' : 'contraria'
   }
   const strong = c.route === 'canal' && hourNo === 3 && cur === 'favoravel'
-  const factor = k.stance === 'contornar' ? 1 : strong ? 1.3 : CURRENT_FACTOR[cur]
+  const pf = profileOf(s)
+  const base = cur === 'contraria' ? pf.currentAgainst : cur === 'favoravel' ? pf.currentWith : CURRENT_FACTOR[cur]
+  const factor = k.stance === 'contornar' ? 1 : strong ? 1.3 : base
   return { cur, factor }
 }
 
@@ -637,6 +649,7 @@ function rowCost(s: GameState, rhythmKey: Rhythm, rough: boolean) {
   const k = resolved(s)
   return (
     RHYTHMS[rhythmKey].energy *
+    profileOf(s).rowing *
     TECHNIQUES[k.technique].energy *
     (k.stance === 'contornar' ? 1.25 : 1) *
     (rough ? 1.25 : 1)
@@ -794,8 +807,8 @@ export function advanceHour(s: GameState) {
   }
 
   for (const x of active) {
-    x.hydration = clamp(x.hydration - 2)
-    x.food = clamp(x.food - (s.structures.fire ? 0.5 : 1))
+    x.hydration = clamp(x.hydration - 2 * profileOf(s).thirst)
+    x.food = clamp(x.food - (s.structures.fire ? 0.5 : 1) * profileOf(s).hunger)
     const isResting = x.id === resting?.id
     const extra = isResting || x.post === 'comando' ? 0 : tensionBand(x.tension).extra
     x.energy = clamp(x.energy - extra)
@@ -945,7 +958,7 @@ export function advanceHour(s: GameState) {
     const hurt = crew.filter((x) => x.incapacitated).length
     const weak = crew.filter((x) => x.hydration < 20).length
     if (hurt > 0 || s.hull < 40 || c.water >= 40 || weak > 0) {
-      const destination = s.leg === 1 ? 'à Ilha do Farol' : 'ao continente'
+      const destination = s.leg === 1 ? `à ${islandOf(s).name}` : 'ao continente'
       const conditions = [
         `Casco: ${s.hull}. Água no barco: ${c.water}.`,
         hurt === 1 ? 'Uma pessoa está sem condição de atuar.' : hurt > 1 ? `${hurt} pessoas estão sem condição de atuar.` : '',
@@ -957,8 +970,8 @@ export function advanceHour(s: GameState) {
         finishCrossing(
           s,
           'chegada',
-          `O farol acende ao fundo e a tripulação desembarca em condição de seguir. Casco ${s.hull}, estoque de pé.`,
-          'Chegada à Ilha do Farol',
+          `${islandOf(s).arrival} A tripulação desembarca em condição de seguir. Casco ${s.hull}, estoque de pé.`,
+          `Chegada à ${islandOf(s).name}`,
         )
       } else {
         finishCrossing(
@@ -1001,7 +1014,7 @@ export function planDelegation(s: GameState, goal: DelegateGoal): DelegatePlan {
   let plan: DelegatePlan | null = null
   switch (goal) {
     case 'food':
-      plan = (tideAt(s.hour, s.leg).favorable ? pick(byEnergy, 'fish') : null) ?? pick(byEnergy, 'food-near')
+      plan = (tideAt(s.hour, s.leg, s).favorable ? pick(byEnergy, 'fish') : null) ?? pick(byEnergy, 'food-near')
       break
     case 'water':
       plan = pick(byEnergy, 'water-near')
@@ -1127,8 +1140,8 @@ export function lostHour(s: GameState) {
   for (const id of CHAR_ORDER) {
     const x = s.crew[id]
     if (x.incapacitated) continue
-    x.hydration = clamp(x.hydration - 2)
-    x.food = clamp(x.food - (s.structures.fire ? 0.5 : 1))
+    x.hydration = clamp(x.hydration - 2 * profileOf(s).thirst)
+    x.food = clamp(x.food - (s.structures.fire ? 0.5 : 1) * profileOf(s).hunger)
   }
   c.water = clamp(c.water + Math.max(0, Math.round((70 - s.hull) / 10)))
   c.hourIdx += 1
@@ -1238,5 +1251,5 @@ export function startLeg2(s: GameState) {
     c.food = clamp(c.food - 5)
     c.tension = clamp(c.tension - 10)
   }
-  addDiary(s, 'sistema', 'A tripulação dorme na praia do farol e acorda com a maré baixa. Começa a Ilha do Farol.')
+  addDiary(s, 'sistema', `A tripulação dorme na praia e acorda com a maré baixa. Começa a ${islandOf(s).name}. ${islandOf(s).arrival}`)
 }

@@ -70,7 +70,7 @@ export function IntroScreen() {
               {saved ? "Começar de novo" : "Começar a expedição"}
             </Button>
             <p className="text-muted-foreground text-center text-xs">
-              Modo solo. Da Ilha do Recomeço ao continente, passando pelo farol.
+              Modo solo. Da Ilha do Recomeço ao continente, passando por uma ilha que o mar sorteia.
             </p>
           </div>
         </div>

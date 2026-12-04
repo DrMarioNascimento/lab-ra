@@ -1,11 +1,13 @@
 import { Waves } from 'lucide-react'
 import { GameIcon } from './game-icon'
+import type { GameState } from '@/lib/engine/types'
 import { MAX_HOUR, clockLabel, tideAt } from '@/lib/engine/rules'
 
-export function TideClock({ hour, leg = 1 }: { hour: number; leg?: 1 | 2 }) {
-  const tide = tideAt(hour, leg)
-  const from = leg === 2 ? 5 : 4
-  const span = leg === 2 ? 4 : 6
+export function TideClock({ hour, leg = 1, state }: { hour: number; leg?: 1 | 2; state?: Pick<GameState, 'mode' | 'island'> }) {
+  const tide = tideAt(hour, leg, state)
+  const favHours = Array.from({ length: 12 }, (_, h) => h).filter((h) => tideAt(h, leg, state).favorable)
+  const from = favHours[0] ?? 4
+  const span = favHours.length ? favHours[favHours.length - 1] - from + 1 : 4
   const left = (from / MAX_HOUR) * 100
   const width = (span / MAX_HOUR) * 100
   const marker = Math.min(100, (hour / MAX_HOUR) * 100)

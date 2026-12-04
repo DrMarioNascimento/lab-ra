@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import type { DiaryKind } from '@/lib/engine/types'
-import { ENDING_STAGES, ENDING_STAGE_TITLE } from './ending-stages'
+import { ENDING_STAGES, endingStageTitle } from './ending-stages'
 import { useGame } from './store'
 
 const KIND_LABEL: Record<DiaryKind, string> = {
@@ -29,7 +29,7 @@ export function EndingDiary() {
         return (
           <section key={stage} className="flex flex-col gap-2" aria-labelledby={stageHeadingId}>
             <h3 id={stageHeadingId} className="font-heading text-lg font-semibold">
-              {ENDING_STAGE_TITLE[stage]}
+              {endingStageTitle(stage, state.island)}
             </h3>
             <ol className="border-border ml-2 flex flex-col gap-2 border-l pl-4">
               {entries.map((e) => {
