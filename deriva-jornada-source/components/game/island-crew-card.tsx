@@ -3,7 +3,7 @@
 import { Hammer, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CHARS, TASKS } from '@/lib/engine/data'
-import { energyBand, tensionBand } from '@/lib/engine/rules'
+import { energyBand, tensionBand, taskTexts } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
 import { Avatar, Meter } from './primitives'
 import { GameIcon, TASK_ICON } from './game-icon'
@@ -52,7 +52,7 @@ export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="flex items-center gap-2 font-medium">
               <GameIcon name={TASK_ICON[task.id]} size={32} />
-              {task.label}
+              {taskTexts(task.id, task.label, task.desc, state).label}
             </span>
             <span className="text-muted-foreground text-xs tabular-nums">faltam {c.task.remaining} h</span>
           </div>

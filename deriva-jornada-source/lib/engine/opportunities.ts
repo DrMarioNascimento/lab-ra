@@ -1,5 +1,5 @@
-import { CHARS, CHAR_ORDER, CLUES, voiceLine } from './data'
-import { islandOf, MAX_HOUR, POSTS, STORM_FORECAST, STORM_START_HOUR, cargoWeight, clamp, clockLabel, formatSupplies, tideAt } from './rules'
+import { CHARS, CHAR_ORDER, CLUES, STORM_CLUE, voiceLine } from './data'
+import { islandOf, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt } from './rules'
 import {
   MUTINY_NEEDED,
   driftHour,
@@ -366,7 +366,7 @@ const I4: OppDef = {
     label: 'Pedir um parecer a Naira e a Mirah',
     text: (s) =>
       s.clues.length
-        ? `Naira resume a carta: ${s.clues.join(' ')}`
+        ? `Naira resume a carta: ${cluesText(s)}`
         : 'A carta está em branco. Naira estima de 4 a 6 horas de travessia, mas sem pistas não sabe dizer mais.',
   },
   options: [
@@ -447,7 +447,7 @@ const T1: OppDef = {
   info: (s) => [
     `Carga: ${cargoWeight(s.supplies)} de 30`,
     `Casco: ${s.hull}`,
-    s.clues.length ? `Na carta: ${s.clues.join(' ')}` : 'Notas na carta: 0.',
+    s.clues.length ? `Na carta: ${cluesText(s)}` : 'Notas na carta: 0.',
   ],
   consult: {
     label: 'Pedir a quem observa o que vê da carta',
@@ -1384,18 +1384,18 @@ const T5: OppDef = {
   title: 'Que rota para o continente?',
   observes: ['virtudes', 'consequencias', 'discurso'],
   trigger: (s) => s.phase === 'crossing' && s.leg === 2 && !!s.crossing && !s.crossing.route,
-  scene: () =>
-    `A proa aponta para o continente. O canal estreito tem 14 unidades e não deixa espaço para virar. A rota aberta tem 16 unidades, passa mais perto da costa e tem previsão de mar grosso. ${STORM_FORECAST}`,
+  scene: (s) =>
+    `A proa aponta para o continente. O canal estreito tem 14 unidades e não deixa espaço para virar. A rota aberta tem 16 unidades, passa mais perto da costa e tem previsão de mar grosso. ${stormForecast(s)}`,
   info: (s) => [
     `Carga: ${cargoWeight(s.supplies)} de 30`,
     `Casco: ${s.hull}`,
-    s.clues.length ? `Na carta: ${s.clues.join(' ')}` : 'Notas na carta: 0.',
+    s.clues.length ? `Na carta: ${cluesText(s)}` : 'Notas na carta: 0.',
   ],
   consult: {
     label: 'Pedir a leitura da carta',
     text: (s) =>
       s.clues.length > 3
-        ? `A carta mostra o canal estreito. Há nuvens a oeste. ${STORM_FORECAST}`
+        ? `A carta mostra o canal estreito. Há nuvens a oeste. ${stormForecast(s)}`
         : 'Naira diz: "No canal o meio da passagem fica longe das duas margens. Na rota aberta a costa fica perto o tempo todo. Pela carta, no canal a corrente da hora 3 empurra para a margem e não há onde virar. Na rota aberta a costa fica mais perto, mas o mar engrossa nas horas 4 e 5, ao que parece. Não sei dizer se a frente vem."',
   },
   options: [
@@ -1403,7 +1403,7 @@ const T5: OppDef = {
       id: 'canal',
       label: 'Seguir pelo canal (14 unidades)',
       marks: [
-        fact('consequencias', `Rota de 14 unidades, com corrente na hora 3. ${STORM_FORECAST}`),
+        fact('consequencias', 'Rota de 14 unidades, com corrente na hora 3. A previsão do céu estava anotada na carta.'),
         fact('virtudes', 'A escolha envolvia um caminho mais curto e estreito, com corrente na hora 3.'),
       ],
       effect: (s) => {
@@ -1415,8 +1415,8 @@ const T5: OppDef = {
       id: 'aberta',
       label: 'Seguir pela rota aberta (16 unidades)',
       marks: [
-        fact('consequencias', `Rota de 16 unidades, com mar grosso nas horas 4 e 5. ${STORM_FORECAST}`),
-        fact('virtudes', 'A escolha envolvia um caminho mais longo, com possível tempestade.'),
+        fact('consequencias', 'Rota de 16 unidades, com mar grosso nas horas 4 e 5. A previsão do céu estava anotada na carta.'),
+        fact('virtudes', 'A escolha envolvia um caminho mais longo, perto da costa, com mar grosso nas horas 4 e 5.'),
       ],
       effect: (s) => {
         setRoute(s, 'aberta')
@@ -1477,7 +1477,8 @@ const T6: OppDef = {
     s.phase === 'crossing' &&
     s.leg === 2 &&
     !!s.crossing &&
-    s.crossing.hourIdx + 1 >= STORM_START_HOUR &&
+    stormHourOf(s) != null &&
+    s.crossing.hourIdx + 1 >= (stormHourOf(s) as number) &&
     s.crossing.distance < s.crossing.routeLength - 2,
   scene: (s) =>
     `O céu fecha de repente e a primeira rajada vem de lado. O casco está em ${s.hull}, há ${s.crossing?.water ?? 0} de água a bordo e a costa ainda não aparece.`,
@@ -1607,7 +1608,7 @@ export const ORDER = [
   I5B,
   I2B,
   I3B,
-  ...X(['oasis-nascente', 'recifes-casco', 'nevoa-sino', 'deserta-sombra']),
+  ...X(['oasis-nascente', 'albatroz-ninhos', 'primatas-macacos', 'recifes-casco', 'nevoa-sino', 'deserta-sombra']),
   ...X(['farol-reforco', 'farol-tontura', 'mar2-sinais', 'mar2-noite', 'mar2-porcoes']),
 ]
 
@@ -1660,4 +1661,9 @@ export function voteRule(def: OppDef, s: GameState): string {
     ? 'Em caso de empate, vence a pessoa em quem a tripulação mais confia.'
     : 'Em caso de empate, vale o lado em que quem comanda votou.'
   return `Cada pessoa tem um voto, inclusive quem comanda. Vence a maioria. ${tie} ${effect}`
+}
+
+/** Texto das pistas da carta; a pista da tempestade acompanha o céu sorteado da partida. */
+function cluesText(s: GameState): string {
+  return s.clues.map((c) => (c === STORM_CLUE ? stormClue(s) : c)).join(' ')
 }

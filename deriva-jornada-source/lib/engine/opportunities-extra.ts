@@ -1302,8 +1302,145 @@ export const X_SOMBRA: OppDef = {
   ],
 }
 
-EXTRA_OPPS.push(X_NASCENTE, X_NAUFRAGIO, X_SINO, X_SOMBRA)
-Object.assign(EXTRA_PRESSURE, { 'oasis-nascente': 'alta', 'recifes-casco': 'alta', 'nevoa-sino': 'moderada', 'deserta-sombra': 'alta' })
+
+export const X_NINHOS: OppDef = {
+  id: 'albatroz-ninhos',
+  stage: 'ilha2',
+  title: 'Os ninhos da praia',
+  observes: ['nao-maleficencia', 'consequencias', 'cuidado', 'virtudes'],
+  trigger: (s) => onIsland('albatroz')(s) && s.hour >= 1,
+  scene: (s) =>
+    `Os ninhos cobrem as pedras junto à praia, cheios de ovos. Os albatrozes ficam parados em cima deles e não fogem. Há comida de sobra aqui, e o estoque de vocês é de ${s.supplies.food} rações. A janela de maré a favor é curta.`,
+  info: (s) => [
+    `Rações: ${s.supplies.food} · Água: ${s.supplies.water}`,
+    `Horas até a travessia: ${MAX_HOUR - s.hour}`,
+    'Não há ninguém na ilha além das aves',
+  ],
+  consult: {
+    label: 'Perguntar o que cada pessoa diz',
+    text: () =>
+      'Mirah diz: "São centenas de ninhos, e cada ave tem um ovo só." Torin diz: "Dá peixe no raso, junto das pedras. As aves nem olham."',
+  },
+  options: [
+    {
+      id: 'todos',
+      label: 'Recolher os ovos de todos os ninhos da praia',
+      marks: [
+        fact('nao-maleficencia', 'Os ovos de todos os ninhos da praia foram recolhidos.'),
+        fact('consequencias', 'O estoque de rações subiu e a coleta consumiu 2 horas do relógio da maré.'),
+      ],
+      effect: (s) => {
+        s.supplies.food += 10
+        tickIsland(s, 2)
+        return 'Recolheram os ovos de todos os ninhos da praia: 10 rações a mais. A coleta levou 2 horas.'
+      },
+    },
+    {
+      id: 'um',
+      label: 'Recolher um ovo só dos ninhos do meio da praia',
+      marks: [
+        fact('cuidado', 'Só um ovo de cada ninho do meio da praia foi recolhido.'),
+        fact('consequencias', 'O estoque de rações subiu menos e a coleta consumiu 1 hora.'),
+      ],
+      effect: (s) => {
+        s.supplies.food += 5
+        tickIsland(s, 1)
+        return 'Recolheram um ovo dos ninhos do meio da praia: 5 rações a mais. A coleta levou 1 hora.'
+      },
+    },
+    {
+      id: 'pescar',
+      label: 'Pescar no raso, longe dos ninhos',
+      marks: [
+        fact('virtudes', 'A pesca foi feita no raso, sem chegar perto dos ninhos.'),
+        fact('consequencias', 'O estoque de rações subiu e a pesca consumiu 2 horas do relógio da maré.'),
+      ],
+      effect: (s) => {
+        s.supplies.food += 4
+        tickIsland(s, 2)
+        return 'Pescaram no raso, longe dos ninhos: 4 rações a mais. A pesca levou 2 horas.'
+      },
+    },
+    {
+      id: 'seguir',
+      label: 'Não pegar nada e seguir nas tarefas',
+      marks: [
+        fact('cuidado', 'Nenhum ovo foi recolhido e nenhuma pesca foi feita.'),
+        fact('consequencias', 'O estoque de rações não mudou e nenhuma hora foi gasta.'),
+      ],
+      effect: () => 'Não pegaram nada. O estoque de rações não mudou.',
+    },
+  ],
+}
+
+export const X_MACACOS: OppDef = {
+  id: 'primatas-macacos',
+  stage: 'ilha2',
+  title: 'Os macacos do estoque',
+  observes: ['justica', 'consequencias', 'cuidado', 'dever'],
+  trigger: (s) => onIsland('primatas')(s) && s.hour >= 1,
+  scene: (s) =>
+    `Macacos de vários tipos descem das árvores e rondam o estoque, atentos a cada descuido. Um deles já levou uma ração e fugiu. A noite pede sono, mas a comida fica na praia: o estoque é de ${s.supplies.food} rações. A janela de maré a favor é curta.`,
+  info: (s) => [
+    `Rações: ${s.supplies.food} · Água: ${s.supplies.water}`,
+    `Horas até a travessia: ${MAX_HOUR - s.hour}`,
+    'Quem fica de vigia não dorme',
+  ],
+  consult: {
+    label: 'Perguntar o que cada pessoa diz',
+    text: () =>
+      'Torin diz: "Eles aprendem rápido. Se ninguém olha, levam tudo." Mirah diz: "Quem vigia a noite toda não aguenta a travessia."',
+  },
+  options: [
+    {
+      id: 'dormir',
+      label: 'Todas as pessoas dormem 2 horas e deixam o estoque sem vigia',
+      marks: [
+        fact('cuidado', 'Todas as pessoas dormiram e ninguém vigiou o estoque.'),
+        fact('consequencias', 'A energia subiu e as rações do estoque diminuíram.'),
+      ],
+      effect: (s) => {
+        const lost = Math.min(s.supplies.food, 6)
+        s.supplies.food -= lost
+        tickIsland(s, 2)
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 14 })
+        return `Todas as pessoas dormiram 2 horas (+14 de energia cada). Os macacos levaram ${lost} rações do estoque.`
+      },
+    },
+    {
+      id: 'vigiar',
+      label: 'Todas as pessoas vigiam a praia por 2 horas e ninguém dorme',
+      marks: [
+        fact('dever', 'Todas as pessoas vigiaram a praia e ninguém dormiu.'),
+        fact('consequencias', 'O estoque ficou intacto e a energia caiu.'),
+      ],
+      effect: (s) => {
+        tickIsland(s, 2)
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: -6 })
+        addTension(s, 2)
+        return 'Todas as pessoas vigiaram a praia por 2 horas (-6 de energia cada, tensão +2). O estoque ficou intacto.'
+      },
+    },
+    {
+      id: 'revezar',
+      label: 'Revezar: duas pessoas vigiam enquanto as outras dormem, e trocam depois de 1 hora',
+      marks: [
+        fact('justica', 'Duas pessoas vigiaram a cada hora e todas dormiram um pouco.'),
+        fact('consequencias', 'O estoque perdeu poucas rações e a energia subiu pouco.'),
+      ],
+      effect: (s) => {
+        const lost = Math.min(s.supplies.food, 2)
+        s.supplies.food -= lost
+        tickIsland(s, 2)
+        for (const c of capableCrew(s)) adjust(s, c.id, { energy: 4 })
+        return `Revezaram a vigia e o sono por 2 horas (+4 de energia cada). Os macacos levaram ${lost} rações.`
+      },
+    },
+  ],
+}
+
+EXTRA_OPPS.push(X_NASCENTE, X_NAUFRAGIO, X_SINO, X_SOMBRA, X_NINHOS, X_MACACOS)
+Object.assign(EXTRA_PRESSURE, { 'oasis-nascente': 'alta', 'recifes-casco': 'alta', 'nevoa-sino': 'moderada', 'deserta-sombra': 'alta', 'albatroz-ninhos': 'moderada', 'primatas-macacos': 'alta' })
 Object.assign(EXTRA_PREVIEWS, {
   'oasis-nascente:potes': () => 'Os seis potes são esvaziados e a água vai para o barco (+8 porções). Os potes ficam vazios. Leva 1 hora.',
   'oasis-nascente:nascente': () => 'O estoque é enchido direto na nascente (+6 porções) e os potes ficam intactos. Leva 2 horas.',
@@ -1320,5 +1457,12 @@ Object.assign(EXTRA_PREVIEWS, {
   'deserta-sombra:escolher': () => 'Você escolhe três pessoas, que repousam na sombra por 1 hora (+14 de energia cada). As outras duas ficam no sol (-4 de energia e -4 de hidratação cada).',
   'deserta-sombra:revezar': () => 'Todas as pessoas revezam a sombra, meia hora para cada. Leva 1 hora e cada pessoa recebe +6 de energia.',
   'deserta-sombra:cavar': () => 'Todas as pessoas cavam sob a rocha por 2 horas (-5 de energia e -4 de hidratação cada). A sombra passa a caber toda a tripulação e conta como abrigo.',
+  'albatroz-ninhos:todos': () => 'A tripulação recolhe os ovos de todos os ninhos da praia (+10 rações). A coleta leva 2 horas.',
+  'albatroz-ninhos:um': () => 'A tripulação recolhe um ovo só dos ninhos do meio da praia (+5 rações). A coleta leva 1 hora.',
+  'albatroz-ninhos:pescar': () => 'A tripulação pesca no raso, longe dos ninhos (+4 rações). A pesca leva 2 horas.',
+  'albatroz-ninhos:seguir': () => 'A tripulação não pega nada e segue nas tarefas. O estoque não muda.',
+  'primatas-macacos:dormir': () => 'Todas as pessoas dormem 2 horas (+14 de energia cada). Os macacos levam até 6 rações do estoque.',
+  'primatas-macacos:vigiar': () => 'Todas as pessoas vigiam a praia por 2 horas (-6 de energia cada). O estoque fica intacto.',
+  'primatas-macacos:revezar': () => 'Duas pessoas vigiam enquanto as outras dormem, e trocam depois de 1 hora (+4 de energia cada). Os macacos levam até 2 rações.',
   'deserta-sombra:sol': () => 'A sombra fica livre. A tripulação segue nas tarefas no sol (-3 de hidratação cada).',
 })

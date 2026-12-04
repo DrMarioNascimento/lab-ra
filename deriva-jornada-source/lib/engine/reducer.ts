@@ -10,7 +10,7 @@ import {
 } from './opportunities'
 import { OPP_PRESSURE, BAND_TENSION, EXTRA_BAND_TENSION } from './pressure'
 import { EXTRA_PRESSURE } from './opportunities-extra'
-import { MAX_HOUR, clamp } from './rules'
+import { MAX_HOUR, clamp, startOf } from './rules'
 import {
   addDiary,
   addTension,
@@ -213,7 +213,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'PICK_CAPTAIN':
       s.captain = action.id
       s.phase = 'island'
-      addDiary(s, 'sistema', 'Cinco pessoas chegam à Ilha do Recomeço. O último barco se partiu na costa.')
+      addDiary(s, 'sistema', `Cinco pessoas chegam à ${startOf(s).name}. ${startOf(s).arrival}`)
       break
 
     case 'ASSIGN':

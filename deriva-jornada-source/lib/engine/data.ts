@@ -321,7 +321,7 @@ export const PRINCIPLES: LensDef[] = [
 export const AXES: LensDef[] = [...LENSES, ...PRINCIPLES]
 
 export const STAGE_LABEL = {
-  ilha1: 'Ilha do Recomeço',
+  ilha1: 'Ilha de partida',
   travessia1: 'Primeira travessia',
   ilha2: 'Segunda ilha',
   travessia2: 'Travessia final',

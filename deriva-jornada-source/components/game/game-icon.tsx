@@ -125,5 +125,7 @@ export const OPP_ICON: Record<string, IconName> = {
   'deserta-sombra': 'ilhota',
   'nevoa-sino': 'ilhota',
   'oasis-nascente': 'ilha-oasis',
+  'albatroz-ninhos': 'ilhota',
+  'primatas-macacos': 'ilhota',
   'recifes-casco': 'casco-reforco',
 }

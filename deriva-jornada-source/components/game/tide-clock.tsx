@@ -3,7 +3,7 @@ import { GameIcon } from './game-icon'
 import type { GameState } from '@/lib/engine/types'
 import { MAX_HOUR, clockLabel, tideAt } from '@/lib/engine/rules'
 
-export function TideClock({ hour, leg = 1, state }: { hour: number; leg?: 1 | 2; state?: Pick<GameState, 'mode' | 'island'> }) {
+export function TideClock({ hour, leg = 1, state }: { hour: number; leg?: 1 | 2; state?: Pick<GameState, 'mode' | 'island' | 'seed'> }) {
   const tide = tideAt(hour, leg, state)
   const favHours = Array.from({ length: 12 }, (_, h) => h).filter((h) => tideAt(h, leg, state).favorable)
   const from = favHours[0] ?? 4

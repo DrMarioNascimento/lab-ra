@@ -1,7 +1,7 @@
 'use client'
 
 import type { IconName } from './game-icon'
-import { islandOf } from '@/lib/engine/rules'
+import { islandOf, startOf } from '@/lib/engine/rules'
 import { useState } from 'react'
 import { FastForward, Users } from 'lucide-react'
 import { GameIcon } from './game-icon'
@@ -37,14 +37,14 @@ export function IslandScreen() {
           status="Terra à vista"
           wind="Ventos de sudeste"
           eyebrow={`Sua parada atual · Ilha 0${state.leg}`}
-          title={state.leg === 1 ? 'Ilha do Recomeço' : islandOf(state).name}
+          title={state.leg === 1 ? startOf(state).name : islandOf(state).name}
           subtitle={
             state.leg === 1
-              ? 'O mar trouxe vocês até aqui. O próximo passo é uma escolha.'
+              ? startOf(state).summary
               : islandOf(state).summary
           }
           tags={state.leg === 1 ? ['Em terra firme', 'Hora de reconstruir'] : islandOf(state).noRest ? ['Em terra firme', 'Sem repouso sem abrigo'] : ['Em terra firme', 'Maré curta']}
-          coordinates={state.leg === 1 ? '23° 32′ S · 45° 06′ O' : '23° 41′ S · 45° 21′ O'}
+          coordinates={state.leg === 1 ? startOf(state).coordinates : '23° 41′ S · 45° 21′ O'}
           image={state.leg === 1 ? undefined : asset('/images/abertura-ilha.webp')}
           imageAlt={
             state.leg === 1

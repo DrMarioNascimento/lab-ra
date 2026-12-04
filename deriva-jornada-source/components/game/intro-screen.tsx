@@ -46,8 +46,8 @@ export function IntroScreen() {
             </h1>
           </div>
           <p className="text-foreground/90 text-base leading-relaxed text-pretty">
-            Nesta atividade você comanda a tripulação do DERIVA. O último barco se partiu na costa e cinco pessoas chegam à
-            Ilha do Recomeço com suprimentos limitados. Repare o barco, reúna
+            Nesta atividade você comanda a tripulação do DERIVA. O último barco se partiu na costa e cinco pessoas chegam a
+            uma ilha com suprimentos limitados. Repare o barco, reúna
             provisões, escolha quando zarpar e atravesse um mar que muda.
           </p>
           <div className="flex flex-col gap-2">
@@ -69,7 +69,7 @@ export function IntroScreen() {
               {saved ? "Modo solo: começar de novo" : "Modo solo: começar a expedição"}
             </Button>
             <p className="text-muted-foreground text-center text-xs">
-              Modo solo. Da Ilha do Recomeço ao continente, passando por uma ilha que o mar sorteia.
+              Modo solo. Da ilha de partida ao continente, passando por outra ilha. O mar sorteia as duas.
             </p>
             <a
               href={`${BASE}/?tripulacao=1`}

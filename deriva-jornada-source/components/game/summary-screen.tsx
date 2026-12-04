@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { islandOf } from '@/lib/engine/rules'
+import { islandOf, startOf } from '@/lib/engine/rules'
 import { CHARS, CHAR_ORDER, MOODS, STAGE_LABEL } from '@/lib/engine/data'
 import { clockLabel } from '@/lib/engine/rules'
 import { useGame } from './store'
@@ -26,7 +26,7 @@ export function SummaryScreen() {
             {isFinal ? 'Fim da travessia' : 'Etapa concluída'}
           </p>
           <h1 className="font-heading text-2xl font-semibold text-balance">
-            {isFinal ? (state.outcome?.title ?? STAGE_LABEL[stage]) : stage === 'ilha2' ? islandOf(state).name : STAGE_LABEL[stage]}
+            {isFinal ? (state.outcome?.title ?? STAGE_LABEL[stage]) : stage === 'ilha2' ? islandOf(state).name : stage === 'ilha1' ? startOf(state).name : STAGE_LABEL[stage]}
           </h1>
         </div>
       </div>

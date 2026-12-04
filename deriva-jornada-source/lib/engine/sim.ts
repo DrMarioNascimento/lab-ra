@@ -1,5 +1,5 @@
 import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor } from './data'
-import { CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, TECHNIQUES, currentAt, ISLANDS, drawIsland, islandOf, profileOf, PROFILES } from './rules'
+import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, TECHNIQUES, currentAt, ISLANDS, drawIsland, islandOf, profileOf, PROFILES } from './rules'
 import type {
   CascoAction,
   CharId,
@@ -223,7 +223,7 @@ function completeTask(s: GameState, c: Crew) {
   const who = nameOf(c.id)
   c.energy = clamp(c.energy + def.energy - (def.energy < 0 ? tensionBand(c.tension).extra : 0))
   c.hydration = clamp(c.hydration - def.hydration)
-  const resMul = (r: 'water' | 'food' | 'wood') => (s.leg === 2 ? islandOf(s).yield[r] : 1)
+  const resMul = (r: 'water' | 'food' | 'wood') => (s.leg === 2 ? islandOf(s).yield[r] : startOf(s).yield[r])
   const gain = (max: number, r: 'water' | 'food' | 'wood' = 'food') => Math.max(1, Math.round(max * y * resMul(r)))
   switch (def.id) {
     case 'wood-near': {
@@ -292,8 +292,9 @@ function completeTask(s: GameState, c: Crew) {
     }
     case 'rest':
       if (s.structures.shelter) c.energy = clamp(c.energy + 6)
+      if (s.leg === 2 && islandOf(s).thieves && !s.structures.shelter) c.energy = clamp(c.energy - 6)
       if (s.leg === 2) c.energy = clamp(c.energy + islandOf(s).restBonus * 2)
-      addDiary(s, 'tarefa', `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
+      addDiary(s, 'tarefa', s.leg === 2 && islandOf(s).thieves ? `${who} vigiou a praia e cochilou só um pouco.` : `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
       break
   }
   c.task = null
@@ -312,6 +313,14 @@ export function tickIsland(s: GameState, hours: number) {
       if (c.task) {
         c.task.remaining -= 1
         if (c.task.remaining <= 0) completeTask(s, c)
+      }
+    }
+    if (s.leg === 2 && islandOf(s).thieves && s.supplies.food > 0) {
+      const guard = CHAR_ORDER.some((o) => !s.crew[o].incapacitated && s.crew[o].task?.taskId === 'rest')
+      if (!guard) {
+        const lost = Math.min(2, s.supplies.food)
+        s.supplies.food -= lost
+        addDiary(s, 'evento', `Os macacos desceram das árvores e levaram ${lost} ${lost === 1 ? 'ração' : 'rações'} do estoque (agora ${s.supplies.food}). Ninguém vigiava a praia.`)
       }
     }
     for (const id of CHAR_ORDER) {

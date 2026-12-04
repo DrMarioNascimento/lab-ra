@@ -1,6 +1,6 @@
 'use client'
 
-import { islandOf } from '@/lib/engine/rules'
+import { islandOf, startOf } from '@/lib/engine/rules'
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from './store'
 import { asset } from '@/lib/asset'
@@ -49,12 +49,12 @@ function CartaTrajeto() {
       <svg
         viewBox="0 0 2140 2016"
         role="img"
-        aria-label={`Carta náutica: da Ilha do Recomeço à ${ilha.name} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : 'rota ainda não escolhida'}.`}
+        aria-label={`Carta náutica: da ${startOf(state).name} à ${ilha.name} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : 'rota ainda não escolhida'}.`}
         className="w-full rounded-xl"
       >
         <image href={asset('/mapa/carta-nova.webp')} x={0} y={0} width={2140} height={2016} />
         <text x={440} y={1682} style={rotulo}>
-          RECOMEÇO
+          {startOf(state).short.toUpperCase()}
         </text>
         <text x={1840} y={450} style={rotulo}>
           {ilha.short.toLocaleUpperCase('pt-BR')}
@@ -119,7 +119,7 @@ function SimpleMap() {
       <svg
         viewBox="0 0 280 180"
         role="img"
-        aria-label={`Mapa da rota: ${state.leg === 1 ? 'da Ilha do Recomeço à ${islandOf(state).name}' : 'da Ilha do Farol ao continente'} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : route === 'canal' ? 'rota do canal' : route === 'aberta' ? 'rota aberta' : 'rota não escolhida'}.`}
+        aria-label={`Mapa da rota: ${state.leg === 1 ? `da ${startOf(state).name} à ${islandOf(state).name}` : 'da Ilha do Farol ao continente'} pela ${route === 'externa' ? 'rota externa' : route === 'recifes' ? 'rota dos recifes' : route === 'canal' ? 'rota do canal' : route === 'aberta' ? 'rota aberta' : 'rota não escolhida'}.`}
         className="w-full"
       >
         <path d={direct} fill="none" stroke="var(--border)" strokeWidth={2} strokeDasharray="4 4" />
@@ -151,7 +151,7 @@ function SimpleMap() {
         />
         {c && <circle cx={x} cy={y} r={6} fill="var(--accent)" />}
         <text x={40} y={146} textAnchor="middle" className="fill-muted-foreground text-[10px]">
-          {state.leg === 1 ? 'Recomeço' : islandOf(state).short}
+          {state.leg === 1 ? startOf(state).short : islandOf(state).short}
         </text>
         <text x={240} y={38} textAnchor="middle" className="fill-muted-foreground text-[10px]">
           {state.leg === 1 ? islandOf(state).short : 'Continente'}

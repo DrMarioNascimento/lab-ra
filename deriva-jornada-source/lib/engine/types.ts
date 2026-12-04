@@ -180,7 +180,7 @@ export interface Outcome {
 }
 
 export type GameMode = 'solo' | 'grupo'
-export type IslandId = 'farol' | 'oasis' | 'recifes' | 'nevoa' | 'deserta'
+export type IslandId = 'farol' | 'oasis' | 'albatroz' | 'primatas' | 'recifes' | 'nevoa' | 'deserta'
 
 export interface GameState {
   /** Perfil de parâmetros: o solo é mais rígido; o grupo usa o perfil leve. */
