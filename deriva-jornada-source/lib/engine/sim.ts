@@ -1,5 +1,5 @@
 import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor } from './data'
-import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, TECHNIQUES, currentAt, ISLANDS, drawIsland, islandOf, profileOf, PROFILES } from './rules'
+import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, TECHNIQUES, currentAt, ISLANDS, drawRoute, DEFAULT_POINTS, isFinalCrossing, routeLengths, stopOf, pointsOf, islandOf, profileOf, PROFILES } from './rules'
 import type {
   CascoAction,
   CharId,
@@ -23,8 +23,13 @@ import type {
   TaskId,
 } from './types'
 
-export function newGame(mode: GameMode = 'solo', seed: number = Math.floor(Math.random() * 2 ** 31)): GameState {
+export function newGame(
+  mode: GameMode = 'solo',
+  seed: number = Math.floor(Math.random() * 2 ** 31),
+  points: 3 | 4 | 5 = DEFAULT_POINTS,
+): GameState {
   const profile = PROFILES[mode]
+  const route = drawRoute(seed, mode, points - 2)
   const crew = {} as Record<CharId, Crew>
   for (const id of CHAR_ORDER) {
     const def = CHARS[id]
@@ -44,7 +49,10 @@ export function newGame(mode: GameMode = 'solo', seed: number = Math.floor(Math.
   return {
     mode,
     seed,
-    island: drawIsland(seed, mode),
+    island: route[0],
+    points,
+    route,
+    stop: 1,
     phase: 'intro',
     captain: null,
     leg: 1,
@@ -69,6 +77,12 @@ export function newGame(mode: GameMode = 'solo', seed: number = Math.floor(Math.
     nextId: 1,
   }
 }
+
+/** Cenas das etapas 2 que se repetem a cada ilha do meio e a cada travessia intermediária. */
+export const REPEATABLE = [
+  'i5b-noite', 'i2b-pausa', 'i3b-racoes', 'i4b-mare', 'farol-tontura',
+  't5-rota', 't2b-fissura', 't3b-agua', 't4b-vela', 'mar2-sinais', 'mar2-noite', 'mar2-porcoes',
+]
 
 export function stageOf(s: GameState): StageId {
   if (s.leg === 2) return s.phase === 'crossing' ? 'travessia2' : 'ilha2'
@@ -515,7 +529,8 @@ export function depart(s: GameState) {
 export function setRoute(s: GameState, route: RouteId) {
   if (!s.crossing) return
   s.crossing.route = route
-  s.crossing.routeLength = { recifes: 10, externa: 12, canal: 14, aberta: 16 }[route]
+  // Travessias intermediárias são mais curtas que a final, para a tripulação poder chegar até o continente.
+  s.crossing.routeLength = routeLengths(s)[route]
 }
 
 export function setPost(s: GameState, id: CharId, post: Post) {
@@ -968,7 +983,7 @@ export function advanceHour(s: GameState) {
     const hurt = crew.filter((x) => x.incapacitated).length
     const weak = crew.filter((x) => x.hydration < 20).length
     if (hurt > 0 || s.hull < 40 || c.water >= 40 || weak > 0) {
-      const destination = s.leg === 1 ? `à ${islandOf(s).name}` : 'ao continente'
+      const destination = isFinalCrossing(s) ? 'ao continente' : `à ${islandOf(s).name}`
       const conditions = [
         `Casco: ${s.hull}. Água no barco: ${c.water}.`,
         hurt === 1 ? 'Uma pessoa está sem condição de atuar.' : hurt > 1 ? `${hurt} pessoas estão sem condição de atuar.` : '',
@@ -976,7 +991,7 @@ export function advanceHour(s: GameState) {
       ]
       finishCrossing(s, 'perdas', conditions.filter(Boolean).join(' '), `Chegada ${destination}`)
     } else {
-      if (s.leg === 1) {
+      if (!isFinalCrossing(s)) {
         finishCrossing(
           s,
           'chegada',
@@ -1236,9 +1251,13 @@ export function recordOrder(s: GameState, target: CharId | null, text: string, k
   simulatedObjection(s, order, kind)
 }
 
-/** Começa a Ilha do Farol: a noite passou, o grupo descansou e as construções ficaram para trás. */
-export function startLeg2(s: GameState) {
+/** Começa a próxima ilha do meio: a noite passou, o grupo descansou e as construções ficaram para trás. */
+export function startNextIsland(s: GameState) {
+  s.stop = stopOf(s) + 1
+  s.island = s.route?.[s.stop - 2] ?? s.island
   s.leg = 2
+  // As cenas genéricas desta etapa podem voltar na ilha seguinte.
+  if (s.stop >= 3) s.seenOpportunities = s.seenOpportunities.filter((id) => !REPEATABLE.includes(id))
   s.phase = 'island'
   s.summaryStage = null
   s.outcome = null
@@ -1260,6 +1279,19 @@ export function startLeg2(s: GameState) {
     c.hydration = clamp(c.hydration - 10)
     c.food = clamp(c.food - 5)
     c.tension = clamp(c.tension - 10)
+  }
+  if (s.stop && s.stop >= 3) {
+    // Ilhas seguintes: a tripulação já conhece a rotina e aproveita a noite.
+    s.supplies.water += 4
+    s.supplies.food += 3
+    for (const id of CHAR_ORDER) {
+      const c = s.crew[id]
+      c.energy = clamp(c.energy + 30)
+      c.hydration = clamp(c.hydration + 30)
+      c.condition = clamp(c.condition + 15)
+      c.tension = clamp(c.tension - 10)
+    }
+    addDiary(s, 'sistema', 'A tripulação já conhece a rotina: junta água e frutos da praia, dorme bem e acorda recuperada (+4 águas, +3 rações).')
   }
   addDiary(s, 'sistema', `A tripulação dorme na praia e acorda com a maré baixa. Começa a ${islandOf(s).name}. ${islandOf(s).arrival}`)
 }

@@ -152,6 +152,27 @@ export const ISLANDS: Record<IslandId, Island> = {
     icon: 'ilhota', yield: { water: 1, food: 1.5, wood: 1 }, noRest: false, restNote: '', restBonus: 0,
     tide: [5, 8], extraThirst: 0, hullOnLeave: 0, fog: false, soloOnly: false, thieves: true,
   },
+  enseada: {
+    id: 'enseada', name: 'Ilha da Enseada', short: 'Enseada',
+    arrival: 'O barco encosta numa enseada calma, de águas rasas e poças de água doce.',
+    summary: 'As poças de água doce enchem os potes depressa e a maré fica a favor por mais tempo. Pesca e coleta rendem menos.',
+    icon: 'ilhota', yield: { water: 1.25, food: 0.85, wood: 1 }, noRest: false, restNote: '', restBonus: 0,
+    tide: [5, 9], extraThirst: 0, hullOnLeave: 0, fog: false, soloOnly: false,
+  },
+  cais: {
+    id: 'cais', name: 'Ilha do Cais Velho', short: 'Cais Velho',
+    arrival: 'Um cais velho, meio caído, aparece na praia, cercado de tábuas soltas.',
+    summary: 'As tábuas do cais velho dão madeira de sobra. A água é menos farta e a maré a favor vem mais cedo e passa logo.',
+    icon: 'ilhota', yield: { water: 0.85, food: 1, wood: 1.4 }, noRest: false, restNote: '', restBonus: 0,
+    tide: [4, 7], extraThirst: 0, hullOnLeave: 0, fog: false, soloOnly: false,
+  },
+  dunas: {
+    id: 'dunas', name: 'Ilha das Dunas', short: 'Dunas',
+    arrival: 'Dunas altas cobrem a praia, com ninhos de tartaruga na areia.',
+    summary: 'Nas dunas há comida em volta, mas pouca água e pouca sombra. A maré a favor é curta.',
+    icon: 'ilhota', yield: { water: 0.8, food: 1.3, wood: 0.9 }, noRest: false, restNote: '', restBonus: 0,
+    tide: [5, 7], extraThirst: 0, hullOnLeave: 0, fog: false, soloOnly: false,
+  },
   recifes: {
     id: 'recifes', name: 'Ilha dos Recifes', short: 'Recifes',
     arrival: 'A praia é cercada de recifes baixos e as ondas batem na areia o tempo todo.',
@@ -181,26 +202,28 @@ export const ISLANDS: Record<IslandId, Island> = {
 export const islandOf = (s: Pick<GameState, 'island'>): Island => ISLANDS[s.island ?? 'farol']
 
 const SEED_POOL: Record<GameMode, IslandId[]> = {
-  solo: ['farol', 'oasis', 'albatroz', 'primatas', 'recifes', 'nevoa', 'deserta'],
-  grupo: ['farol', 'oasis', 'albatroz', 'primatas', 'recifes', 'nevoa'],
+  solo: ['farol', 'oasis', 'albatroz', 'primatas', 'enseada', 'cais', 'dunas', 'recifes', 'nevoa', 'deserta'],
+  grupo: ['farol', 'oasis', 'albatroz', 'primatas', 'enseada', 'cais', 'dunas', 'recifes', 'nevoa'],
 }
 
-/** Sorteia a ilha da segunda etapa a partir da semente. A de partida sai de drawStart. */
-export function drawIsland(seed: number, mode: GameMode): IslandId {
-  const pool = SEED_POOL[mode]
+/** Sorteia as ilhas do meio, sem repetir, a partir da semente. A ordem sorteada é a ordem da visita. */
+export function drawRoute(seed: number, mode: GameMode, count: number): IslandId[] {
+  const pool = [...SEED_POOL[mode]]
   let x = (seed >>> 0) || 1
-  x ^= x << 13; x >>>= 0
-  x ^= x >>> 17
-  x ^= x << 5; x >>>= 0
-  return pool[x % pool.length]
+  const next = () => {
+    x ^= x << 13; x >>>= 0
+    x ^= x >>> 17
+    x ^= x << 5; x >>>= 0
+    return x
+  }
+  const out: IslandId[] = []
+  for (let i = 0; i < count && pool.length; i++) out.push(pool.splice(next() % pool.length, 1)[0])
+  return out
 }
 
+// ---------------------------------------------------------------- Ilha de partida (fixa)
 
-// ---------------------------------------------------------------- Ilha de partida (sorteada)
-
-export type StartId = 'recomeco' | 'enseada' | 'cais' | 'dunas'
 export interface StartIsland {
-  id: StartId
   name: string
   short: string
   /** Frase de chegada, mostrada no diário. */
@@ -211,47 +234,37 @@ export interface StartIsland {
   yield: { water: number; food: number; wood: number }
 }
 
-export const STARTS: Record<StartId, StartIsland> = {
-  recomeco: {
-    id: 'recomeco', name: 'Ilha do Recomeço', short: 'Recomeço',
-    arrival: 'O último barco se partiu na costa.',
-    summary: 'O mar trouxe vocês até aqui. O próximo passo é uma escolha.',
-    coordinates: '23° 32′ S · 45° 06′ O', tide: [4, 9], yield: { water: 1, food: 1, wood: 1 },
-  },
-  enseada: {
-    id: 'enseada', name: 'Ilha da Enseada', short: 'Enseada',
-    arrival: 'O barco encalhou numa enseada calma, de águas rasas.',
-    summary: 'A enseada guarda poças de água doce e a maré fica a favor por mais tempo. Pesca e coleta rendem menos.',
-    coordinates: '23° 29′ S · 45° 11′ O', tide: [4, 10], yield: { water: 1.25, food: 0.85, wood: 1 },
-  },
-  cais: {
-    id: 'cais', name: 'Ilha do Cais Velho', short: 'Cais Velho',
-    arrival: 'O barco bateu num cais velho, meio caído, cercado de tábuas soltas.',
-    summary: 'As tábuas do cais velho dão madeira de sobra. A água é menos farta e a maré a favor vem mais cedo.',
-    coordinates: '23° 35′ S · 45° 02′ O', tide: [3, 8], yield: { water: 0.85, food: 1, wood: 1.4 },
-  },
-  dunas: {
-    id: 'dunas', name: 'Ilha das Dunas', short: 'Dunas',
-    arrival: 'O barco parou numa praia de dunas altas, com ninhos de tartaruga na areia.',
-    summary: 'Nas dunas há comida em volta, mas pouca água e pouca sombra. A maré a favor é curta.',
-    coordinates: '23° 38′ S · 45° 08′ O', tide: [4, 8], yield: { water: 0.8, food: 1.3, wood: 0.9 },
-  },
+/** A saída é sempre a Ilha do Recomeço, e a chegada é sempre o continente. */
+export const START: StartIsland = {
+  name: 'Ilha do Recomeço', short: 'Recomeço',
+  arrival: 'O último barco se partiu na costa.',
+  summary: 'O mar trouxe vocês até aqui. O próximo passo é uma escolha.',
+  coordinates: '23° 32′ S · 45° 06′ O', tide: [4, 9], yield: { water: 1, food: 1, wood: 1 },
 }
 
-const START_POOL: StartId[] = ['recomeco', 'enseada', 'cais', 'dunas']
+export const startOf = (_s?: unknown): StartIsland => START
 
-/** Sorteia a ilha de partida a partir da semente. Sem semente, é o Recomeço. */
-export function drawStart(seed?: number): StartId {
-  if (seed == null) return 'recomeco'
-  let x = ((seed ^ 0x85ebca6b) >>> 0) || 1
-  x ^= x << 13; x >>>= 0
-  x ^= x >>> 17
-  x ^= x << 5; x >>>= 0
-  x ^= x << 13; x >>>= 0
-  return START_POOL[x % START_POOL.length]
+// ---------------------------------------------------------------- Rota (pontos da travessia)
+
+export const POINTS_OPTIONS = { solo: [4, 5], grupo: [3, 4, 5] } as const
+export const DEFAULT_POINTS = 3
+
+export const pointsOf = (s: Pick<GameState, 'points'>): 3 | 4 | 5 => s.points ?? DEFAULT_POINTS
+export const stopOf = (s: Pick<GameState, 'stop'>) => s.stop ?? 1
+/** A travessia em curso (ou prestes a começar) termina no continente. */
+export const isFinalCrossing = (s: Pick<GameState, 'stop' | 'points'>) => stopOf(s) + 1 >= pointsOf(s)
+/** Extensão de cada rota. As travessias intermediárias são mais curtas que a final. */
+export const routeLengths = (s: Pick<GameState, 'stop' | 'points'>) =>
+  isFinalCrossing(s)
+    ? { recifes: 10, externa: 12, canal: 14, aberta: 16 }
+    : { recifes: 10, externa: 12, canal: 10, aberta: 12 }
+
+/** Nome do próximo ponto depois do atual. */
+export function nextStopName(s: Pick<GameState, 'stop' | 'points' | 'route' | 'island'>) {
+  if (isFinalCrossing(s)) return 'o continente'
+  const id = s.route?.[stopOf(s) - 1] ?? s.island ?? 'farol'
+  return `a ${ISLANDS[id].name}`
 }
-
-export const startOf = (s: Pick<GameState, 'seed'>): StartIsland => STARTS[drawStart(s.seed)]
 
 export const clamp = (n: number, min = 0, max = 100) => Math.min(max, Math.max(min, n))
 
@@ -305,7 +318,7 @@ export function cargoMultiplier(weight: number): number | null {
 export function tideAt(hour: number, leg: 1 | 2 = 1, s?: Pick<GameState, 'mode' | 'island' | 'seed'>) {
   if (hour >= 12) return { label: 'Noite: corrente contrária', factor: 0.8, favorable: false }
   const shrink = s ? profileOf(s).tideShrink : 0
-  const win = leg === 2 && s ? islandOf(s).tide : leg === 2 ? [5, 8] : s ? startOf(s).tide : [4, 9]
+  const win = leg === 2 && s ? islandOf(s).tide : leg === 2 ? [5, 8] : START.tide
   const shift = s ? conditionsOf(s).tideShift : 0
   const from = Math.max(0, win[0] + shift)
   const to = Math.max(from, win[1] + shift - shrink)

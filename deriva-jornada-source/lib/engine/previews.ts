@@ -3,7 +3,7 @@ import { OPPORTUNITIES, voteRule } from './opportunities'
 import { stormForecast, tideAt } from './rules'
 import { capableCrew, nameOf, worstEnergy } from './sim'
 import type { GameState } from './types'
-import { islandOf } from './rules'
+import { islandOf, routeLengths, isFinalCrossing } from './rules'
 
 const sleepTxt = (s: GameState, withShelter = 12, plain = 8) => {
   const hard = s.leg === 2 && islandOf(s).noRest && !s.structures.shelter
@@ -126,9 +126,9 @@ const PREVIEWS: Record<string, Preview> = {
   'f2-subida:disposta': () => 'Você escolhe quem sobe ao farol (-14 de energia para a pessoa escolhida). Mirah fica sem subir e recupera 3 de energia.',
   'f2-subida:revezar': () => 'Mirah e a pessoa que você escolher sobem em turnos (-7 de energia cada). A subida leva 1 hora.',
 
-  't5-rota:canal': (s) => `14 unidades. Corrente na hora 3 e sem espaço para virar. ${stormForecast(s)} Casco: ${s.hull}.`,
+  't5-rota:canal': (s) => `${routeLengths(s).canal} unidades. Corrente na hora 3 e sem espaço para virar. ${isFinalCrossing(s) ? stormForecast(s) : 'Céu firme neste trecho.'} Casco: ${s.hull}.`,
   't5-rota:aberta': (s) =>
-    `16 unidades. Passa mais perto da costa, com espaço para virar. Mar grosso possível nas horas 4 e 5. ${stormForecast(s)} Casco: ${s.hull}.`,
+    `${routeLengths(s).aberta} unidades. Passa mais perto da costa, com espaço para virar. Mar grosso possível nas horas 4 e 5. ${isFinalCrossing(s) ? stormForecast(s) : 'Céu firme neste trecho.'} Casco: ${s.hull}.`,
   't5-rota:votar': vote('t5-rota'),
 
   't6-tempestade:cortar-vela': () => 'A vela é cortada e o barco fica parado até a frente passar. O barco perde 1 unidade de distância e o casco não sofre.',

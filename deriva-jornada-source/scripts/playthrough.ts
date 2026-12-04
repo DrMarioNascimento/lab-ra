@@ -19,8 +19,8 @@ export interface Captured {
   effect: string
 }
 
-export function play(strategy: 'first' | 'last' | 'mid' = 'first', maxSteps = 2500) {
-  let s: GameState = reducer(reducer(newGame(), { type: 'START' }), { type: 'PICK_CAPTAIN', id: 'naira' })
+export function play(strategy: 'first' | 'last' | 'mid' = 'first', maxSteps = 4000, points: 3 | 4 | 5 = (Number(process.env.DERIVA_POINTS) as 3 | 4 | 5) || 3) {
+  let s: GameState = reducer(reducer(newGame(process.env.DERIVA_MODE === 'grupo' ? 'grupo' : 'solo', undefined, points), { type: 'START' }), { type: 'PICK_CAPTAIN', id: 'naira' })
   const captured: Captured[] = []
   const phases: string[] = []
   let last = ''

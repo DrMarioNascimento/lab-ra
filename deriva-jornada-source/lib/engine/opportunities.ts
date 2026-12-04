@@ -1,5 +1,5 @@
 import { CHARS, CHAR_ORDER, CLUES, STORM_CLUE, voiceLine } from './data'
-import { islandOf, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt } from './rules'
+import { islandOf, isFinalCrossing, routeLengths, nextStopName, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt } from './rules'
 import {
   MUTINY_NEEDED,
   driftHour,
@@ -1381,11 +1381,11 @@ const F2: OppDef = {
 const T5: OppDef = {
   id: 't5-rota',
   stage: 'travessia2',
-  title: 'Que rota para o continente?',
+  title: 'Que rota seguir?',
   observes: ['virtudes', 'consequencias', 'discurso'],
   trigger: (s) => s.phase === 'crossing' && s.leg === 2 && !!s.crossing && !s.crossing.route,
   scene: (s) =>
-    `A proa aponta para o continente. O canal estreito tem 14 unidades e não deixa espaço para virar. A rota aberta tem 16 unidades, passa mais perto da costa e tem previsão de mar grosso. ${stormForecast(s)}`,
+    `A proa aponta para ${nextStopName(s)}. O canal estreito tem ${routeLengths(s).canal} unidades e não deixa espaço para virar. A rota aberta tem ${routeLengths(s).aberta} unidades, passa mais perto da costa e tem previsão de mar grosso. ${isFinalCrossing(s) ? stormForecast(s) : 'O céu está firme neste trecho. A previsão pesada fica para a última travessia.'}`,
   info: (s) => [
     `Carga: ${cargoWeight(s.supplies)} de 30`,
     `Casco: ${s.hull}`,
@@ -1401,9 +1401,9 @@ const T5: OppDef = {
   options: [
     {
       id: 'canal',
-      label: 'Seguir pelo canal (14 unidades)',
+      label: 'Seguir pelo canal',
       marks: [
-        fact('consequencias', 'Rota de 14 unidades, com corrente na hora 3. A previsão do céu estava anotada na carta.'),
+        fact('consequencias', 'Rota pelo canal, com corrente na hora 3. A previsão do céu estava anotada na carta.'),
         fact('virtudes', 'A escolha envolvia um caminho mais curto e estreito, com corrente na hora 3.'),
       ],
       effect: (s) => {
@@ -1413,9 +1413,9 @@ const T5: OppDef = {
     },
     {
       id: 'aberta',
-      label: 'Seguir pela rota aberta (16 unidades)',
+      label: 'Seguir pela rota aberta',
       marks: [
-        fact('consequencias', 'Rota de 16 unidades, com mar grosso nas horas 4 e 5. A previsão do céu estava anotada na carta.'),
+        fact('consequencias', 'Rota aberta, com mar grosso nas horas 4 e 5. A previsão do céu estava anotada na carta.'),
         fact('virtudes', 'A escolha envolvia um caminho mais longo, perto da costa, com mar grosso nas horas 4 e 5.'),
       ],
       effect: (s) => {
@@ -1437,8 +1437,8 @@ const T5: OppDef = {
   vote: {
     question: 'Qual rota seguir?',
     choices: () => [
-      { id: 'canal', label: 'Canal (14 unidades)' },
-      { id: 'aberta', label: 'Rota aberta (16 unidades)' },
+      { id: 'canal', label: 'Canal' },
+      { id: 'aberta', label: 'Rota aberta' },
     ],
     cast: (s, who) => {
       const c = s.crew[who]
@@ -1477,7 +1477,7 @@ const T6: OppDef = {
     s.phase === 'crossing' &&
     s.leg === 2 &&
     !!s.crossing &&
-    stormHourOf(s) != null &&
+    isFinalCrossing(s) && stormHourOf(s) != null &&
     s.crossing.hourIdx + 1 >= (stormHourOf(s) as number) &&
     s.crossing.distance < s.crossing.routeLength - 2,
   scene: (s) =>
@@ -1568,7 +1568,7 @@ const T3B: OppDef = {
   scene: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
-    return `O sol está a pino e a água guardada no casco ficou morna. Restam ${s.supplies.water} porções. ${nameOf(r.id)} segue nos remos desde a saída e ${nameOf(asker.id)} larga a corda e pede uma pausa. O continente ainda não está visível.`
+    return `O sol está a pino e a água guardada no casco ficou morna. Restam ${s.supplies.water} porções. ${nameOf(r.id)} segue nos remos desde a saída e ${nameOf(asker.id)} larga a corda e pede uma pausa. A próxima terra ainda não está visível.`
   },
 }
 const T4B: OppDef = {

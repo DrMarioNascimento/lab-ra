@@ -11,6 +11,7 @@ import { asset, BASE } from '@/lib/asset'
 export function IntroScreen() {
   const { dispatch, saved, clearSave } = useGame();
   const [manual, setManual] = useState(false);
+  const [pontos, setPontos] = useState<4 | 5>(4);
   return (
     <main className="bg-background relative flex min-h-dvh justify-center overflow-hidden">
       <Image
@@ -46,8 +47,8 @@ export function IntroScreen() {
             </h1>
           </div>
           <p className="text-foreground/90 text-base leading-relaxed text-pretty">
-            Nesta atividade você comanda a tripulação do DERIVA. O último barco se partiu na costa e cinco pessoas chegam a
-            uma ilha com suprimentos limitados. Repare o barco, reúna
+            Nesta atividade você comanda a tripulação do DERIVA. O último barco se partiu na costa e cinco pessoas chegam à
+            a Ilha do Recomeço, com suprimentos limitados. Repare o barco, reúna
             provisões, escolha quando zarpar e atravesse um mar que muda.
           </p>
           <div className="flex flex-col gap-2">
@@ -60,6 +61,23 @@ export function IntroScreen() {
                 Continuar a expedição
               </Button>
             )}
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="text-muted-foreground mb-1.5 text-xs">Tamanho da travessia (saída e chegada contam como pontos)</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([4, 5] as const).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={pontos === n}
+                    onClick={() => setPontos(n)}
+                    className={`flex h-14 flex-col items-center justify-center rounded-lg border text-sm font-medium shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] active:translate-y-[3px] ${pontos === n ? 'border-accent bg-accent/20' : 'border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)]'}`}
+                  >
+                    <span>{n} pontos</span>
+                    <span className="text-muted-foreground text-[11px] font-normal">{n - 2} ilhas no meio · cerca de {n === 4 ? '50' : '70'} min</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <Button
               size="lg"
               variant={saved ? "outline" : "default"}
@@ -69,7 +87,7 @@ export function IntroScreen() {
               {saved ? "Modo solo: começar de novo" : "Modo solo: começar a expedição"}
             </Button>
             <p className="text-muted-foreground text-center text-xs">
-              Modo solo. Da ilha de partida ao continente, passando por outra ilha. O mar sorteia as duas.
+              Modo solo. Sempre da Ilha do Recomeço ao continente. O mar sorteia as ilhas do meio.
             </p>
             <a
               href={`${BASE}/?tripulacao=1`}
@@ -88,6 +106,7 @@ export function IntroScreen() {
         onClose={() => {
           setManual(false);
           clearSave();
+          dispatch({ type: "NEW_GAME", mode: "solo", points: pontos });
           dispatch({ type: "START" });
         }}
       />

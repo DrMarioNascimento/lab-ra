@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { islandOf, startOf } from '@/lib/engine/rules'
+import { islandOf, startOf, isFinalCrossing } from '@/lib/engine/rules'
 import { CHARS, CHAR_ORDER, MOODS, STAGE_LABEL } from '@/lib/engine/data'
 import { clockLabel } from '@/lib/engine/rules'
 import { useGame } from './store'
@@ -13,7 +13,7 @@ export function SummaryScreen() {
   const stage = state.summaryStage
   if (!stage) return null
   const isFinal = stage === 'travessia1' || stage === 'travessia2'
-  const toNext = stage === 'travessia1' && state.outcome?.kind !== 'interrompida'
+  const toNext = isFinal && state.outcome?.kind !== 'interrompida' && !isFinalCrossing(state)
   const image = isFinal ? (state.outcome?.kind === 'interrompida' ? asset('/images/mar.webp') : asset('/images/farol.webp')) : asset('/images/ilha.webp')
 
   return (
@@ -91,11 +91,11 @@ export function SummaryScreen() {
       </section>
 
       <Button className="h-12 text-base" onClick={() => dispatch({ type: 'CONTINUE' })}>
-        {stage === 'ilha1'
-          ? 'Seguir para a travessia'
-          : stage === 'ilha2'
+        {stage === 'ilha1' || stage === 'ilha2'
+          ? isFinalCrossing(state)
             ? 'Seguir para a travessia final'
-            : toNext
+            : 'Seguir para a travessia'
+          : toNext
               ? `Seguir para a ${islandOf(state).name}`
               : 'Ver desfecho'}
       </Button>

@@ -27,13 +27,13 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
   const rand = rng(seed)
   const careful = profile === 'cuidadoso'
   const d = (s: GameState, a: Parameters<typeof reducer>[1]) => reducer(s, a)
-  const g0 = newGame((process.env.DERIVA_MODE as 'solo' | 'grupo') || 'solo', Math.floor(rand() * 2 ** 31))
+  const g0 = newGame((process.env.DERIVA_MODE as 'solo' | 'grupo') || 'solo', Math.floor(rand() * 2 ** 31), (Number(process.env.DERIVA_POINTS) as 3 | 4 | 5) || 3)
   if (process.env.DERIVA_ISLAND) g0.island = process.env.DERIVA_ISLAND as GameState['island']
   let s: GameState = d(d(g0, { type: 'START' }), {
     type: 'PICK_CAPTAIN',
     id: CHAR_ORDER[Math.floor(rand() * 5)],
   })
-  const results: { leg: 1 | 2; route: string; kind: OutcomeKind }[] = []
+  const results: { leg: number; route: string; kind: OutcomeKind }[] = []
   let steps = 0
 
   const islandWork = () => {
@@ -51,8 +51,8 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
       if (!careful) return ['wood-near']
       if (s.hull < 70 && stock.wood >= 4) list.push('repair')
       if (stock.wood < 9) list.push('wood-near', 'wood-fallen')
-      if (stock.water < 10) list.push('water-near')
-      if (stock.food < 8) list.push('food-near', 'fish')
+      if (stock.water < 14) list.push('water-near')
+      if (stock.food < 10) list.push('food-near', 'fish')
       if (s.hull < 70 && stock.wood < 4) list.push('wood-near')
       list.push('food-near', 'water-near')
       return list
@@ -131,7 +131,7 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
     } else if (s.phase === 'boarding') {
       const have = s.supplies
       const plan = careful
-        ? { water: Math.min(have.water, 10), food: Math.min(have.food, 6), wood: Math.min(have.wood, 2) }
+        ? { water: Math.min(have.water, 13), food: Math.min(have.food, 9), wood: Math.min(have.wood, 2) }
         : { water: have.water, food: have.food, wood: 0 }
       const w = () => plan.water + plan.food + plan.wood * 2
       while (w() > 30) {
@@ -164,7 +164,7 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
             CHAR_ORDER.map((i) => Math.round(s.crew[i].hydration)).join('/'),
           )
         results.push({
-          leg: s.leg,
+          leg: s.stop ?? s.leg,
           route: s.crossing?.route ?? '?',
           kind: s.outcome.kind,
         })
@@ -183,7 +183,7 @@ function play(profile: Profile, seed: number, route1: 'recifes' | 'externa', rou
 const N = Number(process.argv[2] ?? 250)
 const table: Record<string, Row> = {}
 const add = (profile: Profile, leg: number, route: string, kind: OutcomeKind) => {
-  const key = `${profile} | etapa ${leg} | ${route}`
+  const key = `${profile} | travessia ${leg} | ${route}`
   table[key] ??= { chegada: 0, perdas: 0, interrompida: 0 }
   table[key][kind] += 1
 }

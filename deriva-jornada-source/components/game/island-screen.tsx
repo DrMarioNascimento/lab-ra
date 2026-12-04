@@ -1,7 +1,7 @@
 'use client'
 
 import type { IconName } from './game-icon'
-import { islandOf, startOf } from '@/lib/engine/rules'
+import { islandOf, startOf, stopOf, pointsOf } from '@/lib/engine/rules'
 import { useState } from 'react'
 import { FastForward, Users } from 'lucide-react'
 import { GameIcon } from './game-icon'
@@ -10,6 +10,7 @@ import { CHAR_ORDER } from '@/lib/engine/data'
 import { MAX_HOUR } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
 import { DelegateSheet } from './delegate-sheet'
+import { RouteStrip } from './route-strip'
 import { Hud } from './hud'
 import { IslandCrewCard } from './island-crew-card'
 import { RecentLog } from './recent-log'
@@ -31,12 +32,13 @@ export function IslandScreen() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <Hud title="DERIVA" subtitle={`Ilha 0${state.leg} · casco ${state.hull}`} />
+      <Hud title="DERIVA" subtitle={`Ponto ${stopOf(state)} de ${pointsOf(state)} · casco ${state.hull}`} />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-40">
+        <RouteStrip />
         <StageBanner
           status="Terra à vista"
           wind="Ventos de sudeste"
-          eyebrow={`Sua parada atual · Ilha 0${state.leg}`}
+          eyebrow={`Sua parada atual · Ponto ${stopOf(state)} de ${pointsOf(state)}`}
           title={state.leg === 1 ? startOf(state).name : islandOf(state).name}
           subtitle={
             state.leg === 1
@@ -44,7 +46,7 @@ export function IslandScreen() {
               : islandOf(state).summary
           }
           tags={state.leg === 1 ? ['Em terra firme', 'Hora de reconstruir'] : islandOf(state).noRest ? ['Em terra firme', 'Sem repouso sem abrigo'] : ['Em terra firme', 'Maré curta']}
-          coordinates={state.leg === 1 ? startOf(state).coordinates : '23° 41′ S · 45° 21′ O'}
+          coordinates={state.leg === 1 ? startOf(state).coordinates : `23° ${37 + 4 * stopOf(state)}′ S · 45° ${31 - 5 * stopOf(state)}′ O`}
           image={state.leg === 1 ? undefined : asset('/images/abertura-ilha.webp')}
           imageAlt={
             state.leg === 1

@@ -7,6 +7,7 @@ import { abrirSala, conectar, retomarSala, type Anfitriao } from '@/lib/sala/tra
 import {
   entrar,
   expulsar,
+  MINUTOS_POR_PONTOS,
   mover,
   novaSala,
   podeComecar,
@@ -60,7 +61,7 @@ export function Professor() {
       if (guardado) {
         try {
           const salvo = localStorage.getItem(CH + ':' + guardado)
-          lobbyRef.current = salvo ? JSON.parse(salvo) : novaSala(guardado)
+          lobbyRef.current = salvo ? { ...novaSala(guardado), ...JSON.parse(salvo) } : novaSala(guardado)
           s = await retomarSala(guardado, aoEntrar, () => {})
         } catch {
           s = null
@@ -225,6 +226,29 @@ export function Professor() {
                 ))}
               </ul>
             )}
+          </Cartao>
+
+          <Cartao>
+            <h2 className="font-heading text-lg font-bold">Trajeto</h2>
+            <p className="text-muted-foreground text-xs">Sai sempre da Ilha do Recomeço e chega ao continente. As ilhas do meio são sorteadas e valem para todos os barcos.</p>
+            <div className="grid grid-cols-3 gap-2">
+              {([3, 4, 5] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={lobby.pontos === n}
+                  onClick={() => mudar((l) => ({ ...l, pontos: n }))}
+                  className={`flex h-16 flex-col items-center justify-center rounded-lg border text-sm font-medium shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] active:translate-y-[3px] ${lobby.pontos === n ? 'border-accent bg-accent/20' : 'border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)]'}`}
+                >
+                  <span>{n} pontos</span>
+                  <span className="text-muted-foreground text-[11px] font-normal">{n - 2} {n - 2 === 1 ? 'ilha' : 'ilhas'} no meio</span>
+                  <span className="text-muted-foreground text-[11px] font-normal">{MINUTOS_POR_PONTOS[n]} min</span>
+                </button>
+              ))}
+            </div>
+            <Button variant="outline" className="h-11" onClick={() => mudar((l) => ({ ...l, semente: Math.floor(Math.random() * 2 ** 31) }))}>
+              Sortear outro trajeto
+            </Button>
           </Cartao>
 
           <Cartao>

@@ -14,12 +14,19 @@ export interface Lobby {
   participantes: Participante[]
   /** Quantidade de barcos formados (0 = ainda não formados). */
   barcos: number
+  /** Pontos da rota, contando o Recomeço e o continente: 3, 4 ou 5. O professor escolhe pelo tempo da aula. */
+  pontos: 3 | 4 | 5
+  /** Semente do sorteio da rota: igual para todos os barcos da sala, para poderem ser comparados. */
+  semente: number
 }
+
+/** Duração estimada da partida, em minutos, para cada tamanho de rota. */
+export const MINUTOS_POR_PONTOS: Record<3 | 4 | 5, string> = { 3: '50 a 70', 4: '75 a 90', 5: '100 a 120' }
 
 export const TAM_MIN = 3
 export const TAM_MAX = 6
 
-export const novaSala = (codigo: string): Lobby => ({ codigo, fase: 'sala', liberada: true, tamanho: 5, participantes: [], barcos: 0 })
+export const novaSala = (codigo: string): Lobby => ({ codigo, fase: 'sala', liberada: true, tamanho: 5, participantes: [], barcos: 0, pontos: 3, semente: Math.floor(Math.random() * 2 ** 31) })
 
 const chave = (s: string) => s.trim().toLowerCase()
 

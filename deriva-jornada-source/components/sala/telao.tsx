@@ -95,6 +95,11 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                 {lobby ? `${lobby.participantes.length} pessoas na sala` : 'Conectando…'}
               </p>
               <p className="text-muted-foreground text-[2.4vmin]">{BASE ? '' : ''}Não precisa de cadastro.</p>
+              {lobby && (
+                <p className="text-[2.8vmin]">
+                  Trajeto: {lobby.pontos} pontos, do Recomeço ao continente · {lobby.pontos - 2} {lobby.pontos - 2 === 1 ? 'ilha' : 'ilhas'} no meio
+                </p>
+              )}
             </div>
           </div>
         ) : (

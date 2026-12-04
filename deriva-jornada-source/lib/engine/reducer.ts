@@ -10,7 +10,7 @@ import {
 } from './opportunities'
 import { OPP_PRESSURE, BAND_TENSION, EXTRA_BAND_TENSION } from './pressure'
 import { EXTRA_PRESSURE } from './opportunities-extra'
-import { MAX_HOUR, clamp, startOf } from './rules'
+import { MAX_HOUR, clamp, startOf, isFinalCrossing, stopOf } from './rules'
 import {
   addDiary,
   addTension,
@@ -31,13 +31,14 @@ import {
   stageOf,
   registerObjection,
   setPost,
-  startLeg2,
+  startNextIsland,
   whenLabel,
 } from './sim'
 import type {
   VoteRecord,
   CharId,
   CrossingState,
+  GameMode,
   GameState,
   Mark,
   Post,
@@ -107,6 +108,7 @@ function applyOrders(s: GameState, patch: OrderPatch) {
 }
 
 export type Action =
+  | { type: 'NEW_GAME'; mode?: GameMode; points?: 3 | 4 | 5; seed?: number }
   | { type: 'START' }
   | { type: 'PICK_CAPTAIN'; id: CharId }
   | { type: 'ASSIGN'; id: CharId; task: TaskId }
@@ -195,9 +197,13 @@ function finalize(s: GameState, def: OppDef, res: Resolution) {
 }
 
 export function reducer(state: GameState, action: Action): GameState {
-  if (action.type === 'RESTART') return newGame(state.mode ?? 'solo')
+  if (action.type === 'NEW_GAME') return newGame(action.mode ?? 'solo', action.seed, action.points ?? 4)
+  if (action.type === 'RESTART') return newGame(state.mode ?? 'solo', undefined, state.points ?? 3)
   if (action.type === 'RESTORE') {
     const saved = { ...newGame(), mode: 'solo' as const, island: 'farol' as const, ...action.state }
+    if (!saved.route) saved.route = [saved.island ?? 'farol']
+    if (!saved.points) saved.points = 3
+    if (!saved.stop) saved.stop = saved.leg
     const oldStormClue = 'Nuvens carregadas a oeste: a rota aberta pega tempestade a partir da quarta hora.'
     saved.clues = [...new Set(saved.clues.map((clue) => (clue === oldStormClue ? STORM_CLUE : clue)))]
     return saved
@@ -273,9 +279,15 @@ export function reducer(state: GameState, action: Action): GameState {
       if (s.summaryStage === 'ilha1' || s.summaryStage === 'ilha2') {
         s.phase = 'crossing'
         s.summaryStage = null
+        // Travessia intermediária: a ilha de referência passa a ser o destino.
+        if (!isFinalCrossing(s)) s.island = s.route?.[stopOf(s) - 1] ?? s.island
         settle(s)
-      } else if (s.summaryStage === 'travessia1' && s.outcome?.kind !== 'interrompida') {
-        startLeg2(s)
+      } else if (
+        (s.summaryStage === 'travessia1' || s.summaryStage === 'travessia2') &&
+        s.outcome?.kind !== 'interrompida' &&
+        !isFinalCrossing(s)
+      ) {
+        startNextIsland(s)
         settle(s)
       } else {
         s.phase = 'ending'

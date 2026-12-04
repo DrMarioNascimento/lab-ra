@@ -4,9 +4,11 @@ import { Flag, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CHAR_ORDER } from '@/lib/engine/data'
 import { projectRhythm } from '@/lib/engine/sim'
+import { isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { Boat } from './boat'
 import { BoatChart } from './boat-chart'
 import { Hud } from './hud'
+import { RouteStrip } from './route-strip'
 import { RecentLog } from './recent-log'
 import { FunctionCards } from './function-cards'
 import { Meter } from './primitives'
@@ -34,10 +36,11 @@ export function CrossingScreen() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <Hud
-        title={state.leg === 1 ? 'Primeira travessia' : 'Travessia final'}
+        title={isFinalCrossing(state) ? 'Travessia final' : stopOf(state) === 1 ? 'Primeira travessia' : `Travessia 0${stopOf(state)}`}
         subtitle={`${routeName} · hora ${c.hourIdx + 1}`}
       />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-32">
+        <RouteStrip />
         <BoatChart
           place={`Travessia · ${routeName}`}
           hull={state.hull}
@@ -77,7 +80,7 @@ export function CrossingScreen() {
           </div>
         </section>
 
-        {state.leg === 1 && c.route && <RouteMap />}
+        {stopOf(state) === 1 && c.route && <RouteMap />}
 
         {c.fissure && c.fissureSeen && (
           <div

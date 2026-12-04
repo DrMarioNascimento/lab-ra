@@ -180,15 +180,21 @@ export interface Outcome {
 }
 
 export type GameMode = 'solo' | 'grupo'
-export type IslandId = 'farol' | 'oasis' | 'albatroz' | 'primatas' | 'recifes' | 'nevoa' | 'deserta'
+export type IslandId = 'farol' | 'oasis' | 'albatroz' | 'primatas' | 'enseada' | 'cais' | 'dunas' | 'recifes' | 'nevoa' | 'deserta'
 
 export interface GameState {
   /** Perfil de parâmetros: o solo é mais rígido; o grupo usa o perfil leve. */
   mode?: GameMode
   /** Semente do sorteio da ilha da segunda etapa. */
   seed?: number
-  /** Ilha da segunda etapa (destino da primeira travessia). Ausente = Farol. */
+  /** Ilha do meio de referência: a atual, ou o destino enquanto a travessia está em curso. Ausente = Farol. */
   island?: IslandId
+  /** Quantos pontos tem a rota, contando a saída e a chegada: 3, 4 ou 5. Ausente = 3. */
+  points?: 3 | 4 | 5
+  /** Ilhas do meio, em ordem de visita (pontos − 2 ilhas, sem repetir). */
+  route?: IslandId[]
+  /** Ponto em que a tripulação está (ou de onde parte): 1 é a Ilha do Recomeço. Ausente = 1. */
+  stop?: number
   phase: Phase
   captain: CharId | null
   leg: 1 | 2
