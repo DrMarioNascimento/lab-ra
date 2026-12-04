@@ -382,3 +382,6 @@ export const TASK_TOOL: Partial<Record<TaskId, string>> = {
   repair: 'ferramentas',
   reinforce: 'ferramentas',
 }
+
+/** Hora de remo contada sem as horas paradas para votar o comando. */
+export const rowHour = (c: { hourIdx: number; lostHours?: number }) => c.hourIdx - (c.lostHours ?? 0)

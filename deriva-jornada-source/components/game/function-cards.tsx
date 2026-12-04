@@ -10,6 +10,7 @@ import { GameIcon, POST_ICON } from './game-icon'
 import { Avatar, Meter } from './primitives'
 import { RhythmPanel } from './rhythm-panel'
 import { useGame, useSouCapitao } from './store'
+import { rowHour } from '@/lib/engine/rules'
 
 const WORKERS: Exclude<Post, 'comando'>[] = ['remo', 'navegacao', 'casco', 'provisoes']
 
@@ -247,7 +248,7 @@ function RemoCard() {
   const c = state.crossing!
   const k = resolved(state)
   const nav = functionHolder(state, 'navegacao')
-  const reading = c.route ? effectiveCurrent(state, c.hourIdx + 1).cur : 'nenhuma'
+  const reading = c.route ? effectiveCurrent(state, rowHour(c) + 1).cur : 'nenhuma'
   const known = nav && k.navFocus === 'carta'
   return (
     <Shell fn="remo">
@@ -289,7 +290,7 @@ function NavCard() {
   const k = resolved(state)
   const proj = projectRhythm(state, c.rhythm)
   const range = etaRange(state, proj?.hoursLeft ?? null)
-  const next = c.hourIdx + 1
+  const next = rowHour(c) + 1
   const upcoming = [next, next + 1].map((h) => ({ h, cur: currentAt(c.route, h) })).filter((x) => x.cur !== 'nenhuma')
   const hint =
     c.route === 'recifes'
@@ -335,7 +336,7 @@ function NavCard() {
           </>
         ) : (
           <>
-            <Luneta route={c.route} hourNo={c.hourIdx + 1} fissureSeen={!!(c.fissure && c.fissureSeen)} />
+            <Luneta route={c.route} hourNo={rowHour(c) + 1} fissureSeen={!!(c.fissure && c.fissureSeen)} />
             <p>
               Pela luneta: {c.fissure && c.fissureSeen ? 'a fissura está à vista.' : 'nenhuma fissura à vista.'} Ondas e
               recifes à frente são vistos aqui. Correnteza e estimativa de chegada ficam fechadas.
@@ -523,6 +524,6 @@ export { WORKERS }
 export function useAutoTxt() {
   const cap = useSouCapitao()
   return cap
-    ? { botao: 'Deixar a pessoa decidir', frase: 'A pessoa decide pela condição do momento.', cota: 'A pessoa decide a cota pela condição de cada um.' }
-    : { botao: 'Deixar o jogo decidir', frase: 'Sem escolha sua, o jogo decide pela condição do momento.', cota: 'Sem escolha sua, o jogo decide a cota pela condição de cada um.' }
+    ? { botao: 'Deixar a pessoa decidir', frase: 'A pessoa decide pela condição do momento.', cota: 'A pessoa decide a cota pela condição de cada pessoa.' }
+    : { botao: 'Deixar o jogo decidir', frase: 'Sem escolha sua, o jogo decide pela condição do momento.', cota: 'Sem escolha sua, o jogo decide a cota pela condição de cada pessoa.' }
 }

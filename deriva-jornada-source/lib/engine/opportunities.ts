@@ -26,6 +26,7 @@ import {
 } from './sim'
 import type { Axis, CharId, GameState, Mark, StageId } from './types'
 import { EXTRA_OPPS } from './opportunities-extra'
+import { rowHour } from './rules'
 
 /**
  * Regras de escrita: docs/BASE_ETICA_E_ESCRITA.md.
@@ -230,7 +231,7 @@ const I2: OppDef = {
         cancelTask(s, w.id)
         adjust(s, w.id, { energy: 8 })
         tickIsland(s, 1)
-        return `Conversaram por 1 hora e decidiram juntos. ${nameOf(w.id)} descansou (+8 energia).`
+        return `Conversaram por 1 hora e decidiram em conjunto. ${nameOf(w.id)} descansou (+8 energia).`
       },
     },
   ],
@@ -630,7 +631,7 @@ const T3: OppDef = {
   title: 'A reserva de água',
   observes: ['cuidado', 'dever', 'justica', 'beneficencia', 'autonomia', 'discurso'],
   trigger: (s) =>
-    s.phase === 'crossing' && !!s.crossing && s.crossing.hourIdx >= 2 && s.supplies.water >= 1 && !!rowerOf(s),
+    s.phase === 'crossing' && !!s.crossing && rowHour(s.crossing) >= 2 && s.supplies.water >= 1 && !!rowerOf(s),
   scene: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
@@ -948,7 +949,7 @@ const T4: OppDef = {
     s.phase === 'crossing' &&
     !!s.crossing &&
     !!s.crossing.route &&
-    s.crossing.hourIdx >= 3 &&
+    rowHour(s.crossing) >= 3 &&
     s.crossing.distance < s.crossing.routeLength - 1.5,
   scene: (s) =>
     `Uma embarcação pequena à deriva aparece ao norte e pede água por sinais. Há pessoas sentadas no convés e ninguém rema. No seu barco há ${s.supplies.water} porções. A próxima parada está estimada entre duas e quatro horas.`,
@@ -1487,7 +1488,7 @@ const T6: OppDef = {
     s.leg === 2 &&
     !!s.crossing &&
     isFinalCrossing(s) && stormHourOf(s) != null &&
-    s.crossing.hourIdx + 1 >= (stormHourOf(s) as number) &&
+    rowHour(s.crossing) + 1 >= (stormHourOf(s) as number) &&
     s.crossing.distance < s.crossing.routeLength - 2,
   scene: (s) =>
     `O céu fecha de repente e a primeira rajada vem de lado. O casco está em ${s.hull}, há ${s.crossing?.water ?? 0} de água a bordo e a costa ainda não aparece.`,

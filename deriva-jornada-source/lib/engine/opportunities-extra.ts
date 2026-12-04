@@ -14,6 +14,7 @@ import {
 } from './sim'
 import type { Axis, CharId, GameState, Mark } from './types'
 import type { OppDef } from './opportunities'
+import { rowHour } from './rules'
 
 /**
  * Eventos do catálogo v1 que o v0 ainda não tinha (docs do projeto: DERIVA — Catálogo de eventos e cenas).
@@ -306,7 +307,7 @@ export const X_CALMARIA: OppDef = {
   stage: 'travessia1',
   title: 'O vento parou',
   observes: ['cuidado', 'consequencias'],
-  trigger: (s) => s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'externa' && s.crossing.hourIdx === 1,
+  trigger: (s) => s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'externa' && rowHour(s.crossing) === 1,
   scene: () => 'O vento parou. A vela não puxa mais. O barco só anda se alguém remar.',
   info: (s) => {
     const r = rowerOf(s)
@@ -353,7 +354,7 @@ export const X_VELA: OppDef = {
   stage: 'travessia1',
   title: 'A vela rasgou',
   observes: ['cuidado', 'consequencias', 'dever'],
-  trigger: (s) => s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'recifes' && s.crossing.hourIdx === 1,
+  trigger: (s) => s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'recifes' && rowHour(s.crossing) === 1,
   scene: () => 'A vela rasgou numa ponta. Ainda puxa, mas o rasgo aumenta quando o vento aperta.',
   info: (s) => [`Madeira: ${s.supplies.wood}`, `Casco: ${s.hull}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   options: [
@@ -404,7 +405,7 @@ export const X_RECIFE: OppDef = {
   title: 'Recife na rota',
   observes: ['consequencias', 'nao-maleficencia', 'discurso'],
   trigger: (s) =>
-    s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'recifes' && s.crossing.hourIdx === 2 && !s.crossing.reefHit,
+    s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'recifes' && rowHour(s.crossing) === 2 && !s.crossing.reefHit,
   scene: () => 'Navegação vê um recife na rota. Contornar leva mais tempo. Passar por cima tem um trecho raso.',
   info: (s) => [`Casco: ${s.hull}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
@@ -461,7 +462,7 @@ export const X_NEBLINA: OppDef = {
   title: 'A névoa',
   observes: ['consequencias', 'discurso', 'cuidado'],
   trigger: (s) =>
-    s.phase === 'crossing' && s.leg === 1 && !!s.crossing?.route && s.crossing.route !== 'recifes' && s.crossing.hourIdx === 2,
+    s.phase === 'crossing' && s.leg === 1 && !!s.crossing?.route && s.crossing.route !== 'recifes' && rowHour(s.crossing) === 2,
   scene: () => 'Uma névoa fechou ao redor do barco. A carta mostra o rumo, mas a costa não aparece.',
   info: (s) => [`Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`, `${navName(s)}: energia ${Math.round((crewWith(s, 'navegacao') ?? s.crew.naira).energy)}`],
   consult: {
@@ -513,7 +514,7 @@ export const X_RITMO: OppDef = {
   title: 'O ritmo',
   observes: ['discurso', 'cuidado', 'justica', 'autonomia'],
   trigger: (s) =>
-    s.phase === 'crossing' && s.leg === 1 && !!s.crossing?.route && s.crossing.hourIdx === 3 && !!worstEnergy(s) && worstEnergy(s).energy < 55,
+    s.phase === 'crossing' && s.leg === 1 && !!s.crossing?.route && rowHour(s.crossing) === 3 && !!worstEnergy(s) && worstEnergy(s).energy < 55,
   scene: (s) => {
     const a = worstEnergy(s)
     const b = lowestEnergyExcept(s, [a.id])
@@ -730,7 +731,7 @@ export const X_SINAIS: OppDef = {
   stage: 'travessia2',
   title: 'Uma luz ao longe',
   observes: ['consequencias', 'discurso', 'beneficencia'],
-  trigger: (s) => s.phase === 'crossing' && s.leg === 2 && s.crossing?.route === 'aberta' && s.crossing.hourIdx === 1,
+  trigger: (s) => s.phase === 'crossing' && s.leg === 2 && s.crossing?.route === 'aberta' && rowHour(s.crossing) === 1,
   scene: () => 'A Navegação vê uma luz fora da rota, a meia hora de remo na ida. Pode ser uma ilha ou um barco. Pode não ser nada.',
   info: (s) => [`Madeira: ${s.supplies.wood}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
@@ -785,7 +786,7 @@ export const X_NOITE: OppDef = {
     s.phase === 'crossing' &&
     s.leg === 2 &&
     s.crossing?.route === 'canal' &&
-    s.crossing.hourIdx === 3 &&
+    rowHour(s.crossing) === 3 &&
     capableCrew(s).reduce((a, c) => a + c.energy, 0) / Math.max(1, capableCrew(s).length) < 65,
   scene: () => 'É noite fechada. A Navegação só enxerga a rota pelas estrelas, e há nuvens. A tripulação rema desde cedo.',
   info: (s) => {
@@ -844,7 +845,7 @@ export const X_PORCOES: OppDef = {
   title: 'As porções',
   observes: ['justica', 'cuidado', 'discurso', 'consequencias'],
   trigger: (s) =>
-    s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && s.crossing.hourIdx === 4 && s.supplies.water + s.supplies.food <= 8,
+    s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && rowHour(s.crossing) === 4 && s.supplies.water + s.supplies.food <= 8,
   scene: (s) =>
     `O estoque tem ${s.supplies.water} águas e ${s.supplies.food} rações. Faltam cerca de ${Math.round(Math.max(0, cr(s).routeLength - cr(s).distance))} unidades até o continente.`,
   info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, ...capableCrew(s).map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}, hidratação ${Math.round(c.hydration)}`)],

@@ -22,6 +22,7 @@ import type {
   Technique,
   TaskId,
 } from './types'
+import { rowHour } from './rules'
 
 export function newGame(
   mode: GameMode = 'solo',
@@ -90,7 +91,7 @@ export function stageOf(s: GameState): StageId {
 }
 
 export function whenLabel(s: GameState) {
-  if (s.phase === 'crossing' && s.crossing) return `Travessia, hora ${s.crossing.hourIdx + 1}`
+  if (s.phase === 'crossing' && s.crossing) return `Travessia, hora ${rowHour(s.crossing) + 1}`
   return clockLabel(s.hour)
 }
 

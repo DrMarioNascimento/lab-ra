@@ -14,6 +14,7 @@ import { FunctionCards } from './function-cards'
 import { Meter } from './primitives'
 import { RouteMap } from './route-map'
 import { useGame } from './store'
+import { rowHour } from '@/lib/engine/rules'
 
 export function CrossingScreen() {
   const { state, dispatch } = useGame()
@@ -37,7 +38,7 @@ export function CrossingScreen() {
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <Hud
         title={isFinalCrossing(state) ? 'Travessia final' : stopOf(state) === 1 ? 'Primeira travessia' : `Travessia 0${stopOf(state)}`}
-        subtitle={`${routeName} · hora ${c.hourIdx + 1}`}
+        subtitle={`${routeName} · hora ${rowHour(c) + 1}`}
       />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-32">
         <RouteStrip />

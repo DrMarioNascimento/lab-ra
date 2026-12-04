@@ -28,6 +28,7 @@ import { presentes, todosAcharam } from '@/lib/sala/partida'
 import { Briefing } from './briefing'
 import { Cartao, Icone, Pagina, Topo } from './comum'
 import { eleicaoAberta } from '@/lib/sala/partida'
+import { rowHour } from '@/lib/engine/rules'
 
 /**
  * Celular de uma pessoa durante a partida. O estado vem do aparelho do professor (que roda o jogo do barco);
@@ -55,13 +56,21 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
   }, [kBrief])
   const fecharBriefing = () => {
     try {
-      sessionStorage.setItem(kBrief, '1')
+      sessionStorage.setItem(kBrief, papelAtual || '1')
     } catch {}
     setJaBriefou(true)
     setBriefing(false)
   }
 
   const meuChar: CharId | null = visao?.quem[eu] ?? null
+  const papelAtual = visao && meuChar && visao.estado.phase !== 'captain' ? `${visao.estado.captain === meuChar}:${visao.estado.crew[meuChar].post}` : ''
+  useEffect(() => {
+    if (!papelAtual) return
+    try {
+      const guardado = sessionStorage.getItem(kBrief)
+      if (guardado && guardado !== papelAtual) setBriefing(true)
+    } catch {}
+  }, [papelAtual, kBrief])
   const visaoRef = useRef(visao)
   visaoRef.current = visao
   const leuRef = useRef(leu)
@@ -151,7 +160,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
         ) : eleicaoAberta(visao) ? (
           <Eleita visao={visao} eu={eu} codigo={codigo} />
         ) : (!jaBriefou || briefing) && s.phase !== 'ending' ? (
-          <Briefing meuChar={meuChar} capitao={capitao} onFechar={fecharBriefing} resultado={visao.eleicao?.resultado ?? null} nomes={visao.nomes} quem={visao.quem} />
+          <Briefing meuChar={meuChar} capitao={capitao} onFechar={fecharBriefing} resultado={visao.eleicao?.resultado && visao.eleicao.resultado.vencedor === s.captain ? visao.eleicao.resultado : null} nomes={visao.nomes} quem={visao.quem} />
         ) : s.phase === 'ending' ? (
           <EndingScreen />
         ) : capitao ? (
@@ -236,7 +245,7 @@ function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarc
         </div>
         {achei ? (
           <p className="bg-secondary rounded-xl p-3 text-center text-sm" role="status">
-            Tripulação encontrada. {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} tocar em “Achei minha tripulação”.` : 'A votação vai começar.'}
+            Tripulação encontrada. {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} ${faltam > 1 ? 'tocarem' : 'tocar'} em “Achei minha tripulação”.` : 'A votação vai começar.'}
           </p>
         ) : (
           <Button size="lg" className="h-12 text-base" onClick={() => enviarAcao(codigo, { tipo: 'ACHEI' })}>
@@ -303,7 +312,7 @@ const faseTexto = (s: GameState) =>
       ? 'Carregando o barco'
       : s.phase === 'summary'
         ? 'Resumo da etapa'
-        : `${isFinalCrossing(s) ? 'Travessia final' : 'Travessia'} · hora ${(s.crossing?.hourIdx ?? 0) + 1}`
+        : `${isFinalCrossing(s) ? 'Travessia final' : 'Travessia'} · hora ${(s.crossing ? rowHour(s.crossing) : 0) + 1}`
 
 /** Tela de quem não comanda: a própria função, as ordens que recebeu, a votação aberta e o que acontece no barco. */
 function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onPapel: () => void; visao?: VisaoBarco | null }) {
@@ -365,7 +374,11 @@ function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onP
           {meuChar && post !== 'comando' && (
             <section aria-label="Sua função">
               <h2 className="font-heading mb-2 text-lg font-semibold">Sua função</h2>
-              <CartaoDaFuncao fn={post} />
+              {s.opportunity ? (
+                <p className="bg-secondary rounded-xl p-3 text-sm">Primeiro a decisão do barco. Depois você escolhe.</p>
+              ) : (
+                <CartaoDaFuncao fn={post} />
+              )}
             </section>
           )}
           {c.report && (
@@ -392,7 +405,7 @@ function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onP
         </section>
       )}
 
-      {ordens.length > 0 && meuChar && (
+      {ordens.length > 0 && meuChar && (s.phase === 'island' || s.phase === 'crossing') && (
         <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Ordens que você recebeu">
           <h2 className="font-heading text-base font-semibold">Ordens que você recebeu</h2>
           <p className="text-muted-foreground text-xs leading-snug">A ordem do capitão vale na hora. Você pode registrar uma objeção com um toque. Ela só fica no registro.</p>

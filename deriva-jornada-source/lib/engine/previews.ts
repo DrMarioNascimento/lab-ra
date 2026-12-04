@@ -30,7 +30,7 @@ const vote =
 
 const PREVIEWS: Record<string, Preview> = {
   ...EXTRA_PREVIEWS,
-  'i1-combinado:manter': () => 'Kael e Aru cortam madeira juntos agora. Mirah faz a trilha depois, sem companhia.',
+  'i1-combinado:manter': () => 'Kael e Aru cortam madeira ao mesmo tempo. Mirah faz a trilha depois, sem companhia.',
   'i1-combinado:ajudar': () => 'Kael acompanha Mirah na trilha agora. Aru corta madeira sem ajuda.',
   'i1-combinado:reunir': () =>
     'Kael, Aru e Mirah conversam por 1 hora. O relógio da maré avança 1 hora. Depois seguem o plano refeito.',
