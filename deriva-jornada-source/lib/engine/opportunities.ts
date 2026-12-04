@@ -1074,6 +1074,7 @@ const C1: OppDef = {
       marks: [],
       available: () => false,
       effect: (s) => {
+        if (candidatosAoComando(s).length < 2) return 'A maioria votou pela troca, mas não há quem assuma. O comando continua.'
         s.captainVotePending = true
         return 'A maioria votou pela troca. Falta escolher quem assume.'
       },
@@ -1137,22 +1138,22 @@ const finalistas = (s: GameState): CharId[] => ((s.runoff?.length ?? 0) === 2 ? 
 const C2: OppDef = {
   id: 'c2-quem',
   stage: 'ilha2',
-  title: 'Quem assume o comando? Primeiro turno',
+  title: 'Quem assume o comando? Primeira votação',
   observes: ['dever', 'discurso', 'autonomia'],
   trigger: (s) => !!s.captainVotePending && !s.runoff?.length && candidatosAoComando(s).length > 2,
   scene: (s) =>
-    `A maioria votou pela troca. Primeiro turno: cada pessoa vota em um nome. ${s.captain ? nameOf(s.captain) : 'O capitão atual'} não concorre. Os dois mais votados passam ao segundo turno.`,
+    `A maioria votou pela troca. Primeira votação: cada pessoa vota em um nome. ${s.captain ? nameOf(s.captain) : 'O capitão atual'} não concorre. Os dois mais votados passam ao segundo turno.`,
   info: (s) =>
-    capableCrew(s)
-      .filter((c) => c.id !== s.captain)
+    candidatosAoComando(s)
+      .map((id) => s.crew[id])
       .map((c) => `${nameOf(c.id)}: confiança ${c.trust}, energia ${Math.round(c.energy)}`),
   options: [
     {
       id: 'votar-quem',
-      label: 'Abrir o primeiro turno da escolha do novo capitão',
+      label: 'Abrir a primeira votação da escolha do novo capitão',
       voteOption: true,
       marks: [
-        fact('discurso', 'A escolha do novo comando foi feita por voto de toda a tripulação, em dois turnos.'),
+        fact('discurso', 'A escolha do novo comando foi feita por voto de toda a tripulação, em duas votações.'),
         fact('autonomia', 'A tripulação escolheu quem passaria a decidir por ela.'),
       ],
       effect: () => '',
@@ -1171,7 +1172,7 @@ const C2: OppDef = {
     })),
   ],
   vote: {
-    question: 'Quem assume? Primeiro turno',
+    question: 'Quem assume? Primeira votação',
     choices: (s) => CHAR_ORDER.filter((id) => id !== s.captain && (!s.humans?.length || s.humans.includes(id))).map((id) => ({ id, label: CHARS[id].name })),
     cast: (s, who) => {
       const pool = CHAR_ORDER.filter((id) => id !== s.captain && id !== who && (!s.humans?.length || s.humans.includes(id)))
@@ -1663,7 +1664,7 @@ export function voteRule(def: OppDef, s: GameState): string {
   const effect =
     'O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.'
   if (def.id === 'c2-quem') {
-    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos ${['', 'um', 'dois', 'três', 'quatro', 'cinco'][def.vote?.choices(s).length ?? 4] || 'quatro'} nomes. Os dois mais votados passam ao segundo turno. Em empate pela segunda vaga, há sorteio. ${effect}`
+    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos ${['', 'um', 'dois', 'três', 'quatro', 'cinco'][def.vote?.choices(s).length ?? 4] || 'quatro'} nomes. Os dois mais votados passam à votação final. Em empate pela segunda vaga, há sorteio. ${effect}`
   }
   if (def.id === 'c3-segundo-turno') {
     return `Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. ${effect}`
@@ -1673,7 +1674,8 @@ export function voteRule(def: OppDef, s: GameState): string {
   const tie = people
     ? 'Em caso de empate, vence a pessoa em quem a tripulação mais confia.'
     : 'Em caso de empate, vale o lado em que quem comanda votou.'
-  return `Cada pessoa tem um voto, inclusive quem comanda. Vence a maioria. ${tie} ${effect}`
+  const sim = s.humans?.length && s.humans.length < 5 ? ` ${5 - s.humans.length === 1 ? '1 voto vem' : `${5 - s.humans.length} votos vêm`} da simulação, das vozes sem pessoa.` : ''
+  return `Cada pessoa tem um voto, inclusive quem comanda. Vence a maioria.${sim} ${tie} ${effect}`
 }
 
 /** Texto das pistas da carta; a pista da tempestade acompanha o céu sorteado da partida. */

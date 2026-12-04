@@ -30,6 +30,7 @@ function Choice<T extends string>({
   auto?: boolean
   onAuto?: () => void
 }) {
+  const autoTxt = useAutoTxt()
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-muted-foreground text-xs font-medium">{label}</span>
@@ -51,10 +52,10 @@ function Choice<T extends string>({
       </div>
       {onAuto &&
         (auto ? (
-          <p className="text-muted-foreground text-xs leading-snug">A pessoa decide pela condição do momento.</p>
+          <p className="text-muted-foreground text-xs leading-snug">{autoTxt.frase}</p>
         ) : (
           <Button variant="ghost" className="h-10 justify-start px-2 text-sm" onClick={onAuto}>
-            Deixar a pessoa decidir
+            {autoTxt.botao}
           </Button>
         ))}
     </div>
@@ -380,6 +381,7 @@ function CascoCard() {
 }
 
 function ProvisionsCard() {
+  const autoTxt = useAutoTxt()
   const { state, dispatch } = useGame()
   const c = state.crossing!
   const k = resolved(state)
@@ -407,14 +409,14 @@ function ProvisionsCard() {
         </dl>
         {over && <p className="text-destructive text-sm">A cota passa do estoque: quem ficar por último não recebe.</p>}
         {k.auto.quota ? (
-          <p className="text-muted-foreground text-xs leading-snug">A pessoa decide a cota pela condição de cada um.</p>
+          <p className="text-muted-foreground text-xs leading-snug">{autoTxt.cota}</p>
         ) : (
           <Button
             variant="ghost"
             className="h-10 justify-start px-2 text-sm"
             onClick={() => dispatch({ type: 'SET_FN', patch: { quota: null } })}
           >
-            Deixar a pessoa decidir
+            {autoTxt.botao}
           </Button>
         )}
       </div>
@@ -516,3 +518,11 @@ export function CartaoDaFuncao({ fn }: { fn: Post }) {
 }
 
 export { WORKERS }
+
+/** Textos do "deixar o jogo decidir": quem comanda fala de si; quem tem função, do jogo. */
+function useAutoTxt() {
+  const cap = useSouCapitao()
+  return cap
+    ? { botao: 'Deixar a pessoa decidir', frase: 'A pessoa decide pela condição do momento.', cota: 'A pessoa decide a cota pela condição de cada um.' }
+    : { botao: 'Deixar o jogo decidir', frase: 'Sem escolha sua, o jogo decide pela condição do momento.', cota: 'Sem escolha sua, o jogo decide a cota pela condição de cada um.' }
+}

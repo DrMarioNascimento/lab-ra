@@ -57,12 +57,12 @@ export function EndingDiary() {
                         {expanded && (
                           <span className="mt-2 flex flex-col gap-1 border-t pt-2">
                             <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-                              O que você sabia
+                              {state.mode === 'grupo' ? 'O que o barco sabia' : 'O que você sabia'}
                             </span>
                             {decision.info.map((i) => (
                               <span key={i}>{i}</span>
                             ))}
-                            {decision.consulted && <span>Você consultou antes de decidir.</span>}
+                            {decision.consulted && <span>{state.mode === 'grupo' ? 'O barco consultou antes de decidir.' : 'Você consultou antes de decidir.'}</span>}
                             <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                               Efeito observado
                             </span>

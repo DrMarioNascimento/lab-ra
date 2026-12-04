@@ -10,7 +10,7 @@ export function EndingReflection() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
-        Pergunta aberta e opcional: o que pesou para você em cada decisão? Pode complementar a leitura da Bússola ou
+        Pergunta aberta e opcional: o que pesou {state.mode === 'grupo' ? 'para o grupo' : 'para você'} em cada decisão? Pode complementar a leitura da Bússola ou
         discordar dela.
       </p>
       <ul className="flex flex-col gap-3">
@@ -19,7 +19,7 @@ export function EndingReflection() {
             <h3 className="font-heading text-base font-semibold">{d.title}</h3>
             <p className="text-muted-foreground text-sm leading-snug">{d.optionLabel}</p>
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm">O que pesou para você nessa decisão?</span>
+              <span className="text-sm">O que pesou {state.mode === 'grupo' ? 'para o grupo' : 'para você'} nessa decisão?</span>
               <textarea
                 value={state.reflections[d.id] ?? ''}
                 onChange={(e) => dispatch({ type: 'SET_REFLECTION', decisionId: d.id, text: e.target.value })}

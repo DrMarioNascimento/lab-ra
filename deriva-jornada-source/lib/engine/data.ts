@@ -350,13 +350,13 @@ export const VOICE: Record<CharId, Record<VoiceTopic, [string, string, string]>>
     energia: ['Sigo.', 'Dá para seguir.', 'Meus braços não respondem mais.'],
     comida: ['Comi o que sobrou.', 'Comi pouco. Passa para as outras pessoas primeiro.', 'Faz muito que não como.'],
     agua: ['Tenho água.', 'Estou com sede, mas aguento.', 'Minha boca não abre mais.'],
-    comando: ['Sigo o combinado.', 'Não confio nas últimas ordens, mas cumpro.', 'Estou no limite. Cumpro até onde der.'],
+    comando: ['Sigo. Estou bem, não precisa mudar nada.', 'Não confio nas últimas ordens, mas cumpro.', 'Estou no limite. Cumpro até onde der.'],
   },
   naira: {
     energia: ['Os olhos aguentam. A carta é que não sei se está certa.', 'Meus olhos começam a falhar.', 'Preciso parar. Não distingo mais a espuma da onda.'],
     comida: ['Comi, sim, mas não sei se foi o bastante.', 'Comi pouco e já sinto nas mãos.', 'Preciso comer. Estou perdendo o fio da carta.'],
     agua: ['Tenho água, sim, até onde sei.', 'Estou com sede. Falo pouco para não gastar.', 'Preciso beber agora.'],
-    comando: ['Sigo.', 'Não confio nas últimas ordens. Digo uma vez.', 'Estou no meu limite e falo menos ainda.'],
+    comando: ['Sigo. A carta não me deu motivo para discordar.', 'Não confio nas últimas ordens. Digo uma vez.', 'Estou no meu limite e falo menos ainda.'],
   },
   kael: {
     energia: ['Estou com energia de sobra, pode mandar!', 'Dá, dá! Só que estou ficando devagar.', 'Não dá mais! Para, por favor!'],
@@ -374,7 +374,7 @@ export const VOICE: Record<CharId, Record<VoiceTopic, [string, string, string]>>
     energia: ['Estou firme.', 'Aguento mais um pouco. A cabeça já pesa.', 'Já não sustento meu próprio peso.'],
     comida: ['Comi o suficiente.', 'Comi pouco. Lembro qual era a minha parte.', 'Estou sem comer há tempo demais.'],
     agua: ['Tenho água. Anotei quando bebi.', 'Tenho pouca. Lembro o que combinamos.', 'Estou sem água.'],
-    comando: ['Sigo o comando.', 'Não confio nas últimas ordens: o combinado era outro.', 'Estou no limite. Digo com calma, mas estou.'],
+    comando: ['Sigo, e o que foi combinado continua valendo.', 'Não confio nas últimas ordens: o combinado era outro.', 'Estou no limite. Digo com calma, mas estou.'],
   },
 }
 export function voiceLine(id: CharId, topic: VoiceTopic, value: number, ceiling = 70, floor = 40) {

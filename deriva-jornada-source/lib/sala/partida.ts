@@ -187,6 +187,7 @@ export function sincronizar(p: Partida, l: Lobby): number[] {
     if (b.eleicao && !b.eleicao.resultado) {
       for (const id of fora) delete b.eleicao.votos[id]
       b.eleicao.candidatos = humanos
+      for (const [id, voto] of Object.entries(b.eleicao.votos)) if (!humanos.includes(voto as CharId)) delete b.eleicao.votos[id]
       fecharEleicao(b)
     } else if (b.estado.phase !== 'captain' && b.estado.phase !== 'ending' && humanos.length && b.estado.captain && !humanos.includes(b.estado.captain)) {
       abrirEleicao(p, barco)

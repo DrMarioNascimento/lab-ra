@@ -18,6 +18,11 @@ for (const humanos of [['aru', 'naira', 'kael', 'mirah', 'torin'], ['aru', 'nair
     s.mode = 'grupo'
     s.humans = humanos
     s.captain = humanos[humanos.length - 1]
+    s.captainVotePending = true
+    if (!def.trigger(s)) {
+      out.push(`### ${id} — não abre com ${humanos.length} pessoas (${id === 'c2-quem' ? 'só com mais de 2 nomes a escolher' : 'só com 2 nomes'})\n`)
+      continue
+    }
     out.push(`### ${id} — ${def.title}\n`)
     try {
       out.push(`Cena: ${def.scene(s)}\n`)

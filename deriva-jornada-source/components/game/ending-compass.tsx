@@ -72,6 +72,7 @@ function LensList({
   decisions: DecisionRecord[]
   mood: Partial<Record<StageId, string>>
 }) {
+  const { state } = useGame()
   return (
     <ul className="flex flex-col gap-2">
       {items.map((ax) => {
@@ -152,7 +153,7 @@ function LensList({
                           <article className="bg-secondary/60 rounded-xl p-3 text-sm">
                             <h5 className="font-medium">Relato voluntário</h5>
                             <p className="text-muted-foreground">
-                              Você relatou, sobre esta etapa: {mood[s]!.toLowerCase()}.
+                              {state.mode === 'grupo' ? 'O barco relatou' : 'Você relatou'}, sobre esta etapa: {mood[s]!.toLowerCase()}.
                             </p>
                           </article>
                         )}
@@ -205,7 +206,7 @@ export function EndingCompass() {
       <header className="flex flex-col gap-2">
         <h2 className="font-heading text-xl font-semibold">Bússola ética</h2>
         <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
-          Cada lente mostra em quantos episódios havia um fato da sua decisão ligado a ela. Os pontos não são notas de
+          Cada lente mostra em quantos episódios havia um fato {state.mode === 'grupo' ? 'da decisão do barco' : 'da sua decisão'} ligado a ela. Os pontos não são notas de
           valor moral nem medidas de personalidade. Abra uma lente para ver os episódios, os fatos e uma pergunta para
           discussão.
         </p>

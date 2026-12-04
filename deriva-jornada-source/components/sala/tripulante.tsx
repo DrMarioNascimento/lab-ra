@@ -183,7 +183,7 @@ function Historia({ meuChar, onEntendi }: { meuChar: CharId | null; onEntendi: (
           O último barco se partiu na costa. A tripulação chega à Ilha do Recomeço, com pouca água e pouca comida. O caminho até o continente passa por outras ilhas e por um mar que muda de uma partida para outra.
         </p>
         <p className="text-sm leading-relaxed text-pretty">
-          Vocês vão consertar o barco, juntar provisões, escolher quando zarpar e atravessar o mar. Uma pessoa comanda. Cada outra pessoa cuida de uma função e todo mundo vota nas decisões grandes.
+          Vocês vão consertar o barco, juntar provisões, escolher quando zarpar e atravessar o mar. Uma pessoa comanda. Cada outra pessoa cuida de uma função e todo mundo vota nas decisões grandes. No fim, o diário e a Bússola mostram como o grupo decidiu.
         </p>
         {meuChar && <p className="text-muted-foreground text-sm leading-snug text-pretty">{CHARS[meuChar].role}. {CHARS[meuChar].bio}</p>}
         <p className="bg-secondary text-muted-foreground rounded-xl p-3 text-xs leading-relaxed text-pretty">
@@ -221,7 +221,7 @@ function ProcureSeuBarco({ visao, eu, codigo, barco, nomes }: { visao: VisaoBarc
           </div>
           <Icone nome="bote-carregado" tam={64} />
           <p className="text-sm leading-relaxed text-pretty">
-            Procure as pessoas da sua tripulação: elas têm a cor <b>{cor.nome}</b> e o número <b>{barco}</b>, que também aparecem no telão. Sentem-se perto.
+            Procure as pessoas da sua tripulação: a cor é <b>{cor.nome}</b> e o número é <b>{barco}</b>, os mesmos do telão. Sentem-se perto.
           </p>
           <p className="text-muted-foreground text-xs">Sua tripulação: {quemEQuem(visao, nomes)}</p>
         </div>
@@ -435,7 +435,20 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
         ))}
       </ul>
       {op.consulted && def.consult && <p className="border-primary/40 border-t pt-3 text-sm text-pretty">{def.consult.text(s)}</p>}
-      {op.step === 'choose' && <p className="text-muted-foreground text-sm">O capitão escolhe o que fazer. Você acompanha.</p>}
+      {op.step === 'choose' && (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-muted-foreground text-sm">Quem comanda escolhe. Conversem antes de a decisão sair.</p>
+          <ul className="text-muted-foreground flex flex-col gap-1 text-sm">
+            {def.options
+              .filter((o) => !o.available || o.available(s))
+              .map((o) => (
+                <li key={o.id} className="bg-secondary/60 rounded-lg px-2.5 py-1.5">
+                  {o.label}
+                </li>
+              ))}
+          </ul>
+        </div>
+      )}
       {op.step === 'vote' && op.vote && (
         <div className="flex flex-col gap-3">
           <p className="font-heading text-lg font-semibold">{op.vote.question}</p>
@@ -475,7 +488,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
                 ))}
               </ul>
               <p className="text-sm">
-                Resultado: <strong>{op.vote.choices.find((x) => x.id === op.vote!.winner)?.label}</strong> ({op.vote.choices.map((x) => `${x.label} ${op.vote!.tally[x.id] ?? 0}`).join(' x ')}). O capitão segue o resultado.
+                {op.id === 'c2-quem' ? 'Contagem' : 'Resultado'}: {op.id === 'c2-quem' ? null : <strong>{op.vote.choices.find((x) => x.id === op.vote!.winner)?.label}</strong>} ({op.vote.choices.map((x) => `${x.label} ${op.vote!.tally[x.id] ?? 0}`).join(' x ')}). {op.id === 'c2-quem' ? 'Quem comanda confirma e os dois mais votados passam.' : 'Quem comanda segue o resultado.'}
               </p>
             </>
           )}
