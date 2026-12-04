@@ -943,7 +943,7 @@ export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
   'ilha-chuva:potes': () => 'Os potes ficam abertos e juntam cerca de 3 porções de água. Só o estoque de rações e água é coberto: a madeira descoberta molha (-2 de madeira). A tripulação segue nos postos (-1 de energia cada).',
   'ilha-chuva:cobrir': () => 'Potes, estoque e madeira são cobertos. Os potes ficam fechados e não juntam água. A tripulação segue nos postos (-1 de energia cada).',
   'ilha-chuva:abrigar': () => 'A tripulação para por 1 hora sob a lona e recupera 5 de energia cada. Os potes juntam 1 porção e a madeira fica descoberta e molha (-2 de madeira). O relógio da maré avança 1 hora.',
-  'ilha-trilha:dupla': () => 'Você escolhe duas pessoas. A trilha leva 2 horas e o relógio da maré avança 2 horas. Cada uma gasta 5 de energia e trazem 4 rações no total.',
+  'ilha-trilha:dupla': () => 'Você escolhe duas pessoas. A trilha leva 2 horas e o relógio da maré avança 2 horas. Cada uma gasta 5 de energia e as duas trazem 4 rações no total.',
   'ilha-trilha:sozinha': () => 'Você escolhe uma pessoa. A trilha leva 1 hora e o relógio da maré avança 1 hora. A pessoa gasta 6 de energia, vai sem companhia e traz 3 rações.',
   'ilha-trilha:ninguem': (s) => `Ninguém vai pela trilha. As rações seguem em ${s.supplies.food}.`,
   'ilha-bolhas:manter': () => 'A pessoa segue no remo, sem trocar de função.',

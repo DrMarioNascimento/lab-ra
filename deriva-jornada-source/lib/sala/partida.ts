@@ -103,7 +103,7 @@ function votarEleicao(b: BarcoJogo, pessoa: string, voto: CharId): Resultado {
   const e = b.eleicao
   if (!e || e.resultado) return { ok: false, motivo: 'Não há eleição aberta.' }
   if (!(pessoa in b.quem)) return { ok: false, motivo: 'Você acompanha sem voto.' }
-  if (!todosAcharam(b)) return { ok: false, motivo: 'Esperem todas as pessoas acharem o barco.' }
+  if (b.estado.phase === 'captain' && !todosAcharam(b)) return { ok: false, motivo: 'Esperem todas as pessoas acharem o barco.' }
   if (!e.candidatos.includes(voto)) return { ok: false, motivo: 'Esse nome não concorre.' }
   if ((b.fora ?? []).includes(pessoa)) return { ok: false, motivo: 'Você está fora da partida.' }
   e.votos[pessoa] = voto
@@ -251,6 +251,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (!eu) return { ok: false, motivo: 'Você acompanha sem personagem.' }
   const ehCapitao = s.captain === eu
 
+  if (s.crew[eu].incapacitated && ['SET_RHYTHM', 'SET_QUOTA', 'SET_FN', 'OPEN_MUTINY'].includes(a.type)) return { ok: false, motivo: 'Você está sem condição de atuar agora.' }
   let final: Action = a
   if (a.type === 'CAST_VOTE') final = { ...a, who: eu }
   else if (a.type === 'OBJECT') final = { ...a, who: eu }
@@ -281,6 +282,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   const antes = s
   b.estado = reducer(s, final)
   if (b.estado !== antes) b.versao++
+  if (b.estado.captain !== antes.captain && b.eleicao?.resultado) b.eleicao = null
   conferirComando(p, barco)
   return { ok: true }
 }

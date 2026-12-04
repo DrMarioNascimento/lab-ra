@@ -7,5 +7,5 @@ export function paraOGrupo(rotulo: string, grupo: boolean) {
     .replace('que você escolhe', 'que quem comanda escolhe')
     .replace('por você', 'por quem comanda')
     .replace('que você escolher', 'que quem comanda escolher')
-    .replace(/\bVocê\b/g, 'Quem comanda')
+    .replace(/Você/g, 'Quem comanda')
 }

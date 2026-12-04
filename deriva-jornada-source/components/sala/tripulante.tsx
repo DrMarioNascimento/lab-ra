@@ -377,6 +377,8 @@ function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onP
               <h2 className="font-heading mb-2 text-lg font-semibold">Sua função</h2>
               {s.opportunity ? (
                 <p className="bg-secondary rounded-xl p-3 text-sm">Primeiro a decisão do barco. Depois você escolhe.</p>
+              ) : eu?.incapacitated ? (
+                <p className="bg-secondary rounded-xl p-3 text-sm">Você está sem condição de atuar agora. Continue votando e conversando com a tripulação.</p>
               ) : (
                 <CartaoDaFuncao fn={post} />
               )}
