@@ -89,7 +89,7 @@ export function BoardingScreen() {
 
         <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Pedidos da tripulação">
           <h2 className="font-heading flex items-center gap-3 text-lg font-semibold">
-            <GameIcon name="caixa-pedidos" size={44} />
+            <GameIcon name="pergaminho" size={44} />
             Pedidos da tripulação
           </h2>
           <p className="text-muted-foreground text-sm leading-snug text-pretty">
@@ -208,7 +208,7 @@ export function BoardingScreen() {
       <div className="from-background via-background/95 fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent pt-6">
         <div className="mx-auto flex w-full max-w-md flex-col gap-2 px-4 pb-5">
           <Button className="h-12 text-base" disabled={blocked} onClick={() => dispatch({ type: 'DEPART' })}>
-            <GameIcon name="ancora" size={24} />
+            <GameIcon name="ancora" size={28} className="h-6 w-auto" />
             Zarpar às {clockLabel(state.hour)}
           </Button>
           <Button variant="secondary" className="h-12 text-base" onClick={() => dispatch({ type: 'BACK_TO_ISLAND' })}>

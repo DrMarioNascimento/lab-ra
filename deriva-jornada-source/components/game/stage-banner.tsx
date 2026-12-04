@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { Anchor, Wind } from 'lucide-react'
+import { Wind } from 'lucide-react'
 import { GameIcon, type IconName } from './game-icon'
 import { asset } from '@/lib/asset'
 
@@ -76,7 +76,7 @@ export function StageBanner({
         <p className="text-foreground/85 text-sm leading-relaxed text-pretty">{subtitle}</p>
         <ul className="text-foreground/75 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <li className="flex items-center gap-2">
-            <Anchor className="size-4" aria-hidden="true" />
+            <GameIcon name="ancora" size={24} className="h-5 w-auto" />
             {tags[0]}
           </li>
           {tags.slice(1).map((t) => (

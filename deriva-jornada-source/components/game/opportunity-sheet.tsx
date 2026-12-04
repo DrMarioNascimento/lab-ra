@@ -98,7 +98,7 @@ export function OpportunitySheet() {
                               className="bg-card hover:border-primary/60 focus-visible:ring-ring flex min-h-14 w-full flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
                             >
                               <span className="flex items-center gap-3 text-base leading-snug text-pretty">
-                                {o.voteOption && <GameIcon name="consulta" size={32} />}
+                                {o.voteOption && <GameIcon name="pergaminho" size={32} />}
                                 {o.label}
                               </span>
                               {preview && (
@@ -129,6 +129,7 @@ export function OpportunitySheet() {
                             className="h-14 w-full justify-start text-base"
                             onClick={() => dispatch({ type: 'CAST_VOTE', choice: c.id })}
                           >
+                            <GameIcon name="pergaminho" size={28} className="h-auto w-6" />
                             Votar: {c.label}
                           </Button>
                         </li>

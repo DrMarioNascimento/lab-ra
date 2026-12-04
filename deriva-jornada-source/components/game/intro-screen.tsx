@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Anchor } from "lucide-react";
+import { GameIcon } from "./game-icon";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ManualSheet } from "./manual-sheet";
@@ -38,7 +38,7 @@ export function IntroScreen() {
         <div className="relative mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-40 pb-8">
           <div className="flex flex-col gap-2">
             <p className="text-accent flex items-center gap-2 text-xs font-medium tracking-[0.2em] uppercase">
-              <Anchor className="size-4" aria-hidden="true" />
+              <GameIcon name="ancora" size={24} className="h-5 w-auto" />
               Jornada entre ilhas
             </p>
             <h1 className="font-heading text-6xl leading-none font-bold tracking-tight text-balance">
@@ -46,8 +46,7 @@ export function IntroScreen() {
             </h1>
           </div>
           <p className="text-foreground/90 text-base leading-relaxed text-pretty">
-            Nesta atividade você vive o papel de uma pessoa da tripulação do
-            DERIVA. O último barco se partiu na costa e cinco pessoas chegam à
+            Nesta atividade você comanda a tripulação do DERIVA. O último barco se partiu na costa e cinco pessoas chegam à
             Ilha do Recomeço com suprimentos limitados. Repare o barco, reúna
             provisões, escolha quando zarpar e atravesse um mar que muda.
           </p>

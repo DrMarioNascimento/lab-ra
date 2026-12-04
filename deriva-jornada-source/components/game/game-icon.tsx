@@ -9,6 +9,7 @@ export type IconName =
   | 'agua-pote'
   | 'ampulheta'
   | 'ancora'
+  | 'pergaminho'
   | 'boia'
   | 'bote-pranchas'
   | 'bote-carregado'

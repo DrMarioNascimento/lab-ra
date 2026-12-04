@@ -3,7 +3,8 @@
 import type { IconName } from './game-icon'
 import { islandOf } from '@/lib/engine/rules'
 import { useState } from 'react'
-import { FastForward, Sailboat, Users } from 'lucide-react'
+import { FastForward, Users } from 'lucide-react'
+import { GameIcon } from './game-icon'
 import { Button } from '@/components/ui/button'
 import { CHAR_ORDER } from '@/lib/engine/data'
 import { MAX_HOUR } from '@/lib/engine/rules'
@@ -96,7 +97,7 @@ export function IslandScreen() {
             className="h-12 text-base"
             onClick={() => dispatch({ type: 'PREPARE_DEPARTURE' })}
           >
-            <Sailboat aria-hidden="true" />
+            <GameIcon name="bote-carregado" size={36} className="h-auto w-9" />
             Preparar partida
           </Button>
         </div>
