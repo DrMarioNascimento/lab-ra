@@ -189,7 +189,17 @@ export function sincronizar(p: Partida, l: Lobby): number[] {
     if (igual) continue
     b.fora = fora
     const humanos = presentes(b).map((id) => b.quem[id])
+    if (humanos.length < 3 && b.estado.opportunity && ['c2-quem', 'c3-segundo-turno'].includes(b.estado.opportunity.id)) {
+      // sobram menos de dois nomes para escolher: a troca em andamento perde o sentido
+      b.estado.opportunity = null
+      b.estado.captainVotePending = false
+      b.estado.runoff = undefined
+    }
     b.estado = reducer(b.estado, { type: 'SET_HUMANS', humans: humanos })
+    if (b.estado.captainVotePending && !b.estado.opportunity && humanos.length < 3) {
+      b.estado.captainVotePending = false
+      b.estado.runoff = undefined
+    }
     if (b.eleicao && !b.eleicao.resultado) {
       for (const id of fora) delete b.eleicao.votos[id]
       b.eleicao.candidatos = humanos

@@ -5,6 +5,7 @@ import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 import { ManualSheet } from '@/components/game/manual-sheet'
+import { previewFor } from '@/lib/engine/previews'
 import { CHARS, TASKS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf } from '@/lib/engine/rules'
@@ -290,7 +291,7 @@ function Eleita({ visao, eu, codigo }: { visao: VisaoBarco; eu: string; codigo: 
               <span className="flex flex-col gap-0.5">
                 <span className="font-heading text-lg font-semibold">{CHARS[id].name}{(() => { const pid = Object.entries(visao.quem).find(([, c]) => c === id)?.[0]; const nm = pid ? visao.nomes?.[pid] : undefined; return nm ? <span className="text-muted-foreground text-sm font-normal"> · {nm}</span> : null })()}</span>
                 <span className="text-primary text-xs font-medium">{CHARS[id].role}</span>
-                <span className="text-muted-foreground text-sm leading-snug text-pretty">{CHARS[id].bio}</span>
+                
               </span>
             </button>
           </li>
@@ -464,8 +465,9 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
             {def.options
               .filter((o) => !o.available || o.available(s))
               .map((o) => (
-                <li key={o.id} className="bg-secondary/60 rounded-lg px-2.5 py-1.5">
-                  {paraOGrupo(o.label, true)}
+                <li key={o.id} className="bg-secondary/60 flex flex-col gap-0.5 rounded-lg px-2.5 py-1.5">
+                  <span className="text-foreground/90">{paraOGrupo(o.label, true)}</span>
+                  {previewFor(def.id, o.id, s) && <span className="text-xs leading-snug">{previewFor(def.id, o.id, s)}</span>}
                 </li>
               ))}
           </ul>
@@ -490,7 +492,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
                 </ul>
               ) : (
                 <p className="text-sm" role="status">
-                  {voto ? 'Seu voto foi registrado.' : 'Você acompanha sem voto.'} {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} votar.` : ''}
+                  {voto ? 'Seu voto foi registrado.' : 'Você acompanha sem voto.'} {faltam ? `Falta${faltam > 1 ? 'm' : ''} ${faltam} ${faltam > 1 ? 'pessoas' : 'pessoa'} ${faltam > 1 ? 'votarem' : 'votar'}.` : ''}
                 </p>
               )}
             </>

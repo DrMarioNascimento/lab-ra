@@ -8,7 +8,7 @@
 
 ### c1-capitao — Trocar o capitão?
 
-Cena: A tripulação chega à Ilha do Cais Velho. Antes de qualquer plano, a tripulação vota se troca o comando de Torin. Cada pessoa tem um voto, inclusive o capitão.
+Cena: A tripulação chega à Ilha do Farol. Antes de qualquer plano, a tripulação vota se troca o comando de Torin. Cada pessoa tem um voto, inclusive o capitão.
 
 Informação: Aru: confiança nas ordens 30, tensão 10 | Naira: confiança nas ordens 30, tensão 10 | Kael: confiança nas ordens 30, tensão 10 | Mirah: confiança nas ordens 30, tensão 10
 
@@ -35,20 +35,7 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos quatro
 - **Mirah** — prévia:  — marcas: 
 - **Torin** — prévia:  — marcas: 
 
-### c3-segundo-turno — Quem assume o comando? Votação final
-
-Cena: Segundo turno entre Kael e Torin. Cada pessoa vota em um dos dois nomes, e a maioria decide.
-
-Informação: Kael: confiança 30, energia 38 | Torin: confiança 30, energia 72
-
-Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
-
-- [voto] **Abrir a votação final da escolha do novo capitão** — prévia: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco. — marcas: discurso: O novo comando foi decidido por maioria entre as duas pessoas que chegaram à votação final. ; autonomia: A tripulação escolheu quem passaria a decidir por ela.
-- **Aru** — prévia:  — marcas: 
-- **Naira** — prévia:  — marcas: 
-- **Kael** — prévia:  — marcas: 
-- **Mirah** — prévia:  — marcas: 
-- **Torin** — prévia:  — marcas: 
+### c3-segundo-turno — não abre com 5 pessoas (só com 2 nomes)
 
 ## Cenas com 3 pessoas no barco (aru, naira, kael)
 
@@ -58,7 +45,7 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois n
 
 ### c1-capitao — Trocar o capitão?
 
-Cena: A tripulação chega à Ilha Deserta. Antes de qualquer plano, a tripulação vota se troca o comando de Kael. Cada pessoa tem um voto, inclusive o capitão.
+Cena: A tripulação chega à Ilha do Farol. Antes de qualquer plano, a tripulação vota se troca o comando de Kael. Cada pessoa tem um voto, inclusive o capitão.
 
 Informação: Aru: confiança nas ordens 30, tensão 10 | Naira: confiança nas ordens 30, tensão 10 | Mirah: confiança nas ordens 30, tensão 10 | Torin: confiança nas ordens 30, tensão 10
 
@@ -74,9 +61,9 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda. Vence a maioria.
 
 ### c3-segundo-turno — Quem assume o comando? Votação final
 
-Cena: Segundo turno entre Kael e Torin. Cada pessoa vota em um dos dois nomes, e a maioria decide.
+Cena: Votação final entre Aru e Naira. Cada pessoa vota em um dos dois nomes, e a maioria decide.
 
-Informação: Kael: confiança 30, energia 38 | Torin: confiança 30, energia 72
+Informação: Aru: confiança 30, energia 92 | Naira: confiança 30, energia 82
 
 Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. 2 votos vêm da simulação, das vozes sem pessoa. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
 

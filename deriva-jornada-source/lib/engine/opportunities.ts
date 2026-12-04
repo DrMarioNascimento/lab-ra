@@ -1170,8 +1170,11 @@ const C2: OppDef = {
       effect: (s: GameState) => {
         const ids = CHAR_ORDER.filter((x) => x !== s.captain && (!s.humans?.length || s.humans.includes(x)))
         const { finalists, drawn } = topTwo(s, ids)
-        s.runoff = finalists
-        return `Segundo turno entre ${finalists.map(nameOf).join(' e ')}${drawn ? ' (empate pela segunda vaga resolvido por sorteio)' : ''}.`
+        if (finalists.length < 2) {
+          s.runoff = undefined
+          if (candidatosAoComando(s).length < 2) s.captainVotePending = false
+        } else s.runoff = finalists
+        return `Votação final entre ${finalists.map(nameOf).join(' e ')}${drawn ? ' (empate pela segunda vaga resolvido por sorteio)' : ''}.`
       },
     })),
   ],
@@ -1229,6 +1232,7 @@ const C3: OppDef = {
     choices: (s) => finalistas(s).map((id) => ({ id, label: CHARS[id].name })),
     cast: (s, who) => {
       const [a, b = a] = finalistas(s)
+      if (!a) return { choice: s.captain as CharId, reason: '' }
       const score = (id: CharId) => s.crew[id].trust + s.crew[id].energy
       const pick = score(a) >= score(b) ? a : b
       return { choice: pick, reason: `confiança ${s.crew[pick].trust}, energia ${Math.round(s.crew[pick].energy)}` }

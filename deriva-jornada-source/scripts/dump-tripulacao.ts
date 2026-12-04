@@ -19,6 +19,8 @@ for (const humanos of [['aru', 'naira', 'kael', 'mirah', 'torin'], ['aru', 'nair
     s.humans = humanos
     s.captain = humanos[humanos.length - 1]
     s.captainVotePending = true
+    s.runoff = undefined
+    s.island = 'farol'
     if (!def.trigger(s)) {
       out.push(`### ${id} — não abre com ${humanos.length} pessoas (${id === 'c2-quem' ? 'só com mais de 2 nomes a escolher' : 'só com 2 nomes'})\n`)
       continue

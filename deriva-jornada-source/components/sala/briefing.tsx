@@ -37,7 +37,7 @@ const PAPEL: Record<Post, Papel> = {
       'A técnica: remada longa ou curta.',
       'A postura diante da correnteza: remar com ela ou contornar.',
     ],
-    nota: 'Se ninguém mudar nada, a hora seguinte repete a anterior. Se o capitão der uma ordem, ela vale na hora.',
+    nota: 'Se você não escolher o ritmo, o jogo baixa o ritmo quando o remo cansa. As outras escolhas ficam como estão. A ordem de quem comanda vale na hora.',
   },
   navegacao: {
     faz: ['Você olha a carta ou a luneta e conta ao grupo o que viu. Conte falando com a sua tripulação.', 'A previsão de chegada vem em um intervalo, que fica mais largo com a tripulação sem energia ou sem leitura.'],
