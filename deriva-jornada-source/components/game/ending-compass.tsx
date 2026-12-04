@@ -163,7 +163,7 @@ function LensList({
                   }),
                 )}
                 <p className="text-muted-foreground text-xs leading-snug">
-                  Você pode discordar desta leitura e registrar os seus motivos na aba Reflexão.
+                  {state.mode === 'grupo' ? 'O barco pode discordar desta leitura e registrar os motivos na aba Reflexão.' : 'Você pode discordar desta leitura e registrar os seus motivos na aba Reflexão.'}
                 </p>
               </div>
             )}

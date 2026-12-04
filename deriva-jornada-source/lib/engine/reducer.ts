@@ -106,7 +106,7 @@ function applyOrders(s: GameState, patch: OrderPatch, own = false) {
         recordOrder(s, holder('provisoes'), `entrega ${value} do esforço`, 'entrega')
         break
       case 'restId':
-        recordOrder(s, value as CharId, `${name(value as CharId)} repousa nesta hora`, 'repouso')
+        recordOrder(s, own ? holder('provisoes') : (value as CharId), `${name(value as CharId)} repousa nesta hora`, 'repouso')
         break
       case 'talkId':
         recordOrder(s, holder('provisoes'), `Provisões conversa com ${name(value as CharId)}`, 'conversa')

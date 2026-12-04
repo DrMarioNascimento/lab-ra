@@ -520,7 +520,7 @@ export function CartaoDaFuncao({ fn }: { fn: Post }) {
 export { WORKERS }
 
 /** Textos do "deixar o jogo decidir": quem comanda fala de si; quem tem função, do jogo. */
-function useAutoTxt() {
+export function useAutoTxt() {
   const cap = useSouCapitao()
   return cap
     ? { botao: 'Deixar a pessoa decidir', frase: 'A pessoa decide pela condição do momento.', cota: 'A pessoa decide a cota pela condição de cada um.' }

@@ -171,7 +171,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     id: 'build-fire',
     label: 'Acender fogueira',
     station: 'Fogueira',
-    desc: 'Gasta 2 madeiras. A comida dura mais: a fome de todos cai pela metade, na ilha e no mar.',
+    desc: 'Gasta 2 madeiras. A comida dura mais: a fome de todo mundo cai pela metade, na ilha e no mar.',
     hours: 1,
     energy: -6,
     hydration: 1,

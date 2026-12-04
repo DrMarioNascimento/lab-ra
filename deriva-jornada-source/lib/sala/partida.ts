@@ -76,7 +76,7 @@ export const barcoDaPessoa = (l: Lobby, id: string) => l.participantes.find((p) 
 
 /** O que cada função pode decidir sozinha (as demais escolhas são do capitão). */
 const CHAVES_DA_FUNCAO: Record<Exclude<Post, 'comando'>, string[]> = {
-  remo: ['technique', 'stance'],
+  remo: ['technique', 'stance', 'rhythmOrdered'],
   navegacao: ['navFocus'],
   casco: ['cascoAction'],
   provisoes: ['timing', 'restId', 'talkId', 'quota'],

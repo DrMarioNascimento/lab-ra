@@ -1062,7 +1062,7 @@ export function delegate(s: GameState, goal: DelegateGoal) {
   const plan = planDelegation(s, goal)
   if (!plan.who || !plan.task) return
   const label = DELEGATE_GOALS.find((g) => g.id === goal)!.label.toLowerCase()
-  addDiary(s, 'tarefa', `Você delegou sem escolher quem: "${label}". ${nameOf(plan.who)} se ofereceu.`)
+  addDiary(s, 'tarefa', `Quem comanda delegou sem escolher quem: "${label}". ${nameOf(plan.who)} se ofereceu.`)
   assignTask(s, plan.who, plan.task)
 }
 

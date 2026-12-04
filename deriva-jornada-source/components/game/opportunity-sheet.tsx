@@ -121,6 +121,11 @@ export function OpportunitySheet() {
                 {!op.vote.winner ? (
                   <>
                     <p className="text-muted-foreground text-sm leading-snug text-pretty">{voteRule(def, state)}</p>
+                    {state.mode === 'grupo' && state.captain && op.vote.ballots && state.captain in op.vote.ballots ? (
+                      <p className="bg-secondary rounded-xl p-3 text-sm" role="status">
+                        Seu voto foi registrado. O jogo espera as outras pessoas votarem.
+                      </p>
+                    ) : (
                     <ul className="flex flex-col gap-2">
                       {op.vote.choices.map((c) => (
                         <li key={c.id}>
@@ -135,6 +140,7 @@ export function OpportunitySheet() {
                         </li>
                       ))}
                     </ul>
+                    )}
                   </>
                 ) : (
                   <>

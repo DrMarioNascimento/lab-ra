@@ -6,6 +6,7 @@ import { RHYTHMS, energyBand } from '@/lib/engine/rules'
 import { etaRange, projectRhythm, resolved, type RhythmProjection } from '@/lib/engine/sim'
 import type { GameState, Rhythm } from '@/lib/engine/types'
 import { useGame } from './store'
+import { useAutoTxt } from './function-cards'
 
 const KEYS = Object.keys(RHYTHMS) as Rhythm[]
 
@@ -15,6 +16,7 @@ function hoursText(p: RhythmProjection, state: GameState) {
 }
 
 export function RhythmPanel() {
+  const autoTxt = useAutoTxt()
   const { state, dispatch } = useGame()
   const c = state.crossing
   if (!c) return null
@@ -49,7 +51,7 @@ export function RhythmPanel() {
         <p className="bg-secondary text-muted-foreground rounded-xl p-3 text-sm leading-snug">
           {c.route
             ? 'Ninguém ocupa a função Remo. Designe uma pessoa para ver a previsão de cada ritmo.'
-            : 'Escolha a rota para ver a previsão de cada ritmo.'}
+            : 'Quando a rota for escolhida, a previsão de cada ritmo aparece aqui.'}
         </p>
       ) : (
         <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ritmo do remo">
@@ -112,21 +114,21 @@ export function RhythmPanel() {
           )}
           {fastestHours !== null && selected.p.hoursLeft !== null && selected.p.hoursLeft > fastestHours && (
             <p className="text-muted-foreground">
-              Mais horas no mar também gastam água e ração de todos: cada hora custa 2 de água e 1 de ração a cada
+              Mais horas no mar também gastam água e ração de todo mundo: cada hora custa 2 de água e 1 de ração a cada
               pessoa.
             </p>
           )}
         </div>
       )}
       {executed.auto.rhythm ? (
-        <p className="text-muted-foreground text-xs leading-snug">A pessoa decide o ritmo pela condição do momento.</p>
+        <p className="text-muted-foreground text-xs leading-snug">{autoTxt.frase.replace('decide', 'decide o ritmo')}</p>
       ) : (
         <Button
           variant="ghost"
           className="h-10 justify-start px-2 text-sm"
           onClick={() => dispatch({ type: 'SET_FN', patch: { rhythmOrdered: false } })}
         >
-          Deixar a pessoa decidir
+          {autoTxt.botao}
         </Button>
       )}
     </section>
