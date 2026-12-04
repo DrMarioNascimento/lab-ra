@@ -198,6 +198,7 @@ export function sincronizar(p: Partida, l: Lobby): number[] {
     } else if (b.estado.phase !== 'captain' && b.estado.phase !== 'ending' && humanos.length && b.estado.captain && !humanos.includes(b.estado.captain)) {
       abrirEleicao(p, barco)
     }
+    conferirComando(p, barco)
     b.versao++
     mudados.push(barco)
   }
@@ -263,7 +264,17 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   const antes = s
   b.estado = reducer(s, final)
   if (b.estado !== antes) b.versao++
+  conferirComando(p, barco)
   return { ok: true }
+}
+
+/** Se quem comanda não está mais na partida (saiu antes de a troca terminar), abre nova eleição. */
+function conferirComando(p: Partida, barco: number) {
+  const b = p.barcos[barco]
+  const humanos = presentes(b).map((id) => b.quem[id])
+  const s = b.estado
+  if (s.phase === 'captain' || s.phase === 'ending' || !humanos.length || !s.captain || humanos.includes(s.captain) || eleicaoAberta(b)) return
+  abrirEleicao(p, barco)
 }
 
 /** Resumo para o painel do professor. */

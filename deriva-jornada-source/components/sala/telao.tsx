@@ -92,7 +92,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                 {codigo}
               </p>
               <p className="text-[4vmin]">
-                {lobby ? `${lobby.participantes.length} pessoas na sala` : 'Conectando…'}
+                {lobby ? `${lobby.participantes.length} ${lobby.participantes.length === 1 ? 'pessoa' : 'pessoas'} na sala` : 'Conectando…'}
               </p>
               <p className="text-muted-foreground text-[2.4vmin]">{BASE ? '' : ''}Não precisa de cadastro.</p>
               {lobby && (

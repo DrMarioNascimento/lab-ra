@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useGame } from './store'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
@@ -21,16 +22,34 @@ export function EndingReflection() {
             <p className="text-muted-foreground text-sm leading-snug">{paraOGrupo(d.optionLabel, state.mode === 'grupo')}</p>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm">O que pesou {state.mode === 'grupo' ? 'para o grupo' : 'para você'} nessa decisão?</span>
-              <textarea
-                value={state.reflections[d.id] ?? ''}
-                onChange={(e) => dispatch({ type: 'SET_REFLECTION', decisionId: d.id, text: e.target.value })}
-                rows={3}
-                className="bg-secondary focus-visible:ring-ring w-full resize-none rounded-xl border p-3 text-base focus-visible:ring-2 focus-visible:outline-none"
+              <CampoReflexao
+                valor={state.reflections[d.id] ?? ''}
+                grupo={state.mode === 'grupo'}
+                onSalvar={(text) => dispatch({ type: 'SET_REFLECTION', decisionId: d.id, text })}
               />
             </label>
           </li>
         ))}
       </ul>
     </div>
+  )
+}
+
+/** No grupo o texto vive no próprio celular enquanto a pessoa escreve e só vai ao barco ao sair do campo. */
+function CampoReflexao({ valor, grupo, onSalvar }: { valor: string; grupo: boolean; onSalvar: (t: string) => void }) {
+  const [local, setLocal] = useState<string | null>(null)
+  return (
+    <textarea
+      value={grupo && local !== null ? local : valor}
+      onChange={(e) => (grupo ? setLocal(e.target.value) : onSalvar(e.target.value))}
+      onBlur={() => {
+        if (grupo && local !== null) {
+          onSalvar(local)
+          setLocal(null)
+        }
+      }}
+      rows={3}
+      className="bg-secondary focus-visible:ring-ring w-full resize-none rounded-xl border p-3 text-base focus-visible:ring-2 focus-visible:outline-none"
+    />
   )
 }

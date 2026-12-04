@@ -174,7 +174,7 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
               <p className="text-muted-foreground text-sm">Aguarde: o professor vai formar os barcos.</p>
             </div>
           </div>
-          <p className="text-muted-foreground text-sm">{lobby ? `${lobby.participantes.length} pessoas na sala.` : ''}</p>
+          <p className="text-muted-foreground text-sm">{lobby ? `${lobby.participantes.length} ${lobby.participantes.length === 1 ? 'pessoa' : 'pessoas'} na sala.` : ''}</p>
         </Cartao>
       ) : (
         <Cartao>

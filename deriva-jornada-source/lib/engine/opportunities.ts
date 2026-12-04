@@ -1134,7 +1134,10 @@ function topTwo(s: GameState, ids: CharId[]): { finalists: CharId[]; drawn: bool
 /** Quem pode assumir se o capitão atual sair: só as pessoas do barco (ou todas, sem pessoas definidas). */
 const candidatosAoComando = (s: GameState) => CHAR_ORDER.filter((id) => id !== s.captain && (!s.humans?.length || s.humans.includes(id)))
 /** Os dois nomes do voto final: os finalistas, ou os dois candidatos quando só há dois (barco de 3). */
-const finalistas = (s: GameState): CharId[] => ((s.runoff?.length ?? 0) === 2 ? (s.runoff as CharId[]) : candidatosAoComando(s).slice(0, 2))
+const finalistas = (s: GameState): CharId[] => {
+  const doTurno = (s.runoff ?? []).filter((id) => !s.humans?.length || s.humans.includes(id))
+  return doTurno.length === 2 ? (doTurno as CharId[]) : candidatosAoComando(s).slice(0, 2)
+}
 
 const C2: OppDef = {
   id: 'c2-quem',
@@ -1225,7 +1228,7 @@ const C3: OppDef = {
     question: 'Quem assume? Votação final',
     choices: (s) => finalistas(s).map((id) => ({ id, label: CHARS[id].name })),
     cast: (s, who) => {
-      const [a, b] = finalistas(s)
+      const [a, b = a] = finalistas(s)
       const score = (id: CharId) => s.crew[id].trust + s.crew[id].energy
       const pick = score(a) >= score(b) ? a : b
       return { choice: pick, reason: `confiança ${s.crew[pick].trust}, energia ${Math.round(s.crew[pick].energy)}` }
