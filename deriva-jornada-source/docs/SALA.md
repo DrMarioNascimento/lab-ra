@@ -12,4 +12,6 @@ Teste sem navegador: `npx tsx scripts/sala-check.ts [pessoas] [pontos]`.
 
 Pedido de carga: no embarque, cada pessoa com função pede sua água, comida e lenha pelo celular (o capitão não pede). Votação sobre o comando: qualquer pessoa que não seja capitão pode abrir, uma vez por trecho, pelo celular (confirmação em dois passos); a votação custa 1 hora do relógio e, se vencer "trocar", segue para a eleição entre as pessoas.
 
+Barcos: de 3 a 5 pessoas, divididos de forma equilibrada (27 pessoas = 6 barcos: 5, 5, 5, 4, 4, 4), então ninguém fica só observando.
+
 Limites desta etapa: todas as visões de um barco usam o mesmo documento (a informação desigual entre funções ainda não é separada); o manual do "i" é o do solo.

@@ -11,7 +11,7 @@ export interface Lobby {
   codigo: string
   fase: 'sala' | 'jogo' | 'encerrada'
   liberada: boolean
-  /** Tamanho desejado de cada barco (de 3 a 6). */
+  /** Tamanho desejado de cada barco (de 3 a 5). */
   tamanho: number
   participantes: Participante[]
   /** Quantidade de barcos formados (0 = ainda não formados). */
@@ -39,7 +39,7 @@ export const CORES_BARCO = [
 export const corDoBarco = (n: number) => CORES_BARCO[(n - 1) % CORES_BARCO.length]
 
 export const TAM_MIN = 3
-export const TAM_MAX = 6
+export const TAM_MAX = 5
 
 export const novaSala = (codigo: string): Lobby => ({ codigo, fase: 'sala', liberada: true, tamanho: 5, participantes: [], barcos: 0, pontos: 3, semente: Math.floor(Math.random() * 2 ** 31) })
 
@@ -85,7 +85,7 @@ export const mover = (l: Lobby, id: string, barco: number | null): Lobby => ({
   participantes: l.participantes.map((p) => (p.id === id ? { ...p, barco } : p)),
 })
 
-/** Quantos barcos formar para n pessoas, com 3 a 6 por barco e o mais perto possível do tamanho desejado. */
+/** Quantos barcos formar para n pessoas, com 3 a 5 por barco e o mais perto possível do tamanho desejado. */
 export function quantosBarcos(n: number, tamanho: number): number {
   if (n < TAM_MIN) return n > 0 ? 1 : 0
   let melhor = 1
@@ -118,7 +118,7 @@ export function sortear(l: Lobby, aleatorio: () => number = Math.random): Lobby 
 
 export const porBarco = (l: Lobby, barco: number) => l.participantes.filter((p) => p.barco === barco)
 export const semBarco = (l: Lobby) => l.participantes.filter((p) => p.barco == null)
-/** Pronto para começar: todos em barcos de 3 a 6 pessoas. */
+/** Pronto para começar: todos em barcos de 3 a 5 pessoas. */
 export function podeComecar(l: Lobby): { ok: boolean; motivo?: string } {
   if (!l.barcos) return { ok: false, motivo: 'Forme os barcos primeiro.' }
   if (semBarco(l).length) return { ok: false, motivo: 'Há pessoas sem barco.' }
