@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 
 const ITEMS = [
-  'Você comanda. Cada ordem gasta tempo, energia e estoque de alguém da tripulação.',
-  'Na ilha há mais estações do que pessoas para ocupá-las: a cada hora, algumas ficam sem ninguém.',
+  'Você comanda cinco pessoas. Cada uma tem energia e hidratação, e cada ordem gasta tempo, energia e estoque (água, rações, madeira).',
+  'Na ilha, o relógio da maré corre. Dê tarefas, construa abrigo e fogueira, use os botões +20 para dar água ou ração e toque em "Passar" para o tempo andar.',
+  'Há mais tarefas do que pessoas: a cada hora, algumas ficam sem ninguém. Abrigo dá repouso melhor, e a fogueira reduz a fome pela metade.',
   'Antes de zarpar, cada pessoa pede o que quer levar. O limite do barco é 30 e a carga final é sua.',
-  'No mar, você é o capitão: dá as ordens, consulta quem quiser e decide. A segunda ilha é sorteada, e algumas não deixam ninguém repousar sem abrigo.',
-  'Tudo fica registrado no diário. Depois do desfecho você abre o diário e a Bússola, e vê o que a sua viagem mostra do seu jeito de decidir.',
+  'No mar, você decide em cada cena, e pode consultar a tripulação antes. A segunda ilha é sorteada, e algumas não deixam ninguém repousar sem abrigo.',
+  'Tudo fica no diário. Depois do desfecho, o diário e a Bússola mostram o seu jeito de decidir.',
 ]
 
 export function ManualSheet({
@@ -28,7 +29,7 @@ export function ManualSheet({
             <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Manual</p>
             <SheetTitle className="font-heading text-2xl font-semibold text-balance">Como funciona o DERIVA</SheetTitle>
             <SheetDescription className="text-foreground/90 pt-1 text-base leading-relaxed text-pretty">
-              Nesta atividade você vive o papel de uma pessoa da tripulação do DERIVA.
+              Nesta atividade você comanda a tripulação de um barco à deriva.
             </SheetDescription>
           </SheetHeader>
           <ul className="flex flex-col gap-2 text-sm leading-relaxed">

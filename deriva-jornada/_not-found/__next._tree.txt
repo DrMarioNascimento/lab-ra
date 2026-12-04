@@ -1,4 +1,4 @@
 :HL["/deriva-jornada/_next/static/chunks/2ho9e6-f_q78p.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"iWidBDOcB1ee3mTIm-O2Z","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"uEcznSHMhIoPFU1U5ms9M","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
