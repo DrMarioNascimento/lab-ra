@@ -1,4 +1,4 @@
-import { CHARS, CHAR_ORDER, CLUES } from './data'
+import { CHARS, CHAR_ORDER, CLUES, voiceLine } from './data'
 import { MAX_HOUR, POSTS, STORM_FORECAST, STORM_START_HOUR, cargoWeight, clamp, clockLabel, formatSupplies, tideAt } from './rules'
 import {
   MUTINY_NEEDED,
@@ -87,19 +87,8 @@ function selfReports(s: GameState, ids: CharId[], kind: 'energia' | 'comida') {
     .map((id) => {
       const c = s.crew[id]
       const v = kind === 'energia' ? c.energy : c.food
-      const word =
-        kind === 'energia'
-          ? v >= 70
-            ? 'estou bem'
-            : v >= 40
-              ? 'estou com cansaço, mas vou'
-              : 'mal me aguento'
-          : v >= 70
-            ? 'comi bem'
-            : v >= 40
-              ? 'comi pouco'
-              : 'estou com fome'
-      return `${nameOf(id)}: "${word}".`
+      const word = voiceLine(id, kind === 'energia' ? 'energia' : 'comida', v)
+      return `${nameOf(id)}: "${word}"`
     })
     .join(' ')
 }
@@ -641,7 +630,7 @@ const T3: OppDef = {
       capableCrew(s)
         .map(
           (c) =>
-            `${nameOf(c.id)}: "${c.hydration >= 70 ? 'tenho água' : c.hydration >= 40 ? 'estou com sede' : 'preciso beber'}".`,
+            `${nameOf(c.id)}: "${voiceLine(c.id, 'agua', c.hydration)}"`,
         )
         .join(' '),
   },
@@ -987,7 +976,7 @@ const C1: OppDef = {
         .filter((c) => c.id !== s.captain)
         .map(
           (c) =>
-            `${nameOf(c.id)}: "${c.trust < 50 ? 'não confio nas últimas ordens' : c.tension >= 60 ? 'estou no limite' : 'sigo com o comando'}".`,
+            `${nameOf(c.id)}: "${voiceLine(c.id, 'comando', c.tension >= 60 ? 10 : c.trust < 50 ? 50 : 100)}"`,
         )
         .join(' '),
   },

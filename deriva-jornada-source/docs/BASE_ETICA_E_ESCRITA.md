@@ -102,6 +102,9 @@ Princípios novos que valem para o código:
 - Linguagem das telas: coloquial, direta, segunda pessoa e sem marca de gênero. Frase de papel na abertura: "Nesta atividade você vive o papel de uma pessoa da tripulação do DERIVA." Manual curto com "Entendi", depois no "i". Nome do jogo por inteiro e em maiúsculas.
 - Cuidados: abertura diz que é simulação para aprender e discutir; quem sentir que o tema pesa pode só observar ou conversar com quem conduz.
 
+Feito no solo (03/12/2026): os 14 eventos novos do catálogo (ilha-chuva, ilha-trilha, ilha-bolhas, ilha-carta, mar1-calmaria, mar1-vela, mar1-recife, mar1-neblina, mar1-ritmo, farol-reforco, farol-tontura, mar2-sinais, mar2-noite, mar2-porcoes) em `lib/engine/opportunities-extra.ts`, com tensão reduzida (`EXTRA_BAND_TENSION`) para não empilhar desgaste entre etapas; luneta circular no card da Navegação (`luneta.tsx`); carta com trajeto animado na primeira travessia (`route-map.tsx`); ícones 3D das funções e das cenas; voz própria de cada pessoa nas consultas (`voiceLine` em `data.ts`); fichas em `docs/avaliacao/FICHAS_PERSONAGENS.md`. Relatório das escalas em `docs/avaliacao/`.
+Ainda falta: telas do modo turma, troca por aceite/recusa, gesto de passar o remo, balanceamento fino da rota aberta, modo turma (sala, QR, painel do professor, `/simulador`).
+
 Feito no solo:
 - Lentes e bioética (seção 1), regras de escrita, votação com regra antes do voto e registro separado.
 - Sem pressão de tempo artificial (contagem regressiva e opção padrão removidas).

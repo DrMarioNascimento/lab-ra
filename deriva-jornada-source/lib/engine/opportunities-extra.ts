@@ -40,7 +40,7 @@ const dist = (s: GameState, d: number) => {
 /** Cada pessoa responde por si. */
 const say = (s: GameState, id: CharId, band: [string, string, string]) => {
   const e = s.crew[id].energy
-  return `${nameOf(id)}: "${e >= 70 ? band[0] : e >= 40 ? band[1] : band[2]}".`
+  return `${nameOf(id)}: "${e >= 70 ? band[0] : e >= 40 ? band[1] : band[2]}"`
 }
 
 // ---------------------------------------------------------------- Ilha do Recomeço
@@ -109,6 +109,10 @@ export const X_TRILHA: OppDef = {
       .slice(0, 5)
       .map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}`),
   ],
+  consult: {
+    label: 'Ouvir a tripulação',
+    text: () => 'Kael já está calçando as sandálias e se oferece para ir primeiro. Mirah pede que a pessoa leve água e volte antes de escurecer.',
+  },
   options: [
     {
       id: 'dupla',
@@ -395,7 +399,7 @@ export const X_RECIFE: OppDef = {
   observes: ['consequencias', 'nao-maleficencia', 'discurso'],
   trigger: (s) =>
     s.phase === 'crossing' && s.leg === 1 && s.crossing?.route === 'recifes' && s.crossing.hourIdx === 2 && !s.crossing.reefHit,
-  scene: () => 'Navegação vê um recife na rota. Contornar leva 1 hora a mais. Passar por cima tem um trecho raso.',
+  scene: () => 'Navegação vê um recife na rota. Contornar leva mais tempo. Passar por cima tem um trecho raso.',
   info: (s) => [`Casco: ${s.hull}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
     label: 'Perguntar à Navegação e ao Casco',
@@ -454,6 +458,10 @@ export const X_NEBLINA: OppDef = {
     s.phase === 'crossing' && s.leg === 1 && !!s.crossing?.route && s.crossing.route !== 'recifes' && s.crossing.hourIdx === 2,
   scene: () => 'Uma névoa fechou ao redor do barco. A carta mostra o rumo, mas a costa não aparece.',
   info: (s) => [`Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`, `${navName(s)}: energia ${Math.round((crewWith(s, 'navegacao') ?? s.crew.naira).energy)}`],
+  consult: {
+    label: 'Perguntar à Navegação',
+    text: (s) => `${navName(s)} diz: "Preciso que alguém me diga quando a névoa abrir. Sem apoio eu só leio a carta."`,
+  },
   options: [
     {
       id: 'luneta',
@@ -713,7 +721,7 @@ export const X_SINAIS: OppDef = {
   info: (s) => [`Madeira: ${s.supplies.wood}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
     label: 'Perguntar à Navegação',
-    text: (s) => `${navName(s)} diz que a luz some e volta, como se algo passasse na frente dela.`,
+    text: (s) => `${navName(s)} diz que a luz some e volta, como se algo passasse na frente dela. Kael diz que quer ver de perto.`,
   },
   options: [
     {
@@ -768,6 +776,10 @@ export const X_NOITE: OppDef = {
   info: (s) => {
     const cr2 = capableCrew(s)
     return [`Energia média: ${Math.round(cr2.reduce((a, c) => a + c.energy, 0) / Math.max(1, cr2.length))}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`]
+  },
+  consult: {
+    label: 'Perguntar à Navegação',
+    text: (s) => `${navName(s)} diz que só enxerga duas estrelas e pede que outra pessoa segure o rumo enquanto confere a carta.`,
   },
   options: [
     {
@@ -925,7 +937,7 @@ export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
   'mar1-vela:baixar': () => 'A vela é baixada. O remo carrega o resto do trecho.',
   'mar1-vela:costurar': () => 'O Casco usa 1 hora na vela e sai do posto durante a costura.',
   'mar1-vela:vigiar': () => 'A vela segue como está. A Navegação vigia o rasgo.',
-  'mar1-recife:contornar': () => 'O barco contorna o recife. Leva 1 hora a mais e o remo gasta mais energia.',
+  'mar1-recife:contornar': () => 'O barco contorna o recife. Leva mais tempo e o remo gasta mais energia.',
   'mar1-recife:reto': (s) => `O barco passa pelo trecho raso. Casco: ${s.hull}.`,
   'mar1-recife:esperar': () => 'O barco espera 40 minutos pela maré antes de passar.',
   'mar1-neblina:luneta': () => 'A Navegação passa à luneta. O que não é olhado fica fechado.',

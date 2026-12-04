@@ -8,7 +8,7 @@ const ITEMS = [
   'Na ilha há mais estações do que pessoas para ocupá-las: a cada hora, algumas ficam sem ninguém.',
   'Antes de zarpar, cada pessoa pede o que quer levar. O limite do barco é 30 e a carga final é sua.',
   'No mar, você dá ordens, consulta e pode abrir votações. Qualquer pessoa da tripulação pode pedir a troca do comando.',
-  'Tudo fica registrado no diário. Depois do desfecho você abre o diário e a Bússola.',
+  'Tudo fica registrado no diário. Depois do desfecho você abre o diário e a Bússola, e vê o que a sua viagem mostra do seu jeito de decidir.',
 ]
 
 export function ManualSheet({

@@ -342,3 +342,42 @@ export function skillFactor(id: CharId, post: Post) {
   if (post === 'comando') return 1
   return post === SKILL[id] ? 1.15 : 0.95
 }
+
+/** Voz de cada pessoa nas consultas: o estado dito é o mesmo para todas, o jeito de dizer é de cada uma. */
+export type VoiceTopic = 'energia' | 'comida' | 'agua' | 'comando'
+const VOICE: Record<CharId, Record<VoiceTopic, [string, string, string]>> = {
+  aru: {
+    energia: ['Sigo.', 'Dá para seguir. Só não conta comigo para dois turnos seguidos.', 'Meus braços não respondem mais.'],
+    comida: ['Comi o que sobrou.', 'Comi pouco. Passa para os outros primeiro.', 'Faz muito que não como.'],
+    agua: ['Tenho água.', 'Estou com sede, mas aguento.', 'Minha boca não abre mais.'],
+    comando: ['Sigo o combinado.', 'Não confio nas últimas ordens, mas cumpro.', 'Estou no limite. Cumpro até onde der.'],
+  },
+  naira: {
+    energia: ['Meus olhos seguem firmes para ler o mar.', 'Meus olhos começam a falhar.', 'Preciso parar. Não distingo mais a espuma da onda.'],
+    comida: ['Comi, sim.', 'Comi pouco e já sinto nas mãos.', 'Preciso comer. Estou perdendo o fio da carta.'],
+    agua: ['Tenho água, sim.', 'Estou com sede. Falo pouco para não gastar.', 'Preciso beber agora.'],
+    comando: ['Sigo.', 'Não confio nas últimas ordens. Digo uma vez.', 'Estou no meu limite e falo menos ainda.'],
+  },
+  kael: {
+    energia: ['Estou com energia de sobra, pode mandar!', 'Dá, dá! Só que estou ficando devagar.', 'Não dá mais. Para, por favor.'],
+    comida: ['Comi tudo, quero mais!', 'Comi um pouco, mas já bateu fome de novo.', 'Estou com um buraco no estômago.'],
+    agua: ['Tenho água de sobra!', 'Estou com sede, rápido!', 'Preciso de água, agora!'],
+    comando: ['Sigo!', 'Não confio nas últimas ordens, falo direto!', 'Estou no limite! Não aguento mais!'],
+  },
+  mirah: {
+    energia: ['Estou com energia para mais um turno.', 'Estou na metade do que tinha de manhã.', 'Fiz a conta: não passo de mais uma hora.'],
+    comida: ['Comi a minha parte e conferi a dos outros.', 'Comi menos que a parte e anotei.', 'Estou sem ração há horas.'],
+    agua: ['Tenho a minha porção inteira.', 'Estou com metade da porção.', 'A minha porção acabou.'],
+    comando: ['Sigo o comando e conto o estoque.', 'Não confio nas últimas ordens: a conta não fecha.', 'Estou no limite. Perdi a conta do que sobra.'],
+  },
+  torin: {
+    energia: ['Estou firme.', 'Aguento mais um pouco. A cabeça já pesa.', 'Já não sustento meu próprio peso.'],
+    comida: ['Comi o suficiente.', 'Comi pouco. Lembro qual era a minha parte.', 'Estou sem comer há tempo demais.'],
+    agua: ['Tenho água. Anotei quando bebi.', 'Tenho pouca. Lembro o que combinamos.', 'Estou sem água.'],
+    comando: ['Sigo o comando.', 'Não confio nas últimas ordens: o combinado era outro.', 'Estou no limite. Digo com calma, mas estou.'],
+  },
+}
+export function voiceLine(id: CharId, topic: VoiceTopic, value: number, ceiling = 70, floor = 40) {
+  const band = value >= ceiling ? 0 : value >= floor ? 1 : 2
+  return VOICE[id][topic][band]
+}
