@@ -1,4 +1,5 @@
 import { GameIcon } from './game-icon'
+import { marola } from './ondas'
 import { Boat } from './boat'
 
 interface BoatChartProps {
@@ -29,11 +30,13 @@ export function BoatChart({ place, hull, water, cracked }: BoatChartProps) {
         aria-hidden="true"
       />
       <div className="bg-primary/15 absolute top-1/2 left-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full" aria-hidden="true" />
-      <svg viewBox="0 0 400 260" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
-        <g fill="none" stroke="var(--primary)" strokeOpacity={0.3} strokeWidth={1.2}>
-          <path d="M-10 200 C60 150 120 230 200 190 S330 150 410 200" />
-          <path d="M-10 225 C70 185 130 250 210 215 S340 180 410 228" strokeOpacity={0.2} />
-          <path d="M120 60 C190 30 250 80 330 50 S390 40 410 60" strokeOpacity={0.2} />
+      <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
+        <g fill="none" stroke="var(--primary)" strokeLinecap="round" strokeWidth={1.6}>
+          <path d={marola(-6, 196, 44, 5, 10)} strokeOpacity={0.3} />
+          <path d={marola(-28, 214, 52, 6, 9)} strokeOpacity={0.24} />
+          <path d={marola(-10, 232, 60, 7, 8)} strokeOpacity={0.2} />
+          <path d={marola(150, 52, 30, 3.4, 9)} strokeOpacity={0.2} />
+          <path d={marola(-16, 66, 26, 3, 6)} strokeOpacity={0.16} />
         </g>
       </svg>
 

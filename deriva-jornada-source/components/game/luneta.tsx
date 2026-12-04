@@ -2,6 +2,7 @@
 
 import { useId } from 'react'
 import type { RouteId } from '@/lib/engine/types'
+import { concha, crista, marola } from './ondas'
 
 /**
  * Luneta: visão circular, estilo lupa, do que a Navegação enxerga à frente nesta hora.
@@ -68,35 +69,49 @@ export function Luneta({
           <rect x={20} y={100} width={160} height={90} fill={`url(#${id}sea)`} />
           <line x1={20} y1={100} x2={180} y2={100} stroke="white" strokeOpacity={0.5} strokeWidth={1} />
 
-          {/* linhas de mar */}
-          {[112, 124, 138, 154].map((y, i) => (
-            <path
-              key={y}
-              d={`M ${28 + i * 6} ${y} q 12 -${swell || reefs ? 7 : 3} 24 0 t 24 0 t 24 0 t 24 0`}
-              fill="none"
-              stroke="white"
-              strokeOpacity={0.35}
-              strokeWidth={1.4}
-            />
-          ))}
+          {/* linhas de mar: do horizonte para perto, as ondas crescem (perspectiva) */}
+          {[
+            { y: 110, wl: 16, amp: 1.4, w: 1.1, x: 24, o: 0.3 },
+            { y: 122, wl: 22, amp: 2.2, w: 1.4, x: 36, o: 0.38 },
+            { y: 137, wl: 30, amp: 3.2, w: 1.8, x: 22, o: 0.45 },
+            { y: 156, wl: 40, amp: 4.4, w: 2.2, x: 30, o: 0.52 },
+          ].map((r, i) => {
+            const k = swell || reefs ? 1.6 : 1
+            return (
+              <path
+                key={r.y}
+                d={
+                  swell
+                    ? concha(r.x - 6, r.y, r.wl * 0.8, r.amp * 1.3, Math.ceil(170 / (r.wl * 0.8)))
+                    : marola(r.x, r.y, r.wl, r.amp * k, Math.ceil(170 / (r.wl / 2)))
+                }
+                fill="none"
+                stroke="white"
+                strokeOpacity={r.o}
+                strokeWidth={r.w}
+                strokeLinecap="round"
+                transform={i % 2 ? 'translate(-' + r.wl / 2 + ' 0)' : undefined}
+              />
+            )
+          })}
 
           {swell && (
-            <g fill="white" fillOpacity={0.85}>
-              <path d="M 40 128 q 14 -22 30 0 q -14 -8 -30 0 z" />
-              <path d="M 98 118 q 16 -26 34 0 q -16 -9 -34 0 z" />
-              <path d="M 128 146 q 16 -24 34 0 q -17 -9 -34 0 z" />
+            <g fill="none" stroke="white" strokeOpacity={0.95} strokeLinecap="round" strokeLinejoin="round">
+              <path d={crista(34, 132, 0.9)} strokeWidth={2.4} />
+              <path d={crista(96, 122, 1.05)} strokeWidth={2.6} />
+              <path d={crista(112, 152, 1.25)} strokeWidth={3} />
             </g>
           )}
 
           {reefs && (
-            <g>
-              <path d="M 56 112 l 10 -14 l 12 14 z" fill="oklch(0.25 0.02 250)" />
-              <path d="M 84 114 l 8 -10 l 10 10 z" fill="oklch(0.3 0.02 250)" />
-              <path d="M 118 112 l 12 -16 l 12 16 z" fill="oklch(0.25 0.02 250)" />
-              <g fill="white" fillOpacity={0.9}>
-                <ellipse cx={66} cy={114} rx={14} ry={3.5} />
-                <ellipse cx={92} cy={116} rx={11} ry={3} />
-                <ellipse cx={130} cy={114} rx={15} ry={3.5} />
+            <g strokeLinecap="round" strokeLinejoin="round">
+              <path d="M 52 114 q 6 -18 16 -18 q 10 0 14 18 z" fill="oklch(0.27 0.02 250)" />
+              <path d="M 84 116 q 5 -12 12 -12 q 8 0 11 12 z" fill="oklch(0.32 0.02 250)" />
+              <path d="M 116 114 q 7 -20 18 -20 q 11 0 15 20 z" fill="oklch(0.27 0.02 250)" />
+              <g fill="none" stroke="white" strokeOpacity={0.95} strokeWidth={2.2}>
+                <path d={concha(48, 117, 12, 2.4, 3)} />
+                <path d={concha(80, 119, 10, 2, 3)} />
+                <path d={concha(112, 117, 12, 2.4, 3)} />
               </g>
             </g>
           )}
