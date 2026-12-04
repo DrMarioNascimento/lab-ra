@@ -67,13 +67,15 @@ export function EndingScreen() {
               ))}
             </ul>
           </section>
-          <Button variant="secondary" className="h-12 text-base" onClick={() => {
-              clearSave()
-              dispatch({ type: 'RESTART' })
-            }}>
-            <RotateCcw aria-hidden="true" />
-            Jogar de novo
-          </Button>
+          {state.mode !== 'grupo' && (
+            <Button variant="secondary" className="h-12 text-base" onClick={() => {
+                clearSave()
+                dispatch({ type: 'RESTART' })
+              }}>
+              <RotateCcw aria-hidden="true" />
+              Jogar de novo
+            </Button>
+          )}
         </TabsContent>
 
         <TabsContent value="diario">

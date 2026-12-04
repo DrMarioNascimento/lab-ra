@@ -120,7 +120,7 @@ function fecharEleicao(b: BarcoJogo) {
   const contagem: Record<string, number> = {}
   for (const p of pres) contagem[e.votos[p]] = (contagem[e.votos[p]] ?? 0) + 1
   const topo = Math.max(...Object.values(contagem))
-  const lideres = Object.keys(contagem).filter((k) => contagem[k] === topo) as CharId[]
+  const lideres = CHAR_ORDER.filter((k) => contagem[k] === topo)
   // sorteio anunciado e reproduzível: depende só da semente e do número de pessoas
   const sorteio = lideres.length > 1
   const vencedor = sorteio ? lideres[((b.estado.seed ?? 0) + lideres.length) % lideres.length] : lideres[0]
@@ -129,6 +129,12 @@ function fecharEleicao(b: BarcoJogo) {
     b.estado.phase === 'captain'
       ? reducer(b.estado, { type: 'PICK_CAPTAIN', id: vencedor })
       : reducer(b.estado, { type: 'SET_CAPTAIN', id: vencedor, motivo: 'Nova votação do capitão' })
+  // eleição no meio do jogo (saiu quem comandava): a troca de comando em andamento perde o sentido
+  if (b.estado.phase !== 'captain') {
+    b.estado.captainVotePending = false
+    b.estado.runoff = undefined
+    if (b.estado.opportunity && ['c1-capitao', 'c2-quem', 'c3-segundo-turno'].includes(b.estado.opportunity.id)) b.estado.opportunity = null
+  }
   const nome = (id: string) => CHARS[id as CharId].name
   const placar = Object.entries(contagem).map(([id, n]) => `${nome(id)} ${n}`).join(', ')
   addDiary(b.estado, 'voto', `Eleição do capitão: ${placar}.${sorteio ? ' Empate resolvido por sorteio.' : ''} ${nome(vencedor)} comanda.`)

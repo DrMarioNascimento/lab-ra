@@ -1,6 +1,7 @@
 'use client'
 
 import { useGame } from './store'
+import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 export function EndingReflection() {
   const { state, dispatch } = useGame()
@@ -17,7 +18,7 @@ export function EndingReflection() {
         {state.decisions.map((d) => (
           <li key={d.id} className="bg-card flex flex-col gap-2 rounded-2xl border p-4">
             <h3 className="font-heading text-base font-semibold">{d.title}</h3>
-            <p className="text-muted-foreground text-sm leading-snug">{d.optionLabel}</p>
+            <p className="text-muted-foreground text-sm leading-snug">{paraOGrupo(d.optionLabel, state.mode === 'grupo')}</p>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm">O que pesou {state.mode === 'grupo' ? 'para o grupo' : 'para você'} nessa decisão?</span>
               <textarea

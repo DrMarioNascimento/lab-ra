@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { paraOGrupo } from '@/lib/engine/texto-grupo'
 import { ManualSheet } from '@/components/game/manual-sheet'
 import { CHARS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
@@ -36,6 +37,7 @@ import { eleicaoAberta } from '@/lib/sala/partida'
 export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: string; barco: number; eu: string; nomes: string[]; bot?: boolean }) {
   const [visao, setVisao] = useState<VisaoBarco | null>(null)
   const [leu, setLeu] = useState(false)
+  const [manualInicial, setManualInicial] = useState(false)
   const [briefing, setBriefing] = useState(false)
   const [jaBriefou, setJaBriefou] = useState(true)
 
@@ -133,8 +135,15 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
   return (
     <GameContext.Provider value={{ state: s, dispatch, saved: null, clearSave: noop }}>
       <PapelContext.Provider value={{ capitao }}>
+        <ManualSheet open={manualInicial} onClose={() => setManualInicial(false)} sala />
         {s.phase === 'captain' && !leu ? (
-          <Historia meuChar={meuChar} onEntendi={() => setLeu(true)} />
+          <Historia
+            meuChar={meuChar}
+            onEntendi={() => {
+              setLeu(true)
+              setManualInicial(true)
+            }}
+          />
         ) : s.phase === 'captain' && !todosAcharam(visao) ? (
           <ProcureSeuBarco visao={visao} eu={eu} codigo={codigo} barco={barco} nomes={nomes} />
         ) : s.phase === 'captain' ? (
@@ -443,7 +452,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
               .filter((o) => !o.available || o.available(s))
               .map((o) => (
                 <li key={o.id} className="bg-secondary/60 rounded-lg px-2.5 py-1.5">
-                  {o.label}
+                  {paraOGrupo(o.label, true)}
                 </li>
               ))}
           </ul>

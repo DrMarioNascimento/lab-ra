@@ -9,6 +9,7 @@ import { ENDING_STAGES, ENDING_STAGE_TITLE, endingStageTitle } from './ending-st
 import { OrdersPanel } from './orders-panel'
 import { Radar, type RadarSeries } from './radar'
 import { useGame } from './store'
+import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 type View = StageId | 'comparar'
 
@@ -124,7 +125,7 @@ function LensList({
                             </div>
                             <p className="text-muted-foreground leading-snug">
                               {e.decision.timedOut ? 'O tempo acabou e o jogo aplicou: ' : 'Decisão registrada: '}
-                              {e.decision.optionLabel}
+                              {paraOGrupo(e.decision.optionLabel, state.mode === 'grupo')}
                             </p>
                             {e.decision.effectText && (
                               <p className="text-muted-foreground leading-snug">

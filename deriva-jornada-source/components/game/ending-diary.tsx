@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import type { DiaryKind } from '@/lib/engine/types'
 import { ENDING_STAGES, endingStageTitle } from './ending-stages'
 import { useGame } from './store'
+import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 const KIND_LABEL: Record<DiaryKind, string> = {
   tarefa: 'Tarefa',
@@ -53,7 +54,7 @@ export function EndingDiary() {
                         className="bg-card focus-visible:ring-ring mt-1 w-full rounded-xl border p-3 text-left text-sm leading-snug focus-visible:ring-2 focus-visible:outline-none"
                       >
                         <span className="font-medium">{decision.title}</span>
-                        <span className="text-muted-foreground block">{decision.optionLabel}</span>
+                        <span className="text-muted-foreground block">{paraOGrupo(decision.optionLabel, state.mode === 'grupo')}</span>
                         {expanded && (
                           <span className="mt-2 flex flex-col gap-1 border-t pt-2">
                             <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">

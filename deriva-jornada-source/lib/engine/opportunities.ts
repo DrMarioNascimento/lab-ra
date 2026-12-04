@@ -1053,7 +1053,7 @@ const C1: OppDef = {
         .filter((c) => c.id !== s.captain)
         .map(
           (c) =>
-            `${nameOf(c.id)}: "${voiceLine(c.id, 'comando', c.tension >= 60 ? 10 : c.trust < 50 ? 50 : 100)}"`,
+            `${nameOf(c.id)}: "${voiceLine(c.id, 'comando', c.tension >= 60 ? 10 : c.trust < 50 || c.heavyCount >= 3 ? 50 : 100)}"`,
         )
         .join(' '),
   },
@@ -1661,20 +1661,20 @@ export function charName(id: CharId) {
 
 /** Regra de desempate e efeito da votação, mostrados antes do voto. */
 export function voteRule(def: OppDef, s: GameState): string {
+  const sim = s.humans?.length && s.humans.length < 5 ? ` ${5 - s.humans.length === 1 ? '1 voto vem' : `${5 - s.humans.length} votos vêm`} da simulação, das vozes sem pessoa.` : ''
   const effect =
     'O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.'
   if (def.id === 'c2-quem') {
-    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos ${['', 'um', 'dois', 'três', 'quatro', 'cinco'][def.vote?.choices(s).length ?? 4] || 'quatro'} nomes. Os dois mais votados passam à votação final. Em empate pela segunda vaga, há sorteio. ${effect}`
+    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos ${['', 'um', 'dois', 'três', 'quatro', 'cinco'][def.vote?.choices(s).length ?? 4] || 'quatro'} nomes. Os dois mais votados passam à votação final.${sim} Em empate pela segunda vaga, há sorteio. ${effect}`
   }
   if (def.id === 'c3-segundo-turno') {
-    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. ${effect}`
+    return `Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria.${sim} ${effect}`
   }
   const ids = def.vote?.choices(s).map((c) => c.id) ?? []
   const people = ids.length > 0 && ids.every((id) => id in CHARS)
   const tie = people
     ? 'Em caso de empate, vence a pessoa em quem a tripulação mais confia.'
     : 'Em caso de empate, vale o lado em que quem comanda votou.'
-  const sim = s.humans?.length && s.humans.length < 5 ? ` ${5 - s.humans.length === 1 ? '1 voto vem' : `${5 - s.humans.length} votos vêm`} da simulação, das vozes sem pessoa.` : ''
   return `Cada pessoa tem um voto, inclusive quem comanda. Vence a maioria.${sim} ${tie} ${effect}`
 }
 

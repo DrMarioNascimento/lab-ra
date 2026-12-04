@@ -70,7 +70,7 @@ export function SummaryScreen() {
       </section>
 
       <section className="flex flex-col gap-2" aria-label="Relato opcional sobre a etapa">
-        <h2 className="font-heading text-lg font-semibold">Relato opcional: como foi esta etapa para você?</h2>
+        <h2 className="font-heading text-lg font-semibold">Relato opcional: como foi esta etapa para {state.mode === 'grupo' ? 'o barco' : 'você'}?</h2>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Relato opcional sobre a etapa">
           {MOODS.map((m) => {
             const active = state.mood[stage] === m

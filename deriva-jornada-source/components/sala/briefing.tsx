@@ -93,7 +93,7 @@ export function Briefing({
               const nm = pid ? nomes?.[pid] : undefined
               return nm ? ` (${nm})` : ''
             })()}
-            . Placar: {Object.entries(resultado.contagem).map(([c, n]) => `${CHARS[c as CharId].name} ${n}`).join(', ')}.{resultado.sorteio ? ' Houve empate e o sorteio decidiu.' : ''}
+            . Votos: {Object.entries(resultado.contagem).map(([c, n]) => `${CHARS[c as CharId].name} ${n}`).join(', ')}.{resultado.sorteio ? ' Houve empate e o sorteio decidiu.' : ''}
           </p>
         )}
         <div className="flex items-center gap-3">

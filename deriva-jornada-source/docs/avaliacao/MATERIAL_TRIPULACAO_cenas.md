@@ -8,7 +8,7 @@
 
 ### c1-capitao — Trocar o capitão?
 
-Cena: A tripulação chega à Ilha do Farol. Antes de qualquer plano, a tripulação vota se troca o comando de Torin. Cada pessoa tem um voto, inclusive o capitão.
+Cena: A tripulação chega à Ilha do Cais Velho. Antes de qualquer plano, a tripulação vota se troca o comando de Torin. Cada pessoa tem um voto, inclusive o capitão.
 
 Informação: Aru: confiança nas ordens 30, tensão 10 | Naira: confiança nas ordens 30, tensão 10 | Kael: confiança nas ordens 30, tensão 10 | Mirah: confiança nas ordens 30, tensão 10
 
@@ -58,7 +58,7 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois n
 
 ### c1-capitao — Trocar o capitão?
 
-Cena: A tripulação chega à Ilha das Dunas. Antes de qualquer plano, a tripulação vota se troca o comando de Kael. Cada pessoa tem um voto, inclusive o capitão.
+Cena: A tripulação chega à Ilha Deserta. Antes de qualquer plano, a tripulação vota se troca o comando de Kael. Cada pessoa tem um voto, inclusive o capitão.
 
 Informação: Aru: confiança nas ordens 30, tensão 10 | Naira: confiança nas ordens 30, tensão 10 | Mirah: confiança nas ordens 30, tensão 10 | Torin: confiança nas ordens 30, tensão 10
 
@@ -78,9 +78,9 @@ Cena: Segundo turno entre Kael e Torin. Cada pessoa vota em um dos dois nomes, e
 
 Informação: Kael: confiança 30, energia 38 | Torin: confiança 30, energia 72
 
-Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
+Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. 2 votos vêm da simulação, das vozes sem pessoa. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
 
-- [voto] **Abrir a votação final da escolha do novo capitão** — prévia: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco. — marcas: discurso: O novo comando foi decidido por maioria entre as duas pessoas que chegaram à votação final. ; autonomia: A tripulação escolheu quem passaria a decidir por ela.
+- [voto] **Abrir a votação final da escolha do novo capitão** — prévia: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. 2 votos vêm da simulação, das vozes sem pessoa. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco. — marcas: discurso: O novo comando foi decidido por maioria entre as duas pessoas que chegaram à votação final. ; autonomia: A tripulação escolheu quem passaria a decidir por ela.
 - **Aru** — prévia:  — marcas: 
 - **Naira** — prévia:  — marcas: 
 - **Kael** — prévia:  — marcas: 

@@ -15,7 +15,7 @@ export const CHARS: Record<CharId, CharDef> = {
     id: 'aru',
     name: 'Aru',
     role: 'Força e braço',
-    bio: 'Fica no remo.',
+    bio: 'Costuma ficar no remo.',
     initial: { energy: 92, hydration: 78, food: 72 },
     post: 'remo',
   },
