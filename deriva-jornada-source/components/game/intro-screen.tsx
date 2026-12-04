@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ManualSheet } from "./manual-sheet";
 import { useGame } from "./store";
-import { asset } from '@/lib/asset'
+import { asset, BASE } from '@/lib/asset'
 
 export function IntroScreen() {
   const { dispatch, saved, clearSave } = useGame();
@@ -66,10 +66,19 @@ export function IntroScreen() {
               className="h-12 w-full text-base"
               onClick={() => setManual(true)}
             >
-              {saved ? "Começar de novo" : "Começar a expedição"}
+              {saved ? "Modo solo: começar de novo" : "Modo solo: começar a expedição"}
             </Button>
             <p className="text-muted-foreground text-center text-xs">
               Modo solo. Da Ilha do Recomeço ao continente, passando por uma ilha que o mar sorteia.
+            </p>
+            <a
+              href={`${BASE}/?tripulacao=1`}
+              className="flex h-12 w-full items-center justify-center rounded-lg border border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)] text-base font-medium shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] active:translate-y-[3px]"
+            >
+              Modo tripulação
+            </a>
+            <p className="text-muted-foreground text-center text-xs">
+              Modo tripulação. Você e a turma, em barcos de três a seis pessoas, com o professor.
             </p>
           </div>
         </div>

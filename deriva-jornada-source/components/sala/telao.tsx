@@ -1,0 +1,115 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { BASE } from '@/lib/asset'
+import { marcarPresencaTelao, normalizar, ouvirEstado } from '@/lib/sala/transporte'
+import { porBarco, type Lobby } from '@/lib/sala/lobby'
+import { Icone, Qr, urlEntrada } from './comum'
+
+/** Telão: ocupa a tela inteira, com páginas por tema (Entrar, Barcos) e botão de tela cheia. */
+export function Telao({ codigoInicial, embutido = false }: { codigoInicial: string; embutido?: boolean }) {
+  const [codigo, setCodigo] = useState(normalizar(codigoInicial))
+  const [digitado, setDigitado] = useState('')
+  const [lobby, setLobby] = useState<Lobby | null>(null)
+  const [pagina, setPagina] = useState<'entrar' | 'barcos'>('entrar')
+  const raiz = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (codigo.length !== 5) return
+    let off: (() => void) | undefined
+    let t: ReturnType<typeof setInterval> | undefined
+    ouvirEstado<Lobby>(codigo, setLobby).then((f) => (off = f))
+    marcarPresencaTelao(codigo).then((i) => (t = i))
+    return () => {
+      off?.()
+      if (t) clearInterval(t)
+    }
+  }, [codigo])
+
+  useEffect(() => {
+    if (lobby?.barcos && lobby.fase !== 'sala') setPagina('barcos')
+  }, [lobby?.fase, lobby?.barcos])
+
+  const telaCheia = () => {
+    const el = raiz.current
+    if (!el) return
+    if (document.fullscreenElement) document.exitFullscreen()
+    else el.requestFullscreen?.().catch(() => {})
+  }
+
+  if (codigo.length !== 5) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-3 px-4">
+        <h1 className="font-heading text-3xl font-bold">Telão</h1>
+        <input
+          value={digitado}
+          onChange={(e) => setDigitado(normalizar(e.target.value))}
+          maxLength={5}
+          placeholder="CÓDIGO DA SALA"
+          aria-label="Código da sala"
+          className="bg-background/60 h-14 rounded-xl border px-4 text-center font-mono text-2xl tracking-[0.3em]"
+        />
+        <button disabled={digitado.length < 5} onClick={() => setCodigo(digitado)} className="bg-primary text-primary-foreground h-12 rounded-xl font-semibold disabled:opacity-50">
+          Abrir
+        </button>
+      </main>
+    )
+  }
+
+  const barcos = lobby ? Array.from({ length: lobby.barcos }, (_, i) => i + 1) : []
+  return (
+    <div ref={raiz} className="bg-background fixed inset-0 flex h-dvh w-screen flex-col overflow-hidden p-[2vmin]">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Icone nome="ancora" tam={48} />
+          <h1 className="font-heading text-[5vmin] leading-none font-bold">DERIVA · modo tripulação</h1>
+        </div>
+        <nav className="flex items-center gap-2">
+          {(['entrar', 'barcos'] as const).map((p) => (
+            <button
+              key={p}
+              onClick={() => setPagina(p)}
+              aria-pressed={pagina === p}
+              className={`h-[7vmin] min-h-10 rounded-xl border px-[2.5vmin] text-[2.6vmin] font-semibold ${pagina === p ? 'bg-primary/30' : 'bg-white/5'}`}
+            >
+              {p === 'entrar' ? 'Entrar' : 'Barcos'}
+            </button>
+          ))}
+          {!embutido && (
+            <button onClick={telaCheia} aria-label="Tela cheia" className="h-[7vmin] min-h-10 rounded-xl border bg-white/5 px-[2.5vmin] text-[2.6vmin] font-semibold">
+              Tela cheia
+            </button>
+          )}
+        </nav>
+      </header>
+      <main className="flex min-h-0 flex-1 items-center justify-center">
+        {pagina === 'entrar' || !lobby?.barcos ? (
+          <div className="flex h-full w-full items-center justify-center gap-[6vmin]">
+            <Qr texto={urlEntrada(codigo)} className="aspect-square h-[60vmin] max-h-full" />
+            <div className="flex flex-col gap-[2vmin]">
+              <p className="text-muted-foreground text-[3vmin]">Entre pelo celular com o código</p>
+              <p className="font-mono text-[14vmin] leading-none font-bold tracking-[0.12em]" data-testid="telao-codigo">
+                {codigo}
+              </p>
+              <p className="text-[4vmin]">
+                {lobby ? `${lobby.participantes.length} pessoas na sala` : 'Conectando…'}
+              </p>
+              <p className="text-muted-foreground text-[2.4vmin]">{BASE ? '' : ''}Não precisa de cadastro.</p>
+            </div>
+          </div>
+        ) : (
+          <ul className="grid h-full w-full grid-cols-3 content-center gap-[2vmin]">
+            {barcos.map((b) => (
+              <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border p-[2vmin]">
+                <div className="flex items-center gap-2 text-[3.4vmin] font-bold">
+                  <Icone nome="bote-carregado" tam={48} /> Barco {b}
+                </div>
+                <div className="text-muted-foreground text-[2.4vmin]">{porBarco(lobby, b).map((p) => p.nome).join(' · ')}</div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+    </div>
+  )
+}

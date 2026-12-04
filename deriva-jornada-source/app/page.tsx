@@ -1,5 +1,5 @@
-import { Game } from '@/components/game/game'
+import { Roteador } from '@/components/sala/roteador'
 
 export default function Page() {
-  return <Game />
+  return <Roteador />
 }
