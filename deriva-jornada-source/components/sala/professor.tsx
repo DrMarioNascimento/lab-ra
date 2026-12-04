@@ -16,7 +16,6 @@ import {
   porBarco,
   semBarco,
   sortear,
-  TAM_MAX,
   TAM_MIN,
   type Lobby,
 } from '@/lib/sala/lobby'
@@ -343,18 +342,7 @@ export function Professor() {
 
           <Cartao>
             <h2 className="font-heading text-lg font-bold">Barcos</h2>
-            <div className="flex items-center justify-between gap-3 text-sm">
-              Pessoas por barco
-              <div className="flex items-center gap-2">
-                <Button size="icon" variant="outline" aria-label="Menos" disabled={lobby.tamanho <= TAM_MIN} onClick={() => mudar((l) => ({ ...l, tamanho: l.tamanho - 1 }))}>
-                  −
-                </Button>
-                <span className="w-6 text-center font-bold">{lobby.tamanho}</span>
-                <Button size="icon" variant="outline" aria-label="Mais" disabled={lobby.tamanho >= TAM_MAX} onClick={() => mudar((l) => ({ ...l, tamanho: l.tamanho + 1 }))}>
-                  +
-                </Button>
-              </div>
-            </div>
+            <p className="text-sm text-muted-foreground">O sistema divide a turma em barcos de 3 a 5 pessoas, equilibrados, conforme quem entrou.</p>
             <Button className="h-12" disabled={lobby.participantes.length < TAM_MIN} onClick={() => mudar((l) => sortear(l))}>
               {lobby.barcos ? 'Sortear de novo' : 'Sortear os barcos'}
             </Button>

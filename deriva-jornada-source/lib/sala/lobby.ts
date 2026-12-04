@@ -40,6 +40,8 @@ export const corDoBarco = (n: number) => CORES_BARCO[(n - 1) % CORES_BARCO.lengt
 
 export const TAM_MIN = 3
 export const TAM_MAX = 5
+/** Tamanho ideal que o sistema busca ao dividir a turma (a escolha é automática). */
+const ALVO_BARCO = 4.5
 
 export const novaSala = (codigo: string): Lobby => ({ codigo, fase: 'sala', liberada: true, tamanho: 5, participantes: [], barcos: 0, pontos: 3, semente: Math.floor(Math.random() * 2 ** 31) })
 
@@ -93,7 +95,7 @@ export function quantosBarcos(n: number, tamanho: number): number {
   for (let k = 1; k <= Math.floor(n / TAM_MIN); k++) {
     const m = n / k
     if (m > TAM_MAX) continue
-    const d = Math.abs(m - tamanho)
+    const d = Math.abs(m - ALVO_BARCO)
     if (d < dist) {
       dist = d
       melhor = k
