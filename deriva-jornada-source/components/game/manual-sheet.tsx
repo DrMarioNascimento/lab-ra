@@ -15,7 +15,7 @@ const ITEMS = [
 const ITEMS_SALA = [
   'A tripulação do DERIVA está à deriva e você é uma pessoa dela. Em geral, quem não comanda cuida de uma função: remo, navegação, casco ou provisões.',
   'Seu celular destaca o painel da sua função. Conversem para saber o resto.',
-  'O capitão dá as ordens e elas valem na hora. Quem discorda registra uma objeção com um toque, e ela fica no diário.',
+  'O capitão dá as ordens e elas valem na hora. Quem recebe uma ordem e discorda registra uma objeção com um toque, e ela fica no diário.',
   'Nas votações, cada pessoa tem um voto. A regra de empate aparece antes. Qualquer pessoa, menos quem comanda, pode abrir uma votação para trocar o capitão. As consultas mostram vozes do jogo, não o que a pessoa pensa. Se o barco tem menos de 5 pessoas, as vozes sem pessoa votam pela simulação.',
   'Antes de zarpar, cada pessoa com função pede a própria água, comida e madeira. O barco aguenta 30 de carga, e quem comanda fecha a carga final.',
   'Não há placar e não há vencedor. No fim, o diário e a Bússola mostram como você e o grupo decidiram.',

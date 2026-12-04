@@ -103,7 +103,7 @@ function applyOrders(s: GameState, patch: OrderPatch, own = false) {
         )
         break
       case 'timing':
-        recordOrder(s, holder('provisoes'), `entrega ${value} do esforço`, 'entrega')
+        recordOrder(s, holder('provisoes'), `entrega ${value === 'durante' ? 'durante o esforço' : `${value} do esforço`}`, 'entrega')
         break
       case 'restId':
         recordOrder(s, own ? holder('provisoes') : (value as CharId), `${name(value as CharId)} repousa nesta hora`, 'repouso')
@@ -523,6 +523,7 @@ export function reducer(state: GameState, action: Action): GameState {
       const def = OPPORTUNITIES[op.id]
       const voteOpt = def.options.find((o) => o.id === op.votingOptionId)
       const winnerOpt = def.options.find((o) => o.id === op.vote!.winner)
+      const isC2 = def.id === 'c2-quem'
       const winnerLabel = op.vote.choices.find((c) => c.id === op.vote!.winner)?.label ?? ''
       if (!voteOpt || !winnerOpt) break
       const choiceLabel = (id: string) => op.vote!.choices.find((c) => c.id === id)?.label ?? id
@@ -531,16 +532,16 @@ export function reducer(state: GameState, action: Action): GameState {
         question: op.vote.question,
         rule: voteRule(def, s),
         ballots: op.vote.lines.map((l) => ({ who: l.who, choice: choiceLabel(l.choice), reason: l.reason })),
-        result: `${winnerLabel} (${op.vote.choices.map((c) => `${c.label} ${op.vote!.tally[c.id] ?? 0}`).join(' x ')})`,
+        result: isC2 ? `Contagem: ${op.vote.choices.map((c) => `${c.label} ${op.vote!.tally[c.id] ?? 0}`).join(', ')}` : `${winnerLabel} (${op.vote.choices.map((c) => `${c.label} ${op.vote!.tally[c.id] ?? 0}`).join(' x ')})`,
         captainBallot: choiceLabel(op.vote.lines.find((l) => l.who === s.captain)?.choice ?? ''),
-        executed: winnerLabel,
+        executed: isC2 ? 'votação final entre os dois mais votados' : winnerLabel,
       }
       s.lastTally = { ...op.vote.tally }
       addDiary(s, 'voto', `Votação (${op.vote.question}): ${summary}.`)
       addTension(s, -4)
       for (const id of CHAR_ORDER) s.crew[id].trust = clamp(s.crew[id].trust + 3)
       finalize(s, def, {
-        label: `Votação aberta, resultado: ${winnerLabel}`,
+        label: isC2 ? 'Votação aberta: os dois mais votados passam à votação final' : `Votação aberta, resultado: ${winnerLabel}`,
         marks: voteOpt.marks,
         effect: winnerOpt.effect,
         vote: record,

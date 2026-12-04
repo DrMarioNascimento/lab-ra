@@ -244,7 +244,7 @@ function completeTask(s: GameState, c: Crew) {
     case 'wood-near': {
       const n = gain(4, 'wood')
       s.supplies.wood += n
-      addDiary(s, 'tarefa', `${who} derrubou e arrastou ${n} madeiras até a praia.`)
+      addDiary(s, 'tarefa', `${who} derrubou e arrastou ${n} ${n === 1 ? 'madeira' : 'madeiras'} até a praia.`)
       break
     }
     case 'wood-fallen':

@@ -158,9 +158,10 @@ export function OpportunitySheet() {
                       ))}
                     </ul>
                     <p className="text-sm">
-                      Resultado: <strong>{op.vote.choices.find((c) => c.id === op.vote!.winner)?.label}</strong> (
+                      {op.id === 'c2-quem' ? 'Contagem' : 'Resultado'}:{' '}
+                      {op.id === 'c2-quem' ? null : <strong>{op.vote.choices.find((c) => c.id === op.vote!.winner)?.label}</strong>} (
                       {op.vote.choices.map((c) => `${c.label} ${op.vote!.tally[c.id] ?? 0}`).join(' x ')}
-                      ).
+                      ). {op.id === 'c2-quem' ? 'Os dois mais votados passam à votação final.' : ''}
                     </p>
                     <Button className="h-12 text-base" onClick={() => dispatch({ type: 'RESOLVE_VOTE' })}>
                       Seguir o resultado
