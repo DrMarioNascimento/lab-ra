@@ -74,7 +74,7 @@ export function RhythmPanel() {
                   <span className="font-heading text-lg font-semibold tabular-nums">{hoursText(p!, state)}</span>
                 </span>
                 <span className="text-muted-foreground text-sm leading-snug">
-                  Esta hora: avanço {p!.advance.toFixed(1).replace('.', ',')}. {name}: energia {rower.energy} para{' '}
+                  Esta hora: avanço {p!.advance.toFixed(1).replace('.', ',')}. {name}: energia {Math.round(rower.energy)} para{' '}
                   {Math.round(p!.energyAfterHour)}. Chega com {Math.round(p!.energyAtEnd)} ({band.toLowerCase()}).
                 </span>
               </button>
