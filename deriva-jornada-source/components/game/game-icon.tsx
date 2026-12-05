@@ -57,6 +57,10 @@ export type IconName =
   | 'ilha-deserta'
   | 'ilha-recomeco'
   | 'ilha-farol-3d'
+  | 'estoque-mantimentos'
+  | 'pessoas-pegadas'
+  | 'ilha-palmeiras'
+  | 'barco-remos-novo'
 
 /** Ilustração decorativa: o texto ao lado já nomeia o objeto. */
 export function GameIcon({ name, size = 32, className }: { name: IconName; size?: number; className?: string }) {
