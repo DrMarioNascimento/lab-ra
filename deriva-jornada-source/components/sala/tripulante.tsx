@@ -10,7 +10,7 @@ import { previewFor } from '@/lib/engine/previews'
 import { CHARS, TASKS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf, rotuloDaFuncao } from '@/lib/engine/rules'
-import { cargoRequests, FUNCTION_LABEL, stageOf } from '@/lib/engine/sim'
+import { cargoRequests, BASE_REQUEST, FUNCTION_LABEL, stageOf } from '@/lib/engine/sim'
 import type { Action } from '@/lib/engine/reducer'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
 import { BoatChart } from '@/components/game/boat-chart'
@@ -571,15 +571,17 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
 /** Cada função faz o próprio pedido do que levar. A carga final é do capitão. */
 function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
   const { state: s, dispatch } = useGame()
-  const r = cargoRequests(s).find((x) => x.who === meuChar)
-  if (!r) return null
+  const r0 = cargoRequests(s).find((x) => x.who === meuChar)
+  if (!r0) return null
+  const veEstoque = verEstoque(s, meuChar)
+  // quem não vê o estoque parte do pedido-base, sem o corte do estoque (que só o comando enxerga)
+  const r = veEstoque ? r0 : { ...r0, load: s.requestsSet?.[r0.fn] ?? BASE_REQUEST[r0.fn] }
   const itens = [
     { k: 'water' as const, rotulo: 'Água potável', peso: 1 },
     { k: 'food' as const, rotulo: 'Rações', peso: 1 },
     { k: 'wood' as const, rotulo: 'Madeira', peso: 2 },
   ]
-  const veEstoque = verEstoque(s, meuChar)
-  const teto = (k: 'water' | 'food' | 'wood') => (veEstoque ? s.supplies[k] : 99)
+  const teto = (k: 'water' | 'food' | 'wood') => (veEstoque ? s.supplies[k] : 30)
   const mudar = (k: 'water' | 'food' | 'wood', d: number) =>
     dispatch({ type: 'SET_REQUEST', fn: r.fn, load: { ...r.load, [k]: Math.max(0, Math.min(teto(k), r.load[k] + d)) } })
   return (

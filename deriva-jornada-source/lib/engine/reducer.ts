@@ -629,7 +629,7 @@ function reducerBase(state: GameState, action: Action): GameState {
 
     case 'SET_REQUEST': {
       if (s.phase !== 'boarding') break
-      const clean = (k: keyof Supplies) => clamp(Math.round(action.load[k] ?? 0), 0, s.supplies[k])
+      const clean = (k: keyof Supplies) => clamp(Math.round(action.load[k] ?? 0), 0, 30)
       s.requestsSet = { ...(s.requestsSet ?? {}), [action.fn]: { water: clean('water'), food: clean('food'), wood: clean('wood') } }
       break
     }

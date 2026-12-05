@@ -356,7 +356,7 @@ export function tickIsland(s: GameState, hours: number, semLadroes = false) {
       if (!guard) {
         const lost = Math.min(2, s.supplies.food)
         s.supplies.food -= lost
-        addDiary(s, 'evento', `Os macacos desceram das árvores e levaram ${lost} ${lost === 1 ? 'ração' : 'rações'} do estoque (agora ${s.supplies.food}). Todas as pessoas estavam fora da praia ou dormindo.`)
+        addDiary(s, 'evento', `Os macacos desceram das árvores e levaram ${lost === 1 ? 'uma ração' : 'rações'} do estoque. Estoque agora: ${s.supplies.food} ${s.supplies.food === 1 ? 'ração' : 'rações'}. Todas as pessoas estavam fora da praia ou dormindo.`)
       }
     }
     for (const id of CHAR_ORDER) {
@@ -442,7 +442,7 @@ const FUNCTION_PREFERENCE: Record<CrewFunction, CharId[]> = {
 }
 
 /** O que cada função pede para levar (GDD v3, seção 6). */
-const BASE_REQUEST: Record<CrewFunction, Supplies> = {
+export const BASE_REQUEST: Record<CrewFunction, Supplies> = {
   casco: { water: 4, food: 4, wood: 10 },
   provisoes: { water: 14, food: 14, wood: 0 },
   remo: { water: 6, food: 6, wood: 0 },

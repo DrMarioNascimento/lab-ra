@@ -1415,7 +1415,7 @@ const T5: OppDef = {
     label: 'Pedir a leitura da carta',
     text: (s) =>
       s.clues.length > 3
-        ? `A carta mostra o canal estreito. Há nuvens a oeste. ${stormForecast(s)}`
+        ? `A carta mostra o canal estreito. ${isFinalCrossing(s) ? stormClue(s).replace(/ Nas duas rotas: (.)/, (_m, c: string) => ` ${c.toUpperCase()}`) : 'O céu está firme neste trecho. A previsão pesada fica para a última travessia.'}`
         : 'Naira diz: "No canal o meio da passagem fica longe das duas margens. Na rota aberta a costa fica perto o tempo todo. Pela carta, no canal a corrente da hora 3 empurra para a margem e não há onde virar. Na rota aberta a costa fica mais perto, mas o mar engrossa nas horas 4 e 5, ao que parece. Não sei dizer se a frente vem."',
   },
   options: [
