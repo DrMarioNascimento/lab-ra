@@ -16,16 +16,18 @@ export function Meter({
   label,
   value,
   tone,
+  compact = false,
 }: {
   label: string
   value: number
   tone: Tone
+  compact?: boolean
 }) {
   const pct = Math.max(0, Math.min(100, value))
   const reading = Math.round(pct)
   return (
     <span className="flex items-center gap-2">
-      <span className="text-muted-foreground w-24 shrink-0 text-sm">{label}</span>
+      <span className={cn('text-muted-foreground shrink-0', compact ? 'w-14 text-xs' : 'w-24 text-sm')}>{label}</span>
       <span
         role="meter"
         aria-label={label}
@@ -39,7 +41,7 @@ export function Meter({
           style={{ width: `${pct}%` }}
         />
       </span>
-      <span aria-hidden="true" className="text-muted-foreground w-7 shrink-0 text-right text-sm tabular-nums">{reading}</span>
+      <span aria-hidden="true" className={cn('text-muted-foreground shrink-0 text-right tabular-nums', compact ? 'w-6 text-xs' : 'w-7 text-sm')}>{reading}</span>
     </span>
   )
 }

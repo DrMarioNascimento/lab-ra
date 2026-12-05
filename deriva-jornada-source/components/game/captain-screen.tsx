@@ -28,7 +28,7 @@ export function CaptainScreen() {
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'PICK_CAPTAIN', id })}
-                className="bg-card hover:border-primary/60 focus-visible:ring-ring flex min-h-16 w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                className="bg-[linear-gradient(180deg,#2c3e55,#22324a)] hover:border-primary/60 focus-visible:ring-ring flex min-h-16 w-full items-center gap-4 rounded-2xl border border-white/20 p-4 text-left shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_#060e18,0_8px_14px_#0006] transition-all active:translate-y-[3px] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#060e18] focus-visible:ring-2 focus-visible:outline-none"
               >
                 <Avatar id={id} size="lg" />
                 <span className="flex flex-col gap-0.5">

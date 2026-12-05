@@ -6,18 +6,19 @@ import { CHAR_ORDER } from '@/lib/engine/data'
 import { projectRhythm } from '@/lib/engine/sim'
 import { isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { Boat } from './boat'
-import { BoatChart } from './boat-chart'
 import { Hud } from './hud'
 import { RouteStrip } from './route-strip'
 import { RecentLog } from './recent-log'
 import { FunctionCards } from './function-cards'
-import { Meter } from './primitives'
+import { useAba } from './nav-abas'
+import { PainelOutras } from './painel-abas'
 import { RouteMap } from './route-map'
 import { useGame } from './store'
 import { rowHour } from '@/lib/engine/rules'
 
 export function CrossingScreen() {
   const { state, dispatch } = useGame()
+  const { aba } = useAba()
   const c = state.crossing
   if (!c) return null
   const pct = c.routeLength ? Math.min(100, (c.distance / c.routeLength) * 100) : 0
@@ -41,13 +42,11 @@ export function CrossingScreen() {
         subtitle={`${routeName} · hora ${rowHour(c) + 1}`}
       />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-32">
+        {aba !== 'local' ? (
+          <PainelOutras aba={aba} />
+        ) : (
+          <>
         <RouteStrip />
-        <BoatChart
-          place={`Travessia · ${routeName}`}
-          hull={state.hull}
-          water={c.water}
-          cracked={c.fissure && c.fissureSeen}
-        />
         <section className="overflow-hidden rounded-2xl border" aria-label="Progresso da rota">
           <div className="bg-card flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between text-sm">
@@ -73,10 +72,6 @@ export function CrossingScreen() {
                 style={{ left: `${Math.max(6, Math.min(94, pct))}%` }}
               />
               <Flag className="text-foreground absolute right-0 bottom-full mb-1 size-5" aria-hidden="true" />
-            </div>
-            <div className="flex flex-col gap-2 pt-1">
-              <Meter label="Casco" value={state.hull} tone="hull" />
-              <Meter label="Água no barco" value={c.water} tone={c.water >= 60 ? 'danger' : 'water'} />
             </div>
           </div>
         </section>
@@ -111,6 +106,8 @@ export function CrossingScreen() {
               ))}
             </ul>
           </section>
+        )}
+          </>
         )}
       </main>
 

@@ -19,7 +19,7 @@ export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId
   const elapsed = c.task ? c.task.total - c.task.remaining : 0
 
   return (
-    <li className="bg-card flex flex-col gap-3 rounded-2xl border p-4">
+    <li className="flex flex-col gap-3 rounded-2xl border border-white/20 bg-[linear-gradient(180deg,#2c3e55,#22324a)] p-4 shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_#060e18,0_8px_14px_#0006]">
       <div className="flex items-center gap-3">
         <Avatar id={id} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -33,7 +33,7 @@ export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId
           </div>
           <p className="text-muted-foreground text-xs">
             {c.incapacitated
-              ? 'Fora de combate'
+              ? 'Sem condição de atuar'
               : `${def.role} · ${band.label}${tb.factor < 1 ? ` · ${tb.label.toLowerCase()}` : ''}`}
             {c.heavyCount > 0 && ` · pesadas: ${c.heavyCount}`}
           </p>

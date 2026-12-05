@@ -9,6 +9,7 @@ import { IntroScreen } from './intro-screen'
 import { IslandScreen } from './island-screen'
 import { OpportunitySheet } from './opportunity-sheet'
 import { GameProvider, useGame } from './store'
+import { AbaProvider } from './nav-abas'
 import { SummaryScreen } from './summary-screen'
 
 export function Screen() {
@@ -37,8 +38,10 @@ export function Screen() {
 export function Game() {
   return (
     <GameProvider>
-      <Screen />
-      <OpportunitySheet />
+      <AbaProvider>
+        <Screen />
+        <OpportunitySheet />
+      </AbaProvider>
     </GameProvider>
   )
 }

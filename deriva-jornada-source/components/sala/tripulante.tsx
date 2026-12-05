@@ -17,6 +17,7 @@ import { CartaoDaFuncao } from '@/components/game/function-cards'
 import { EndingScreen } from '@/components/game/ending-screen'
 import { GameIcon, POST_ICON } from '@/components/game/game-icon'
 import { OpportunitySheet } from '@/components/game/opportunity-sheet'
+import { AbaProvider } from '@/components/game/nav-abas'
 import { Screen } from '@/components/game/game'
 import { Avatar, Meter } from '@/components/game/primitives'
 import { RecentLog } from '@/components/game/recent-log'
@@ -167,8 +168,10 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
         ) : capitao ? (
           <>
             <Faixa />
-            <Screen />
-            <OpportunitySheet />
+            <AbaProvider>
+              <Screen />
+              <OpportunitySheet />
+            </AbaProvider>
           </>
         ) : (
           <TelaDaFuncao meuChar={meuChar} onPapel={() => setBriefing(true)} visao={visao} />

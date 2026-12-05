@@ -7,6 +7,8 @@ import { FUNCTION_LABEL, cargoRequests, medianLoad } from '@/lib/engine/sim'
 import { nameOf } from '@/lib/engine/sim'
 import type { Supplies } from '@/lib/engine/types'
 import { Hud } from './hud'
+import { useAba } from './nav-abas'
+import { PainelOutras } from './painel-abas'
 import { GameIcon } from './game-icon'
 import { useGame } from './store'
 
@@ -18,7 +20,7 @@ const ROWS: {
 }[] = [
   {
     kind: 'water',
-    label: 'Água potável',
+    label: 'Água',
     weight: 1,
     icon: <GameIcon name="cantil" size={36} />,
   },
@@ -38,6 +40,7 @@ const ROWS: {
 
 export function BoardingScreen() {
   const { state, dispatch } = useGame()
+  const { aba } = useAba()
   const weight = cargoWeight(state.load)
   const mult = cargoMultiplier(weight)
   const blocked = mult === null
@@ -52,6 +55,10 @@ export function BoardingScreen() {
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <Hud title="Conferência de carga" subtitle={`${clockLabel(state.hour)} · ${tide.label}`} />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-40">
+        {aba !== 'local' ? (
+          <PainelOutras aba={aba} />
+        ) : (
+          <>
         <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Peso da carga">
           <div className="flex items-end justify-between">
             <h2 className="font-heading flex items-center gap-3 text-lg font-semibold">
@@ -203,6 +210,8 @@ export function BoardingScreen() {
             Casco {state.hull}. Tarefas em curso já foram interrompidas e a tripulação voltou ao barco.
           </p>
         </section>
+          </>
+        )}
       </main>
 
       <div className="from-background via-background/95 fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent pt-6">

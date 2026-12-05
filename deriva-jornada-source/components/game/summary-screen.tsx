@@ -45,7 +45,7 @@ export function SummaryScreen() {
             </dd>
           </div>
           <div className="bg-secondary rounded-xl p-3">
-            <dt className="text-muted-foreground">Água potável</dt>
+            <dt className="text-muted-foreground">Água</dt>
             <dd className="font-heading text-lg font-semibold tabular-nums">{state.supplies.water}</dd>
           </div>
           <div className="bg-secondary rounded-xl p-3">

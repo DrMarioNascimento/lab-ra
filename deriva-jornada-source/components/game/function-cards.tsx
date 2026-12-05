@@ -136,7 +136,7 @@ function PersonStatus({ id }: { id: CharId }) {
           <span className="font-medium">{CHARS[id].name}</span>
           <span className="text-muted-foreground text-xs">
             {m.incapacitated
-              ? 'Fora de combate'
+              ? 'Sem condição de atuar'
               : tensionBand(m.tension).factor < 1
                 ? `${band.label} · ${tensionBand(m.tension).label.toLowerCase()}`
                 : band.label}
@@ -397,15 +397,15 @@ function ProvisionsCard() {
         <dl className="flex flex-col gap-1 text-sm leading-snug tabular-nums">
           <div>
             <dt className="font-medium">Estoque</dt>
-            <dd>Água potável: {state.supplies.water} · Rações: {state.supplies.food}</dd>
+            <dd>Água: {state.supplies.water} · Rações: {state.supplies.food}</dd>
           </div>
           <div>
             <dt className="font-medium">Cota desta hora</dt>
-            <dd>Água potável: {water} · Rações: {food}</dd>
+            <dd>Água: {water} · Rações: {food}</dd>
           </div>
           <div>
             <dt className="font-medium">Saldo depois</dt>
-            <dd>Água potável: {state.supplies.water - water} · Rações: {state.supplies.food - food}</dd>
+            <dd>Água: {state.supplies.water - water} · Rações: {state.supplies.food - food}</dd>
           </div>
         </dl>
         {over && <p className="text-destructive text-sm">A cota passa do estoque: quem ficar por último não recebe.</p>}
@@ -437,7 +437,7 @@ function ProvisionsCard() {
               <button
                 type="button"
                 aria-pressed={q.water}
-                aria-label={`Água potável para ${CHARS[id].name}`}
+                aria-label={`Água para ${CHARS[id].name}`}
                 onClick={() => dispatch({ type: 'SET_QUOTA', id, kind: 'water', on: !q.water })}
                 className={`flex size-11 items-center justify-center rounded-xl border ${q.water ? 'border-primary bg-primary/20' : 'bg-card'}`}
               >

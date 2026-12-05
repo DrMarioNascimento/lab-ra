@@ -9,11 +9,13 @@ import { previewFor } from '@/lib/engine/previews'
 import { GameIcon, OPP_ICON } from './game-icon'
 import { TargetPicker } from './target-picker'
 import { Avatar } from './primitives'
+import { ResumoCompacto } from './painel-abas'
 import { useGame } from './store'
 
 export function OpportunitySheet() {
   const { state, dispatch } = useGame()
   const [pendingKey, setPendingKey] = useState<string | null>(null)
+  const [espiar, setEspiar] = useState(false)
   const op = state.opportunity
   const def = op ? OPPORTUNITIES[op.id] : null
   const pending =
@@ -37,6 +39,11 @@ export function OpportunitySheet() {
 
             {op.step === 'choose' && (
               <>
+                <Button variant="ghost" className="h-11 justify-start border border-white/15" aria-expanded={espiar} onClick={() => setEspiar((v) => !v)}>
+                  <GameIcon name="fn-capitao" size={28} className="shrink-0" />
+                  {espiar ? 'Fechar a situação' : 'Espiar tripulação e estoque'}
+                </Button>
+                {espiar && <ResumoCompacto />}
                 <div className="bg-secondary rounded-xl p-3">
                   <p className="text-muted-foreground mb-1.5 text-xs font-medium tracking-wide uppercase">
                     O que você sabe agora
@@ -56,11 +63,11 @@ export function OpportunitySheet() {
                 {def.consult && !op.consulted && (
                   <Button
                     variant="outline"
-                    className="h-12 justify-start"
+                    className="h-auto min-h-12 justify-start py-2.5 text-left whitespace-normal"
                     onClick={() => dispatch({ type: 'CONSULT' })}
                   >
-                    <GameIcon name="consulta" size={28} />
-                    {def.consult.label}
+                    <GameIcon name="consulta" size={28} className="shrink-0" />
+                    <span className="min-w-0 flex-1 text-pretty">{def.consult.label}</span>
                   </Button>
                 )}
 

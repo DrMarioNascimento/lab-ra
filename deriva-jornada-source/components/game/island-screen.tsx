@@ -12,6 +12,8 @@ import type { CharId } from '@/lib/engine/types'
 import { DelegateSheet } from './delegate-sheet'
 import { RouteStrip } from './route-strip'
 import { Hud } from './hud'
+import { useAba } from './nav-abas'
+import { PainelOutras } from './painel-abas'
 import { IslandCrewCard } from './island-crew-card'
 import { RecentLog } from './recent-log'
 import { StageBanner } from './stage-banner'
@@ -24,6 +26,7 @@ export function IslandScreen() {
   const { state, dispatch } = useGame()
   const [picking, setPicking] = useState<CharId | null>(null)
   const [delegating, setDelegating] = useState(false)
+  const { aba } = useAba()
 
   const active = CHAR_ORDER.map((id) => state.crew[id].task).filter(Boolean)
   const step = active.length ? Math.min(...active.map((t) => t!.remaining)) : 1
@@ -34,6 +37,15 @@ export function IslandScreen() {
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <Hud title="DERIVA" subtitle={`Ponto ${stopOf(state)} de ${pointsOf(state)} · casco ${state.hull}`} />
       <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-40">
+        {aba !== 'local' ? (
+          <PainelOutras aba={aba} onPick={setPicking} topo={
+            <Button variant="outline" className="h-12 justify-start text-base" onClick={() => setDelegating(true)}>
+          <Users aria-hidden="true" />
+          Delegar um objetivo à tripulação
+        </Button>
+          } />
+        ) : (
+          <>
         <RouteStrip />
         <StageBanner
           status="Terra à vista"
@@ -72,20 +84,8 @@ export function IslandScreen() {
           </ul>
         </section>
         <RecentLog />
-        <Button variant="outline" className="h-12 justify-start text-base" onClick={() => setDelegating(true)}>
-          <Users aria-hidden="true" />
-          Delegar um objetivo à tripulação
-        </Button>
-        <section aria-label="Tripulação">
-          <p className="text-muted-foreground mb-3 text-sm leading-snug">
-            Os botões +20 dão uma porção de água ou uma ração (recupera até 20 pontos, gasta 1 do estoque).
-          </p>
-          <ul className="flex flex-col gap-3">
-            {CHAR_ORDER.map((id) => (
-              <IslandCrewCard key={id} id={id} onPick={setPicking} />
-            ))}
-          </ul>
-        </section>
+          </>
+        )}
       </main>
 
       <div className="from-background via-background/95 fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent pt-6">

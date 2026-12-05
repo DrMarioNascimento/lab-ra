@@ -24,22 +24,22 @@ export function RouteStrip() {
   const aria = `Trajeto: ${pontos.map((p) => (p.nome === '?' ? 'ilha ainda desconhecida' : p.nome)).join(', ')}. ${andando ? `Em travessia ${isFinalCrossing(state) ? 'final' : ''}.` : `Parada ${stop} de ${n}.`}`
 
   return (
-    <div className="bg-card relative rounded-2xl border px-3 pt-3 pb-2" role="img" aria-label={aria}>
-      <div className="relative mx-4 h-1">
+    <div className="bg-card relative rounded-2xl border px-3 pt-3 pb-3" role="img" aria-label={aria}>
+      <ol className="flex justify-between">
+        {pontos.map((p, i) => (
+          <li key={i} className={`flex w-14 flex-col items-center gap-0.5 text-center ${i + 1 <= stop && !(andando && i + 1 === stop && false) ? '' : 'opacity-60'}`}>
+            <span className={`text-[10px] leading-tight ${i + 1 === stop && !andando ? 'text-foreground font-semibold' : 'text-muted-foreground'}`}>{p.nome}</span>
+            <GameIcon name={p.icon} size={30} />
+          </li>
+        ))}
+      </ol>
+      <div className="relative mx-4 mt-5 h-1">
         <div className="bg-border absolute inset-x-0 top-0 h-1 rounded-full" />
         <div className="bg-primary absolute top-0 left-0 h-1 rounded-full transition-all duration-700" style={{ width: `${pos}%` }} />
         <div className="absolute -top-3 -translate-x-1/2 transition-all duration-700" style={{ left: `${pos}%` }}>
           <GameIcon name="barco-vela" size={28} />
         </div>
       </div>
-      <ol className="mt-2 flex justify-between">
-        {pontos.map((p, i) => (
-          <li key={i} className={`flex w-14 flex-col items-center gap-0.5 text-center ${i + 1 <= stop && !(andando && i + 1 === stop && false) ? '' : 'opacity-60'}`}>
-            <GameIcon name={p.icon} size={30} />
-            <span className={`text-[10px] leading-tight ${i + 1 === stop && !andando ? 'text-foreground font-semibold' : 'text-muted-foreground'}`}>{p.nome}</span>
-          </li>
-        ))}
-      </ol>
     </div>
   )
 }
