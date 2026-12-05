@@ -51,8 +51,9 @@ export function verEstoque(state: Visto, meu?: CharId | null) {
 const AVANCO_NUM = /remou no ritmo[^.\n]*avanço de \d/i
 const FISSURA_OCULTA = /fissura ainda não foi vista|a água não foi esgotada|abri(u|ram) uma infiltração|fissura|vedação|vedar|casco (veda|esgota|reforça)/i
 const DESVIO_NUM = /^Desvio de \d+ graus/i
-const CASCO_NUM = /(casco[^.\n]*\d|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
-const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d|madeira para)/i
+const CASCO_NUM = /(casco[^.\n]*\d|entraram[^.\n]*\d|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
+const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d|madeira para|\d[^.\n]*(rações?|porções)[^.\n]*estoque|há \d+ porções|restam \d+ porções|^\s*Água(\s+potável)?:\s*\d)/i
+const DISTANCIA_NUM = /(distância restante|faltam cerca de [\d.,]+ unidades)/i
 const BARRAS_NUM = /((energia|tensão|hidrata\w*|aliment\w*)[^.\n]*\d)/i
 
 /** Linha de lista (informações, relatório, diário) que mostra número de casco ou de estoque a quem não enxerga. */
@@ -65,6 +66,7 @@ export function linhaVisivel(linha: string, state: Visto, meu?: CharId | null) {
     if (!quem || !(quem === state.captain || state.crew[quem]?.post === 'provisoes')) return false
   }
   if (AVANCO_NUM.test(linha) && !verAvanco(state, meu)) return false
+  if (DISTANCIA_NUM.test(linha) && !verAvanco(state, meu)) return false
   if (FISSURA_OCULTA.test(linha) && !verCasco(state, meu)) return false
   return true
 }
@@ -97,7 +99,21 @@ export function textoVisivel(texto: string, state: Visto, meu?: CharId | null) {
   }
   if (state.mode !== 'grupo') return t
   // cada frase passa pelo mesmo filtro das linhas de informação: sai a que mostra número que a função não vê
+  t = t.replace(/\s*\([^)]*\d[^)]*\)/g, '').replace(/\s*\(?[+-]\d+ de (energia|hidratação)[^).,;]*\)?/g, '')
   const frases = t.split(/(?<=[.!?])\s+/)
-  const ficam = frases.filter((f) => linhaVisivel(f, state, meu))
-  return ficam.length === frases.length ? t : ficam.join(' ')
+  const saida: string[] = []
+  for (const f of frases) {
+    if (linhaVisivel(f, state, meu)) {
+      saida.push(f)
+      continue
+    }
+    // tira só o que mostra número: fica a cláusula que ainda faz sentido
+    const fim = /[.!?]$/.test(f) ? f.slice(-1) : '.'
+    if (f.split(/\s+/).length <= 6) continue
+    const clausulas = f.replace(/[.!?]$/, '').split(/[:;,]\s*/).filter((cl) => cl.trim() && !/^[\d.,%\s]+$/.test(cl) && linhaVisivel(cl, state, meu))
+    if (!clausulas.length) continue
+    const juntas = clausulas.join(', ')
+    saida.push(juntas.charAt(0).toUpperCase() + juntas.slice(1) + fim)
+  }
+  return saida.join(' ')
 }

@@ -615,6 +615,10 @@ function reducerBase(state: GameState, action: Action): GameState {
       s.captain = action.id
       if (s.phase === 'crossing' || s.humans?.length) assignFunctions(s)
       limparConserto(s)
+      if (s.phase === 'crossing' && !s.opportunity && s.crossing?.janela && janelaCompleta(s)) {
+        advanceHour(s)
+        settle(s)
+      }
       addDiary(
         s,
         'voto',

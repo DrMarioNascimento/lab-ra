@@ -299,7 +299,7 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
         ) : (
         <div className="grid w-full grid-cols-3 gap-2">
           {([['esq', 'Mais esquerda'], ['igual', 'Passo igual'], ['dir', 'Mais direita']] as const).map(([lado, rotulo]) => (
-            <Button key={lado} variant="secondary" className="h-14 text-sm leading-tight" disabled={!c.janela || c.restId === meu} onClick={() => dispatch({ type: 'GUIAR', who: meu, lado })}>
+            <Button key={lado} variant="secondary" className="h-14 px-1 text-sm leading-tight whitespace-normal" disabled={!c.janela || c.restId === meu} onClick={() => dispatch({ type: 'GUIAR', who: meu, lado })}>
               {rotulo}
             </Button>
           ))}

@@ -123,6 +123,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
         if (op.step === 'choose') {
           const opts = def.options.filter((o) => !o.available || o.available(s))
           const pick = opts[0]
+          if (!pick) return
           const exclude = pick.needs?.exclude?.(s) ?? []
           const ordem: CharId[] = ['aru', 'naira', 'kael', 'mirah', 'torin']
           const targets = pick.needs ? ordem.filter((x) => !exclude.includes(x)).slice(0, pick.needs.count) : undefined

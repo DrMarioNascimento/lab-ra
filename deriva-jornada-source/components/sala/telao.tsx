@@ -18,9 +18,11 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
     if (codigo.length !== 5) return
     let off: (() => void) | undefined
     let t: ReturnType<typeof setInterval> | undefined
-    ouvirEstado<Lobby>(codigo, setLobby).then((f) => (off = f))
-    marcarPresencaTelao(codigo).then((i) => (t = i))
+    let vivo = true
+    ouvirEstado<Lobby>(codigo, setLobby).then((f) => (vivo ? (off = f) : f()))
+    marcarPresencaTelao(codigo).then((i) => (vivo ? (t = i) : i && clearInterval(i)))
     return () => {
+      vivo = false
       off?.()
       if (t) clearInterval(t)
     }

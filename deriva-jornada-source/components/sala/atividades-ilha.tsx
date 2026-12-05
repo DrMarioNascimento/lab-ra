@@ -286,7 +286,7 @@ function Encaixar({ onFim, titulo, pontos, semente }: { onFim: Fim; titulo: stri
   const fim = useUnico(onFim)
   const ordem = useRef(
     Array.from({ length: pontos }, (_, i) => i + 1)
-      .map((n, i) => ({ n, k: (semente * (i + 3) * 7919) % 101 }))
+      .map((n, i) => ({ n, k: (semente * (i + 3) * 7919 + i * 31) % 101 }))
       .sort((a, b) => a.k - b.k)
       .map((x) => x.n),
   )
