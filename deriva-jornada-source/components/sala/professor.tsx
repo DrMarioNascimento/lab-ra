@@ -131,7 +131,19 @@ export function Professor() {
   const abrir = useCallback(async () => {
     setFase('abrindo')
     try {
-      const guardado = sessionStorage.getItem(CH) || localStorage.getItem(CH)
+      let guardado = sessionStorage.getItem(CH) || localStorage.getItem(CH)
+      if (guardado) {
+        try {
+          const salvo0 = localStorage.getItem(CH + ':' + guardado)
+          if (salvo0 && JSON.parse(salvo0).fase === 'encerrada') {
+            // sala encerrada não volta: a próxima aula começa numa sala nova
+            for (const k of [CH, CH + ':' + guardado, 'deriva-partida:' + guardado]) {
+              try { localStorage.removeItem(k); sessionStorage.removeItem(k) } catch {}
+            }
+            guardado = null
+          }
+        } catch {}
+      }
       let s: Anfitriao | null = null
       if (guardado) {
         try {
@@ -370,15 +382,33 @@ export function Professor() {
                 Partida em andamento: {lobby.pontos} pontos, trajeto sorteado igual para todos os barcos. Acompanhe na aba Resultados.
               </p>
             )}
-            <Button
-              variant="destructive"
-              className="h-11"
-              onClick={() => {
-                if (window.confirm('Encerrar a sala? Todos saem.')) mudar((l) => ({ ...l, fase: 'encerrada', liberada: false }))
-              }}
-            >
-              Encerrar sala
-            </Button>
+            {lobby.fase === 'encerrada' ? (
+              <Button
+                className="h-11"
+                onClick={() => {
+                  const cod = lobby.codigo
+                  try { sala.current?.encerrar() } catch {}
+                  for (const k of [CH, CH + ':' + cod, 'deriva-partida:' + cod]) {
+                    try { localStorage.removeItem(k); sessionStorage.removeItem(k) } catch {}
+                  }
+                  partida.current = null
+                  setLobby(null as never)
+                  abrir()
+                }}
+              >
+                Abrir nova sala
+              </Button>
+            ) : (
+              <Button
+                variant="destructive"
+                className="h-11"
+                onClick={() => {
+                  if (window.confirm('Encerrar a sala? Todos saem.')) mudar((l) => ({ ...l, fase: 'encerrada', liberada: false }))
+                }}
+              >
+                Encerrar sala
+              </Button>
+            )}
           </Cartao>
         </>
       )}
