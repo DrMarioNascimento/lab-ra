@@ -52,7 +52,7 @@ export function Avatar({ id, size = 'md' }: { id: CharId; size?: 'sm' | 'md' | '
     <span
       aria-hidden="true"
       className={cn(
-        'border-primary/40 bg-secondary text-primary font-heading flex shrink-0 items-center justify-center rounded-full border font-semibold',
+        'font-heading flex shrink-0 items-center justify-center rounded-full border border-white/60 bg-[linear-gradient(180deg,#f3ead2,#ddd0ac)] font-semibold text-[#2a2418] shadow-[inset_0_1px_0_#ffffffcc,0_3px_0_#8a7a52,0_5px_8px_#0006]',
         dims,
       )}
     >
