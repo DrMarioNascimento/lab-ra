@@ -103,7 +103,7 @@ export function RhythmPanel() {
         </div>
       )}
 
-      {selected && baseline && (
+      {!simples && selected && baseline && (
         <div className="bg-secondary flex flex-col gap-1.5 rounded-xl p-3 text-sm leading-snug" aria-live="polite">
           <p className="font-medium">No ritmo {RHYTHMS[executed.rhythm].label.toLowerCase()}:</p>
           <p>

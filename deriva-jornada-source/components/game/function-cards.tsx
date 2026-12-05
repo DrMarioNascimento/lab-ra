@@ -193,7 +193,7 @@ function ComandoDoMar() {
   return (
     <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3">
       <p className="text-sm font-medium">Estoque e pedidos</p>
-      <Button variant={c.segurar ? 'default' : 'outline'} className="h-11" aria-pressed={!!c.segurar} onClick={() => dispatch({ type: 'SEGURAR', ativo: !c.segurar })}>
+      <Button variant={c.segurar ? 'default' : 'outline'} className="h-11" disabled={!guarda} aria-pressed={!!c.segurar} onClick={() => dispatch({ type: 'SEGURAR', ativo: !c.segurar })}>
         {c.segurar ? 'Estoque seguro nesta hora (toque para soltar)' : 'Mandar Provisões segurar o estoque'}
       </Button>
       {cap && cap !== guarda?.id && (

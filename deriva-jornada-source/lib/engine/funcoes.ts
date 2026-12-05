@@ -44,10 +44,13 @@ export function abrirJanela(s: GameState) {
   addDiary(s, 'sistema', 'Remar: a janela de remadas abriu.')
 }
 
+/** Quem foi mandado descansar nesta hora não rema nem conserta. */
+export const descansa = (s: GameState, id: CharId) => !!s.crossing && s.crossing.restId === id && s.crew[id].post !== 'provisoes'
+
 /** Quem tem de terminar antes de a janela fechar sozinha. */
 export function aguardandoRemadas(s: GameState): CharId[] {
   // quem conserta também termina a sua parte (esgotar ou "Terminei") antes de a hora fechar
-  return pessoasDeRemoECasco(s).filter((id) => ehHumano(s, id))
+  return pessoasDeRemoECasco(s).filter((id) => ehHumano(s, id) && !descansa(s, id))
 }
 
 export function janelaCompleta(s: GameState): boolean {
@@ -89,6 +92,7 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
     if ((e.fim || (j.bomba ?? 0) >= j.meta) && !j.terminou.includes(who)) j.terminou.push(who)
     return true
   }
+  if (descansa(s, who)) return false
   const lados = ladosDe(s, who)
   if (!lados.length) return false
   // depois de "Terminei" a contagem não muda mais
@@ -101,7 +105,7 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
       if (lado === 'esq') j.esq = Math.max(j.esq, v)
       else j.dir = Math.max(j.dir, v)
     }
-    if (typeof reg === 'number' && Number.isFinite(reg)) {
+    if (typeof reg === 'number' && Number.isFinite(reg) && reg > 0) {
       if (lado === 'esq') j.regEsq = clamp01(reg)
       else j.regDir = clamp01(reg)
     }
@@ -116,7 +120,7 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
   const c = s.crossing
   if (!c || s.mode !== 'grupo') return false
   const quem = pessoasDeRemoECasco(s)
-  if (!quem.includes(who)) return false
+  if (!quem.includes(who) || descansa(s, who)) return false
   const outro = quem.find((x) => x !== who)
   // conserto de quem ficou sem condição não prende a dupla
   if (c.consertando && !quem.includes(c.consertando)) c.consertando = null
@@ -171,7 +175,7 @@ export function lerCadencia(s: GameState, tecnica: 'longa' | 'curta'): Cadencia 
   // lado sem pessoa real: assume a meta inteira (a simulação rema certo)
   const real = (lado: 'esq' | 'dir') => {
     const dono = quem.find((id) => ladoDoPosto(s.crew[id].post) === lado)
-    return !!dono && ehHumano(s, dono) && dono !== c.consertando
+    return !!dono && ehHumano(s, dono) && dono !== c.consertando && !descansa(s, dono)
   }
   const efetiva = (lado: 'esq' | 'dir') => {
     const n = lado === 'esq' ? j.esq : j.dir

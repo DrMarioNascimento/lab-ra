@@ -102,7 +102,7 @@ export function IslandScreen() {
           )}
           <Button className="h-12 text-base" variant={faltam > 0 ? 'outline' : 'default'} onClick={() => dispatch({ type: 'ADVANCE', forcar: faltam > 0 } as never)}>
             <FastForward aria-hidden="true" />
-            {faltam > 0 ? 'Passar sem esperar ' : 'Passar '}{hours} h<span className="text-primary-foreground/70 text-xs font-normal">({hint})</span>
+            {faltam > 0 ? 'Passar sem esperar ' : 'Passar '}{hours} h<span className="text-primary-foreground/70 text-xs font-normal">({faltam > 0 ? 'sobe a tensão do grupo' : hint})</span>
           </Button>
           <Button
             variant="secondary"

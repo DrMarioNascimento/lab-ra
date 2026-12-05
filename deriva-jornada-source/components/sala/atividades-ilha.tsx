@@ -111,7 +111,14 @@ function Gravetos({ onFim, semente }: { onFim: Fim; semente: number }) {
 function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente: number }) {
   const fim = useUnico(onFim)
   const total = longe ? 12 : 9
-  const maduras = useRef<boolean[]>(Array.from({ length: total }, (_, i) => ((semente + i) * 2654435761 >>> 0) % 7 > 2))
+  const maduras = useRef<boolean[]>(
+    (() => {
+      const a = Array.from({ length: total }, (_, i) => ((semente + i) * 2654435761 >>> 0) % 7 > 2)
+      // sempre há pelo menos 3 maduras
+      for (let k = 0; a.filter(Boolean).length < 3 && k < total * 2; k++) a[(Math.abs(semente) + k * 4) % total] = true
+      return a
+    })(),
+  )
   const [pegas, setPegas] = useState<number[]>([])
   const [pronto, setPronto] = useState(false)
   const nMaduras = maduras.current.filter(Boolean).length
@@ -123,7 +130,7 @@ function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente
     setPronto(true)
     const certas = pegas.filter((i) => maduras.current[i]).length
     const erradas = pegas.length - certas
-    fim(clamp01(certas / nMaduras - erradas * 0.2))
+    fim(clamp01(certas / Math.max(1, nMaduras) - erradas * 0.2))
   }
   return (
     <Quadro titulo="Colher alimento" texto={`Toque nas frutas maduras, que são alaranjadas. As verdes ainda não servem. ${longe ? 'O caminho é mais longo, e tem mais fruta.' : ''}`}>
@@ -354,14 +361,19 @@ export function AtividadeDaIlha({ meu }: { meu: CharId }) {
   const eu = s.crew[meu]
   const t = eu?.task
   const tent = useRef({ k: '', n: 0 })
+  const [ultima, setUltima] = useState<{ chave: string; nota: number } | null>(null)
   if (!t || s.phase !== 'island' || s.mode !== 'grupo' || SEM_ATIVIDADE.includes(t.taskId)) return null
   const def = TASKS[t.taskId]
   const hora = t.total - t.remaining
   const chaveTent = `${meu}-${t.taskId}-${hora}-${s.hour}`
   if (tent.current.k !== chaveTent) tent.current = { k: chaveTent, n: tentativa(chaveTent) }
   const semente = (s.seed ?? 1) + hora * 13 + meu.length * 5 + s.hour + tent.current.n * 17
-  const fim: Fim = (nota) => dispatch({ type: 'TAREFA', who: meu, nota, hora: s.hour })
   const chave = `${t.taskId}-${hora}-${s.hour}`
+  const fim: Fim = (nota) => {
+    setUltima({ chave, nota })
+    dispatch({ type: 'TAREFA', who: meu, nota, hora: s.hour })
+  }
+  const naoChegou = !!ultima && ultima.chave === chave && !t.terminou
   return (
     <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Sua tarefa na ilha">
       <div className="flex items-center gap-2">
@@ -377,6 +389,13 @@ export function AtividadeDaIlha({ meu }: { meu: CharId }) {
         <p className="bg-secondary rounded-xl p-3 text-sm leading-snug" role="status">
           Você terminou esta hora. Espere o capitão passar o tempo, e conte à tripulação como foi.
         </p>
+      ) : naoChegou ? (
+        <div className="flex flex-col gap-2">
+          <p className="bg-secondary rounded-xl p-3 text-sm leading-snug" role="status">Enviando a sua rodada…</p>
+          <Button variant="outline" className="h-11" onClick={() => dispatch({ type: 'TAREFA', who: meu, nota: ultima!.nota, hora: s.hour })}>
+            Enviar de novo
+          </Button>
+        </div>
       ) : (
         <div key={chave}>
           {t.taskId === 'wood-near' && <Machado onFim={fim} />}

@@ -325,6 +325,8 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'CONSERTAR':
       if (s.phase !== 'crossing') break
+      // sair do remo exige rota e mesa livre; voltar ao remo vale sempre
+      if (action.ativo && (lock || !s.crossing?.route)) break
       consertar(s, action.who, action.ativo)
       break
 

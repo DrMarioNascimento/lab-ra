@@ -979,7 +979,7 @@ export function advanceHour(s: GameState) {
     c.water -= out
     lines.push(`Água no barco: ${nameOf(hullCrew.id)} retirou ${out}.`)
   } else if (!hullCrew) {
-    if (!dupla || c.water > 0 || c.fissure) lines.push(dupla ? 'Ninguém saiu do remo para consertar: a água não foi esgotada nem a fissura vedada.' : 'Ninguém no Casco: a água não foi esgotada nem a fissura vedada.')
+    if (!dupla || c.water > 0 || c.fissure) lines.push(dupla ? (c.fissure ? 'Ninguém saiu do remo para consertar: a água não foi esgotada nem a fissura vedada.' : 'Ninguém saiu do remo para consertar: a água não foi esgotada.') : 'Ninguém no Casco: a água não foi esgotada nem a fissura vedada.')
   }
   c.water = clamp(c.water, 0, 100)
 

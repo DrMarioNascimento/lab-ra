@@ -58,7 +58,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
 
   const barcos = lobby ? Array.from({ length: lobby.barcos }, (_, i) => i + 1) : []
   return (
-    <div ref={raiz} className={`bg-background flex flex-col overflow-hidden p-[2vmin] [&:fullscreen]:fixed [&:fullscreen]:inset-0 [&:fullscreen]:h-screen [&:fullscreen]:w-screen ${embutido ? 'absolute inset-0 h-full w-full' : 'fixed inset-0 h-dvh w-screen'}`}>
+    <div ref={raiz} className={`bg-background flex flex-col overflow-hidden p-[2vmin] [&:fullscreen]:fixed [&:fullscreen]:inset-0 [&:fullscreen]:h-screen [&:fullscreen]:w-screen ${embutido ? 'absolute inset-0 h-full w-full [&>main]:origin-center [&>main]:scale-[0.7] [&:fullscreen>main]:scale-100' : 'fixed inset-0 h-dvh w-screen'}`}>
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Icone nome="ancora" tam={48} />

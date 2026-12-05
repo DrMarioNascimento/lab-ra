@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { CURRENT_LABEL, rowHour } from '@/lib/engine/rules'
 import { effectiveCurrent, functionHolder, resolved } from '@/lib/engine/sim'
-import { frasesDeAviso, ladosDe, lerCadencia, pessoasDeRemoECasco, precisaJanela } from '@/lib/engine/funcoes'
+import { frasesDeAviso, lerCadencia, pessoasDeRemoECasco, precisaJanela } from '@/lib/engine/funcoes'
 import type { CascoAction, CharId, PedidoTipo, Stance, Technique } from '@/lib/engine/types'
 import { Choice, NavCard, ProvisionsCard } from '@/components/game/function-cards'
 import { GameIcon } from '@/components/game/game-icon'
@@ -94,8 +94,8 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
   const quem = pessoasDeRemoECasco(s)
   const parceiro = quem.find((x) => x !== meu)
   const euConserto = c.consertando === meu
+  const descansando = c.restId === meu
   const parceiroConserta = !!c.consertando && c.consertando === parceiro
-  const lados = ladosDe(s, meu)
   const meuLado: 'esq' | 'dir' = s.crew[meu].post === 'remo' ? 'esq' : 'dir'
   const meta = j?.meta ?? 16
   const nav = functionHolder(s, 'navegacao')
@@ -134,17 +134,15 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
   }
   const esgotar = () => {
     if (!j) return
-    const novo = { ...n, bomba: Math.min(meta, n.bomba + 1) }
+    const novo = { ...n, bomba: Math.min(meta, Math.max(n.bomba, j.bomba ?? 0) + 1) }
     setN(novo)
     enviar(novo.esq, novo.dir, novo.bomba)
   }
   const feitas = (lado: 'esq' | 'dir') => Math.max(n[lado], lado === 'esq' ? (j?.esq ?? 0) : (j?.dir ?? 0))
   const terminou = !!j && j.terminou.includes(meu)
-  const cad = j ? lerCadencia(s, k.technique) : null
-  void cad
 
-  const ativoEsq = !euConserto && (meuLado === 'esq' || parceiroConserta)
-  const ativoDir = !euConserto && (meuLado === 'dir' || parceiroConserta)
+  const ativoEsq = !euConserto && !descansando && (meuLado === 'esq' || parceiroConserta)
+  const ativoDir = !euConserto && !descansando && (meuLado === 'dir' || parceiroConserta)
   const mostrarEsq = meuLado === 'esq' || parceiroConserta
   const mostrarDir = meuLado === 'dir' || parceiroConserta
 
@@ -197,7 +195,8 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           />
         )}
       </div>
-      {!j && <p className="text-muted-foreground text-xs leading-snug">Os remos acendem quando o capitão manda remar.</p>}
+      {!j && <p className="text-muted-foreground text-xs leading-snug">{precisaJanela(s) ? 'Os remos acendem quando o capitão manda remar.' : 'O barco conduz os remos nesta hora.'}</p>}
+      {descansando && <p className="bg-secondary rounded-xl p-3 text-sm leading-snug">Você descansa nesta hora: o remo e o conserto ficam com o barco.</p>}
       {j && (
         <Button variant="outline" className="h-11" disabled={terminou} onClick={() => enviar(n.esq, n.dir, n.bomba, true)}>
           {terminou ? 'Você terminou' : 'Terminei'}
@@ -250,7 +249,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
         <Button
           className="h-12 w-full text-base"
           variant={euConserto ? 'default' : 'secondary'}
-          disabled={parceiroConserta || (!euConserto && !c.route)}
+          disabled={descansando || parceiroConserta || (!euConserto && !c.route)}
           onClick={() => dispatch({ type: 'CONSERTAR', who: meu, ativo: !euConserto })}
         >
           {euConserto ? 'Voltar ao remo' : parceiroConserta ? `${CHARS[parceiro!].name} está consertando` : 'Sair para consertar o casco'}
@@ -341,7 +340,7 @@ export function PedirAProvisoes({ meu }: { meu: CharId }) {
   const c = s.crossing
   const guarda = functionHolder(s, 'provisoes')
   if (!c || s.mode !== 'grupo' || s.crew[meu].post === 'provisoes') return null
-  const ultimo = (t: PedidoTipo) => c.pedidos?.find((p) => p.de === meu && p.tipo === t && p.hora === `h${c.hourIdx + 1}`)
+  const ultimo = (t: PedidoTipo) => c.pedidos?.find((p) => p.de === meu && p.tipo === t && (p.estado === 'aberto' || p.hora === `h${c.hourIdx + 1}`))
   const aberto = (t: PedidoTipo) => !!ultimo(t)
   const rotulo = (t: PedidoTipo, pedir: string) => {
     const p = ultimo(t)
