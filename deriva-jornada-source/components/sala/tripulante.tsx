@@ -441,6 +441,14 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
         </section>
       )}
 
+      {s.phase === 'summary' && !s.outcome && (
+        <section className="bg-secondary rounded-2xl p-4">
+          <h2 className="font-heading text-base font-semibold">Etapa concluída</h2>
+          <p className="text-muted-foreground mt-1 text-sm leading-snug">A tripulação está pronta para a travessia.</p>
+          <p className="mt-2 text-sm">O capitão decide quando seguir.</p>
+        </section>
+      )}
+
       {ordens.length > 0 && meuChar && (s.phase === 'island' || s.phase === 'crossing') && (
         <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Ordens que você recebeu">
           <h2 className="font-heading text-base font-semibold">Ordens que você recebeu</h2>

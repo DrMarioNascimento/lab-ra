@@ -20,6 +20,8 @@ import {
   consertar,
   darNoMar,
   janelaCompleta,
+  limparConserto,
+  resolverPedidosSemGuarda,
   pedir,
   precisaJanela,
   registrarRemadas,
@@ -575,6 +577,8 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'SET_HUMANS': {
       s.humans = action.humans
+      limparConserto(s)
+      resolverPedidosSemGuarda(s)
       // quem faltava terminar saiu: a janela de remadas pode estar completa agora
       if (s.phase === 'crossing' && s.crossing?.janela && janelaCompleta(s)) {
         advanceHour(s)
@@ -596,6 +600,7 @@ export function reducer(state: GameState, action: Action): GameState {
       const before = s.captain
       s.captain = action.id
       if (s.phase === 'crossing' || s.humans?.length) assignFunctions(s)
+      limparConserto(s)
       addDiary(
         s,
         'voto',
@@ -677,6 +682,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'SET_MOOD':
       s.mood[action.stage] = action.mood
+      s.moodStop = { ...s.moodStop, [action.stage]: stopOf(s) }
       break
 
     case 'SET_REFLECTION':

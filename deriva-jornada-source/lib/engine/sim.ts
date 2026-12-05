@@ -1,5 +1,5 @@
 import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor } from './data'
-import { fatorDaTarefa, lerCadencia, pessoasDeRemoECasco, ehHumano } from './funcoes'
+import { fatorDaTarefa, lerCadencia, pessoasDeRemoECasco, ehHumano, limparConserto, resolverPedidosSemGuarda } from './funcoes'
 import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, rotuloDaFuncao, TECHNIQUES, currentAt, ISLANDS, drawRoute, DEFAULT_POINTS, isFinalCrossing, routeLengths, stopOf, pointsOf, islandOf, profileOf, PROFILES } from './rules'
 import type {
   CascoAction,
@@ -781,6 +781,7 @@ export function etaRange(s: GameState, hoursLeft: number | null) {
 export function advanceHour(s: GameState) {
   const c = s.crossing
   if (!c || !c.route) return
+  limparConserto(s)
   const hourNo = c.hourIdx - (c.lostHours ?? 0) + 1
   const lines: string[] = []
   const k = resolved(s)
@@ -1037,6 +1038,7 @@ export function advanceHour(s: GameState) {
   c.janela = null
   c.guia = null
   c.segurar = false
+  resolverPedidosSemGuarda(s)
   if (c.pedidos) c.pedidos = c.pedidos.filter((p) => p.estado === 'aberto')
 
   c.distance = Math.round((c.distance + advance) * 10) / 10

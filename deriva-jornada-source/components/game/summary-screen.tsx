@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { islandOf, startOf, isFinalCrossing } from '@/lib/engine/rules'
+import { islandOf, startOf, isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { CHARS, CHAR_ORDER, MOODS, STAGE_LABEL } from '@/lib/engine/data'
 import { clockLabel } from '@/lib/engine/rules'
 import { useGame } from './store'
@@ -73,7 +73,7 @@ export function SummaryScreen() {
         <h2 className="font-heading text-lg font-semibold">Relato opcional: como foi esta etapa para {state.mode === 'grupo' ? 'o barco' : 'você'}?</h2>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Relato opcional sobre a etapa">
           {MOODS.map((m) => {
-            const active = state.mood[stage] === m
+            const active = state.mood[stage] === m && (state.moodStop?.[stage] ?? stopOf(state)) === stopOf(state)
             return (
               <button
                 key={m}

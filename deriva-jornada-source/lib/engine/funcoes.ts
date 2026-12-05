@@ -124,6 +124,7 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
   if (!quem.includes(who) || (ativo && descansa(s, who))) return false
   const outro = quem.find((x) => x !== who)
   // conserto de quem ficou sem condição não prende a dupla
+  limparConserto(s)
   if (c.consertando && !quem.includes(c.consertando)) c.consertando = null
   if (c.consertando && s.crew[c.consertando].incapacitated) c.consertando = null
   if (ativo) {
@@ -257,6 +258,36 @@ export function avisar(s: GameState, who: CharId, fraseId: string | null, para: 
     { quem: who, leitores: [...new Set(leitores)] },
   )
   return true
+}
+
+/** Solta o conserto de quem saiu da partida, deixou o casco ou o remo, ou ficou sem condição. */
+export function limparConserto(s: GameState) {
+  const c = s.crossing
+  if (!c?.consertando) return
+  const id = c.consertando
+  const fora = !!s.humans?.length && !s.humans.includes(id)
+  if (fora || s.crew[id].incapacitated || !pessoasDeRemoECasco(s).includes(id)) {
+    c.consertando = null
+    if (c.janela) c.janela.bomba = 0
+  }
+}
+
+/** Pedidos abertos que ninguém vai responder (Provisões saiu, é simulada ou sem condição) são resolvidos pelo barco. */
+export function resolverPedidosSemGuarda(s: GameState) {
+  const c = s.crossing
+  if (!c?.pedidos?.length) return
+  const guarda = functionHolder(s, 'provisoes')
+  if (guarda && ehHumano(s, guarda.id) && !guarda.incapacitated) return
+  for (const pedido of c.pedidos) {
+    if (pedido.estado !== 'aberto') continue
+    const kind = pedido.tipo === 'agua' ? 'water' : 'food'
+    const precisa = kind === 'water' ? s.crew[pedido.de].hydration < 70 : s.crew[pedido.de].food < 70
+    if (guarda && !c.segurar && precisa && darNoMar(s, guarda.id, pedido.de, kind)) pedido.estado = 'dado'
+    else {
+      pedido.estado = 'negado'
+      addDiary(s, 'pedido', `Pedido de ${pedido.tipo === 'agua' ? 'água' : 'ração'} de ${nameOf(pedido.de)} não foi atendido.`, undefined, undefined, { quem: pedido.de, leitores: [pedido.de, ...(guarda ? [guarda.id] : [])] })
+    }
+  }
 }
 
 /** Pedido de água ou ração de quem está no mar. Vai para Provisões, não para o capitão. */

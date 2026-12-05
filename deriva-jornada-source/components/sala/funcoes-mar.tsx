@@ -112,6 +112,9 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
     marcas.current = { esq: [], dir: [] }
     setN({ esq: 0, dir: 0, bomba: 0 })
   }, [c.hourIdx, abriu])
+  useEffect(() => {
+    setN((x) => ({ ...x, bomba: 0 }))
+  }, [c.consertando])
 
   const enviar = (esq: number, dir: number, bomba: number, fim = false) =>
     dispatch({

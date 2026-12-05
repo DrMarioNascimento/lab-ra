@@ -21,7 +21,7 @@ export function RouteStrip() {
   const andando = state.phase === 'crossing' && !!c
   const frac = andando && c!.routeLength ? Math.min(1, c!.distance / c!.routeLength) : 0
   const pos = ((stop - 1 + frac) / (n - 1)) * 100
-  const aria = `Trajeto: ${pontos.map((p) => (p.nome === '?' ? 'ilha ainda desconhecida' : p.nome)).join(', ')}. ${andando ? `Em travessia ${isFinalCrossing(state) ? 'final' : ''}.` : `Parada ${stop} de ${n}.`}`
+  const aria = `Trajeto: ${pontos.map((p) => (p.nome === '?' ? 'ilha ainda desconhecida' : p.nome)).join(', ')}. ${andando ? `Em travessia${isFinalCrossing(state) ? ' final' : ''}.` : `Parada ${stop} de ${n}.`}`
 
   return (
     <div className="bg-card relative rounded-2xl border px-3 pt-3 pb-3" role="img" aria-label={aria}>

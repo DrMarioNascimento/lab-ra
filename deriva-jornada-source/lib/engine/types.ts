@@ -276,6 +276,8 @@ export interface GameState {
   decisions: DecisionRecord[]
   diary: DiaryEntry[]
   mood: Partial<Record<StageId, string>>
+  /** Parada em que cada relato foi dado (4 e 5 pontos repetem a etapa). */
+  moodStop?: Partial<Record<StageId, number>>
   reflections: Record<string, string>
   summaryStage: StageId | null
   outcome: Outcome | null

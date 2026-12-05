@@ -70,7 +70,7 @@ export function Resultados({
           <div className="grid grid-cols-3 gap-2 text-center">
             <Numero v={lobby.participantes.length} r="pessoas" />
             <Numero v={lobby.barcos} r={lobby.barcos === 1 ? 'barco' : 'barcos'} />
-            <Numero v={lobby.fase === 'jogo' ? 'em viagem' : 'na sala'} r="momento" />
+            <Numero v={lobby.fase === 'jogo' ? 'em viagem' : lobby.fase === 'encerrada' ? 'encerrada' : 'na sala'} r="momento" />
           </div>
           {leituras.length > 0 ? (
             <>
@@ -115,7 +115,7 @@ export function Resultados({
       ) : (
         <div className="flex flex-col gap-2">
           <select
-            value={barco}
+            value={Math.min(barco, Math.max(1, lobby.barcos))}
             onChange={(e) => setBarco(Number(e.target.value))}
             aria-label="Escolher o barco"
             className="bg-background/60 h-11 rounded-xl border px-3"
@@ -127,7 +127,7 @@ export function Resultados({
             ))}
           </select>
           <ul className="flex flex-col gap-1">
-            {porBarco(lobby, barco).map((p) => (
+            {porBarco(lobby, Math.min(barco, Math.max(1, lobby.barcos))).map((p) => (
               <li key={p.id} className="bg-card flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
                 <span className="min-w-0 flex-1 truncate">
                   {p.nome}

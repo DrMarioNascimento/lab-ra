@@ -1,6 +1,7 @@
 // Partida do modo tripulação (pura, sem rede). O aparelho do professor é o "cérebro": guarda um jogo por barco,
 // aplica as ações que chegam dos celulares e publica a visão de cada barco.
-import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
+import { CHARS, CHAR_ORDER, MOODS } from '@/lib/engine/data'
+import { RHYTHMS } from '@/lib/engine/rules'
 import { reducer, type Action } from '@/lib/engine/reducer'
 import { addDiary, cargoRequests, newGame } from '@/lib/engine/sim'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
@@ -264,11 +265,18 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (a.type === 'AVISAR' && x.para !== 'todos' && x.para !== 'capitao') return inv
   if (a.type === 'SET_QUOTA' && !(char(x.id) && (x.kind === 'water' || x.kind === 'food') && typeof x.on === 'boolean')) return inv
   if (a.type === 'SEGURAR' && typeof x.ativo !== 'boolean') return inv
+  if (a.type === 'SET_RHYTHM' && !(typeof x.rhythm === 'string' && Object.prototype.hasOwnProperty.call(RHYTHMS, x.rhythm))) return inv
+  if ((a.type === 'ASSIGN' || a.type === 'CANCEL' || a.type === 'SET_POST') && !char(x.id)) return inv
+  if (a.type === 'SET_POST' && !['remo', 'casco', 'navegacao', 'provisoes'].includes(x.post as string)) return inv
+  if (a.type === 'SET_LOAD' && !['water', 'food', 'wood'].includes(x.kind as string)) return inv
+  if (a.type === 'SET_MOOD' && !(['ilha1', 'travessia1', 'ilha2', 'travessia2'].includes(x.stage as string) && typeof x.mood === 'string' && (MOODS as readonly string[]).includes(x.mood))) return inv
+  if (a.type === 'SET_REFLECTION' && !(typeof x.text === 'string' && x.text.length <= 1000 && s.decisions.some((d) => d.id === x.decisionId))) return inv
   if (a.type === 'SET_FN') {
     if (!x.patch || typeof x.patch !== 'object') return inv
     const pt = x.patch as Record<string, unknown>
     const ENUMS0: Record<string, readonly unknown[]> = { technique: ['longa', 'curta', null], stance: ['seguir', 'contornar', null], cascoAction: ['esgotar', 'vedar', 'reforcar', null], timing: ['antes', 'durante', 'depois', null], navFocus: ['carta', 'luneta', null], quota: [null] }
     for (const [k, v] of Object.entries(pt)) {
+      if (!['technique', 'stance', 'navFocus', 'cascoAction', 'timing', 'restId', 'talkId', 'rhythmOrdered', 'quota'].includes(k)) return inv
       if (k in ENUMS0 && !ENUMS0[k].includes(v)) return inv
       if (k === 'rhythmOrdered' && v !== null && typeof v !== 'boolean') return inv
       if ((k === 'restId' || k === 'talkId') && v !== null && !char(v)) return inv
@@ -330,8 +338,13 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
     if (!ehCapitao) return { ok: false, motivo: 'Só o capitão faz isso.' }
   }
 
+  if (ehCapitao && a.type === 'SET_FN') final = { ...(final as object), own: undefined, autor: undefined } as unknown as Action
   const antes = s
-  b.estado = reducer(s, final)
+  try {
+    b.estado = reducer(s, final)
+  } catch {
+    return { ok: false, motivo: 'Ação inválida.' }
+  }
   if (b.estado !== antes) b.versao++
   if (b.estado.captain !== antes.captain && b.eleicao?.resultado) b.eleicao = null
   conferirComando(p, barco)
