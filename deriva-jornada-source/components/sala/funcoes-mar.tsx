@@ -198,7 +198,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
       {!j && <p className="text-muted-foreground text-xs leading-snug">{precisaJanela(s) ? 'Os remos acendem quando o capitão manda remar.' : 'O barco conduz os remos nesta hora.'}</p>}
       {descansando && <p className="bg-secondary rounded-xl p-3 text-sm leading-snug">Você descansa nesta hora: o remo e o conserto ficam com o barco.</p>}
       {j && (
-        <Button variant="outline" className="h-11" disabled={terminou} onClick={() => enviar(n.esq, n.dir, n.bomba, true)}>
+        <Button variant="outline" className="h-11" disabled={terminou || descansando} onClick={() => enviar(n.esq, n.dir, n.bomba, true)}>
           {terminou ? 'Você terminou' : 'Terminei'}
         </Button>
       )}
@@ -239,7 +239,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           ]}
         />
         {euConserto && k.cascoAction === 'esgotar' && (
-          <Button className="h-16 text-base" disabled={!j || terminou} onClick={esgotar}>
+          <Button className="h-16 text-base" disabled={!j || terminou || descansando} onClick={esgotar}>
             Esgotar ({Math.max(n.bomba, j?.bomba ?? 0)} de {meta})
           </Button>
         )}

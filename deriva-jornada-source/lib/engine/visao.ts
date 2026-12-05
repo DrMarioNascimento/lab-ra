@@ -49,16 +49,21 @@ export function verEstoque(state: Visto, meu?: CharId | null) {
 }
 
 const AVANCO_NUM = /remou no ritmo[^.\n]*avanço de \d/i
-const FISSURA_OCULTA = /fissura ainda não foi vista|a água não foi esgotada|abri(u|ram) uma infiltração|fissura|vedação|vedar/i
+const FISSURA_OCULTA = /fissura ainda não foi vista|a água não foi esgotada|abri(u|ram) uma infiltração|fissura|vedação|vedar|casco (veda|esgota|reforça)/i
 const DESVIO_NUM = /^Desvio de \d+ graus/i
 const CASCO_NUM = /(casco[^.\n]*\d|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
-const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d)/i
+const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d|madeira para)/i
+const BARRAS_NUM = /((energia|tensão|hidrata\w*|aliment\w*)[^.\n]*\d)/i
 
 /** Linha de lista (informações, relatório, diário) que mostra número de casco ou de estoque a quem não enxerga. */
 export function linhaVisivel(linha: string, state: Visto, meu?: CharId | null) {
   if (CASCO_NUM.test(linha) && !verCasco(state, meu)) return false
   if (ESTOQUE_NUM.test(linha) && !verEstoque(state, meu)) return false
   if (DESVIO_NUM.test(linha) && !verRumo(state, meu)) return false
+  if (BARRAS_NUM.test(linha) && state.mode === 'grupo') {
+    const quem = meu ?? state.captain
+    if (!quem || !(quem === state.captain || state.crew[quem]?.post === 'provisoes')) return false
+  }
   if (AVANCO_NUM.test(linha) && !verAvanco(state, meu)) return false
   if (FISSURA_OCULTA.test(linha) && !verCasco(state, meu)) return false
   return true

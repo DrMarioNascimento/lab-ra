@@ -122,7 +122,7 @@ export function CrossingScreen() {
           )}
           {janela && (
             <p className="text-muted-foreground text-center text-xs" aria-live="polite">
-              Remadas em andamento: {faltam ? `${faltam === 1 ? 'falta 1 pessoa' : `faltam ${faltam} pessoas`} terminar` : 'todo mundo terminou'}.
+              Remadas em andamento: {faltam ? `${faltam === 1 ? 'falta 1 pessoa terminar' : `faltam ${faltam} pessoas terminarem`}` : 'todo mundo terminou'}.
             </p>
           )}
           <Button className="h-12 text-base" disabled={!c.route} onClick={() => dispatch({ type: 'ADVANCE' })}>

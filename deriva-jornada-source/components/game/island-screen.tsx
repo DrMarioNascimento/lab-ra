@@ -100,9 +100,12 @@ export function IslandScreen() {
               Esperando {faltam} {faltam === 1 ? 'pessoa terminar' : 'pessoas terminarem'} a atividade.
             </p>
           )}
-          <Button className="h-12 text-base" variant={faltam > 0 ? 'outline' : 'default'} onClick={() => dispatch({ type: 'ADVANCE', forcar: faltam > 0 } as never)}>
-            <FastForward aria-hidden="true" />
-            {faltam > 0 ? 'Passar sem esperar ' : 'Passar '}{hours} h<span className="text-primary-foreground/70 text-xs font-normal">({faltam > 0 ? 'sobe a tensão do grupo' : hint})</span>
+          <Button className="h-auto min-h-12 flex-col gap-0 py-2 text-base whitespace-normal" variant={faltam > 0 ? 'outline' : 'default'} onClick={() => dispatch({ type: 'ADVANCE', forcar: faltam > 0 } as never)}>
+            <span className="flex items-center gap-2">
+              <FastForward aria-hidden="true" />
+              {faltam > 0 ? 'Passar sem esperar ' : 'Passar '}{hours} h
+            </span>
+            <span className={`text-xs font-normal ${faltam > 0 ? 'text-muted-foreground' : 'text-primary-foreground/70'}`}>({faltam > 0 ? 'sobe a tensão do grupo' : hint})</span>
           </Button>
           <Button
             variant="secondary"

@@ -1,5 +1,6 @@
 import { CHARS, CHAR_ORDER, STORM_CLUE } from './data'
 import { POSTS, RHYTHMS, TECHNIQUES } from './rules'
+import { pessoasDeRemoECasco } from './funcoes'
 import {
   DEPARTURE_OPPORTUNITY,
   DEPARTURE_OPPORTUNITY_2,
@@ -45,6 +46,7 @@ import {
   newGame,
   prepareDeparture,
   autoQuota,
+  resolved,
   functionHolder,
   recordOrder as recordOrderOf,
   stageOf,
@@ -81,6 +83,13 @@ type OrderPatch = Partial<
 let autorAtual: CharId | null = null
 function recordOwn(s: GameState, target: CharId | null, text: string) {
   const quem = autorAtual ?? target
+  if (s.mode === 'grupo') {
+    // a escolha própria é lida por quem decidiu, pela dupla da função e pelo capitão
+    const dupla = target && (s.crew[target].post === 'remo' || s.crew[target].post === 'casco') ? pessoasDeRemoECasco(s) : []
+    const leitores = [...new Set([...(quem ? [quem] : []), ...(target ? [target] : []), ...dupla, ...(s.captain ? [s.captain] : [])])]
+    addDiary(s, 'decisao', `${quem ? CHARS[quem].name : 'A função'} decide: ${text}.`, undefined, undefined, { quem: quem ?? undefined, leitores })
+    return
+  }
   addDiary(s, 'decisao', `${quem ? CHARS[quem].name : 'A função'} decide: ${text}.`)
 }
 
@@ -420,7 +429,7 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'SET_QUOTA':
       if (s.crossing && !lock) {
         const prov = functionHolder(s, 'provisoes')
-        const quota = { ...(s.crossing.quota ?? autoQuota(s)) }
+        const quota = { ...(s.crossing.quota ?? resolved(s).quota) }
         quota[action.id] = { ...quota[action.id], [action.kind]: action.on }
         s.crossing.quota = quota
         const water = CHAR_ORDER.filter((id) => quota[id]?.water).length

@@ -11,6 +11,7 @@ import { TargetPicker } from './target-picker'
 import { Avatar } from './primitives'
 import { ResumoCompacto } from './painel-abas'
 import { useGame } from './store'
+import { linhaVisivel } from '@/lib/engine/visao'
 
 export function OpportunitySheet() {
   const { state, dispatch } = useGame()
@@ -159,7 +160,7 @@ export function OpportunitySheet() {
                             <span className="font-medium">
                               {CHARS[l.who].name}: {op.vote!.choices.find((c) => c.id === l.choice)?.label}
                             </span>
-                            <span className="text-muted-foreground text-xs">{l.reason}</span>
+                            {state.mode !== 'grupo' || linhaVisivel(l.reason, state, null) ? <span className="text-muted-foreground text-xs">{l.reason}</span> : null}
                           </span>
                         </li>
                       ))}

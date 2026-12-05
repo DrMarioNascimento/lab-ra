@@ -26,7 +26,7 @@ function CartaGente({ id }: { id: CharId }) {
   const c = state.crew[id]
   const def = CHARS[id]
   const band = energyBand(c.energy)
-  const atencao = ver && emAtencao(c)
+  const atencao = false && ver && emAtencao(c)
   const funcao = c.post && c.post !== 'comando' ? rotuloDaFuncao(c.post, state.mode) : null
   return (
     <li className={`${CARTA3D} flex flex-col gap-2.5 p-3.5 ${atencao ? 'border-destructive/70' : ''}`}>

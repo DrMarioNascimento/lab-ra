@@ -543,7 +543,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
                       <span className="font-medium">
                         {CHARS[l.who].name}: {op.vote!.choices.find((x) => x.id === l.choice)?.label}
                       </span>
-                      <span className="text-muted-foreground text-xs">{l.reason}</span>
+                      {linhaVisivel(l.reason, s, meuChar) && <span className="text-muted-foreground text-xs">{l.reason}</span>}
                     </span>
                   </li>
                 ))}

@@ -232,7 +232,7 @@ function Agua({ onFim }: { onFim: Fim }) {
   }
   if (notaEncher === null) {
     return (
-      <Quadro titulo="Buscar água" texto="Segure o botão para encher o pote até a marca e solte.">
+      <Quadro titulo="Buscar água" texto="Segure o botão para encher o pote até a marca e solte. Pelo teclado, a barra de Espaço começa e outro toque para.">
         <div className="bg-muted relative h-8 overflow-hidden rounded-full" aria-hidden="true">
           <div className="bg-primary/60 h-full" style={{ width: `${nivel * 100}%` }} />
           <div className="bg-foreground absolute inset-y-0 left-[80%] w-1" />
@@ -261,7 +261,7 @@ function Agua({ onFim }: { onFim: Fim }) {
             soltar()
           }}
         >
-          Segurar para encher (ou Espaço para começar e parar)
+          Segurar para encher
         </Button>
       </Quadro>
     )

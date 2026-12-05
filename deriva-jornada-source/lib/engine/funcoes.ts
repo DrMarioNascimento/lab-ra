@@ -34,7 +34,7 @@ export const ladoDoPosto = (post: Post): 'esq' | 'dir' | null => (post === 'remo
 /** A janela só existe no modo tripulação, quando alguma das duas pessoas de Remo e casco é real. */
 export function precisaJanela(s: GameState): boolean {
   if (s.mode !== 'grupo' || s.phase !== 'crossing' || !s.crossing?.route) return false
-  return pessoasDeRemoECasco(s).some((id) => ehHumano(s, id))
+  return pessoasDeRemoECasco(s).some((id) => ehHumano(s, id) && !descansa(s, id))
 }
 
 export function abrirJanela(s: GameState) {
@@ -86,6 +86,7 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
   const c = s.crossing
   const j = c?.janela
   if (!c || !j) return false
+  if (descansa(s, who)) return false
   if (c.consertando === who) {
     if (j.terminou.includes(who)) return true
     if (typeof e.bomba === 'number' && Number.isFinite(e.bomba)) j.bomba = Math.max(j.bomba ?? 0, Math.max(0, Math.min(j.meta, Math.round(e.bomba))))
@@ -120,7 +121,7 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
   const c = s.crossing
   if (!c || s.mode !== 'grupo') return false
   const quem = pessoasDeRemoECasco(s)
-  if (!quem.includes(who) || descansa(s, who)) return false
+  if (!quem.includes(who) || (ativo && descansa(s, who))) return false
   const outro = quem.find((x) => x !== who)
   // conserto de quem ficou sem condição não prende a dupla
   if (c.consertando && !quem.includes(c.consertando)) c.consertando = null

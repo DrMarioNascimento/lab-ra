@@ -574,6 +574,8 @@ export function setPost(s: GameState, id: CharId, post: Post) {
     )
   }
   c.post = post
+  if (s.crossing?.consertando && post !== 'remo' && post !== 'casco' && s.crossing.consertando === id) s.crossing.consertando = null
+  if (holder && s.crossing?.consertando === holder.id && holder.post !== 'remo' && holder.post !== 'casco') s.crossing.consertando = null
 }
 
 export function finishCrossing(s: GameState, kind: OutcomeKind, text: string, title: string) {
@@ -794,7 +796,7 @@ export function advanceHour(s: GameState) {
   let hullCrew = covered('casco')
   const provisions = covered('provisoes')
   // Modo tripulação com pessoas reais em Remo e casco: o conserto sai do remo e a cadência desvia o barco.
-  if (c.consertando && s.crew[c.consertando]?.incapacitated) c.consertando = null
+  if (c.consertando && (s.crew[c.consertando]?.incapacitated || c.restId === c.consertando)) c.consertando = null
   const dupla = s.mode === 'grupo' && pessoasDeRemoECasco(s).some((id) => ehHumano(s, id))
   const cad = dupla ? lerCadencia(s, k.technique) : { fator: 1, desvio: 0, sozinho: null as CharId | null, linhas: [] as string[] }
   const reparador = dupla && c.consertando ? active.find((x) => x.id === c.consertando && (x.post === 'remo' || x.post === 'casco')) : undefined
