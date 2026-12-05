@@ -33,10 +33,10 @@ export function RouteStrip() {
           </li>
         ))}
       </ol>
-      <div className="relative mx-4 mt-5 h-1">
+      <div className="relative mx-4 mt-8 h-1">
         <div className="bg-border absolute inset-x-0 top-0 h-1 rounded-full" />
         <div className="bg-primary absolute top-0 left-0 h-1 rounded-full transition-all duration-700" style={{ width: `${pos}%` }} />
-        <div className="absolute -top-3 -translate-x-1/2 transition-all duration-700" style={{ left: `${pos}%` }}>
+        <div className="absolute -top-[26px] -translate-x-1/2 transition-all duration-700" style={{ left: `${pos}%` }}>
           <GameIcon name="barco-vela" size={28} />
         </div>
       </div>
