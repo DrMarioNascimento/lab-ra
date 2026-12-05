@@ -120,7 +120,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
           <div className="flex h-full w-full flex-col justify-center gap-[2vmin]">
             <p className="text-center text-[3.4vmin] font-semibold">
               {lobby.andamento?.length
-                ? `${lobby.andamento.filter((x) => x.fase === 'ending').length} de ${lobby.andamento.length} barcos terminaram a viagem`
+                ? (() => { const f = lobby.andamento.filter((x) => x.fase === 'ending').length; const n = lobby.andamento.length; return n === 1 ? (f ? 'O barco terminou a viagem' : 'O barco segue em viagem') : `${f} de ${n} barcos terminaram a viagem` })()
                 : 'A viagem ainda não começou.'}
             </p>
             <ul className={`grid w-full gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>

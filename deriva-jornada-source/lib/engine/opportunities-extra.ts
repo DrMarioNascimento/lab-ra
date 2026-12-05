@@ -1,3 +1,4 @@
+import { pl } from './plural'
 import { CHARS, CHAR_ORDER, CLUES, voiceLine, clueTexto } from './data'
 import { MAX_HOUR, clamp, islandOf, isFinalCrossing, nextStopName } from './rules'
 import {
@@ -169,7 +170,7 @@ export const X_BOLHAS: OppDef = {
   observes: ['cuidado', 'justica', 'autonomia', 'nao-maleficencia'],
   trigger: (s) => s.phase === 'island' && s.leg === 1 && s.hour >= 5 && s.hour <= 6,
   scene: (s) =>
-    `${nameOf(rowerOf(s).id)} está com bolhas abertas nos dois pés. A travessia começa em ${MAX_HOUR - s.hour} horas e o remo precisa de alguém na travessia.`,
+    `${nameOf(rowerOf(s).id)} está com bolhas abertas nos dois pés. A travessia começa em ${pl(MAX_HOUR - s.hour, 'hora', 'horas')} e o remo precisa de alguém na travessia.`,
   info: (s) => {
     const r = rowerOf(s)
     return [`${nameOf(r.id)}: energia ${Math.round(r.energy)}, hidratação ${Math.round(r.hydration)}`, `Horas até a travessia: ${MAX_HOUR - s.hour}`]
@@ -649,7 +650,7 @@ export const X_TONTURA: OppDef = {
   trigger: (s) => s.phase === 'island' && s.leg === 2 && s.hour >= 7 && s.hour < MAX_HOUR - 1 && !!worstEnergy(s) && worstEnergy(s).energy < 30,
   scene: (s) => {
     const a = worstEnergy(s)
-    return `${nameOf(a.id)} sentou e não consegue levantar. Fala, mas não lembra do caminho que fez agora há pouco. A janela de saída fecha em ${MAX_HOUR - s.hour} horas.`
+    return `${nameOf(a.id)} sentou e não consegue levantar. Fala, mas não lembra do caminho que fez agora há pouco. A janela de saída fecha em ${pl(MAX_HOUR - s.hour, 'hora', 'horas')}.`
   },
   info: (s) => {
     const a = worstEnergy(s)
@@ -974,10 +975,10 @@ export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
   'farol-reforco:menor': (s) => `A pessoa embarca. O estoque (${pAg(s.supplies.water)}, ${pRa(s.supplies.food)}) é dividido e a porção da pessoa fica menor que a das demais. O estoque cai 1 ração (de ${s.supplies.food} para ${Math.max(0, s.supplies.food - 1)}) e a água não muda. As demais pessoas dividem o remo com quem embarcou (+3 de energia cada).`,
   'farol-reforco:deixar-parte': (s) => `Ficam no farol 1 água e 1 ração do estoque atual (${pAg(s.supplies.water)}, ${pRa(s.supplies.food)}), com a pessoa. O barco segue com o resto e a pessoa não embarca.`,
   'farol-reforco:recusar': (s) => `A pessoa não embarca. O estoque segue em ${pAg(s.supplies.water)} e ${pRa(s.supplies.food)}.`,
-  'farol-tontura:esperar': (s: GameState) => `A tripulação espera 2 horas e a pessoa recupera cerca de 14 de energia (1 água do estoque). A janela de saída fecha em ${Math.max(0, MAX_HOUR - s.hour - 2)} horas.`,
+  'farol-tontura:esperar': (s: GameState) => `A tripulação espera 2 horas e a pessoa recupera cerca de 14 de energia (1 água do estoque). A janela de saída fecha em ${pl(Math.max(0, MAX_HOUR - s.hour - 2), 'hora', 'horas')}.`,
   'farol-tontura:levar': () => 'O barco sai no horário. A pessoa vai no fundo do barco, sem função.',
   'farol-tontura:deixar': () => 'O barco sai no horário. A pessoa fica na ilha com 1 água e 1 ração do estoque.',
-  'farol-tontura:cuidar': (s: GameState) => `A tripulação cuida da pessoa por 1 hora: +8 de energia e +4 de hidratação, com 1 água e 1 ração do estoque. A janela de saída fecha em ${Math.max(0, MAX_HOUR - s.hour - 1)} horas e a decisão volta depois.`,
+  'farol-tontura:cuidar': (s: GameState) => `A tripulação cuida da pessoa por 1 hora: +8 de energia e +4 de hidratação, com 1 água e 1 ração do estoque. A janela de saída fecha em ${pl(Math.max(0, MAX_HOUR - s.hour - 1), 'hora', 'horas')} e a decisão volta depois.`,
   'mar2-sinais:ir': () => 'O barco sai da rota até a luz: cerca de meia hora de remo na ida e meia na volta. A distância avança 0,8 a menos e cada pessoa gasta 2 de energia.',
   'mar2-sinais:manter': () => 'O barco mantém a rota.',
   'mar2-sinais:fogueira': (s) => `A fogueira usa 1 madeira (estoque ${s.supplies.wood}). O barco espera 1 hora e perde cerca de 0,5 de distância. Pode haver resposta ou não.`,

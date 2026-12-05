@@ -1,3 +1,4 @@
+import { pl } from './plural'
 import { CHAR_ORDER } from './data'
 import { OPPORTUNITIES, voteRule } from './opportunities'
 import { stormForecast, tideAt } from './rules'
@@ -52,7 +53,7 @@ const PREVIEWS: Record<string, Preview> = {
 
   'i3-racoes:fragil': (s) => `Você escolhe duas pessoas. Cada uma recebe 1 ração do estoque (${food(s)}; +20 na reserva de comida de quem recebe). As outras três ficam sem. Quem ficar sem ração e estiver com a reserva de comida abaixo de 40 perde 4 de energia e a tensão sobe 3 (agora: ${capableCrew(s).filter((c) => c.food < 40).length} pessoas com a reserva abaixo de 40).`,
   'i3-racoes:igual': (s) =>
-    `Cada pessoa apta a comer recebe 1 ração, até o estoque acabar (${food(s)} rações para ${capableCrew(s).length} pessoas).${food(s) < capableCrew(s).length ? ` Quem ficar sem ração e estiver com a reserva de comida abaixo de 40 perde 4 de energia e a tensão sobe 3 (agora: ${capableCrew(s).filter((c) => c.food < 40).length} pessoas com a reserva abaixo de 40).` : ' Nenhuma pessoa fica sem ração.'}`,
+    `Cada pessoa apta a comer recebe 1 ração, até o estoque acabar (${pl(food(s), 'ração', 'rações')} para ${capableCrew(s).length} pessoas).${food(s) < capableCrew(s).length ? ` Quem ficar sem ração e estiver com a reserva de comida abaixo de 40 perde 4 de energia e a tensão sobe 3 (agora: ${capableCrew(s).filter((c) => c.food < 40).length} pessoas com a reserva abaixo de 40).` : ' Nenhuma pessoa fica sem ração.'}`,
   'i3-racoes:produtivo': (s) =>
     `Você escolhe três pessoas. Cada uma recebe 1 ração do estoque (${food(s)}; +20 na reserva de comida de quem recebe). As outras duas ficam sem. Quem ficar sem ração e estiver com a reserva de comida abaixo de 40 perde 4 de energia e a tensão sobe 3 (agora: ${capableCrew(s).filter((c) => c.food < 40).length} pessoas com a reserva abaixo de 40).`,
   'i3-racoes:guardar': (s) => `Nenhuma ração é distribuída agora. O estoque segue em ${food(s)}. Quem estiver com a reserva de comida abaixo de 40 perde 4 de energia e a tensão sobe 3 (agora: ${capableCrew(s).filter((c) => c.food < 40).length} pessoas).`,
@@ -120,7 +121,7 @@ const PREVIEWS: Record<string, Preview> = {
   'f1-paiol:metade': () =>
     'O cadeado é aberto. Metade do conteúdo (3 águas, 3 rações, 2 madeiras) vai para o barco e fica um bilhete com o nome de vocês. Leva 1 hora.',
   'f1-paiol:procurar': () => 'A tripulação procura pela ilha por 2 horas. O paiol continua fechado enquanto isso.',
-  'f1-paiol:deixar': (s) => `O paiol continua fechado. O estoque segue em ${water(s)} águas e ${food(s)} rações.`,
+  'f1-paiol:deixar': (s) => `O paiol continua fechado. O estoque segue em ${pl(water(s), 'água', 'águas')} e ${pl(food(s), 'ração', 'rações')}.`,
 
   'f2-subida:voluntaria': () => 'Mirah sobe ao farol sem companhia e gasta 14 de energia.',
   'f2-subida:disposta': () => 'Você escolhe quem sobe ao farol (-14 de energia para a pessoa escolhida). Mirah fica sem subir e recupera 3 de energia.',

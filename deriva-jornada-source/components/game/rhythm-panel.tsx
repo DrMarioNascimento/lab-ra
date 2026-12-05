@@ -1,5 +1,6 @@
 'use client'
 
+import { pl } from '@/lib/engine/plural'
 import { Button } from '@/components/ui/button'
 import { CHARS } from '@/lib/engine/data'
 import { RHYTHMS, energyBand } from '@/lib/engine/rules'
@@ -155,5 +156,5 @@ export function RhythmPanel() {
 function energiaFrase(d: number, name: string, verbo: string, contraste: 1 | -1) {
   if (d === 0) return `e ${name} ${verbo} com a mesma energia.`
   const conj = d * contraste > 0 ? 'mas' : 'e'
-  return `${conj} ${name} ${verbo} com ${Math.abs(d)} pontos de energia a ${d > 0 ? 'mais' : 'menos'}.`
+  return `${conj} ${name} ${verbo} com ${pl(Math.abs(d), 'ponto de energia', 'pontos de energia')} a ${d > 0 ? 'mais' : 'menos'}.`
 }

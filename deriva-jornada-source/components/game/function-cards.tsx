@@ -448,10 +448,10 @@ export function ProvisionsCard() {
           </div>
           <div>
             <dt className="font-medium">Saldo depois</dt>
-            <dd>Água: {state.supplies.water - water} · Rações: {state.supplies.food - food}</dd>
+            <dd>Água: {Math.max(0, state.supplies.water - water)} · Rações: {Math.max(0, state.supplies.food - food)}</dd>
           </div>
         </dl>
-        {over && <p className="text-destructive text-sm">A cota passa do estoque: quem ficar por último não recebe.</p>}
+        {over && <p className="text-destructive text-sm">A cota passa do estoque: o que faltar fica sem entrega.</p>}
         {k.auto.quota ? (
           <p className="text-muted-foreground text-xs leading-snug">{autoTxt.cota}</p>
         ) : (

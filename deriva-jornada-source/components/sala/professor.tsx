@@ -377,7 +377,7 @@ export function Professor() {
                 ))}
               </ul>
             )}
-            {nSem > 0 && lobby.barcos > 0 && <p className="text-muted-foreground text-xs">{nSem} pessoa(s) sem barco.</p>}
+            {nSem > 0 && lobby.barcos > 0 && <p className="text-muted-foreground text-xs">{nSem === 1 ? '1 pessoa sem barco.' : `${nSem} pessoas sem barco.`}</p>}
           </Cartao>
 
           <Cartao>

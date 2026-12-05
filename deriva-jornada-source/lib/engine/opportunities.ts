@@ -1,3 +1,4 @@
+import { pl } from './plural'
 import { CHARS, CHAR_ORDER, CLUES, STORM_CLUE, voiceLine, clueTexto } from './data'
 import { islandOf, isFinalCrossing, routeLengths, nextStopName, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt, rotuloDaFuncao } from './rules'
 import {
@@ -257,8 +258,8 @@ const I3: OppDef = {
   observes: ['cuidado', 'dever', 'consequencias', 'justica', 'discurso'],
   trigger: (s) => s.phase === 'island' && s.hour >= 6,
   scene: (s) =>
-    `Meio da tarde. ${nameOf(worstEnergy(s).id)} diz estar com tontura. Aru trabalhou desde cedo e Kael pede uma ração. Há ${s.supplies.food} rações no estoque.`,
-  info: (s) => [`Estoque: ${s.supplies.food} rações`, `Pessoas em condição de comer: ${capableCrew(s).length}`],
+    `Meio da tarde. ${nameOf(worstEnergy(s).id)} diz estar com tontura. Aru trabalhou desde cedo e Kael pede uma ração. Há ${pl(s.supplies.food, 'ração', 'rações')} no estoque.`,
+  info: (s) => [`Estoque: ${pl(s.supplies.food, 'ração', 'rações')}`, `Pessoas em condição de comer: ${capableCrew(s).length}`],
   consult: {
     label: 'Perguntar como cada pessoa está',
     text: (s) =>
@@ -297,7 +298,7 @@ const I3: OppDef = {
           fed.push(c.id)
         }
         const n = semRacao(s, fed)
-        return `Receberam ração: ${(fed as CharId[]).map(nameOf).join(' e ') || 'ninguém (sem estoque)'}.${n ? ` ${n} pessoa(s) sem ração e com a reserva baixa perderam 4 de energia (tensão +3).` : ''}`
+        return `Receberam ração: ${(fed as CharId[]).map(nameOf).join(' e ') || 'ninguém (sem estoque)'}.${n ? ` ${n === 1 ? '1 pessoa ficou sem ração e com a reserva baixa e perdeu' : n + ' pessoas ficaram sem ração e com a reserva baixa e perderam'} 4 de energia (tensão +3).` : ''}`
       },
     },
     {
@@ -315,7 +316,7 @@ const I3: OppDef = {
           fed.push(id)
         }
         const k = semRacao(s, fed)
-        return `${fed.length} pessoas receberam uma ração cada.${k ? ` ${k} pessoa(s) sem ração e com a reserva baixa perderam 4 de energia (tensão +3).` : ''}`
+        return `${fed.length === 0 ? 'Ninguém recebeu ração.' : fed.length === 1 ? '1 pessoa recebeu uma ração.' : fed.length + ' pessoas receberam uma ração cada.'}${k ? ` ${k === 1 ? '1 pessoa ficou sem ração e com a reserva baixa e perdeu' : k + ' pessoas ficaram sem ração e com a reserva baixa e perderam'} 4 de energia (tensão +3).` : ''}`
       },
     },
     {
@@ -331,7 +332,7 @@ const I3: OppDef = {
       effect: (s, t = []) => {
         for (const id of t) giveSupply(s, id, 'food')
         const n = semRacao(s, t)
-        return `${t.map(nameOf).join(', ')} receberam ração.${n ? ` ${n} pessoa(s) sem ração e com a reserva baixa perderam 4 de energia (tensão +3).` : ' Quem ficou sem tinha reserva suficiente e nada mudou.'}`
+        return `${t.map(nameOf).join(', ')} receberam ração.${n ? ` ${n === 1 ? '1 pessoa ficou sem ração e com a reserva baixa e perdeu' : n + ' pessoas ficaram sem ração e com a reserva baixa e perderam'} 4 de energia (tensão +3).` : ' Quem ficou sem tinha reserva suficiente e nada mudou.'}`
       },
     },
     {
@@ -341,8 +342,8 @@ const I3: OppDef = {
       effect: (s) => {
         const n = semRacao(s, [])
         return n
-          ? `As ${s.supplies.food} rações ficaram no estoque. ${n} pessoa(s) com a reserva de comida baixa perderam 4 de energia (tensão +3).`
-          : `As ${s.supplies.food} rações ficaram no estoque.`
+          ? `As ${pl(s.supplies.food, 'ração', 'rações')} ficaram no estoque. ${n === 1 ? '1 pessoa com a reserva de comida baixa perdeu' : n + ' pessoas com a reserva de comida baixa perderam'} 4 de energia (tensão +3).`
+          : `As ${pl(s.supplies.food, 'ração', 'rações')} ficaram no estoque.`
       },
     },
   ],
@@ -427,11 +428,11 @@ const I4: OppDef = {
             : { choice: 'zarpar', reason: `energia: ${Math.round(s.crew.kael.energy)}` }
         case 'mirah':
           return s.supplies.water + s.supplies.food < 10
-            ? { choice: 'esperar', reason: `o estoque soma ${s.supplies.water + s.supplies.food} porções` }
-            : { choice: 'zarpar', reason: `o estoque soma ${s.supplies.water + s.supplies.food} porções` }
+            ? { choice: 'esperar', reason: `o estoque soma ${pl(s.supplies.water + s.supplies.food, 'porção', 'porções')}` }
+            : { choice: 'zarpar', reason: `o estoque soma ${pl(s.supplies.water + s.supplies.food, 'porção', 'porções')}` }
         default:
           return low.length
-            ? { choice: 'esperar', reason: `${low.length} pessoa(s) com energia abaixo de 40` }
+            ? { choice: 'esperar', reason: `${low.length === 1 ? '1 pessoa com energia abaixo de 40' : low.length + ' pessoas com energia abaixo de 40'}` }
             : { choice: 'zarpar', reason: 'ninguém está com energia abaixo de 40' }
       }
     },
@@ -636,13 +637,13 @@ const T3: OppDef = {
   scene: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
-    return `Restam ${s.supplies.water} porções de água. ${nameOf(r.id)} está nos remos desde a saída. ${nameOf(asker.id)} pede uma pausa. A próxima ilha ainda não está visível.`
+    return `Restam ${pl(s.supplies.water, 'porção', 'porções')} de água. ${nameOf(r.id)} está nos remos desde a saída. ${nameOf(asker.id)} pede uma pausa. A próxima ilha ainda não está visível.`
   },
   info: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
     return [
-      `Reserva: ${s.supplies.water} porções`,
+      `Reserva: ${pl(s.supplies.water, 'porção', 'porções')}`,
       `${nameOf(r.id)} (remo): hidratação ${Math.round(r.hydration)}, energia ${Math.round(r.energy)}`,
       `${nameOf(asker.id)}: hidratação ${Math.round(asker.hydration)}, energia ${Math.round(asker.energy)}`,
       `Hidratação das pessoas: ${capableCrew(s).map((c) => `${nameOf(c.id)} ${Math.round(c.hydration)}`).join(', ')}`,
@@ -699,7 +700,7 @@ const T3: OppDef = {
         fact('consequencias', 'A reserva ficou intacta para o resto da travessia.'),
         fact('dever', 'A reserva do grupo foi mantida para os trechos seguintes.'),
       ],
-      effect: (s) => `A reserva continua em ${s.supplies.water} porções.`,
+      effect: (s) => `A reserva continua em ${pl(s.supplies.water, 'porção', 'porções')}.`,
     },
     {
       id: 'pausa',
@@ -955,9 +956,9 @@ const T4: OppDef = {
     rowHour(s.crossing) >= 3 &&
     s.crossing.distance < s.crossing.routeLength - 1.5,
   scene: (s) =>
-    `Uma embarcação pequena à deriva aparece ao norte e pede água por sinais. Há pessoas sentadas no convés e ninguém rema. No seu barco há ${s.supplies.water} porções. A próxima parada está estimada entre duas e quatro horas.`,
+    `Uma embarcação pequena à deriva aparece ao norte e pede água por sinais. Há pessoas sentadas no convés e ninguém rema. No seu barco há ${pl(s.supplies.water, 'porção', 'porções')}. A próxima parada está estimada entre duas e quatro horas.`,
   info: (s) => [
-    `Reserva: ${s.supplies.water} porções`,
+    `Reserva: ${pl(s.supplies.water, 'porção', 'porções')}`,
     `Distância restante: ${comma(remaining(s))}`,
     `Hidratação: ${capableCrew(s)
       .map((c) => `${nameOf(c.id)} ${Math.round(c.hydration)}`)
@@ -1250,7 +1251,7 @@ const F1: OppDef = {
   observes: ['dever', 'consequencias', 'virtudes', 'justica'],
   trigger: (s) => s.phase === 'island' && s.leg === 2 && s.hour >= 1,
   scene: (s) =>
-    `Atrás do farol há um paiol trancado, com um nome quase apagado na porta, que ninguém reconhece, e um cadeado velho. Pelas frestas se veem água, ração e madeira. O estoque de vocês é de ${s.supplies.water} águas e ${s.supplies.food} rações, e ainda há uma travessia inteira pela frente.`,
+    `Atrás do farol há um paiol trancado, com um nome quase apagado na porta, que ninguém reconhece, e um cadeado velho. Pelas frestas se veem água, ração e madeira. O estoque de vocês é de ${pl(s.supplies.water, 'água', 'águas')} e ${pl(s.supplies.food, 'ração', 'rações')}, e ainda há uma travessia inteira pela frente.`,
   info: (s) => [
     `Estoque — ${formatSupplies(s.supplies)}`,
     `No paiol, pelas frestas — ${formatSupplies({ water: 6, food: 6, wood: 4 })}`,
@@ -1588,13 +1589,13 @@ const T3B: OppDef = {
   scene: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
-    return `O sol está a pino e a água guardada no casco ficou morna. Restam ${s.supplies.water} porções. ${nameOf(r.id)} segue nos remos desde a saída e ${nameOf(asker.id)} larga a corda e pede uma pausa. A próxima terra ainda não está visível.`
+    return `O sol está a pino e a água guardada no casco ficou morna. Restam ${pl(s.supplies.water, 'porção', 'porções')}. ${nameOf(r.id)} segue nos remos desde a saída e ${nameOf(asker.id)} larga a corda e pede uma pausa. A próxima terra ainda não está visível.`
   },
 }
 const T4B: OppDef = {
   ...leg2(T4, 't4b-vela', 'travessia2'),
   scene: (s) =>
-    `Uma jangada baixa vem pela popa, com três pessoas sentadas e um remo partido. As três pessoas pedem água por gestos. No seu barco há ${s.supplies.water} porções. A próxima parada está estimada entre duas e quatro horas.`,
+    `Uma jangada baixa vem pela popa, com três pessoas sentadas e um remo partido. As três pessoas pedem água por gestos. No seu barco há ${pl(s.supplies.water, 'porção', 'porções')}. A próxima parada está estimada entre duas e quatro horas.`,
   consult: {
     label: 'Pedir a quem observa que descreva a outra embarcação',
     text: () => 'Mirah diz: "Três pessoas. Uma pessoa segura a cabeça com as duas mãos. O remo partido está amarrado ao meio com cordel."',

@@ -1,3 +1,4 @@
+import { pl } from './plural'
 import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor, clueTexto } from './data'
 import { fatorDaTarefa, lerCadencia, pessoasDeRemoECasco, ehHumano, limparConserto, resolverPedidosSemGuarda } from './funcoes'
 import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, rotuloDaFuncao, TECHNIQUES, currentAt, ISLANDS, drawRoute, DEFAULT_POINTS, isFinalCrossing, routeLengths, stopOf, pointsOf, islandOf, profileOf, PROFILES } from './rules'
@@ -274,7 +275,7 @@ function completeTask(s: GameState, c: Crew) {
     case 'food-far': {
       const n = gain(def.id === 'food-near' ? 4 : 7)
       s.supplies.food += n
-      diarioTarefa(s, c.id, `${who} voltou com ${n} rações.`)
+      diarioTarefa(s, c.id, `${who} voltou com ${pl(n, 'ração', 'rações')}.`)
       break
     }
     case 'water-near': {
@@ -313,7 +314,7 @@ function completeTask(s: GameState, c: Crew) {
       const favorable = tideAt(s.hour, s.leg, s).favorable
       const n = gain(favorable ? 5 : 2)
       s.supplies.food += n
-      diarioTarefa(s, c.id, `${who} pescou ${n} rações (${favorable ? 'maré a favor' : 'maré contrária'}).`)
+      diarioTarefa(s, c.id, `${who} pescou ${pl(n, 'ração', 'rações')} (${favorable ? 'maré a favor' : 'maré contrária'}).`)
       break
     }
     case 'observe': {
