@@ -3,7 +3,7 @@
 import { Flag, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CHAR_ORDER } from '@/lib/engine/data'
-import { projectRhythm } from '@/lib/engine/sim'
+import { fissureInflow, projectRhythm } from '@/lib/engine/sim'
 import { isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { Boat } from './boat'
 import { Hud } from './hud'
@@ -89,7 +89,7 @@ export function CrossingScreen() {
           >
             <TriangleAlert className="text-destructive mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <p className="leading-snug">
-              Fissura aberta: entram {c.route === 'recifes' ? 12 : 6} pontos de água por hora. Quem cuida do casco veda (usa 1
+              Fissura aberta: entram {fissureInflow(state)} pontos de água por hora. Quem cuida do casco veda (usa 1
               madeira) ou esgota (tira até 15 de água), uma coisa por hora.
             </p>
           </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { fissureInflow } from '@/lib/engine/sim'
 import { Meter, Avatar } from './primitives'
 import { GameIcon } from './game-icon'
 import { IslandCrewCard } from './island-crew-card'
@@ -111,7 +112,7 @@ export function PainelBarco() {
       </div>
       {noMar && c!.fissure && c!.fissureSeen && (
         <p role="alert" className="border-destructive/50 bg-destructive/10 rounded-2xl border p-3 text-sm leading-snug">
-          Fissura aberta: entram {c!.route === 'recifes' ? 12 : 6} pontos de água por hora. Quem cuida do casco veda (usa 1 madeira) ou esgota (tira até 15 de água), uma coisa por hora.
+          Fissura aberta: entram {fissureInflow(state)} pontos de água por hora. Quem cuida do casco veda (usa 1 madeira) ou esgota (tira até 15 de água), uma coisa por hora.
         </p>
       )}
       {comCarga && (

@@ -84,15 +84,15 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
         <div className="from-background/90 via-background/55 absolute inset-0 bg-gradient-to-r to-transparent" />
         <div className="from-background absolute inset-x-0 bottom-0 h-[35%] bg-gradient-to-t to-transparent" />
       </div>
-      <header className="relative z-10 flex items-center justify-between gap-4">
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-3">
           <Icone nome="ancora" tam={48} />
           <div className="flex flex-col gap-[0.6vmin]">
             <p className="text-accent text-[1.8vmin] font-medium tracking-[0.2em] uppercase">Jornada entre ilhas</p>
-          <h1 className="font-heading text-[5vmin] leading-none font-bold [text-shadow:0_0.5vmin_0_#070f1a,0_1vmin_1.6vmin_#0008]">DERIVA · modo tripulação</h1>
+          <h1 className="font-heading text-[5vmin] leading-none font-bold max-[480px]:text-[4.4vmin] [text-shadow:0_0.5vmin_0_#070f1a,0_1vmin_1.6vmin_#0008]">DERIVA · modo tripulação</h1>
           </div>
         </div>
-        <nav className="flex items-center gap-2">
+        <nav className="flex flex-wrap items-center gap-2">
           {(['entrar', 'barcos', 'andamento'] as const).map((p) => (
             <button
               key={p}
@@ -114,25 +114,50 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
         {lobby?.fase === 'encerrada' ? (
           <p className="text-center text-[5vmin] font-bold">A sala foi encerrada. Valeu por jogar.</p>
         ) : pagina === 'entrar' || !lobby?.barcos ? (
-          <div className="flex h-full w-full items-center justify-center gap-[6vmin]">
-            <Qr texto={urlEntrada(codigo)} className="aspect-square h-[60vmin] max-h-full rounded-2xl shadow-[0_1.2vmin_0_#070f1a,0_2.4vmin_4vmin_#000a]" />
-            <div className="flex flex-col gap-[2vmin]">
-              <p className="text-muted-foreground text-[3vmin]">Entre pelo celular com o código</p>
-              <p className="font-mono text-[14vmin] leading-none font-bold tracking-[0.12em] [text-shadow:0_0.6vmin_0_#070f1a,0_1.4vmin_2vmin_#000a]" data-testid="telao-codigo">
+          <div className="flex h-full w-full flex-wrap items-center justify-center gap-[4vmin] overflow-y-auto">
+            <section className="border-border relative isolate w-[84vmin] max-w-full overflow-hidden rounded-2xl border bg-[#0d1b2a] shadow-[0_1.2vmin_0_#070f1a,0_2.4vmin_4vmin_#000a]" aria-label="Ilha do Recomeço">
+              <div className="relative h-[30vmin]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={asset('/images/ilha-recomeco.webp')} alt="" className="absolute inset-0 h-full w-full object-cover object-[80%_50%]" />
+                <div className="from-[#0d1b2a] via-[#0d1b2a]/10 absolute inset-0 bg-gradient-to-t to-transparent" aria-hidden="true" />
+                <p className="bg-background/60 absolute top-[1.6vmin] left-[1.6vmin] flex items-center gap-[1vmin] rounded-md border border-white/20 px-[1.4vmin] py-[0.8vmin] text-[1.8vmin] font-medium tracking-[0.16em] uppercase backdrop-blur">
+                  <span className="bg-primary size-[0.9vmin] rounded-full" aria-hidden="true" />
+                  {lobby?.fase === 'jogo' ? 'Em viagem' : 'Terra à vista'}
+                </p>
+                <div className="absolute inset-x-[1.6vmin] bottom-[3.4vmin] flex items-end justify-between gap-2 text-[1.8vmin]">
+                  <p className="text-foreground/80">Ventos de sudeste</p>
+                  <p className="text-foreground/70 tracking-[0.14em] tabular-nums">27° 16′ S · 48° 19′ O</p>
+                </div>
+              </div>
+              <div className="relative -mt-[3vmin] flex flex-col gap-[1vmin] px-[2.4vmin] pb-[2.4vmin]">
+                <p className="text-foreground/75 text-[1.9vmin] font-medium tracking-[0.18em] uppercase">
+                  {lobby ? `Parada de partida · trajeto de ${lobby.pontos} pontos` : 'Parada de partida'}
+                </p>
+                <h2 className="font-heading text-[7vmin] leading-none font-semibold">Ilha do Recomeço</h2>
+                <p className="text-foreground/90 text-[2.6vmin] leading-snug text-pretty">
+                  Nesta atividade você vive o papel de uma tripulação do DERIVA. O mar trouxe vocês até aqui. O próximo passo é uma escolha.
+                </p>
+                <p className="text-foreground/75 flex items-center gap-[1.4vmin] text-[2.4vmin]">
+                  <Icone nome="ancora" tam={28} />
+                  Em terra firme <span className="bg-foreground/50 size-[0.7vmin] rounded-full" aria-hidden="true" /> Hora de reconstruir
+                </p>
+                {lobby && (
+                  <p className="text-foreground/75 text-[2.4vmin]">
+                    {lobby.pontos - 2} {lobby.pontos - 2 === 1 ? 'ilha' : 'ilhas'} no meio, até o continente
+                  </p>
+                )}
+              </div>
+            </section>
+            <div className="flex flex-col items-center gap-[2vmin]">
+              <Qr texto={urlEntrada(codigo)} className="aspect-square h-[40vmin] max-h-full rounded-2xl shadow-[0_1.2vmin_0_#070f1a,0_2.4vmin_4vmin_#000a]" />
+              <p className="text-muted-foreground text-[2.6vmin]">Entre pelo celular com o código</p>
+              <p className="font-mono text-[10vmin] leading-none font-bold tracking-[0.12em] [text-shadow:0_0.6vmin_0_#070f1a,0_1.4vmin_2vmin_#000a]" data-testid="telao-codigo">
                 {codigo}
               </p>
-              <p className="text-[4vmin]">
+              <p className="text-[3.4vmin]">
                 {lobby ? `${lobby.participantes.length} ${lobby.participantes.length === 1 ? 'pessoa' : 'pessoas'} na sala` : 'Conectando…'}
               </p>
-              <p className="text-foreground/90 max-w-[48vmin] text-[2.6vmin] leading-snug text-pretty">
-                Nesta atividade você vive o papel de uma tripulação do DERIVA. O mar trouxe vocês até a Ilha do Recomeço. O próximo passo é uma escolha.
-              </p>
-              <p className="text-muted-foreground text-[2.4vmin]">Não precisa de cadastro.</p>
-              {lobby && (
-                <p className="text-[2.8vmin]">
-                  Trajeto: {lobby.pontos} pontos, do Recomeço ao continente · {lobby.pontos - 2} {lobby.pontos - 2 === 1 ? 'ilha' : 'ilhas'} no meio
-                </p>
-              )}
+              <p className="text-muted-foreground text-[2.2vmin]">Não precisa de cadastro.</p>
             </div>
           </div>
         ) : pagina === 'andamento' ? (
@@ -146,8 +171,18 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
               {barcos.map((b) => {
                 const x = lobby.andamento?.find((a) => a.barco === b)
                 const fim = x?.fase === 'ending'
+                const chegou = fim && /chegada/i.test(x?.desfecho ?? '')
                 return (
                   <li key={b} className="flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin] bg-[linear-gradient(180deg,#26364d,#182437)] shadow-[inset_0_0.3vmin_0_#ffffff30,0_1vmin_0_var(--card-edge,#070f1a),0_2vmin_3vmin_#0008]" style={{ borderColor: corDoBarco(b).hex }}>
+                    <div className="relative -mx-[2vmin] -mt-[2vmin] mb-[0.5vmin] overflow-hidden rounded-t-xl" style={{ height: barcos.length > 6 ? '6vmin' : '10vmin' }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={asset('/images/ilha-recomeco.webp')} alt="" className="absolute inset-0 h-full w-full origin-[90%_50%] scale-[1.7] object-cover object-[80%_50%]" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#182437] to-transparent" aria-hidden="true" />
+                      <p className="bg-background/60 absolute top-[0.8vmin] left-[1vmin] rounded-md border border-white/20 px-[1vmin] py-[0.4vmin] text-[1.5vmin] font-medium tracking-[0.14em] uppercase backdrop-blur">
+                        {!x ? 'Aguardando' : fim ? (chegou ? 'Terra firme' : 'Viagem encerrada') : (FASE_TELAO[x.fase] ?? 'Em viagem')}
+                      </p>
+                    </div>
+                    {x && <p className="text-foreground/75 text-[1.7vmin] font-medium tracking-[0.16em] uppercase">{fim ? 'Última parada' : `Parada atual · ponto ${x.ponto} de ${x.pontos}`}</p>}
                     <div className="flex items-center gap-[1.5vmin] text-[3vmin] font-bold">
                       <span className="flex size-[6vmin] shrink-0 items-center justify-center rounded-full text-[3.6vmin] text-white" style={{ background: `radial-gradient(circle at 35% 30%, #ffffff88, ${corDoBarco(b).hex} 55%, #00000055 130%)`, boxShadow: '0 0.5vmin 0 #00000088, 0 1vmin 1.6vmin #0007, inset 0 0.2vmin 0 #ffffff66' }}>
                         {b}
@@ -157,11 +192,11 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                     {x && (
                       <div className="flex items-center gap-[1vmin]" aria-label={fim ? 'Viagem terminada' : `Ponto ${x.ponto} de ${x.pontos}`}>
                         {Array.from({ length: x.pontos }, (_, i) => (
-                          <span key={i} className="size-[2.6vmin] rounded-full border" style={{ background: fim || i + 1 <= x.ponto ? `radial-gradient(circle at 35% 30%, #fff9, ${corDoBarco(b).hex} 60%)` : 'transparent', boxShadow: fim || i + 1 <= x.ponto ? '0 0.35vmin 0 #00000088' : 'inset 0 0.2vmin 0.4vmin #0008' }} />
+                          <span key={i} className="size-[2.6vmin] rounded-full border" style={{ background: chegou || (!fim && i + 1 <= x.ponto) ? `radial-gradient(circle at 35% 30%, #fff9, ${corDoBarco(b).hex} 60%)` : 'transparent', boxShadow: chegou || (!fim && i + 1 <= x.ponto) ? '0 0.35vmin 0 #00000088' : 'inset 0 0.2vmin 0.4vmin #0008' }} />
                         ))}
                       </div>
                     )}
-                    <p className="text-[2.6vmin]">{!x ? 'Esperando começar' : fim ? (x.desfecho ?? 'Viagem terminada') : FASE_TELAO[x.fase] ?? 'Em viagem'}</p>
+                    {fim && <p className="text-[2.6vmin]">{x?.desfecho ?? 'Viagem terminada'}</p>}
                   </li>
                 )
               })}

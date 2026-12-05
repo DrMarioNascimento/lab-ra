@@ -683,6 +683,12 @@ export function effectiveCurrent(s: GameState, hourNo: number) {
   return { cur, factor }
 }
 
+/** Entrada de água por hora com a fissura aberta: a taxa da fissura mais o vazamento do casco abaixo de 70. */
+export function fissureInflow(s: GameState) {
+  const c = s.crossing
+  return (c?.route === 'recifes' ? 12 : 6) + Math.max(0, Math.round((70 - s.hull) / 10))
+}
+
 export function advanceFor(
   s: GameState,
   rhythmKey: Rhythm,
@@ -748,7 +754,7 @@ export function projectRhythm(s: GameState, rhythmKey: Rhythm): RhythmProjection
   let hoursLeft: number | null = null
   for (let i = 0; i < 14; i++) {
     const hourNo = c.hourIdx - (c.lostHours ?? 0) + 1 + i
-    const { advance, rough } = advanceFor(s, rhythmKey, hourNo, { energy, hydration, food, tension: rower.tension })
+    const { advance, rough } = advanceFor(s, rhythmKey, hourNo, { energy, hydration, food, tension: rower.tension, id: rower.id, swapped: i === 0 ? rower.swapped : false })
     if (i === 0) first = advance
     distance += advance
     energy = clamp(energy - rowCost(s, rhythmKey, rough))
