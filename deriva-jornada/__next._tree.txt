@@ -2,4 +2,4 @@
 :HL["/deriva-jornada/_next/static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/deriva-jornada/_next/static/media/8056169c9d560660-s.p.41rroleoq1br7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"1b18PSv5CBD-103mUB0QC","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"C_BgmGI25MdOXwYxM1-Tc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

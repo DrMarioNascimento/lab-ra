@@ -115,7 +115,7 @@ export function textoVisivel(texto: string, state: Visto, meu?: CharId | null) {
     // tira só o que mostra número: fica a cláusula que ainda faz sentido
     const fim = /[.!?]$/.test(f) ? f.slice(-1) : '.'
     if (f.split(/\s+/).length <= 6) continue
-    const clausulas = f.replace(/[.!?]$/, '').split(/[:;]\s*|,\s+/).filter((cl) => cl.trim() && !/^[\d.,%\s]+$/.test(cl) && linhaVisivel(cl, state, meu))
+    const clausulas = f.replace(/[.!?]$/, '').split(/[:;]\s*|,\s+/).filter((cl) => cl.trim() && !/^[\d.,%\s+\-−–]+$/.test(cl) && linhaVisivel(cl, state, meu))
     if (!clausulas.length) continue
     if (clausulas.join(' ').split(/\s+/).length < 6) continue
     clausulas[0] = clausulas[0].replace(/^(e|mas|ou|porém)\s+/i, '')

@@ -84,17 +84,17 @@ const PREVIEWS: Record<string, Preview> = {
   't1-rota:votar': vote('t1-rota'),
 
   't2-fissura:remo-segue': (s) =>
-    `O Remo mantém a pessoa no posto. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os 20 de água a bordo ficam.`,
+    `O Remo mantém a pessoa no posto. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os ${Math.round(s.crossing?.water ?? 0)} de água a bordo ficam.`,
   't2-fissura:trocar': (s) =>
-    `Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua sem pausa nem adaptação. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os 20 de água a bordo ficam.`,
+    `Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua sem pausa nem adaptação. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os ${Math.round(s.crossing?.water ?? 0)} de água a bordo ficam.`,
   't2-fissura:reduzir': (s) =>
     `O ritmo passa a tranquilo (avança 2 por hora em vez de 3) e a cota de água e comida fica parada nesta hora. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Provisões ajuda a esgotar agora (-4 de energia; até 10 de água a bordo saem).`,
   't2-fissura:remo-segue-esgotar': () =>
-    'O Remo mantém a pessoa no posto. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora (12 na rota dos recifes).',
+    'O Remo mantém a pessoa no posto. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora, ou 12 por hora na rota dos recifes.',
   't2-fissura:trocar-esgotar': () =>
-    'Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua sem pausa nem adaptação. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora (12 na rota dos recifes).',
+    'Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua sem pausa nem adaptação. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora, ou 12 por hora na rota dos recifes.',
   't2-fissura:reduzir-esgotar': () =>
-    'O ritmo passa a tranquilo (avança 2 por hora em vez de 3) e a cota de água e comida fica parada nesta hora. Provisões ajuda a esgotar agora (-4 de energia). O Casco esgota na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora (12 na rota dos recifes).',
+    'O ritmo passa a tranquilo (avança 2 por hora em vez de 3) e a cota de água e comida fica parada nesta hora. Provisões ajuda a esgotar agora (-4 de energia). O Casco esgota na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora, ou 12 por hora na rota dos recifes.',
 
   't3-agua:remador': (s) =>
     `Quem está no remo recebe 1 porção (+20 de hidratação). A reserva passa de ${water(s)} para ${Math.max(0, water(s) - 1)}.`,
