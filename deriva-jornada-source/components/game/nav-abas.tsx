@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { cn } from '@/lib/utils'
 import { GameIcon, type IconName } from './game-icon'
 import { useGame, useMeuChar } from './store'
-import { verBarras } from '@/lib/engine/visao'
+import { verBarras, verCasco, verEstoque } from '@/lib/engine/visao'
 
 export type Aba = 'local' | 'gente' | 'estoque' | 'barco' | 'diario'
 
@@ -43,12 +43,9 @@ export function useAlertas(): Record<Aba, boolean> {
     .some(
     (p) => p.incapacitated || p.energy < 25 || p.hydration < 25 || p.food < 25 || p.tension > 75,
   )
-  const meuPost = meu ? state.crew[meu]?.post : undefined
-  /** Na tripulação o alerta de estoque e de barco só aparece para quem cuida deles. */
-  const doEstoque = !meu || state.captain === meu || meuPost === 'provisoes'
-  const doBarco = !meu || state.captain === meu || meuPost === 'casco'
-  const estoque = doEstoque && (state.supplies.water <= 0 || state.supplies.food <= 0)
-  const barco = doBarco && (state.hull < 20 || (state.phase === 'crossing' && !!c && (c.water >= 60 || (c.fissure && c.fissureSeen))))
+  /** Na tripulação o alerta de estoque e de barco só aparece para quem enxerga esses números. */
+  const estoque = verEstoque(state, meu) && (state.supplies.water <= 0 || state.supplies.food <= 0)
+  const barco = verCasco(state, meu) && (state.hull < 20 || (state.phase === 'crossing' && !!c && (c.water >= 60 || (c.fissure && c.fissureSeen))))
   return { local: false, gente, estoque, barco, diario: false }
 }
 

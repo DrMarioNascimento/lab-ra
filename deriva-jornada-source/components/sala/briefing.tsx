@@ -1,5 +1,6 @@
 'use client'
 
+import { verCasco, verEstoque } from '@/lib/engine/visao'
 import { Button } from '@/components/ui/button'
 import { CHARS } from '@/lib/engine/data'
 import { POSTS } from '@/lib/engine/rules'
@@ -140,7 +141,7 @@ export function Briefing({
         <h2 className="font-heading text-base font-semibold">{abertura ? 'A história até aqui' : 'Sobre a viagem'}</h2>
         {abertura && (
         <p className="text-sm leading-relaxed text-pretty">
-          O último barco se partiu na costa e a tripulação chegou à Ilha do Recomeço. O casco está em {Math.round(s.hull)}. No estoque há {s.supplies.water} {s.supplies.water === 1 ? 'água' : 'águas'}, {s.supplies.food} {s.supplies.food === 1 ? 'ração' : 'rações'} e {s.supplies.wood} de madeira. Ninguém sabe o que há do outro lado do mar.
+          O último barco se partiu na costa e a tripulação chegou à Ilha do Recomeço. {verCasco(s, meuChar) ? `O casco está em ${Math.round(s.hull)}. ` : 'Quem cuida do casco sabe como ele está. '}{verEstoque(s, meuChar) ? `No estoque há ${s.supplies.water} ${s.supplies.water === 1 ? 'água' : 'águas'}, ${s.supplies.food} ${s.supplies.food === 1 ? 'ração' : 'rações'} e ${s.supplies.wood} de madeira. ` : 'Quem cuida das provisões sabe o que há no estoque. '}Ninguém sabe o que há do outro lado do mar.
         </p>
         )}
         <p className="text-sm leading-relaxed text-pretty">

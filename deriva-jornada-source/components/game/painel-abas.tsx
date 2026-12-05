@@ -6,7 +6,7 @@ import { IslandCrewCard } from './island-crew-card'
 import { BoatChart } from './boat-chart'
 import { RecentLog } from './recent-log'
 import { useGame, useMeuChar } from './store'
-import { verBarras } from '@/lib/engine/visao'
+import { verBarras, verCasco, verEstoque } from '@/lib/engine/visao'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { CAPACITY, POSTS, cargoWeight, energyBand, formatSupplies } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
@@ -140,11 +140,15 @@ export function ResumoCompacto() {
   return (
     <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3" aria-label="Situação do barco">
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium tabular-nums">
-        <span>Água {s.water}</span>
-        <span>Rações {s.food}</span>
-        <span>Madeira {s.wood}</span>
-        <span>Casco {Math.round(state.hull)}</span>
-        {state.crossing && state.phase === 'crossing' && <span>Água no barco {Math.round(state.crossing.water)}</span>}
+        {verEstoque(state, meu) && (
+          <>
+            <span>Água {s.water}</span>
+            <span>Rações {s.food}</span>
+            <span>Madeira {s.wood}</span>
+          </>
+        )}
+        {verCasco(state, meu) && <span>Casco {Math.round(state.hull)}</span>}
+        {verCasco(state, meu) && state.crossing && state.phase === 'crossing' && <span>Água no barco {Math.round(state.crossing.water)}</span>}
       </p>
       <ul className="flex flex-col gap-2">
         {CHAR_ORDER.filter((id) => verBarras(state, id, meu)).map((id) => {

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { linhaVisivel, textoVisivel, verCasco, verEstoque } from '@/lib/engine/visao'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 import { ManualSheet } from '@/components/game/manual-sheet'
 import { previewFor } from '@/lib/engine/previews'
@@ -364,8 +365,8 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
 
       <div className="flex flex-col gap-4 px-4 py-4">
       {aba === 'gente' && <PainelGente />}
-      {aba === 'estoque' && (post === 'provisoes' || s.captain === meuChar ? <PainelEstoque /> : <SoDoDono fn="provisoes" titulo="O estoque" visao={visao} />)}
-      {aba === 'barco' && (post === 'casco' || s.captain === meuChar ? <PainelBarco /> : post === 'navegacao' ? <InformacaoDoCargo post={post} visao={visao} /> : <SoDoDono fn="casco" titulo="O casco e a água no barco" visao={visao} />)}
+      {aba === 'estoque' && (verEstoque(s, meuChar) ? <PainelEstoque /> : <SoDoDono fn="provisoes" titulo="O estoque" visao={visao} />)}
+      {aba === 'barco' && (verCasco(s, meuChar) ? <PainelBarco /> : post === 'navegacao' ? <InformacaoDoCargo post={post} visao={visao} /> : <SoDoDono fn="casco" titulo="O casco e a água no barco" visao={visao} />)}
       {aba === 'diario' && <PainelDiario />}
       {aba === 'local' && (
         <>
@@ -402,7 +403,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
                 {post === 'remo' || post === 'navegacao' ? `: avanço ${c.report.advance.toFixed(1).replace('.', ',')}` : ''}
               </h2>
               <ul className="text-muted-foreground flex flex-col gap-1 text-sm leading-snug">
-                {c.report.lines.map((l, i) => (
+                {c.report.lines.filter((l) => linhaVisivel(l, s, meuChar)).map((l, i) => (
                   <li key={i}>{l}</li>
                 ))}
               </ul>
@@ -466,13 +467,13 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
     <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Decisão em andamento" aria-live="polite">
       <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Decisão do barco</p>
       <h2 className="font-heading text-xl leading-tight font-semibold text-balance">{def.title}</h2>
-      <p className="text-foreground/90 text-sm leading-relaxed text-pretty">{def.scene(s)}</p>
+      <p className="text-foreground/90 text-sm leading-relaxed text-pretty">{textoVisivel(def.scene(s), s, meuChar)}</p>
       <ul className="bg-secondary flex flex-col gap-1 rounded-xl p-3 text-sm">
-        {def.info(s).map((l) => (
+        {def.info(s).filter((l) => linhaVisivel(l, s, meuChar)).map((l) => (
           <li key={l}>{l}</li>
         ))}
       </ul>
-      {op.consulted && def.consult && <p className="border-primary/40 border-t pt-3 text-sm text-pretty">{def.consult.text(s)}</p>}
+      {op.consulted && def.consult && <p className="border-primary/40 border-t pt-3 text-sm text-pretty">{textoVisivel(def.consult.text(s), s, meuChar)}</p>}
       {op.step === 'choose' && (
         <div className="flex flex-col gap-1.5">
           <p className="text-muted-foreground text-sm">Quem comanda escolhe. Conversem antes de a decisão sair.</p>
