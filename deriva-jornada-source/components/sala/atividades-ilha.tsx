@@ -121,7 +121,7 @@ function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente
             type="button"
             disabled={pegas.includes(i)}
             onClick={() => colher(i)}
-            aria-label={`Fruta ${i + 1}`}
+            aria-label={`Fruta ${m ? 'alaranjada' : 'verde'} ${i + 1}`}
             className="bg-secondary flex h-14 items-center justify-center rounded-xl border disabled:opacity-40"
           >
             <span className={`size-8 rounded-full ${m ? 'bg-orange-400' : 'bg-lime-600'}`} aria-hidden="true" />
@@ -216,13 +216,18 @@ function Agua({ onFim }: { onFim: Fim }) {
           <div className="bg-foreground absolute inset-y-0 left-[80%] w-1" />
         </div>
         <Button
-          className="h-20 text-lg select-none"
+          className="h-20 text-lg touch-none select-none"
           onPointerDown={() => {
             setNivel(0)
             setEnchendo(true)
           }}
           onPointerUp={soltar}
           onPointerLeave={soltar}
+          onPointerCancel={soltar}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            soltar()
+          }}
         >
           Segurar para encher
         </Button>
@@ -306,6 +311,14 @@ function Friccao({ onFim }: { onFim: Fim }) {
   )
 }
 
+/** Cada vez que a atividade é aberta de novo na mesma hora, as posições mudam (não dá para decorar). */
+const tentativas = new Map<string, number>()
+function tentativa(chave: string) {
+  const n = (tentativas.get(chave) ?? -1) + 1
+  tentativas.set(chave, n)
+  return n
+}
+
 const SEM_ATIVIDADE: TaskId[] = ['rest', 'observe']
 
 /** A atividade de quem recebeu uma tarefa na ilha. Mostra a espera quando a pessoa já terminou a hora. */
@@ -313,11 +326,14 @@ export function AtividadeDaIlha({ meu }: { meu: CharId }) {
   const { state: s, dispatch } = useGame()
   const eu = s.crew[meu]
   const t = eu?.task
+  const tent = useRef({ k: '', n: 0 })
   if (!t || s.phase !== 'island' || s.mode !== 'grupo' || SEM_ATIVIDADE.includes(t.taskId)) return null
   const def = TASKS[t.taskId]
   const hora = t.total - t.remaining
-  const semente = (s.seed ?? 1) + hora * 13 + meu.length * 5 + s.hour
-  const fim: Fim = (nota) => dispatch({ type: 'TAREFA', who: meu, nota })
+  const chaveTent = `${meu}-${t.taskId}-${hora}-${s.hour}`
+  if (tent.current.k !== chaveTent) tent.current = { k: chaveTent, n: tentativa(chaveTent) }
+  const semente = (s.seed ?? 1) + hora * 13 + meu.length * 5 + s.hour + tent.current.n * 17
+  const fim: Fim = (nota) => dispatch({ type: 'TAREFA', who: meu, nota, hora: s.hour })
   const chave = `${t.taskId}-${hora}-${s.hour}`
   return (
     <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Sua tarefa na ilha">

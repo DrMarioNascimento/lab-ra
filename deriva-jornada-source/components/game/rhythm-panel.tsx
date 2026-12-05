@@ -125,7 +125,7 @@ export function RhythmPanel() {
       ) : (
         <Button
           variant="ghost"
-          className="h-10 justify-start px-2 text-sm"
+          className="h-11 justify-start px-2 text-sm"
           onClick={() => dispatch({ type: 'SET_FN', patch: { rhythmOrdered: false } })}
         >
           {autoTxt.botao}

@@ -285,7 +285,7 @@ function completeTask(s: GameState, c: Crew) {
     case 'repair':
     case 'reinforce': {
       const base = def.id === 'repair' ? 25 : 30
-      const n = Math.round(base * (y >= 0.85 ? 1 : y))
+      const n = Math.round(base * (y >= 0.85 ? 1 : y) * fatorDaTarefa(s, c.id))
       s.hull = clamp(s.hull + n)
       diarioTarefa(
         s,
@@ -295,7 +295,7 @@ function completeTask(s: GameState, c: Crew) {
       break
     }
     case 'rebuild': {
-      const target = Math.round(90 * (y >= 0.85 ? 1 : y))
+      const target = Math.min(100, Math.round(90 * (y >= 0.85 ? 1 : y) * fatorDaTarefa(s, c.id)))
       s.hull = Math.max(s.hull, target)
       diarioTarefa(s, c.id, `${who} reconstruiu o barco: casco em ${s.hull}.`)
       break
@@ -634,9 +634,9 @@ export function resolved(s: GameState) {
         ? 'luneta'
         : 'carta')
   const cascoAction: CascoAction =
-    o.cascoAction === 'vedar' && wood < 1
+    s.mode !== 'grupo' && o.cascoAction === 'vedar' && wood < 1
       ? 'esgotar'
-      : o.cascoAction ?? (c.fissure && c.fissureSeen && wood >= 1 ? 'vedar' : 'esgotar')
+      : o.cascoAction ?? (c.fissure && c.fissureSeen && (s.mode === 'grupo' || wood >= 1) ? 'vedar' : 'esgotar')
   return {
     rhythm,
     technique: o.technique ?? ('longa' as Technique),
@@ -794,6 +794,7 @@ export function advanceHour(s: GameState) {
   let hullCrew = covered('casco')
   const provisions = covered('provisoes')
   // Modo tripulação com pessoas reais em Remo e casco: o conserto sai do remo e a cadência desvia o barco.
+  if (c.consertando && s.crew[c.consertando]?.incapacitated) c.consertando = null
   const dupla = s.mode === 'grupo' && pessoasDeRemoECasco(s).some((id) => ehHumano(s, id))
   const cad = dupla ? lerCadencia(s, k.technique) : { fator: 1, desvio: 0, sozinho: null as CharId | null, linhas: [] as string[] }
   const reparador = dupla && c.consertando ? active.find((x) => x.id === c.consertando && (x.post === 'remo' || x.post === 'casco')) : undefined
@@ -803,6 +804,8 @@ export function advanceHour(s: GameState) {
       rower = cad.sozinho ? active.find((x) => x.id === cad.sozinho) : undefined
     } else if (covered('casco') && ehHumano(s, covered('casco')!.id)) {
       hullCrew = undefined
+      // sem ninguém no posto de remo, quem tem o casco rema
+      if (!rower) rower = covered('casco')
     }
   }
   const watch = nav && k.navFocus === 'luneta' ? nav : undefined
@@ -821,7 +824,7 @@ export function advanceHour(s: GameState) {
   }
 
   if (rower && k.auto.rhythm && k.rhythm === 'tranquilo') {
-    lines.push(`${nameOf(rower.id)} diminuiu o ritmo por conta própria (energia ${Math.round(rower.energy)}).`)
+    lines.push(`${nameOf(rower.id)} diminuiu o ritmo por conta própria.`)
   }
   if (hullCrew && k.auto.cascoAction && k.cascoAction === 'vedar') {
     lines.push(`${nameOf(hullCrew.id)} viu a fissura e foi vedar por conta própria.`)
@@ -858,7 +861,9 @@ export function advanceHour(s: GameState) {
     let gaveWater = 0
     let gaveFood = 0
     let short = 0
-    for (const x of active) {
+    // a ordem de entrega gira a cada hora: quando falta estoque, o jogo não escolhe sempre as mesmas pessoas
+    const giro = active.length ? c.hourIdx % active.length : 0
+    for (const x of [...active.slice(giro), ...active.slice(0, giro)]) {
       const q = k.quota[x.id]
       if (q?.water) {
         if (s.supplies.water >= 1) {
@@ -956,7 +961,7 @@ export function advanceHour(s: GameState) {
     if (s.supplies.wood >= 2) {
       s.supplies.wood -= 2
       s.hull = clamp(s.hull + 6)
-      lines.push(`${nameOf(hullCrew.id)} reforçou o casco com 2 madeiras (casco +6).`)
+      lines.push(`${nameOf(hullCrew.id)} reforçou o casco: +6, gastando duas madeiras.`)
     } else {
       lines.push(`${nameOf(hullCrew.id)} não tinha madeira para reforçar.`)
     }
@@ -1017,7 +1022,7 @@ export function advanceHour(s: GameState) {
     addTension(s, watch ? 6 : 12)
     c.fissureOpenedAt = hourNo
     c.fissureSeen = Boolean(watch)
-    if (!watch) lines.push('Ninguém olhava pela luneta: a fissura ainda não foi vista.')
+    if (!watch && s.mode !== 'grupo') lines.push('Ninguém olhava pela luneta: a fissura ainda não foi vista.')
   } else if (c.fissure && !c.fissureSeen && c.fissureOpenedAt !== null && hourNo > c.fissureOpenedAt) {
     c.fissureSeen = true
   }

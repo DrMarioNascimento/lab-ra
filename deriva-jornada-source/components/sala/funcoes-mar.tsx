@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { CURRENT_LABEL, rowHour } from '@/lib/engine/rules'
 import { effectiveCurrent, functionHolder, resolved } from '@/lib/engine/sim'
-import { frasesDeAviso, ladosDe, lerCadencia, pessoasDeRemoECasco } from '@/lib/engine/funcoes'
+import { frasesDeAviso, ladosDe, lerCadencia, pessoasDeRemoECasco, precisaJanela } from '@/lib/engine/funcoes'
 import type { CascoAction, CharId, PedidoTipo, Stance, Technique } from '@/lib/engine/types'
 import { Choice, NavCard, ProvisionsCard } from '@/components/game/function-cards'
 import { GameIcon } from '@/components/game/game-icon'
@@ -130,13 +130,13 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
     marcas.current[lado].push(Date.now())
     const novo = { ...n, [lado]: Math.min(meta, feitas(lado) + 1) }
     setN(novo)
-    if (novo[lado] % 4 === 0 || novo[lado] >= meta) enviar(novo.esq, novo.dir, novo.bomba)
+    enviar(novo.esq, novo.dir, novo.bomba)
   }
   const esgotar = () => {
     if (!j) return
     const novo = { ...n, bomba: Math.min(meta, n.bomba + 1) }
     setN(novo)
-    if (novo.bomba % 4 === 0 || novo.bomba >= meta) enviar(novo.esq, novo.dir, novo.bomba)
+    enviar(novo.esq, novo.dir, novo.bomba)
   }
   const feitas = (lado: 'esq' | 'dir') => Math.max(n[lado], lado === 'esq' ? (j?.esq ?? 0) : (j?.dir ?? 0))
   const terminou = !!j && j.terminou.includes(meu)
@@ -168,31 +168,31 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
             ? `${CHARS[parceiro!].name} está consertando o casco. Você rema pelos dois lados.`
             : parceiro && s.humans?.includes(parceiro)
               ? 'Você puxa o seu remo. Combine o passo com a outra pessoa de Remo e casco: vocês não veem a barra uma da outra.'
-              : 'Você puxa o seu remo. O outro lado segue no passo certo.'}
+              : 'Você puxa o seu remo. O outro remo é conduzido pelo barco.'}
       </p>
 
       <div className="flex gap-2">
         {mostrarEsq && (
           <Remo
             lado="esq"
-            ativo={ativoEsq && !!j}
+            ativo={ativoEsq && !!j && !terminou}
             podeTrocar={!euConserto}
             feitas={feitas('esq')}
             meta={meta}
             tipo={tipoEsq}
-            onTipo={meuLado === 'esq' ? (t) => dispatch({ type: 'SET_FN', patch: { technique: t } }) : undefined}
+            onTipo={meuLado === 'esq' || parceiroConserta ? (t) => dispatch({ type: 'SET_FN', patch: { technique: t } }) : undefined}
             onToque={() => tocar('esq')}
           />
         )}
         {mostrarDir && (
           <Remo
             lado="dir"
-            ativo={ativoDir && !!j}
+            ativo={ativoDir && !!j && !terminou}
             podeTrocar={!euConserto}
             feitas={feitas('dir')}
             meta={meta}
             tipo={tipoDir}
-            onTipo={meuLado === 'dir' ? (t) => dispatch({ type: 'REMO_DIR', tipo: t }) : undefined}
+            onTipo={meuLado === 'dir' || parceiroConserta ? (t) => dispatch({ type: 'REMO_DIR', tipo: t }) : undefined}
             onToque={() => tocar('dir')}
           />
         )}
@@ -290,8 +290,11 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
           {graus === 0 ? 'Sem desvio' : `Desvio de ${Math.abs(graus)}° para a ${graus < 0 ? 'esquerda' : 'direita'}`}
         </p>
         <p className="text-muted-foreground text-center text-xs leading-snug">
-          Quem rema está de costas para o caminho. Só você e o capitão veem o rumo: diga a eles o que fazer.
+          Quem rema está de costas para o caminho. Só você e o capitão veem o rumo: diga o que fazer a quem rema e ao capitão.
         </p>
+        {!precisaJanela(s) ? (
+          <p className="text-muted-foreground text-center text-xs">Quem rema agora é conduzido pelo barco: não há o que guiar.</p>
+        ) : (
         <div className="grid w-full grid-cols-3 gap-2">
           {([['esq', 'Mais esquerda'], ['igual', 'Passo igual'], ['dir', 'Mais direita']] as const).map(([lado, rotulo]) => (
             <Button key={lado} variant="secondary" className="h-14 text-sm leading-tight" disabled={!c.janela} onClick={() => dispatch({ type: 'GUIAR', who: meu, lado })}>
@@ -299,7 +302,8 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
             </Button>
           ))}
         </div>
-        {!c.janela && <p className="text-muted-foreground text-xs">Os botões acendem quando o capitão manda remar.</p>}
+        )}
+        {precisaJanela(s) && !c.janela && <p className="text-muted-foreground text-xs">Os botões acendem quando o capitão manda remar.</p>}
       </section>
 
       <NavCard />
@@ -337,7 +341,13 @@ export function PedirAProvisoes({ meu }: { meu: CharId }) {
   const c = s.crossing
   const guarda = functionHolder(s, 'provisoes')
   if (!c || s.mode !== 'grupo' || s.crew[meu].post === 'provisoes') return null
-  const aberto = (t: PedidoTipo) => !!c.pedidos?.some((p) => p.de === meu && p.tipo === t && p.estado === 'aberto')
+  const ultimo = (t: PedidoTipo) => c.pedidos?.find((p) => p.de === meu && p.tipo === t && p.hora === `h${c.hourIdx + 1}`)
+  const aberto = (t: PedidoTipo) => !!ultimo(t)
+  const rotulo = (t: PedidoTipo, pedir: string) => {
+    const p = ultimo(t)
+    return !p ? pedir : p.estado === 'aberto' ? 'Pedido feito' : p.estado === 'dado' ? 'Atendido' : 'Não atendido'
+  }
+  const semRacao = s.crew[meu].incapacitated
   return (
     <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Pedir a Provisões">
       <h3 className="font-heading text-base font-semibold">Pedir a Provisões</h3>
@@ -347,11 +357,11 @@ export function PedirAProvisoes({ meu }: { meu: CharId }) {
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" className="h-12" disabled={aberto('agua') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: meu, tipo: 'agua' })}>
           <GameIcon name="cantil" size={24} className="h-auto w-6" />
-          {aberto('agua') ? 'Pedido feito' : 'Pedir água'}
+          {rotulo('agua', 'Pedir água')}
         </Button>
-        <Button variant="secondary" className="h-12" disabled={aberto('racao') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: meu, tipo: 'racao' })}>
+        <Button variant="secondary" className="h-12" disabled={aberto('racao') || !guarda || semRacao} onClick={() => dispatch({ type: 'PEDIR', who: meu, tipo: 'racao' })}>
           <GameIcon name="coco" size={24} className="h-auto w-6" />
-          {aberto('racao') ? 'Pedido feito' : 'Pedir ração'}
+          {rotulo('racao', 'Pedir ração')}
         </Button>
       </div>
     </section>
@@ -363,7 +373,7 @@ export function TelaProvisoes({ meu }: { meu: CharId }) {
   const { state: s, dispatch } = useGame()
   const c = s.crossing!
   const pedidos = (c.pedidos ?? []).filter((p) => p.estado === 'aberto')
-  const gente = CHAR_ORDER.filter((id) => !s.crew[id].incapacitated)
+  const gente = CHAR_ORDER
   return (
     <div className="flex flex-col gap-3" aria-label="Provisões e cuidado">
       {c.segurar && (

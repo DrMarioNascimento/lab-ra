@@ -10,6 +10,7 @@ import { GameIcon, POST_ICON } from './game-icon'
 import { Avatar, Meter } from './primitives'
 import { RhythmPanel } from './rhythm-panel'
 import { useGame, useSouCapitao } from './store'
+import { ehHumano } from '@/lib/engine/funcoes'
 import { entradaVisivel } from '@/lib/engine/visao'
 import { rowHour } from '@/lib/engine/rules'
 
@@ -226,7 +227,7 @@ function CommandCard() {
       {state.mode === 'grupo' && state.crossing && <ComandoDoMar />}
       <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3" aria-live="polite">
         <p className="text-sm font-medium">Avisos</p>
-        {rower && swaps.length ? (
+        {rower && swaps.length && !(state.mode === 'grupo' && ehHumano(state, rower.id)) ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm leading-snug">
               {CHARS[rower.id].name} avisa que está com energia {Math.round(rower.energy)} no Remo. Sua ordem de troca
@@ -249,11 +250,11 @@ function CommandCard() {
         {state.mode === 'grupo' && avisosDaNavegacao.length > 0 && (
           <ul className="flex flex-col gap-1.5">
             {avisosDaNavegacao.map((e) => (
-              <li key={e.id} className="text-sm leading-snug">{e.text}</li>
+              <li key={e.id} className="text-sm leading-snug">{e.when}: {e.text}</li>
             ))}
           </ul>
         )}
-        {!(rower && swaps.length) && avisosDaNavegacao.length === 0 && <p className="text-muted-foreground text-sm">Nenhum aviso agora.</p>}
+        {!(rower && swaps.length && !(state.mode === 'grupo' && ehHumano(state, rower.id))) && avisosDaNavegacao.length === 0 && <p className="text-muted-foreground text-sm">Nenhum aviso agora.</p>}
       </div>
       <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3">
         <p className="text-sm font-medium">Suas últimas ordens</p>
@@ -367,7 +368,7 @@ export function NavCard() {
             </p>
             <p>
               Chegada estimada: {range ? `${range.from} a ${range.to} h` : 'sem estimativa'}
-              {range && range.to - range.from > 2 ? ' (intervalo largo: tripulação cansada ou sem leitura)' : ''}.
+              {range && range.to - range.from > 2 ? ' (intervalo largo: pouca energia na tripulação ou sem leitura)' : ''}.
             </p>
           </>
         ) : (
@@ -449,7 +450,7 @@ export function ProvisionsCard() {
         ) : (
           <Button
             variant="ghost"
-            className="h-10 justify-start px-2 text-sm"
+            className="h-11 justify-start px-2 text-sm"
             onClick={() => dispatch({ type: 'SET_FN', patch: { quota: null } })}
           >
             {autoTxt.botao}

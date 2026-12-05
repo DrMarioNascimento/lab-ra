@@ -416,7 +416,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
               )}
             </section>
           )}
-          {meuChar && !eu?.incapacitated && <PedirAProvisoes meu={meuChar} />}
+          {meuChar && <PedirAProvisoes meu={meuChar} />}
           {c.report && (
             <section className="bg-secondary rounded-2xl p-4" aria-live="polite">
               <h2 className="font-heading mb-2 text-base font-semibold">

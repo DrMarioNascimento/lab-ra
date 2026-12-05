@@ -78,8 +78,10 @@ type OrderPatch = Partial<
 
 /** Aplica as ordens na hora, sem aceite, e registra cada uma. Valor nulo devolve a decisão à pessoa da função. */
 /** Decisão da própria pessoa da função (modo tripulação): fica no diário, mas não é ordem do capitão. */
+let autorAtual: CharId | null = null
 function recordOwn(s: GameState, target: CharId | null, text: string) {
-  addDiary(s, 'decisao', `${target ? CHARS[target].name : 'A função'} decide: ${text}.`)
+  const quem = autorAtual ?? target
+  addDiary(s, 'decisao', `${quem ? CHARS[quem].name : 'A função'} decide: ${text}.`)
 }
 
 function applyOrders(s: GameState, patch: OrderPatch, own = false) {
@@ -152,7 +154,7 @@ export type Action =
   | { type: 'SEGURAR'; ativo: boolean }
   | { type: 'GUIAR'; who: CharId; lado: 'esq' | 'dir' | 'igual' }
   | { type: 'AVISAR'; who: CharId; frase: string | null; para: DestinoAviso }
-  | { type: 'TAREFA'; who: CharId; nota: number }
+  | { type: 'TAREFA'; who: CharId; nota: number; hora?: number }
   | { type: 'SUPPLY'; id: CharId; kind: 'water' | 'food' }
   | { type: 'PREPARE_DEPARTURE' }
   | { type: 'BACK_TO_ISLAND' }
@@ -327,7 +329,8 @@ export function reducer(state: GameState, action: Action): GameState {
       break
 
     case 'REMO_DIR':
-      if (s.crossing) s.crossing.remoDir = action.tipo
+      if (lock || s.phase !== 'crossing') break
+      if (s.crossing && (action.tipo === 'longa' || action.tipo === 'curta')) s.crossing.remoDir = action.tipo
       break
 
     case 'PEDIR':
@@ -355,7 +358,8 @@ export function reducer(state: GameState, action: Action): GameState {
       break
 
     case 'TAREFA':
-      if (s.phase === 'island') registrarTarefa(s, action.who, action.nota)
+      // rodada atrasada (a hora já passou) não vale para a hora nova
+      if (s.phase === 'island' && (action.hora === undefined || action.hora === s.hour)) registrarTarefa(s, action.who, action.nota)
       break
 
     case 'PREPARE_DEPARTURE':
@@ -404,7 +408,11 @@ export function reducer(state: GameState, action: Action): GameState {
       break
 
     case 'SET_FN':
-      if (s.crossing && !lock) applyOrders(s, action.patch, action.own)
+      if (s.crossing && !lock) {
+        autorAtual = (action as { autor?: CharId }).autor ?? null
+        applyOrders(s, action.patch, action.own)
+        autorAtual = null
+      }
       break
 
     case 'SET_QUOTA':
@@ -543,6 +551,11 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'SET_HUMANS': {
       s.humans = action.humans
+      // quem faltava terminar saiu: a janela de remadas pode estar completa agora
+      if (s.phase === 'crossing' && s.crossing?.janela && janelaCompleta(s)) {
+        advanceHour(s)
+        settle(s)
+      }
       const op = s.opportunity
       if (op?.step === 'vote' && op.vote && !op.vote.winner) {
         const ballots = Object.fromEntries(Object.entries(op.vote.ballots ?? {}).filter(([k]) => action.humans.includes(k as CharId)))

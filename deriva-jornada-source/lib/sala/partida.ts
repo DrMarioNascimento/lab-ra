@@ -267,7 +267,8 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
     if (s.crew[eu].incapacitated) return { ok: false, motivo: 'Sem condição de remar agora.' }
     final = { ...a, who: eu }
   } else if (a.type === 'REMO_DIR') {
-    if (s.crew[eu].post !== 'casco') return { ok: false, motivo: 'O remo da direita é de quem tem esse lado.' }
+    if (s.crew[eu].post !== 'casco' && s.crew[eu].post !== 'remo') return { ok: false, motivo: 'Isso é de Remo e casco.' }
+    if (s.crew[eu].incapacitated) return { ok: false, motivo: 'Sem condição de remar agora.' }
   } else if (a.type === 'PEDIR') {
     final = { type: 'PEDIR', who: eu, tipo: a.tipo }
   } else if (a.type === 'ATENDER' || a.type === 'DAR_MAR') {
@@ -281,7 +282,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
     final = { ...a, who: eu }
   } else if (a.type === 'TAREFA') {
     if (typeof a.nota !== 'number' || !Number.isFinite(a.nota)) return { ok: false, motivo: 'Nota inválida.' }
-    final = { type: 'TAREFA', who: eu, nota: a.nota }
+    final = { type: 'TAREFA', who: eu, nota: a.nota, hora: typeof a.hora === 'number' ? a.hora : undefined }
   } else if (a.type === 'SET_REQUEST') {
     const minha = cargoRequests(s).find((r) => r.who === eu)
     if (!minha || minha.fn !== a.fn) return { ok: false, motivo: 'Esse pedido é de outra função.' }
@@ -296,7 +297,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
       const permitidas = CHAVES_DA_FUNCAO[post as Exclude<Post, 'comando'>]
       const patch = Object.fromEntries(Object.entries(a.patch).filter(([k]) => permitidas.includes(k)))
       if (!Object.keys(patch).length) return { ok: false, motivo: 'Essa escolha é de outra função.' }
-      final = { type: 'SET_FN', patch, own: true }
+      final = { type: 'SET_FN', patch, own: true, autor: eu } as unknown as Action
     } else return { ok: false, motivo: 'Só o capitão faz isso.' }
   }
   if (a.type === 'RESOLVE_VOTE' || a.type === 'CHOOSE' || a.type === 'CONSULT') {

@@ -21,7 +21,7 @@ import { useGame } from './store'
 import { TaskSheet } from './task-sheet'
 import { TideClock } from './tide-clock'
 import { asset } from '@/lib/asset'
-import { tarefasPendentes } from '@/lib/engine/funcoes'
+import { ehHumano, tarefasPendentes } from '@/lib/engine/funcoes'
 import { AtividadeDaIlha } from '@/components/sala/atividades-ilha'
 
 export function IslandScreen() {
@@ -32,9 +32,10 @@ export function IslandScreen() {
   const faltam = tarefasPendentes(state).length
 
   const active = CHAR_ORDER.map((id) => state.crew[id].task).filter(Boolean)
-  const step = active.length ? Math.min(...active.map((t) => t!.remaining)) : 1
+  const comHumano = state.mode === 'grupo' && CHAR_ORDER.some((id) => state.crew[id].task && ehHumano(state, id))
+  const step = comHumano ? 1 : active.length ? Math.min(...active.map((t) => t!.remaining)) : 1
   const hours = Math.max(1, Math.min(step, MAX_HOUR - state.hour))
-  const hint = active.length ? 'até a próxima tarefa terminar' : 'sem tarefas em curso'
+  const hint = comHumano ? 'a próxima rodada' : active.length ? 'até a próxima tarefa terminar' : 'sem tarefas em curso'
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">

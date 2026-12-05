@@ -33,6 +33,14 @@ export function verRumo(state: Visto, meu?: CharId | null) {
   return !!quem && (quem === state.captain || state.crew[quem]?.post === 'navegacao')
 }
 
+/** Avanço da hora: capitão, Remo e casco e Navegação. */
+export function verAvanco(state: Visto, meu?: CharId | null) {
+  if (state.mode !== 'grupo') return true
+  const quem = meu ?? state.captain
+  const p = quem ? state.crew[quem]?.post : undefined
+  return !!quem && (quem === state.captain || p === 'remo' || p === 'casco' || p === 'navegacao')
+}
+
 /** Estoque de água, ração e madeira: só o capitão e quem cuida de Provisões e cuidado enxergam. */
 export function verEstoque(state: Visto, meu?: CharId | null) {
   if (state.mode !== 'grupo') return true
@@ -40,6 +48,8 @@ export function verEstoque(state: Visto, meu?: CharId | null) {
   return !!quem && (quem === state.captain || state.crew[quem]?.post === 'provisoes')
 }
 
+const AVANCO_NUM = /remou no ritmo[^.\n]*avanço de \d/i
+const FISSURA_OCULTA = /fissura ainda não foi vista/i
 const DESVIO_NUM = /^Desvio de \d+ graus/i
 const CASCO_NUM = /(casco[^.\n]*\d|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
 const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d)/i
@@ -49,6 +59,8 @@ export function linhaVisivel(linha: string, state: Visto, meu?: CharId | null) {
   if (CASCO_NUM.test(linha) && !verCasco(state, meu)) return false
   if (ESTOQUE_NUM.test(linha) && !verEstoque(state, meu)) return false
   if (DESVIO_NUM.test(linha) && !verRumo(state, meu)) return false
+  if (AVANCO_NUM.test(linha) && !verAvanco(state, meu)) return false
+  if (FISSURA_OCULTA.test(linha) && !verCasco(state, meu)) return false
   return true
 }
 

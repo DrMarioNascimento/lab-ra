@@ -90,6 +90,8 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
   }
   const lados = ladosDe(s, who)
   if (!lados.length) return false
+  // depois de "Terminei" a contagem não muda mais
+  if (j.terminou.includes(who)) return true
   for (const lado of lados) {
     const n = lado === 'esq' ? e.esq : e.dir
     const reg = lado === 'esq' ? e.regEsq : e.regDir
@@ -253,10 +255,12 @@ export function avisar(s: GameState, who: CharId, fraseId: string | null, para: 
 export function pedir(s: GameState, who: CharId, tipo: PedidoTipo): boolean {
   const c = s.crossing
   const guarda = functionHolder(s, 'provisoes')
-  if (!c || s.mode !== 'grupo' || s.crew[who].incapacitated) return false
+  if (!c || s.mode !== 'grupo') return false
   if (s.crew[who].post === 'provisoes') return false
+  if (s.crew[who].incapacitated && tipo === 'racao') return false
   const lista = (c.pedidos ??= [])
-  if (lista.some((p) => p.de === who && p.tipo === tipo && p.estado === 'aberto')) return false
+  // um pedido por pessoa e tipo em cada hora
+  if (lista.some((p) => p.de === who && p.tipo === tipo && p.hora === `h${c.hourIdx + 1}`)) return false
   const pedido: Pedido = { id: s.nextId++, de: who, tipo, hora: `h${c.hourIdx + 1}`, estado: 'aberto' }
   lista.push(pedido)
   const leitores = [who, ...(guarda ? [guarda.id] : [])]
@@ -264,7 +268,8 @@ export function pedir(s: GameState, who: CharId, tipo: PedidoTipo): boolean {
   // Provisões simulada responde na hora, pelo estoque e pela ordem de segurar
   if (guarda && !ehHumano(s, guarda.id)) {
     const kind = tipo === 'agua' ? 'water' : 'food'
-    if (!c.segurar && darNoMar(s, guarda.id, who, kind)) pedido.estado = 'dado'
+    const precisa = kind === 'water' ? s.crew[who].hydration < 70 : s.crew[who].food < 70
+    if (!c.segurar && precisa && darNoMar(s, guarda.id, who, kind)) pedido.estado = 'dado'
     else {
       pedido.estado = 'negado'
       addDiary(s, 'pedido', `Provisões (${nameOf(guarda.id)}) não deu ${tipo === 'agua' ? 'água' : 'ração'} a ${nameOf(who)}.`, undefined, undefined, { quem: guarda.id, leitores: [guarda.id, who] })
