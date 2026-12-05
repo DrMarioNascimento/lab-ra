@@ -949,7 +949,7 @@ export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
   'ilha-bolhas:manter': () => 'A pessoa segue no remo, sem trocar de função.',
   'ilha-bolhas:trocar': () => 'Você escolhe quem assume o remo. Os postos são trocados.',
   'ilha-bolhas:descansar': () => 'A pessoa deixa o remo e descansa. O remo fica sem ninguém por enquanto.',
-  'ilha-bolhas:tratar': () => 'Provisões e cuidado usa 1 hora nas bolhas: a pessoa recebe +10 de energia e segue no remo; quem cuida perde 4 de energia. O relógio da maré avança 1 hora.',
+  'ilha-bolhas:tratar': () => 'Provisões e cuidado usa 1 hora tratando as bolhas, e a pessoa segue no remo. O relógio da maré avança 1 hora.',
   'ilha-carta:memoria': () => 'A Navegação refaz o traçado por 1 hora, só com o que lembra. O relógio da maré avança 1 hora, a tensão cai 2 e a carta recebe 1 nota.',
   'ilha-carta:colina': () => 'Você escolhe uma pessoa. A subida leva 2 horas e o relógio da maré avança 2 horas. A pessoa gasta 4 de energia, volta com 2 madeiras e a carta recebe até 2 notas sobre o mar aberto.',
   'ilha-carta:sem': () => 'A carta segue como está. Nenhuma hora é usada.',

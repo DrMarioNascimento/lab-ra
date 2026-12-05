@@ -86,7 +86,7 @@ export function entradaVisivel(
     // autor e destinatários leem o que escreveram e receberam
     return true
   }
-  return linhaVisivel(e.text, state, meu)
+  return linhaVisivel(e.text, state, meu) || textoVisivel(e.text, state, meu).trim().length > 12
 }
 
 /** Texto corrido de cena: tira os números que a pessoa não enxerga, sem quebrar a frase. */
@@ -99,7 +99,7 @@ export function textoVisivel(texto: string, state: Visto, meu?: CharId | null) {
   }
   if (state.mode !== 'grupo') return t
   // cada frase passa pelo mesmo filtro das linhas de informação: sai a que mostra número que a função não vê
-  t = t.replace(/\s*\([^)]*\d[^)]*\)/g, '').replace(/\s*\(?[+-]\d+ de (energia|hidratação)[^).,;]*\)?/g, '')
+  t = t.replace(/\s*\([^)]*\d[^)]*\)/g, '').replace(/\s*\([+-]\d+ de (energia|hidratação)[^)]*\)/g, '')
   t = t.replace(/:\s*([.,;])/g, '$1').replace(/\s+([.,;])/g, '$1')
   const frases = t.split(/(?<=[.!?])\s+/)
   const saida: string[] = []

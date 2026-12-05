@@ -578,8 +578,10 @@ function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
     { k: 'food' as const, rotulo: 'Rações', peso: 1 },
     { k: 'wood' as const, rotulo: 'Madeira', peso: 2 },
   ]
+  const veEstoque = verEstoque(s, meuChar)
+  const teto = (k: 'water' | 'food' | 'wood') => (veEstoque ? s.supplies[k] : 99)
   const mudar = (k: 'water' | 'food' | 'wood', d: number) =>
-    dispatch({ type: 'SET_REQUEST', fn: r.fn, load: { ...r.load, [k]: Math.max(0, Math.min(s.supplies[k], r.load[k] + d)) } })
+    dispatch({ type: 'SET_REQUEST', fn: r.fn, load: { ...r.load, [k]: Math.max(0, Math.min(teto(k), r.load[k] + d)) } })
   return (
     <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Seu pedido de carga">
       <h2 className="font-heading flex items-center gap-2 text-lg font-semibold">
@@ -594,13 +596,13 @@ function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
           <li key={i.k} className="bg-secondary flex items-center gap-3 rounded-xl p-3 text-sm">
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="font-medium">{i.rotulo}</span>
-              <span className="text-muted-foreground text-xs">peso {i.peso} cada · na praia: {s.supplies[i.k]}</span>
+              <span className="text-muted-foreground text-xs">peso {i.peso} cada{veEstoque ? ` · na praia: ${s.supplies[i.k]}` : ''}</span>
             </span>
             <Button variant="outline" size="icon" className="size-11" aria-label={`Menos ${i.rotulo}`} disabled={r.load[i.k] <= 0} onClick={() => mudar(i.k, -1)}>
               −
             </Button>
             <span className="w-7 text-center text-base font-bold tabular-nums">{r.load[i.k]}</span>
-            <Button variant="outline" size="icon" className="size-11" aria-label={`Mais ${i.rotulo}`} disabled={r.load[i.k] >= s.supplies[i.k]} onClick={() => mudar(i.k, 1)}>
+            <Button variant="outline" size="icon" className="size-11" aria-label={`Mais ${i.rotulo}`} disabled={r.load[i.k] >= teto(i.k) || cargoWeight({ ...r.load, [i.k]: r.load[i.k] + 1 }) > CAPACITY} onClick={() => mudar(i.k, 1)}>
               +
             </Button>
           </li>

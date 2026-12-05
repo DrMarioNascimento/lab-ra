@@ -215,7 +215,7 @@ const I2: OppDef = {
         const n = s.leg === 2 ? Math.round(islandOf(s).yield.wood) : 1
         s.supplies.wood += n
         tickIsland(s, 1)
-        return `${nameOf(w.id)} recolheu ${n} madeira(s) em 1 hora (-6 energia, -2 hidratação).`
+        return `${nameOf(w.id)} recolheu ${n} ${n === 1 ? 'madeira' : 'madeiras'} em 1 hora (-6 energia, -2 hidratação).`
       },
     },
     {
