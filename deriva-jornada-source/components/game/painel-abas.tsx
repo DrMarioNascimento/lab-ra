@@ -6,6 +6,7 @@ import { IslandCrewCard } from './island-crew-card'
 import { BoatChart } from './boat-chart'
 import { RecentLog } from './recent-log'
 import { useGame, useMeuChar } from './store'
+import { verBarras } from '@/lib/engine/visao'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { CAPACITY, POSTS, cargoWeight, energyBand, formatSupplies } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
@@ -16,11 +17,6 @@ const CARTA3D =
 
 function emAtencao(c: { incapacitated: boolean; energy: number; hydration: number; food: number; tension: number }) {
   return c.incapacitated || c.energy < 25 || c.hydration < 25 || c.food < 25 || c.tension > 75
-}
-
-/** Na tripulação cada jogador só vê as próprias barras: o capitão enxerga as dele, não as dos outros. */
-export function verBarras(state: { mode?: string; captain?: CharId | null }, id: CharId, meu?: CharId | null) {
-  return state.mode !== 'grupo' || id === (meu ?? state.captain)
 }
 
 function CartaGente({ id }: { id: CharId }) {

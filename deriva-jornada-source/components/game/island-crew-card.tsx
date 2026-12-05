@@ -8,7 +8,7 @@ import type { CharId } from '@/lib/engine/types'
 import { Avatar, Meter } from './primitives'
 import { GameIcon, TASK_ICON } from './game-icon'
 import { useGame, useMeuChar } from './store'
-import { verBarras } from './painel-abas'
+import { verBarras } from '@/lib/engine/visao'
 
 export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId) => void }) {
   const { state, dispatch } = useGame()

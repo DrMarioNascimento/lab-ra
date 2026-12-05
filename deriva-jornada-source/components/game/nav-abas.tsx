@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { cn } from '@/lib/utils'
 import { GameIcon, type IconName } from './game-icon'
 import { useGame, useMeuChar } from './store'
+import { verBarras } from '@/lib/engine/visao'
 
 export type Aba = 'local' | 'gente' | 'estoque' | 'barco' | 'diario'
 
@@ -38,7 +39,7 @@ export function useAlertas(): Record<Aba, boolean> {
   const meu = useMeuChar()
   const c = state.crossing
   const gente = Object.values(state.crew)
-    .filter((p) => state.mode !== 'grupo' || p.id === (meu ?? state.captain))
+    .filter((p) => verBarras(state, p.id, meu))
     .some(
     (p) => p.incapacitated || p.energy < 25 || p.hydration < 25 || p.food < 25 || p.tension > 75,
   )

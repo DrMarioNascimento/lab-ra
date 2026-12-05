@@ -33,6 +33,6 @@ Limites desta etapa: o manual do solo ("você comanda") continua só no solo.
 ## Navegação por abas e privacidade das barras (04/12/2026)
 
 - Todos os celulares (capitão e demais funções) usam o mesmo topo fixo com cinco botões: Ilha (ou Viagem, Embarque, Resumo), Gente, Estoque, Barco e Diário.
-- Cada jogador vê só as próprias barras de energia, hidratação, alimentação e tensão. Dos outros aparecem nome, papel e função, sem números. Isso vale também para o capitão e para o "Espiar" das decisões.
+- Cada jogador vê só as próprias barras de energia, hidratação, alimentação e tensão. Dos outros aparecem nome, papel e função, sem números. Exceções: o capitão e quem cuida de Provisões e cuidado enxergam as barras de todo mundo (inclusive no "Espiar" das decisões).
 - Estoque e Barco mostram os números só para o capitão e para quem cuida de Provisões e do Casco. Para as demais funções a aba indica com quem falar. A navegação vê a distância na aba Barco.
-- A bolinha vermelha de alerta segue a mesma regra: Gente só pelas próprias barras; Estoque e Barco só para quem cuida deles.
+- A bolinha vermelha de alerta segue a mesma regra: Gente pelas barras que a pessoa enxerga (as próprias, ou as de todos para o capitão e Provisões); Estoque e Barco só para quem cuida deles.
