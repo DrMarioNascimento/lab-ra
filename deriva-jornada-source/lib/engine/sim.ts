@@ -333,7 +333,7 @@ function completeTask(s: GameState, c: Crew) {
   c.task = null
 }
 
-export function tickIsland(s: GameState, hours: number) {
+export function tickIsland(s: GameState, hours: number, semLadroes = false) {
   for (let i = 0; i < hours; i++) {
     s.hour += 1
     for (const id of CHAR_ORDER) {
@@ -349,7 +349,7 @@ export function tickIsland(s: GameState, hours: number) {
         else c.task.terminou = false
       }
     }
-    if (s.leg === 2 && islandOf(s).thieves && s.supplies.food > 0) {
+    if (!semLadroes && s.leg === 2 && islandOf(s).thieves && s.supplies.food > 0) {
       const AWAY = ['wood-near', 'wood-fallen', 'food-near', 'food-far', 'water-near', 'rest']
       // Vigia quem está acordado na praia: sem tarefa ou em tarefa que não sai dela.
       const guard = CHAR_ORDER.some((o) => !s.crew[o].incapacitated && !(s.crew[o].task && AWAY.includes(s.crew[o].task!.taskId)))

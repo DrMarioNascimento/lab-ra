@@ -1403,7 +1403,7 @@ export const X_MACACOS: OppDef = {
       effect: (s) => {
         const lost = Math.min(s.supplies.food, 6)
         s.supplies.food -= lost
-        tickIsland(s, 2)
+        tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 14 })
         return `Todas as pessoas dormiram 2 horas (+14 de energia cada). Os macacos levaram ${lost} rações do estoque.`
       },
@@ -1416,7 +1416,7 @@ export const X_MACACOS: OppDef = {
         fact('consequencias', 'O estoque ficou intacto e a energia caiu.'),
       ],
       effect: (s) => {
-        tickIsland(s, 2)
+        tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: -6 })
         addTension(s, 2)
         return 'Todas as pessoas vigiaram a praia por 2 horas (-6 de energia cada, tensão +2). O estoque ficou intacto.'
@@ -1432,7 +1432,7 @@ export const X_MACACOS: OppDef = {
       effect: (s) => {
         const lost = Math.min(s.supplies.food, 2)
         s.supplies.food -= lost
-        tickIsland(s, 2)
+        tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 4 })
         return `Revezaram a vigia e o sono por 2 horas (+4 de energia cada). Os macacos levaram ${lost} rações.`
       },
