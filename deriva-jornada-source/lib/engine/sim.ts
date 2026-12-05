@@ -1070,6 +1070,7 @@ export function advanceHour(s: GameState) {
     if (hurt > 0 || s.hull < 40 || c.water >= 40 || weak > 0) {
       const destination = isFinalCrossing(s) ? 'ao continente' : `à ${islandOf(s).name}`
       const conditions = [
+        isFinalCrossing(s) ? 'A costa do continente aparece e a tripulação desembarca, com o barco castigado.' : `A tripulação chega à ${islandOf(s).name}, com o barco castigado.`,
         `Casco: ${s.hull}. Água no barco: ${c.water}.`,
         hurt === 1 ? 'Uma pessoa está sem condição de atuar.' : hurt > 1 ? `${hurt} pessoas estão sem condição de atuar.` : '',
         weak === 1 ? 'Uma pessoa está com a hidratação baixa.' : weak > 1 ? `${weak} pessoas estão com a hidratação baixa.` : '',

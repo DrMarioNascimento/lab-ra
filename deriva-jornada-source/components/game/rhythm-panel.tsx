@@ -112,12 +112,12 @@ export function RhythmPanel() {
           </p>
           {executed.rhythm === 'tranquilo' ? (
             <p>
-              Leva {Math.max(0, (selected.p.hoursLeft ?? 14) - (baseline.p.hoursLeft ?? 14))} h a mais que o intenso,
+              Leva {Math.max(0, (selected.p.hoursLeft ?? 14) - (baseline.p.hoursLeft ?? 14))} h a mais que o intenso,{' '}
               {energiaFrase(Math.round(selected.p.energyAtEnd - baseline.p.energyAtEnd), name, 'chega', 1)}
             </p>
           ) : (
             <p>
-              Chega {Math.max(0, (baseline.p.hoursLeft ?? 14) - (selected.p.hoursLeft ?? 14))} h antes que o tranquilo,
+              Chega {Math.max(0, (baseline.p.hoursLeft ?? 14) - (selected.p.hoursLeft ?? 14))} h antes que o tranquilo,{' '}
               {energiaFrase(Math.round(selected.p.energyAtEnd - baseline.p.energyAtEnd), name, 'termina', -1)}
             </p>
           )}
