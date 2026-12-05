@@ -1,7 +1,7 @@
 'use client'
 
 import type { IconName } from './game-icon'
-import { islandOf, startOf, stopOf, pointsOf } from '@/lib/engine/rules'
+import { islandOf, startOf, stopOf, pointsOf, coordsDoPonto } from '@/lib/engine/rules'
 import { useState } from 'react'
 import { FastForward, Users } from 'lucide-react'
 import { GameIcon } from './game-icon'
@@ -58,7 +58,7 @@ export function IslandScreen() {
               : islandOf(state).summary
           }
           tags={state.leg === 1 ? ['Em terra firme', 'Hora de reconstruir'] : islandOf(state).noRest ? ['Em terra firme', 'Sem repouso sem abrigo'] : ['Em terra firme', 'Maré curta']}
-          coordinates={state.leg === 1 ? startOf(state).coordinates : `23° ${37 + 4 * stopOf(state)}′ S · 45° ${31 - 5 * stopOf(state)}′ O`}
+          coordinates={state.leg === 1 ? startOf(state).coordinates : coordsDoPonto(stopOf(state))}
           image={state.leg === 1 ? undefined : asset('/images/abertura-ilha.webp')}
           imageAlt={
             state.leg === 1

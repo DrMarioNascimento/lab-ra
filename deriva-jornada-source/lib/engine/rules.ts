@@ -239,8 +239,12 @@ export const START: StartIsland = {
   name: 'Ilha do Recomeço', short: 'Recomeço',
   arrival: 'O último barco se partiu na costa.',
   summary: 'O mar trouxe vocês até aqui. O próximo passo é uma escolha.',
-  coordinates: '23° 32′ S · 45° 06′ O', tide: [4, 9], yield: { water: 1, food: 1, wood: 1 },
+  coordinates: '27° 41′ S · 48° 28′ O', tide: [4, 9], yield: { water: 1, food: 1, wood: 1 },
 }
+
+/** Arquipélago de Florianópolis, de sul para norte: Campeche (saída), Xavier, Arvoredo e Deserta. */
+export const COORDS_PONTOS = ['27° 36′ S · 48° 23′ O', '27° 17′ S · 48° 22′ O', '27° 16′ S · 48° 19′ O'] as const
+export const coordsDoPonto = (stop: number) => COORDS_PONTOS[Math.min(Math.max(stop, 1), COORDS_PONTOS.length) - 1]
 
 export const startOf = (_s?: unknown): StartIsland => START
 
