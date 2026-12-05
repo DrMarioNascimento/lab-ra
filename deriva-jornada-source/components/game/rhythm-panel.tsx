@@ -113,14 +113,12 @@ export function RhythmPanel() {
           {executed.rhythm === 'tranquilo' ? (
             <p>
               Leva {Math.max(0, (selected.p.hoursLeft ?? 14) - (baseline.p.hoursLeft ?? 14))} h a mais que o intenso,
-              mas {name} chega com {Math.round(selected.p.energyAtEnd - baseline.p.energyAtEnd)} pontos de energia a
-              mais.
+              {energiaFrase(Math.round(selected.p.energyAtEnd - baseline.p.energyAtEnd), name, 'chega', 1)}
             </p>
           ) : (
             <p>
               Chega {Math.max(0, (baseline.p.hoursLeft ?? 14) - (selected.p.hoursLeft ?? 14))} h antes que o tranquilo,
-              mas {name} termina com {Math.round(baseline.p.energyAtEnd - selected.p.energyAtEnd)} pontos de energia a
-              menos.
+              {energiaFrase(Math.round(selected.p.energyAtEnd - baseline.p.energyAtEnd), name, 'termina', -1)}
             </p>
           )}
           {selected.p.energyAtEnd < 40 && (
@@ -151,4 +149,11 @@ export function RhythmPanel() {
       )}
     </section>
   )
+}
+
+/** Diferença de energia no fim da travessia contra o outro ritmo, com o sentido certo para o sinal. */
+function energiaFrase(d: number, name: string, verbo: string, contraste: 1 | -1) {
+  if (d === 0) return `e ${name} ${verbo} com a mesma energia.`
+  const conj = d * contraste > 0 ? 'mas' : 'e'
+  return `${conj} ${name} ${verbo} com ${Math.abs(d)} pontos de energia a ${d > 0 ? 'mais' : 'menos'}.`
 }

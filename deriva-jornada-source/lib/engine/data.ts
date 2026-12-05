@@ -234,7 +234,7 @@ export const STORM_CLUE = `Nuvens carregadas a oeste. Nas duas rotas: ${STORM_FO
 export const CLUES = [
   'A luneta mostra ondas quebrando a leste: há recifes na rota curta.',
   'A maré enche no meio do dia e a janela muda de uma ilha para outra e de um dia para outro. Fora dela a corrente é contrária.',
-  'Naira marcou na carta: a rota externa pega mar grosso na terceira hora de viagem.',
+  'A rota externa pega mar grosso na terceira hora de viagem.',
   'Do alto da ilha: o canal estreita na terceira hora e a corrente ajuda quem tem alguém na carta.',
   STORM_CLUE,
 ]

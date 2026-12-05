@@ -1,11 +1,13 @@
 'use client'
 
 import { CHARS } from '@/lib/engine/data'
-import { useGame } from './store'
+import { linhaVisivel } from '@/lib/engine/visao'
+import { useGame, useMeuChar } from './store'
 
 /** Material de discussão. Objeções e votos nunca entram em pontuação, desgaste ou classificação das equipes. */
 export function OrdersPanel() {
   const { state } = useGame()
+  const meu = useMeuChar()
   const orders = state.orders ?? []
   const objections = orders.filter((o) => o.objection)
   return (
@@ -26,7 +28,7 @@ export function OrdersPanel() {
               <p className="text-muted-foreground tabular-nums">{o.when}</p>
               <p>Ordem: {o.text}.</p>
               <p>
-                {CHARS[o.objection!.who].name} registrou objeção ({o.objection!.context}).
+                {CHARS[o.objection!.who].name} registrou objeção{linhaVisivel(o.objection!.context, state, meu) ? ` (${o.objection!.context})` : ''}.
               </p>
             </li>
           ))}
