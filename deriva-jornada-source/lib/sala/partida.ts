@@ -254,7 +254,28 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (!eu) return { ok: false, motivo: 'Você acompanha sem personagem.' }
   const ehCapitao = s.captain === eu
 
-  if (!ehCapitao && s.crew[eu].incapacitated && ['SET_RHYTHM', 'SET_QUOTA', 'SET_FN', 'OPEN_MUTINY'].includes(a.type)) return { ok: false, motivo: 'Você está sem condição de atuar agora.' }
+  if (!ehCapitao && s.crew[eu].incapacitated && ['SET_RHYTHM', 'SET_QUOTA', 'SET_FN', 'OPEN_MUTINY', 'ATENDER', 'DAR_MAR', 'AVISAR', 'GUIAR', 'SEGURAR'].includes(a.type)) return { ok: false, motivo: 'Você está sem condição de atuar agora.' }
+  const char = (x: unknown): x is CharId => typeof x === 'string' && (CHAR_ORDER as readonly string[]).includes(x)
+  const inv = { ok: false as const, motivo: 'Escolha inválida.' }
+  const x = a as unknown as Record<string, unknown>
+  if (a.type === 'DAR_MAR' && !((x.kind === 'water' || x.kind === 'food') && char(x.para))) return inv
+  if (a.type === 'PEDIR' && x.tipo !== 'agua' && x.tipo !== 'racao') return inv
+  if (a.type === 'GUIAR' && !['esq', 'dir', 'igual'].includes(x.lado as string)) return inv
+  if (a.type === 'AVISAR' && x.para !== 'todos' && x.para !== 'capitao') return inv
+  if (a.type === 'SET_QUOTA' && !(char(x.id) && (x.kind === 'water' || x.kind === 'food') && typeof x.on === 'boolean')) return inv
+  if (a.type === 'SEGURAR' && typeof x.ativo !== 'boolean') return inv
+  if (a.type === 'SET_FN') {
+    if (!x.patch || typeof x.patch !== 'object') return inv
+    const pt = x.patch as Record<string, unknown>
+    const ENUMS0: Record<string, readonly unknown[]> = { technique: ['longa', 'curta', null], stance: ['seguir', 'contornar', null], cascoAction: ['esgotar', 'vedar', 'reforcar', null], timing: ['antes', 'durante', 'depois', null], navFocus: ['carta', 'luneta', null], quota: [null] }
+    for (const [k, v] of Object.entries(pt)) {
+      if (k in ENUMS0 && !ENUMS0[k].includes(v)) return inv
+      if (k === 'rhythmOrdered' && v !== null && typeof v !== 'boolean') return inv
+      if ((k === 'restId' || k === 'talkId') && v !== null && !char(v)) return inv
+      if (k === 'restId' && v !== null && (v === s.captain || s.crew[v as CharId].incapacitated || s.crew[v as CharId].post === 'provisoes')) return inv
+      if (k === 'talkId' && v === eu) return inv
+    }
+  }
   let final: Action = a
   if (a.type === 'CAST_VOTE') final = { ...a, who: eu }
   else if (a.type === 'OBJECT') final = { ...a, who: eu }

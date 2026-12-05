@@ -33,7 +33,7 @@ export function EndingDiary() {
     <div className="flex flex-col gap-6">
       <h2 className="font-heading text-xl font-semibold">Diário da expedição</h2>
       {Array.from(new Map(state.diary.map((d) => [`${d.stage}:${ENDING_STAGES.includes(d.stage) && state.points && state.points > 3 ? d.stop ?? 1 : 0}`, d] as const)).entries())
-        .sort((a, b) => ENDING_STAGES.indexOf(a[1].stage) - ENDING_STAGES.indexOf(b[1].stage) || (a[1].stop ?? 0) - (b[1].stop ?? 0))
+        .sort((a, b) => (state.points && state.points > 3 ? ((a[1].stop ?? 1) * 2 + (a[1].stage.startsWith('travessia') ? 1 : 0)) - ((b[1].stop ?? 1) * 2 + (b[1].stage.startsWith('travessia') ? 1 : 0)) : ENDING_STAGES.indexOf(a[1].stage) - ENDING_STAGES.indexOf(b[1].stage)))
         .map(([key, first]) => {
         const stage = first.stage
         const multi = !!state.points && state.points > 3

@@ -5,16 +5,17 @@ import { ChevronDown } from 'lucide-react'
 import { LENSES, PRINCIPLES, type LensDef } from '@/lib/engine/data'
 import { episodesFor, readStages, type Reading } from '@/lib/engine/compass'
 import type { Axis, DecisionRecord, StageId } from '@/lib/engine/types'
-import { ENDING_STAGES, ENDING_STAGE_TITLE, endingStageTitle } from './ending-stages'
+import { ENDING_STAGES, tituloDaEtapa, endingStageTitle } from './ending-stages'
+import { linhaVisivel } from '@/lib/engine/visao'
 import { OrdersPanel } from './orders-panel'
 import { Radar, type RadarSeries } from './radar'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 type View = StageId | 'comparar'
 
-const VIEWS: { id: View; label: string }[] = [
-  ...ENDING_STAGES.map((id) => ({ id, label: ENDING_STAGE_TITLE[id] })),
+const viewsDe = (points?: number): { id: View; label: string }[] => [
+  ...ENDING_STAGES.map((id) => ({ id, label: tituloDaEtapa(id, points) })),
   { id: 'comparar', label: 'Comparar etapas' },
 ]
 
@@ -36,8 +37,11 @@ function describe(r: Reading | undefined) {
 }
 
 function VoteDetail({ decision }: { decision: DecisionRecord }) {
+  const { state } = useGame()
+  const meu = useMeuChar()
   const v = decision.vote
   if (!v) return null
+  const ok = (t: string) => state.mode !== 'grupo' || linhaVisivel(t, state, meu)
   return (
     <div className="bg-secondary rounded-lg p-2.5 text-xs leading-snug">
       <p className="font-medium">Votação: {v.question}</p>
@@ -45,11 +49,11 @@ function VoteDetail({ decision }: { decision: DecisionRecord }) {
       <ul className="mt-1 flex flex-col gap-0.5">
         {v.ballots.map((b) => (
           <li key={b.who}>
-            {b.who.charAt(0).toUpperCase() + b.who.slice(1)}: {b.choice} ({b.reason})
+            {b.who.charAt(0).toUpperCase() + b.who.slice(1)}: {b.choice}{ok(b.reason) ? ` (${b.reason})` : ''}
           </li>
         ))}
       </ul>
-      <p className="mt-1">Resultado coletivo: {v.result}</p>
+      {ok(v.result) && <p className="mt-1">Resultado coletivo: {v.result}</p>}
       <p>Voto de quem comandava: {v.captainBallot}</p>
       <p>Ordem executada: {v.executed}</p>
     </div>
@@ -74,6 +78,8 @@ function LensList({
   mood: Partial<Record<StageId, string>>
 }) {
   const { state } = useGame()
+  const meu = useMeuChar()
+  const ok = (t: string) => state.mode !== 'grupo' || linhaVisivel(t, state, meu)
   return (
     <ul className="flex flex-col gap-2">
       {items.map((ax) => {
@@ -113,7 +119,7 @@ function LensList({
                     if (!eps.length) return null
                     return (
                       <div key={`${g.key}-${s}`} className="flex flex-col gap-2">
-                        <h4 className="font-heading text-sm font-semibold">{ENDING_STAGE_TITLE[s]}</h4>
+                        <h4 className="font-heading text-sm font-semibold">{tituloDaEtapa(s, state.points)}</h4>
                         {eps.map((e) => (
                           <article
                             key={e.decision.id}
@@ -127,13 +133,13 @@ function LensList({
                               {e.decision.timedOut ? 'O tempo acabou e o jogo aplicou: ' : 'Decisão registrada: '}
                               {paraOGrupo(e.decision.optionLabel, state.mode === 'grupo')}
                             </p>
-                            {e.decision.effectText && (
+                            {e.decision.effectText && ok(e.decision.effectText) && (
                               <p className="text-muted-foreground leading-snug">
                                 Efeito observado: {e.decision.effectText}
                               </p>
                             )}
                             {e.hasEvidence ? (
-                              e.facts.map((f) => (
+                              e.facts.filter(ok).map((f) => (
                                 <p key={f} className="leading-snug">
                                   Fato ligado a esta lente: {f}
                                 </p>
@@ -145,7 +151,7 @@ function LensList({
                             )}
                             <VoteDetail decision={e.decision} />
                             <p className="text-muted-foreground text-xs leading-snug">
-                              Informação na hora: {e.decision.info.join(' · ')}
+                              Informação na hora: {e.decision.info.filter(ok).join(' · ')}
                               {e.decision.consulted ? ' · pediu informação antes de decidir' : ''}
                             </p>
                           </article>
@@ -181,7 +187,7 @@ export function EndingCompass() {
   const stagePickerName = useId()
 
   const groups: Group[] =
-    view === 'comparar' ? COMPARE_GROUPS : [{ key: view, label: ENDING_STAGE_TITLE[view], stages: [view] }]
+    view === 'comparar' ? COMPARE_GROUPS : [{ key: view, label: tituloDaEtapa(view, state.points), stages: [view] }]
   const lensReadings = Object.fromEntries(groups.map((g) => [g.key, readStages(state.decisions, g.stages)])) as Record<
     string,
     Reading[]
@@ -216,7 +222,7 @@ export function EndingCompass() {
       <fieldset className="min-w-0">
         <legend className="sr-only">Etapas da expedição</legend>
         <div className="bg-secondary grid grid-cols-2 gap-1 rounded-xl p-1">
-          {VIEWS.map((v) => (
+          {viewsDe(state.points).map((v) => (
             <label key={v.id} className={v.id === 'comparar' ? 'col-span-2' : undefined}>
               <input
                 type="radio"
@@ -252,7 +258,7 @@ export function EndingCompass() {
                   />
                   <div>
                     <p className="font-medium">{g.label}</p>
-                    <p className="text-muted-foreground">{g.stages.map((s) => ENDING_STAGE_TITLE[s]).join(' · ')}</p>
+                    <p className="text-muted-foreground">{g.stages.map((s) => tituloDaEtapa(s, state.points)).join(' · ')}</p>
                   </div>
                 </li>
               ))}

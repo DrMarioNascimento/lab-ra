@@ -10,6 +10,15 @@ export const ENDING_STAGE_TITLE: Record<StageId, string> = {
   travessia2: 'Travessia até o continente',
 }
 
+/** Título geral da etapa (abas e legendas); com 4 ou 5 pontos a segunda metade tem várias ilhas e travessias. */
+export function tituloDaEtapa(stage: StageId, points?: number): string {
+  if (points && points > 3) {
+    if (stage === 'ilha2') return 'Demais ilhas (da segunda em diante)'
+    if (stage === 'travessia2') return 'Demais travessias, até o continente'
+  }
+  return ENDING_STAGE_TITLE[stage]
+}
+
 export function endingStageTitle(stage: StageId, island?: string, route?: IslandId[], stop?: number, points?: number): string {
   const nome = (id?: string) => (id && ISLANDS[id as IslandId]?.name) || 'segunda ilha'
   if (stage === 'ilha1') return ENDING_STAGE_TITLE.ilha1

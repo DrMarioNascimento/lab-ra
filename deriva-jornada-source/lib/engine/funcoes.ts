@@ -130,6 +130,7 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
     if (c.consertando && c.consertando !== who) return false
     if (c.consertando === who) return true
     c.consertando = who
+    if (c.janela) c.janela.bomba = 0
     if (c.janela) c.janela.terminou = c.janela.terminou.filter((x) => x !== who && x !== outro)
     const leitores = [...quem, ...(s.captain ? [s.captain] : [])]
     addDiary(
@@ -144,6 +145,7 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
   }
   if (c.consertando !== who) return false
   c.consertando = null
+  if (c.janela) c.janela.bomba = 0
   if (c.janela) c.janela.terminou = c.janela.terminou.filter((x) => x !== who && x !== outro)
   const leitores = [...quem, ...(s.captain ? [s.captain] : [])]
   addDiary(s, 'remo', `${nameOf(who)} voltou ao remo.`, undefined, undefined, { quem: who, leitores: [...new Set(leitores)] })
@@ -231,13 +233,13 @@ export type DestinoAviso = 'todos' | 'capitao'
 /** A Navegação pede aos remadores, sem registrar no diário (é conversa de bordo), mais força de um lado ou passo igual. */
 export function guiar(s: GameState, who: CharId, lado: 'esq' | 'dir' | 'igual'): boolean {
   const c = s.crossing
-  if (!c || s.crew[who].post !== 'navegacao' || !c.janela || descansa(s, who)) return false
+  if (!c || s.crew[who].post !== 'navegacao' || !c.janela || descansa(s, who) || !['esq', 'dir', 'igual'].includes(lado)) return false
   c.guia = { lado, n: (c.guia?.n ?? 0) + 1 }
   return true
 }
 
 export function avisar(s: GameState, who: CharId, fraseId: string | null, para: DestinoAviso): boolean {
-  if (s.crew[who].post !== 'navegacao' || !s.crossing || descansa(s, who)) return false
+  if (s.crew[who].post !== 'navegacao' || !s.crossing || descansa(s, who) || (para !== 'todos' && para !== 'capitao')) return false
   const nome = nameOf(who)
   if (fraseId === null) {
     addDiary(s, 'aviso', `Navegação (${nome}) escolheu não avisar nesta hora.`, undefined, undefined, { quem: who, leitores: [who] })
@@ -261,7 +263,7 @@ export function avisar(s: GameState, who: CharId, fraseId: string | null, para: 
 export function pedir(s: GameState, who: CharId, tipo: PedidoTipo): boolean {
   const c = s.crossing
   const guarda = functionHolder(s, 'provisoes')
-  if (!c || s.mode !== 'grupo') return false
+  if (!c || s.mode !== 'grupo' || (tipo !== 'agua' && tipo !== 'racao')) return false
   if (s.crew[who].post === 'provisoes') return false
   if (s.crew[who].incapacitated && tipo === 'racao') return false
   const lista = (c.pedidos ??= [])
@@ -306,6 +308,7 @@ export function atender(s: GameState, guarda: CharId, pedidoId: number, dar: boo
 export function darNoMar(s: GameState, guarda: CharId, para: CharId, kind: 'water' | 'food'): boolean {
   const c = s.crossing
   if (!c || s.crew[guarda].post !== 'provisoes') return false
+  if ((kind !== 'water' && kind !== 'food') || !s.crew[para]) return false
   if (s.supplies[kind] < 1) return false
   const alvo = s.crew[para]
   if (alvo.incapacitated && kind === 'food') return false

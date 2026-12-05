@@ -388,7 +388,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       <DecisaoRemota meuChar={meuChar} />
 
       {s.phase === 'island' && eu?.task && (
-        <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} hora(s). Na ilha, a tarefa também se conversa.</p>
+        <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} {eu.task.remaining === 1 ? 'hora' : 'horas'}. Na ilha, a tarefa também se conversa.</p>
       )}
       {s.phase === 'island' && meuChar && <AtividadeDaIlha meu={meuChar} />}
       {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. Use a hora para conversar com a tripulação e acompanhar as decisões.</p>}
@@ -436,7 +436,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       {s.phase === 'summary' && s.outcome && (
         <section className="bg-secondary rounded-2xl p-4">
           <h2 className="font-heading text-base font-semibold">{s.outcome.title}</h2>
-          <p className="text-muted-foreground mt-1 text-sm leading-snug">{s.outcome.text}</p>
+          <p className="text-muted-foreground mt-1 text-sm leading-snug">{s.mode === 'grupo' && !linhaVisivel(s.outcome.text, s, meuChar) ? s.outcome.text.replace(/\d+(?:[.,]\d+)?/g, '—') : s.outcome.text}</p>
           <p className="mt-2 text-sm">O capitão decide quando seguir.</p>
         </section>
       )}
@@ -712,7 +712,7 @@ function SoDoDono({ fn, titulo, visao }: { fn: 'provisoes' | 'casco'; titulo: st
   return (
     <section className="bg-card flex flex-col items-center gap-3 rounded-2xl border p-6 text-center" aria-label={titulo}>
       <GameIcon name={POST_ICON[fn]} size={64} />
-      <p className="font-heading text-lg font-semibold">{titulo} ficam com {rotuloDaFuncao(fn, s.mode)}</p>
+      <p className="font-heading text-lg font-semibold">{titulo} {fn === 'provisoes' ? 'fica' : 'ficam'} com {rotuloDaFuncao(fn, s.mode)}</p>
       <p className="text-muted-foreground text-sm leading-snug">
         {humano && dono ? `Pergunte a ${CHARS[dono.id].name}${nomeDela ? ` (${nomeDela})` : ''}.` : 'Pergunte a quem comanda.'}
       </p>

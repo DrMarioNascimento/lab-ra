@@ -580,10 +580,10 @@ export function setPost(s: GameState, id: CharId, post: Post) {
 }
 
 export function finishCrossing(s: GameState, kind: OutcomeKind, text: string, title: string) {
+  addDiary(s, 'sistema', `${title}. ${text}`, undefined, 'Chegada')
   s.outcome = { kind, title, text }
   s.phase = 'summary'
   s.summaryStage = s.leg === 2 ? 'travessia2' : 'travessia1'
-  addDiary(s, 'sistema', `${title}. ${text}`)
 }
 
 const emptyQuota = (): Record<CharId, Quota> =>
@@ -855,7 +855,7 @@ export function advanceHour(s: GameState) {
   if (dupla) {
     for (const l of cad.linhas) lines.push(l)
     c.desvio = cad.desvio
-  }
+  } else c.desvio = 0
 
   const received = new Set<CharId>()
   if (provisions && c.segurar) {
@@ -955,7 +955,7 @@ export function advanceHour(s: GameState) {
         c.fissure = false
         lines.push(`${nameOf(hullCrew.id)} encaixou a vedação: a fissura parou de entrar água.`)
       } else {
-        lines.push(`${nameOf(hullCrew.id)} não tinha madeira para vedar.`)
+        lines.push(`${nameOf(hullCrew.id)} não conseguiu vedar: faltou madeira.`)
       }
     } else {
       lines.push(`${nameOf(hullCrew.id)} ficou na vedação sem fissura para fechar.`)
@@ -967,7 +967,7 @@ export function advanceHour(s: GameState) {
       s.hull = clamp(s.hull + 6)
       lines.push(`${nameOf(hullCrew.id)} reforçou o casco: +6, gastando duas madeiras.`)
     } else {
-      lines.push(`${nameOf(hullCrew.id)} não tinha madeira para reforçar.`)
+      lines.push(`${nameOf(hullCrew.id)} não conseguiu reforçar: faltou madeira.`)
     }
   }
 

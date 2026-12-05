@@ -328,7 +328,7 @@ export function Professor() {
                   aria-pressed={lobby.pontos === n}
                   disabled={lobby.fase !== 'sala'}
                   onClick={() => mudar((l) => ({ ...l, pontos: n }))}
-                  className={`flex h-16 flex-col items-center justify-center rounded-lg border text-sm font-medium shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] active:translate-y-[3px] ${lobby.pontos === n ? 'border-accent bg-accent/20' : 'border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)]'}`}
+                  className={`flex min-h-16 flex-col items-center justify-center rounded-lg border text-sm font-medium shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] active:translate-y-[3px] ${lobby.pontos === n ? 'border-accent bg-accent/20' : 'border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)]'}`}
                 >
                   <span>{n} pontos</span>
                   <span className="text-muted-foreground text-[11px] font-normal">{n - 2} {n - 2 === 1 ? 'ilha' : 'ilhas'} no meio</span>

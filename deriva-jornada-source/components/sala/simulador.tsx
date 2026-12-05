@@ -15,6 +15,7 @@ export function Simulador() {
   const [digitado, setDigitado] = useState('')
   const [codigo, setCodigo] = useState('')
   const [n, setN] = useState(12)
+  const [nTxt, setNTxt] = useState('12')
   if (!codigo) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-3 px-4">
@@ -23,7 +24,7 @@ export function Simulador() {
         <input value={digitado} onChange={(e) => setDigitado(normalizar(e.target.value))} maxLength={5} placeholder="CÓDIGO DA SALA" aria-label="Código da sala" className="bg-background/60 h-14 rounded-xl border px-4 text-center font-mono text-2xl tracking-[0.3em]" />
         <label className="flex items-center justify-between text-sm">
           Pessoas simuladas
-          <input type="number" min={3} max={30} value={n} onChange={(e) => setN(Math.max(3, Math.min(30, Number(e.target.value) || 3)))} className="bg-background/60 h-11 w-20 rounded-lg border px-2 text-center" />
+          <input type="number" min={3} max={30} value={nTxt} onChange={(e) => setNTxt(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={() => { const v = Math.max(3, Math.min(30, Number(nTxt) || 3)); setN(v); setNTxt(String(v)) }} className="bg-background/60 h-11 w-20 rounded-lg border px-2 text-center" />
         </label>
         <button disabled={digitado.length < 5} onClick={() => setCodigo(digitado)} className="bg-primary text-primary-foreground h-12 rounded-xl font-semibold disabled:opacity-50">
           Ligar

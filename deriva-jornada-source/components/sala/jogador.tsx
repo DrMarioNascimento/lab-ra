@@ -146,7 +146,7 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
       <Pagina>
         <Topo rotulo={`Sala ${codigo}`} titulo="A sala foi encerrada" />
         <Cartao>
-          <p className="text-sm">O professor encerrou esta sala. Obrigado por jogar.</p>
+          <p className="text-sm">O professor encerrou esta sala. Valeu por jogar.</p>
           <Button className="h-12" onClick={() => { try { sessionStorage.removeItem(chave(normalizar(codigo))) } catch {} ; window.location.href = window.location.pathname }}>Voltar ao início</Button>
         </Cartao>
       </Pagina>

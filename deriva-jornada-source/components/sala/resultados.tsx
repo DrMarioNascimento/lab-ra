@@ -69,7 +69,7 @@ export function Resultados({
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-3 gap-2 text-center">
             <Numero v={lobby.participantes.length} r="pessoas" />
-            <Numero v={lobby.barcos} r="barcos" />
+            <Numero v={lobby.barcos} r={lobby.barcos === 1 ? 'barco' : 'barcos'} />
             <Numero v={lobby.fase === 'jogo' ? 'em viagem' : 'na sala'} r="momento" />
           </div>
           {leituras.length > 0 ? (
@@ -85,7 +85,7 @@ export function Resultados({
                 ))}
               </ul>
               <p className="text-muted-foreground text-xs">
-                Objeções registradas: {leituras.reduce((a, x) => a + x.objecoes, 0)} em {leituras.reduce((a, x) => a + x.ordens, 0)} ordens dadas. É material de conversa, sem nota e sem ranking.
+                Objeções registradas: {leituras.reduce((a, x) => a + x.objecoes, 0)} em {leituras.reduce((a, x) => a + x.ordens, 0)} {leituras.reduce((a, x) => a + x.ordens, 0) === 1 ? 'ordem dada' : 'ordens dadas'}. É material de conversa, sem nota e sem ranking.
               </p>
             </>
           ) : (
@@ -169,12 +169,12 @@ export function Resultados({
                   <li>Momento: {onde(x)}</li>
                   <li>Capitão: {x.capitao ? CHARS[x.capitao].name : 'ainda não escolhido'}</li>
                   <li>Casco: {x.casco}</li>
-                  <li>Remo e casco: {x.funcoes.remadas} registros de remo no diário</li>
-                  <li>Navegação: {x.funcoes.avisos} avisos registrados</li>
-                  <li>Provisões: {x.funcoes.pedidos} pedidos registrados · água no estoque {x.funcoes.agua}</li>
+                  <li>Remo e casco: {x.funcoes.remadas} {x.funcoes.remadas === 1 ? 'registro' : 'registros'} de remo no diário</li>
+                  <li>Navegação: {x.funcoes.avisos} {x.funcoes.avisos === 1 ? 'aviso registrado' : 'avisos registrados'}</li>
+                  <li>Provisões: {x.funcoes.pedidos} {x.funcoes.pedidos === 1 ? 'pedido registrado' : 'pedidos registrados'} · água no estoque {x.funcoes.agua}</li>
                   <li>Tensão a bordo: {x.funcoes.tensao}</li>
                   <li>Decisões registradas: {x.decisoes}</li>
-                  <li>Objeções: {x.objecoes} em {x.ordens} ordens dadas</li>
+                  <li>Objeções: {x.objecoes} em {x.ordens} {x.ordens === 1 ? 'ordem dada' : 'ordens dadas'}</li>
                   {x.desfecho && <li>Desfecho: {x.desfecho}</li>}
                 </ul>
               )
