@@ -9,7 +9,7 @@ import { ManualSheet } from '@/components/game/manual-sheet'
 import { previewFor } from '@/lib/engine/previews'
 import { CHARS, TASKS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
-import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf } from '@/lib/engine/rules'
+import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf, rotuloDaFuncao } from '@/lib/engine/rules'
 import { cargoRequests, FUNCTION_LABEL, stageOf } from '@/lib/engine/sim'
 import type { Action } from '@/lib/engine/reducer'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
@@ -33,6 +33,8 @@ import { Briefing } from './briefing'
 import { Cartao, Icone, Pagina, Topo } from './comum'
 import { eleicaoAberta } from '@/lib/sala/partida'
 import { rowHour } from '@/lib/engine/rules'
+import { AtividadeDaIlha } from './atividades-ilha'
+import { PedirAProvisoes, TelaNavegacao, TelaProvisoes, TelaRemoECasco } from './funcoes-mar'
 
 /**
  * Celular de uma pessoa durante a partida. O estado vem do aparelho do professor (que roda o jogo do barco);
@@ -107,6 +109,14 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
         if (me && !(op.vote.ballots && me in op.vote.ballots)) mandar({ type: 'CAST_VOTE', choice: op.vote.choices[Math.floor(Math.random() * op.vote.choices.length)].id })
         return
       }
+      if (me && s.mode === 'grupo') {
+        const m = s.crew[me]
+        if (s.phase === 'island' && m?.task && !m.task.terminou && !['rest', 'observe'].includes(m.task.taskId)) mandar({ type: 'TAREFA', who: me, nota: 0.5 + Math.random() * 0.4 } as Action)
+        const j = s.crossing?.janela
+        if (s.phase === 'crossing' && j && (m?.post === 'remo' || m?.post === 'casco') && !j.terminou.includes(me) && s.crossing?.consertando !== me) {
+          mandar({ type: 'REMADAS', who: me, esq: j.meta, dir: j.meta, bomba: j.meta, regEsq: 0.6 + Math.random() * 0.3, regDir: 0.6 + Math.random() * 0.3, fim: true } as unknown as Action)
+        }
+      }
       if (!me || s.captain !== me) return
       if (op) {
         const def = OPPORTUNITIES[op.id]
@@ -123,12 +133,15 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
       if (s.phase === 'island') {
         if (s.hour >= 5) return mandar({ type: 'PREPARE_DEPARTURE' })
         for (const c of Object.keys(s.crew) as CharId[]) if (!s.crew[c].task) mandar({ type: 'ASSIGN', id: c, task: 'wood-near' } as Action)
-        mandar({ type: 'ADVANCE' })
+        mandar({ type: 'ADVANCE', forcar: Math.random() < 0.3 } as Action)
       } else if (s.phase === 'boarding') {
         for (const k of ['water', 'food', 'wood'] as const) mandar({ type: 'SET_LOAD', kind: k, value: k === 'wood' ? 2 : 8 } as Action)
         mandar({ type: 'DEPART' })
       } else if (s.phase === 'summary') mandar({ type: 'CONTINUE' })
-      else if (s.phase === 'crossing') mandar({ type: 'ADVANCE' })
+      else if (s.phase === 'crossing') {
+        if (!s.crossing?.janela) mandar({ type: 'ADVANCE' })
+        else if (Math.random() < 0.2) mandar({ type: 'ADVANCE' })
+      }
     }, 1500 + Math.floor(Math.random() * 1000))
     return () => clearInterval(id)
   }, [bot, codigo, eu])
@@ -346,7 +359,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
             <h1 className="font-heading truncate text-lg leading-tight font-semibold">{meuChar ? CHARS[meuChar].name : 'Você acompanha'}</h1>
             <p className="text-muted-foreground truncate text-xs">
               {faseTexto(s)}
-              {meuChar ? ` · ${post === 'comando' ? 'sem função agora' : POSTS[post].label}` : ''}
+              {meuChar ? ` · ${post === 'comando' ? 'sem função agora' : rotuloDaFuncao(post, s.mode)}` : ''}
               {s.captain ? ` · capitão: ${CHARS[s.captain].name}` : ''}
             </p>
           </div>
@@ -377,6 +390,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       {s.phase === 'island' && eu?.task && (
         <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} hora(s). Na ilha, a tarefa também se conversa.</p>
       )}
+      {s.phase === 'island' && meuChar && <AtividadeDaIlha meu={meuChar} />}
       {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. Use a hora para conversar com a tripulação e acompanhar as decisões.</p>}
       {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
       {s.phase === 'boarding' && meuChar && <PedidoDeCarga meuChar={meuChar} />}
@@ -391,11 +405,18 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
                 <p className="bg-secondary rounded-xl p-3 text-sm">Primeiro a decisão do barco. Depois você escolhe.</p>
               ) : eu?.incapacitated ? (
                 <p className="bg-secondary rounded-xl p-3 text-sm">Você está sem condição de atuar agora. Continue votando e conversando com a tripulação.</p>
+              ) : post === 'remo' || post === 'casco' ? (
+                <TelaRemoECasco meu={meuChar} />
+              ) : post === 'navegacao' ? (
+                <TelaNavegacao meu={meuChar} />
+              ) : post === 'provisoes' ? (
+                <TelaProvisoes meu={meuChar} />
               ) : (
                 <CartaoDaFuncao fn={post} />
               )}
             </section>
           )}
+          {meuChar && !eu?.incapacitated && <PedirAProvisoes meu={meuChar} />}
           {c.report && (
             <section className="bg-secondary rounded-2xl p-4" aria-live="polite">
               <h2 className="font-heading mb-2 text-base font-semibold">
@@ -684,7 +705,7 @@ function SoDoDono({ fn, titulo, visao }: { fn: 'provisoes' | 'casco'; titulo: st
   return (
     <section className="bg-card flex flex-col items-center gap-3 rounded-2xl border p-6 text-center" aria-label={titulo}>
       <GameIcon name={POST_ICON[fn]} size={64} />
-      <p className="font-heading text-lg font-semibold">{titulo} ficam com {POSTS[fn].label}</p>
+      <p className="font-heading text-lg font-semibold">{titulo} ficam com {rotuloDaFuncao(fn, s.mode)}</p>
       <p className="text-muted-foreground text-sm leading-snug">
         {humano && dono ? `Pergunte a ${CHARS[dono.id].name}${nomeDela ? ` (${nomeDela})` : ''}.` : 'Pergunte a quem comanda.'}
       </p>

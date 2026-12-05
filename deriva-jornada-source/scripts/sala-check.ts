@@ -7,6 +7,7 @@ import { CHAR_ORDER } from '../lib/engine/data'
 import { OPPORTUNITIES } from '../lib/engine/opportunities'
 import { entrar, novaSala, sortear, tirarDaPartida, voltarParaPartida } from '../lib/sala/lobby'
 import { cargoRequests } from '../lib/engine/sim'
+import { frasesDeAviso } from '../lib/engine/funcoes'
 import { abrirEleicao, aplicarAcao, eleicaoAberta, iniciarPartida, repetirVotacao, sincronizar } from '../lib/sala/partida'
 
 const n = Number(process.argv[2]) || 5
@@ -49,6 +50,8 @@ let passos = 0
 let testouSaida = false
 let testouMotim = false
 let testouPedido = false
+let testouMar = false
+let vistoDesvio = false
 const MAX = 6000
 const humanos = Object.values(b.quem)
 while (b.estado.phase !== 'ending' && passos++ < MAX) {
@@ -107,6 +110,12 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
       continue
     }
     for (const c of CHAR_ORDER) if (!s.crew[c].task) aplicarAcao(p, 1, capAgora, { type: 'ASSIGN', id: c, task: 'wood-near' })
+    // a hora na ilha só passa quando quem trabalha de fato toca "Terminei" (ou o capitão força)
+    if (ids.length >= 3 && s.hour === 0) {
+      aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
+      espera(b.estado.hour === 0, 'a hora da ilha passou sem ninguém ter feito a tarefa')
+    }
+    for (const id of ids) if (b.estado.crew[b.quem[id]].task) aplicarAcao(p, 1, id, { type: 'TAREFA', nota: 0.8 })
     aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
   } else if (s.phase === 'boarding') {
     if (!testouPedido) {
@@ -138,11 +147,69 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
       if (c === s.captain) continue
       const post = s.crew[c].post
       if (post === 'remo') espera(aplicarAcao(p, 1, id, { type: 'SET_RHYTHM', rhythm: 'constante' }).ok, 'Remo não conseguiu escolher o ritmo')
-      if (post === 'casco') espera(aplicarAcao(p, 1, id, { type: 'SET_FN', patch: { cascoAction: 'vedar' } }).ok, 'Casco não conseguiu escolher')
+      if (post === 'casco') { const r = aplicarAcao(p, 1, id, { type: 'SET_FN', patch: { cascoAction: 'vedar' } }); espera(r.ok || !!s.crew[c].incapacitated, 'Casco não conseguiu escolher: ' + r.motivo) }
       // escolha de outra função tem que ser recusada
-      if (post === 'casco') espera(!aplicarAcao(p, 1, id, { type: 'SET_FN', patch: { technique: 'curta' } }).ok, 'Casco mexeu na técnica do Remo')
+      if (post === 'casco' || post === 'remo') espera(!aplicarAcao(p, 1, id, { type: 'SET_FN', patch: { navFocus: 'luneta' } }).ok, 'Remo e casco mexeu no foco da Navegação')
+    }
+    if (!testouMar && ids.length >= 5 && s.crossing) {
+      testouMar = true
+      const de = (post: string) => ids.find((id) => b.estado.crew[b.quem[id]].post === post)!
+      const remo = de('remo')
+      const casco = de('casco')
+      const nav = de('navegacao')
+      const prov = de('provisoes')
+      espera(!aplicarAcao(p, 1, remo, { type: 'AVISAR', frase: null, para: 'todos' }).ok, 'Remo mandou aviso da Navegação')
+      espera(!aplicarAcao(p, 1, nav, { type: 'REMADAS', esq: 16 }).ok, 'Navegação mandou remadas')
+      espera(!aplicarAcao(p, 1, remo, { type: 'ATENDER', id: 1, dar: true }).ok, 'Remo atendeu pedido de Provisões')
+      espera(!aplicarAcao(p, 1, remo, { type: 'SEGURAR', ativo: true }).ok, 'quem não é capitão mandou segurar')
+      espera(!aplicarAcao(p, 1, casco, { type: 'REMO_DIR', tipo: 'curta' }).ok === false, 'Casco não escolheu o remo da direita')
+      // pedido de água: vai a Provisões e não aparece para o capitão
+      espera(aplicarAcao(p, 1, remo, { type: 'PEDIR', tipo: 'agua' }).ok, 'pedido recusado')
+      const ped = b.estado.crossing!.pedidos?.find((x) => x.de === b.quem[remo])
+      espera(!!ped, 'pedido não foi registrado')
+      const ent = b.estado.diary.filter((d) => d.kind === 'pedido').pop()
+      espera(!!ent && !!ent.leitores && !ent.leitores.includes(b.estado.captain!), 'o pedido apareceu no diário do capitão')
+      // o capitão manda segurar; Provisões dá mesmo assim: tensão no ar
+      aplicarAcao(p, 1, capAgora, { type: 'SEGURAR', ativo: true })
+      espera(!!b.estado.crossing!.segurar, 'segurar não ficou ligado')
+      const antes = b.estado.diary.length
+      if (ped) aplicarAcao(p, 1, prov, { type: 'ATENDER', id: ped.id, dar: true })
+      espera(b.estado.diary.slice(antes).some((d) => /tensão no ar/.test(d.text)), 'dar depois do segurar não gerou tensão')
+      // o capitão não tem mais botões soltos de dar água no mar
+      const h0 = b.estado.supplies.water
+      aplicarAcao(p, 1, capAgora, { type: 'SUPPLY', id: b.quem[remo], kind: 'water' })
+      espera(b.estado.supplies.water === h0, 'o capitão deu água no mar, fora de Provisões')
+      // aviso da Navegação: frase pronta, no diário de quem deve ler
+      const f = frasesDeAviso(b.estado)[0]
+      espera(aplicarAcao(p, 1, nav, { type: 'AVISAR', frase: f.id, para: 'capitao' }).ok, 'aviso recusado')
+      const av = b.estado.diary.filter((d) => d.kind === 'aviso').pop()
+      espera(!!av && av.leitores!.includes(b.estado.captain!) && !av.leitores!.includes(b.quem[remo]), 'o aviso ao capitão apareceu para quem não devia')
+      // consertar: só um sai por vez, e o outro fica com os dois remos
+      aplicarAcao(p, 1, casco, { type: 'CONSERTAR', ativo: true })
+      espera(b.estado.crossing!.consertando === b.quem[casco], 'consertar não ligou')
+      aplicarAcao(p, 1, remo, { type: 'CONSERTAR', ativo: true })
+      espera(b.estado.crossing!.consertando === b.quem[casco], 'dois saíram do remo ao mesmo tempo')
+      aplicarAcao(p, 1, casco, { type: 'SET_FN', patch: { cascoAction: 'esgotar' } })
+      aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
+      espera(!!b.estado.crossing!.janela, 'Remar não abriu a janela de remadas')
+      aplicarAcao(p, 1, remo, { type: 'REMADAS', esq: 16, dir: 16, regEsq: 0.9, regDir: 0.9, fim: true })
+      espera(!b.estado.crossing || !b.estado.crossing.janela, 'a janela não fechou quando quem remava terminou')
+      aplicarAcao(p, 1, casco, { type: 'CONSERTAR', ativo: false })
+      espera(b.estado.crossing!.consertando == null, 'voltar ao remo não desligou o conserto')
+      continue
     }
     aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
+    if (b.estado.crossing?.janela) {
+      // cada remo toca no próprio passo; a Navegação só olha
+      const lado = (id: string) => b.estado.crew[b.quem[id]].post
+      for (const id of ids) {
+        if (lado(id) !== 'remo' && lado(id) !== 'casco') continue
+        const desigual = !vistoDesvio && lado(id) === 'casco'
+        aplicarAcao(p, 1, id, { type: 'REMADAS', esq: 16, dir: desigual ? 10 : 16, regEsq: 0.8, regDir: 0.8, fim: true })
+      }
+      if (b.estado.crossing?.janela) aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
+      if (b.estado.crossing?.desvio) vistoDesvio = true
+    }
   } else break
 }
 

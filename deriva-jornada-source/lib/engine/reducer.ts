@@ -12,6 +12,23 @@ import { OPP_PRESSURE, BAND_TENSION, EXTRA_BAND_TENSION } from './pressure'
 import { EXTRA_PRESSURE } from './opportunities-extra'
 import { MAX_HOUR, clamp, startOf, isFinalCrossing, stopOf } from './rules'
 import {
+  abrirJanela,
+  atender,
+  avisar,
+  guiar,
+  consertar,
+  darNoMar,
+  janelaCompleta,
+  pedir,
+  precisaJanela,
+  registrarRemadas,
+  registrarTarefa,
+  segurar,
+  tarefasPendentes,
+  type DestinoAviso,
+  type RemadasEntrada,
+} from './funcoes'
+import {
   addDiary,
   addTension,
   advanceHour,
@@ -44,8 +61,10 @@ import type {
   GameState,
   Mark,
   Post,
+  PedidoTipo,
   Rhythm,
   StageId,
+  Technique,
   Supplies,
   TaskId,
 } from './types'
@@ -122,7 +141,18 @@ export type Action =
   | { type: 'ASSIGN'; id: CharId; task: TaskId }
   | { type: 'CANCEL'; id: CharId }
   | { type: 'DELEGATE'; goal: DelegateGoal }
-  | { type: 'ADVANCE' }
+  | { type: 'ADVANCE'; forcar?: boolean }
+  /** Modo tripulação: remadas de quem está no remo (a janela fecha quando todas as pessoas reais terminam). */
+  | ({ type: 'REMADAS'; who: CharId } & RemadasEntrada)
+  | { type: 'CONSERTAR'; who: CharId; ativo: boolean }
+  | { type: 'REMO_DIR'; tipo: Technique }
+  | { type: 'PEDIR'; who: CharId; tipo: PedidoTipo }
+  | { type: 'ATENDER'; who: CharId; id: number; dar: boolean }
+  | { type: 'DAR_MAR'; who: CharId; para: CharId; kind: 'water' | 'food' }
+  | { type: 'SEGURAR'; ativo: boolean }
+  | { type: 'GUIAR'; who: CharId; lado: 'esq' | 'dir' | 'igual' }
+  | { type: 'AVISAR'; who: CharId; frase: string | null; para: DestinoAviso }
+  | { type: 'TAREFA'; who: CharId; nota: number }
   | { type: 'SUPPLY'; id: CharId; kind: 'water' | 'food' }
   | { type: 'PREPARE_DEPARTURE' }
   | { type: 'BACK_TO_ISLAND' }
@@ -260,14 +290,72 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'SUPPLY':
       if (lock) break
+      // No mar, em modo tripulação, quem dá é Provisões (ação DAR_MAR). O capitão não tem botões soltos.
+      if (s.mode === 'grupo' && s.phase === 'crossing') break
       giveSupply(s, action.id, action.kind)
       break
 
     case 'ADVANCE':
       if (lock) break
-      if (s.phase === 'island') advanceIsland(s)
-      else if (s.phase === 'crossing') advanceHour(s)
+      if (s.phase === 'island') {
+        // Modo tripulação: a hora só passa quando quem trabalha de fato toca "Terminei", ou o capitão força.
+        if (tarefasPendentes(s).length && !action.forcar) break
+        if (tarefasPendentes(s).length && action.forcar) addTension(s, 2)
+        advanceIsland(s)
+      } else if (s.phase === 'crossing') {
+        // Modo tripulação: "Remar" abre a janela de remadas; um segundo toque do capitão a encerra.
+        if (precisaJanela(s) && !s.crossing?.janela) {
+          abrirJanela(s)
+          break
+        }
+        advanceHour(s)
+      }
       settle(s)
+      break
+
+    case 'REMADAS':
+      if (lock || s.phase !== 'crossing') break
+      if (registrarRemadas(s, action.who, action) && janelaCompleta(s)) {
+        advanceHour(s)
+        settle(s)
+      }
+      break
+
+    case 'CONSERTAR':
+      if (s.phase !== 'crossing') break
+      consertar(s, action.who, action.ativo)
+      break
+
+    case 'REMO_DIR':
+      if (s.crossing) s.crossing.remoDir = action.tipo
+      break
+
+    case 'PEDIR':
+      if (s.phase === 'crossing') pedir(s, action.who, action.tipo)
+      break
+
+    case 'ATENDER':
+      if (s.phase === 'crossing') atender(s, action.who, action.id, action.dar)
+      break
+
+    case 'DAR_MAR':
+      if (s.phase === 'crossing') darNoMar(s, action.who, action.para, action.kind)
+      break
+
+    case 'SEGURAR':
+      if (s.phase === 'crossing' && !lock) segurar(s, action.ativo)
+      break
+
+    case 'GUIAR':
+      if (s.phase === 'crossing') guiar(s, action.who, action.lado)
+      break
+
+    case 'AVISAR':
+      if (s.phase === 'crossing') avisar(s, action.who, action.frase, action.para)
+      break
+
+    case 'TAREFA':
+      if (s.phase === 'island') registrarTarefa(s, action.who, action.nota)
       break
 
     case 'PREPARE_DEPARTURE':

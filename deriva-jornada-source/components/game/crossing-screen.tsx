@@ -15,6 +15,7 @@ import { PainelOutras } from './painel-abas'
 import { RouteMap } from './route-map'
 import { useGame } from './store'
 import { rowHour } from '@/lib/engine/rules'
+import { aguardandoRemadas, precisaJanela } from '@/lib/engine/funcoes'
 
 export function CrossingScreen() {
   const { state, dispatch } = useGame()
@@ -22,7 +23,10 @@ export function CrossingScreen() {
   const c = state.crossing
   if (!c) return null
   const pct = c.routeLength ? Math.min(100, (c.distance / c.routeLength) * 100) : 0
-  const hasRower = CHAR_ORDER.some((id) => state.crew[id].post === 'remo' && !state.crew[id].incapacitated)
+  const hasRower = CHAR_ORDER.some((id) => (state.crew[id].post === 'remo' || (state.mode === 'grupo' && state.crew[id].post === 'casco')) && !state.crew[id].incapacitated)
+  const janela = c.janela ?? null
+  const faltam = janela ? aguardandoRemadas(state).filter((id) => !janela.terminou.includes(id)).length : 0
+  const usaJanela = precisaJanela(state)
   const nextAdvance = projectRhythm(state, c.rhythm)?.advance ?? null
   const routeName =
     c.route === 'recifes'
@@ -116,9 +120,18 @@ export function CrossingScreen() {
           {!hasRower && c.route && (
             <p className="text-destructive text-center text-xs">Ninguém está no remo: o barco ficará à deriva.</p>
           )}
+          {janela && (
+            <p className="text-muted-foreground text-center text-xs" aria-live="polite">
+              Remadas em andamento: {faltam ? `faltam ${faltam} ${faltam === 1 ? 'pessoa' : 'pessoas'} terminar` : 'todas terminaram'}.
+            </p>
+          )}
           <Button className="h-12 text-base" disabled={!c.route} onClick={() => dispatch({ type: 'ADVANCE' })}>
-            Remar 1 hora
-            {nextAdvance !== null
+            {janela
+              ? 'Encerrar as remadas e fechar a hora'
+              : usaJanela
+                ? 'Remar: abrir as remadas'
+                : 'Remar 1 hora'}
+            {!janela && nextAdvance !== null
               ? ` · avanço ${(nextAdvance * 0.85).toFixed(1).replace('.', ',')} a ${(nextAdvance * 1.15).toFixed(1).replace('.', ',')}`
               : ''}
           </Button>

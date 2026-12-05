@@ -1,5 +1,6 @@
 import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor } from './data'
-import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, TECHNIQUES, currentAt, ISLANDS, drawRoute, DEFAULT_POINTS, isFinalCrossing, routeLengths, stopOf, pointsOf, islandOf, profileOf, PROFILES } from './rules'
+import { fatorDaTarefa, lerCadencia, pessoasDeRemoECasco, ehHumano } from './funcoes'
+import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, rotuloDaFuncao, TECHNIQUES, currentAt, ISLANDS, drawRoute, DEFAULT_POINTS, isFinalCrossing, routeLengths, stopOf, pointsOf, islandOf, profileOf, PROFILES } from './rules'
 import type {
   CascoAction,
   CharId,
@@ -95,7 +96,14 @@ export function whenLabel(s: GameState) {
   return clockLabel(s.hour)
 }
 
-export function addDiary(s: GameState, kind: DiaryKind, text: string, decisionId?: string, when?: string) {
+export function addDiary(
+  s: GameState,
+  kind: DiaryKind,
+  text: string,
+  decisionId?: string,
+  when?: string,
+  extra?: { quem?: CharId; leitores?: CharId[] },
+) {
   s.diary.push({
     id: s.nextId++,
     when: when ?? whenLabel(s),
@@ -103,6 +111,8 @@ export function addDiary(s: GameState, kind: DiaryKind, text: string, decisionId
     kind,
     text,
     decisionId,
+    ...(extra?.quem ? { quem: extra.quem } : {}),
+    ...(extra?.leitores ? { leitores: extra.leitores } : {}),
   })
 }
 
@@ -198,7 +208,7 @@ export function assignTask(s: GameState, id: CharId, taskId: TaskId) {
     if (s.crew[id].heavyCount >= 3) s.crew[id].trust = clamp(s.crew[id].trust - 3)
   }
   s.crew[id].task = { taskId, remaining: def.hours, total: def.hours, reservedWood: def.wood }
-  addDiary(s, 'tarefa', `${nameOf(id)} começou: ${def.label.toLowerCase()} (${def.hours} h).`)
+  diarioTarefa(s, id, `${nameOf(id)} começou: ${def.label.toLowerCase()} (${def.hours} h).`)
 }
 
 export function cancelTask(s: GameState, id: CharId, silent = false) {
@@ -231,6 +241,13 @@ function updateCondition(s: GameState, c: Crew) {
   }
 }
 
+/** Entrada de tarefa no diário: no modo tripulação, só quem delegou, quem fez e quem cuida do estoque leem. */
+function diarioTarefa(s: GameState, id: CharId, text: string) {
+  const guarda = s.mode === 'grupo' ? functionHolder(s, 'provisoes')?.id : undefined
+  const leitores = s.mode === 'grupo' ? [...new Set([...(s.captain ? [s.captain] : []), id, ...(guarda ? [guarda] : [])])] : undefined
+  addDiary(s, 'tarefa', text, undefined, undefined, { quem: id, leitores })
+}
+
 function completeTask(s: GameState, c: Crew) {
   if (!c.task) return
   const def = TASKS[c.task.taskId]
@@ -239,29 +256,30 @@ function completeTask(s: GameState, c: Crew) {
   c.energy = clamp(c.energy + def.energy - (def.energy < 0 ? tensionBand(c.tension).extra : 0))
   c.hydration = clamp(c.hydration - def.hydration)
   const resMul = (r: 'water' | 'food' | 'wood') => (s.leg === 2 ? islandOf(s).yield[r] : startOf(s).yield[r])
-  const gain = (max: number, r: 'water' | 'food' | 'wood' = 'food') => Math.max(1, Math.round(max * y * resMul(r)))
+  const perf = fatorDaTarefa(s, c.id)
+  const gain = (max: number, r: 'water' | 'food' | 'wood' = 'food') => Math.max(1, Math.round(max * y * resMul(r) * perf))
   switch (def.id) {
     case 'wood-near': {
       const n = gain(4, 'wood')
       s.supplies.wood += n
-      addDiary(s, 'tarefa', `${who} derrubou e arrastou ${n} ${n === 1 ? 'madeira' : 'madeiras'} até a praia.`)
+      diarioTarefa(s, c.id, `${who} derrubou e arrastou ${n} ${n === 1 ? 'madeira' : 'madeiras'} até a praia.`)
       break
     }
     case 'wood-fallen':
-      s.supplies.wood += Math.max(1, Math.round(resMul('wood')))
-      addDiary(s, 'tarefa', `${who} recolheu 1 madeira caída.`)
+      s.supplies.wood += Math.max(1, Math.round(resMul('wood') * (perf >= 1 ? 1.5 : 1)))
+      diarioTarefa(s, c.id, `${who} recolheu madeira caída.`)
       break
     case 'food-near':
     case 'food-far': {
       const n = gain(def.id === 'food-near' ? 4 : 7)
       s.supplies.food += n
-      addDiary(s, 'tarefa', `${who} voltou com ${n} rações.`)
+      diarioTarefa(s, c.id, `${who} voltou com ${n} rações.`)
       break
     }
     case 'water-near': {
       const n = gain(5, 'water')
       s.supplies.water += n
-      addDiary(s, 'tarefa', `${who} voltou com ${n} ${n === 1 ? 'porção' : 'porções'} de água potável.`)
+      diarioTarefa(s, c.id, `${who} voltou com ${n} ${n === 1 ? 'porção' : 'porções'} de água potável.`)
       break
     }
     case 'repair':
@@ -269,9 +287,9 @@ function completeTask(s: GameState, c: Crew) {
       const base = def.id === 'repair' ? 25 : 30
       const n = Math.round(base * (y >= 0.85 ? 1 : y))
       s.hull = clamp(s.hull + n)
-      addDiary(
+      diarioTarefa(
         s,
-        'tarefa',
+        c.id,
         `${who} concluiu o ${def.id === 'repair' ? 'reparo' : 'reforço'}: casco +${n} (agora ${s.hull}).`,
       )
       break
@@ -279,36 +297,36 @@ function completeTask(s: GameState, c: Crew) {
     case 'rebuild': {
       const target = Math.round(90 * (y >= 0.85 ? 1 : y))
       s.hull = Math.max(s.hull, target)
-      addDiary(s, 'tarefa', `${who} reconstruiu o barco: casco em ${s.hull}.`)
+      diarioTarefa(s, c.id, `${who} reconstruiu o barco: casco em ${s.hull}.`)
       break
     }
     case 'build-shelter':
       s.structures.shelter = true
-      addDiary(s, 'tarefa', `${who} terminou o abrigo: cada repouso na ilha agora rende mais.`)
+      diarioTarefa(s, c.id, `${who} terminou o abrigo: cada repouso na ilha agora rende mais.`)
       break
     case 'build-fire':
       s.structures.fire = true
-      addDiary(s, 'tarefa', `${who} acendeu a fogueira: a comida de todo mundo vai durar mais.`)
+      diarioTarefa(s, c.id, `${who} acendeu a fogueira: a comida de todo mundo vai durar mais.`)
       break
     case 'fish': {
       const favorable = tideAt(s.hour, s.leg, s).favorable
       const n = gain(favorable ? 5 : 2)
       s.supplies.food += n
-      addDiary(s, 'tarefa', `${who} pescou ${n} rações (${favorable ? 'maré a favor' : 'maré contrária'}).`)
+      diarioTarefa(s, c.id, `${who} pescou ${n} rações (${favorable ? 'maré a favor' : 'maré contrária'}).`)
       break
     }
     case 'observe': {
       const clue = CLUES.find((x) => !s.clues.includes(x))
       if (clue) {
         s.clues.push(clue)
-        addDiary(s, 'tarefa', `${who} marcou na carta: ${clue}`)
+        diarioTarefa(s, c.id, `${who} marcou na carta: ${clue}`)
       }
       break
     }
     case 'rest':
       if (s.structures.shelter) c.energy = clamp(c.energy + 6)
       if (s.leg === 2) c.energy = clamp(c.energy + islandOf(s).restBonus * 2)
-      addDiary(s, 'tarefa', `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
+      diarioTarefa(s, c.id, `${who} repousou${s.structures.shelter ? ' no abrigo' : ''} e recuperou fôlego.`)
       break
   }
   c.task = null
@@ -327,6 +345,7 @@ export function tickIsland(s: GameState, hours: number) {
       if (c.task) {
         c.task.remaining -= 1
         if (c.task.remaining <= 0) completeTask(s, c)
+        else c.task.terminou = false
       }
     }
     if (s.leg === 2 && islandOf(s).thieves && s.supplies.food > 0) {
@@ -756,10 +775,22 @@ export function advanceHour(s: GameState) {
     return h && h.id !== resting?.id ? h : undefined
   }
   const rhythm = RHYTHMS[k.rhythm]
-  const rower = covered('remo')
+  let rower = covered('remo')
   const nav = covered('navegacao')
-  const hullCrew = covered('casco')
+  let hullCrew = covered('casco')
   const provisions = covered('provisoes')
+  // Modo tripulação com pessoas reais em Remo e casco: o conserto sai do remo e a cadência desvia o barco.
+  const dupla = s.mode === 'grupo' && pessoasDeRemoECasco(s).some((id) => ehHumano(s, id))
+  const cad = dupla ? lerCadencia(s, k.technique) : { fator: 1, desvio: 0, sozinho: null as CharId | null, linhas: [] as string[] }
+  const reparador = dupla && c.consertando ? active.find((x) => x.id === c.consertando && (x.post === 'remo' || x.post === 'casco')) : undefined
+  if (dupla) {
+    if (reparador) {
+      hullCrew = reparador
+      rower = cad.sozinho ? active.find((x) => x.id === cad.sozinho) : undefined
+    } else if (covered('casco') && ehHumano(s, covered('casco')!.id)) {
+      hullCrew = undefined
+    }
+  }
   const watch = nav && k.navFocus === 'luneta' ? nav : undefined
   const rough =
     (c.route === 'externa' && hourNo >= 3 && hourNo <= 4) || (c.route === 'aberta' && hourNo >= 4 && hourNo <= 5)
@@ -772,7 +803,7 @@ export function advanceHour(s: GameState) {
     )
   }
   if (resting) {
-    lines.push(`${nameOf(resting.id)} descansou nesta hora e deixou a função ${POSTS[resting.post].label} descoberta.`)
+    lines.push(`${nameOf(resting.id)} descansou nesta hora e deixou a função ${rotuloDaFuncao(resting.post, s.mode)} descoberta.`)
   }
 
   if (rower && k.auto.rhythm && k.rhythm === 'tranquilo') {
@@ -791,12 +822,25 @@ export function advanceHour(s: GameState) {
     lines.push(
       `${nameOf(rower.id)} remou no ritmo ${rhythm.label.toLowerCase()}, técnica ${TECHNIQUES[k.technique].label.toLowerCase()}: avanço de ${advance.toFixed(1).replace('.', ',')}.`,
     )
+    if (dupla) {
+      if (cad.sozinho && reparador) {
+        advance = advance * 0.7
+        lines.push(`${nameOf(reparador.id)} saiu do remo para consertar o casco; ${nameOf(cad.sozinho)} remou pelos dois lados e o barco rendeu menos.`)
+      }
+      advance = Math.round(advance * cad.fator * 10) / 10
+    }
   } else {
-    lines.push('Ninguém no remo: o barco ficou à deriva.')
+    lines.push(reparador ? 'Quem ficava no remo saiu para consertar: o barco ficou à deriva.' : 'Ninguém no remo: o barco ficou à deriva.')
+  }
+  if (dupla) {
+    for (const l of cad.linhas) lines.push(l)
+    c.desvio = cad.desvio
   }
 
   const received = new Set<CharId>()
-  if (provisions) {
+  if (provisions && c.segurar) {
+    lines.push(`${nameOf(provisions.id)} segurou o estoque, como o capitão mandou.`)
+  } else if (provisions) {
     let gaveWater = 0
     let gaveFood = 0
     let short = 0
@@ -856,9 +900,14 @@ export function advanceHour(s: GameState) {
       continue
     }
     const before = received.has(x.id) && k.timing === 'antes' ? 0.85 : 1
-    switch (x.post) {
+    let funcao: Post = x.post
+    if (dupla && (x.post === 'remo' || x.post === 'casco')) {
+      if (reparador) funcao = reparador.id === x.id ? 'casco' : 'remo'
+      else if (x.post === 'casco' && ehHumano(s, x.id)) funcao = 'remo'
+    }
+    switch (funcao) {
       case 'remo':
-        x.energy = clamp(x.energy - rowCost(s, k.rhythm, rough) * before)
+        x.energy = clamp(x.energy - rowCost(s, k.rhythm, rough) * before * (cad.sozinho === x.id ? 1.6 : 1))
         x.hydration = clamp(x.hydration - (rhythm.hydration - 2))
         break
       case 'navegacao':
@@ -905,11 +954,13 @@ export function advanceHour(s: GameState) {
   c.water += inflow
   if (inflow) lines.push(`Água no barco: entrada de ${inflow}.`)
   if (hullCrew && k.cascoAction === 'esgotar') {
-    const out = Math.min(15, c.water)
+    // quem esgotou de fato, golpe a golpe, tira de 40% a 100% do máximo; sem janela (solo ou simulação), tira o máximo
+    const golpes = dupla && c.janela && reparador ? (c.janela.bomba ?? 0) / c.janela.meta : 1
+    const out = Math.min(Math.round(15 * (dupla && c.janela && reparador ? 0.4 + 0.6 * Math.min(1, golpes) : 1)), c.water)
     c.water -= out
     lines.push(`Água no barco: ${nameOf(hullCrew.id)} retirou ${out}.`)
   } else if (!hullCrew) {
-    lines.push('Ninguém no Casco: a água não foi esgotada nem a fissura vedada.')
+    lines.push(dupla ? 'Ninguém saiu do remo para consertar: a água não foi esgotada nem a fissura vedada.' : 'Ninguém no Casco: a água não foi esgotada nem a fissura vedada.')
   }
   c.water = clamp(c.water, 0, 100)
 
@@ -960,6 +1011,10 @@ export function advanceHour(s: GameState) {
   for (const x of crew) updateCondition(s, x)
   c.restId = null
   c.talkId = null
+  c.janela = null
+  c.guia = null
+  c.segurar = false
+  if (c.pedidos) c.pedidos = c.pedidos.filter((p) => p.estado === 'aberto')
 
   c.distance = Math.round((c.distance + advance) * 10) / 10
   c.hourIdx += 1
@@ -1253,7 +1308,8 @@ export function recordOrder(s: GameState, target: CharId | null, text: string, k
   }
   const id = s.nextId
   const diaryId = s.nextId
-  addDiary(s, 'ordem', `Ordem do capitão: ${text}.`)
+  const leitores = s.mode === 'grupo' && s.captain ? [...new Set([s.captain, ...(target ? [target] : [])])] : undefined
+  addDiary(s, 'ordem', `Ordem do capitão: ${text}.`, undefined, undefined, { quem: s.captain ?? undefined, leitores })
   const order: OrderRecord = { id, stage: stageOf(s), when, target, text, objection: null, kind, diaryId }
   orders.push(order)
   simulatedObjection(s, order, kind)

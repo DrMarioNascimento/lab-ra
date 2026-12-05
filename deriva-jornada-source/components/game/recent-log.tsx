@@ -1,13 +1,13 @@
 'use client'
 
 import { useGame, useMeuChar } from './store'
-import { linhaVisivel } from '@/lib/engine/visao'
+import { entradaVisivel } from '@/lib/engine/visao'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 export function RecentLog({ count = 3, title = 'O que acabou de acontecer' }: { count?: number; title?: string }) {
   const { state } = useGame()
   const meu = useMeuChar()
-  const entries = state.diary.filter((e) => linhaVisivel(e.text, state, meu)).slice(-count).reverse()
+  const entries = state.diary.filter((e) => entradaVisivel(e, state, meu)).slice(-count).reverse()
   if (!entries.length) return null
   return (
     <section className="bg-secondary rounded-2xl p-4" aria-label={title} aria-live="polite">

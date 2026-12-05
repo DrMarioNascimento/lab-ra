@@ -351,6 +351,12 @@ export const POSTS: Record<Post, { label: string; short: string; hint: string }>
   },
 }
 
+/** Nome da função na tela. No modo tripulação, Remo e Casco são uma função só, com duas pessoas. */
+export function rotuloDaFuncao(post: Post, modo?: string): string {
+  if (modo === 'grupo' && (post === 'remo' || post === 'casco')) return 'Remo e casco'
+  return POSTS[post].label
+}
+
 export const TECHNIQUES: Record<'longa' | 'curta', { label: string; advance: number; energy: number; hint: string }> = {
   longa: { label: 'Longa e econômica', advance: 0.95, energy: 0.85, hint: 'Avança um pouco menos e cansa menos' },
   curta: { label: 'Curta e rápida', advance: 1.05, energy: 1.2, hint: 'Avança um pouco mais e cansa mais' },

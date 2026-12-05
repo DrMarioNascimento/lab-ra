@@ -14,7 +14,7 @@ import { rowHour } from '@/lib/engine/rules'
 
 const WORKERS: Exclude<Post, 'comando'>[] = ['remo', 'navegacao', 'casco', 'provisoes']
 
-function Choice<T extends string>({
+export function Choice<T extends string>({
   label,
   value,
   options,
@@ -123,7 +123,7 @@ function Shell({ fn, children }: { fn: Post; children: React.ReactNode }) {
   )
 }
 
-function PersonStatus({ id }: { id: CharId }) {
+export function PersonStatus({ id }: { id: CharId }) {
   const { state, dispatch } = useGame()
   const capitao = useSouCapitao()
   const m = state.crew[id]
@@ -142,7 +142,7 @@ function PersonStatus({ id }: { id: CharId }) {
                 : band.label}
           </span>
         </div>
-        {capitao && <div className="flex gap-1">
+        {capitao && !(state.mode === 'grupo' && state.phase === 'crossing') && <div className="flex gap-1">
           <Button
             variant="secondary"
             size="icon"
@@ -175,6 +175,33 @@ function PersonStatus({ id }: { id: CharId }) {
   )
 }
 
+/** Comando no mar, em modo tripulação: manda segurar o estoque e pede água ou ração a Provisões como qualquer pessoa. */
+function ComandoDoMar() {
+  const { state, dispatch } = useGame()
+  const c = state.crossing!
+  const cap = state.captain
+  const guarda = functionHolder(state, 'provisoes')
+  const aberto = (t: 'agua' | 'racao') => !!c.pedidos?.some((p) => p.de === cap && p.tipo === t && p.estado === 'aberto')
+  return (
+    <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3">
+      <p className="text-sm font-medium">Estoque e pedidos</p>
+      <Button variant={c.segurar ? 'default' : 'outline'} className="h-11" aria-pressed={!!c.segurar} onClick={() => dispatch({ type: 'SEGURAR', ativo: !c.segurar })}>
+        {c.segurar ? 'Estoque seguro nesta hora (toque para soltar)' : 'Mandar Provisões segurar o estoque'}
+      </Button>
+      {cap && cap !== guarda?.id && (
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" className="h-11" disabled={aberto('agua') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: cap, tipo: 'agua' })}>
+            {aberto('agua') ? 'Pedido feito' : 'Pedir água'}
+          </Button>
+          <Button variant="secondary" className="h-11" disabled={aberto('racao') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: cap, tipo: 'racao' })}>
+            {aberto('racao') ? 'Pedido feito' : 'Pedir ração'}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function CommandCard() {
   const { state, dispatch } = useGame()
   const rower = functionHolder(state, 'remo')
@@ -194,6 +221,7 @@ function CommandCard() {
         </div>
       </div>
       {cap && <PersonStatus id={cap} />}
+      {state.mode === 'grupo' && state.crossing && <ComandoDoMar />}
       <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3" aria-live="polite">
         <p className="text-sm font-medium">Avisos</p>
         {rower && swaps.length ? (
@@ -284,7 +312,7 @@ function RemoCard() {
   )
 }
 
-function NavCard() {
+export function NavCard() {
   const { state, dispatch } = useGame()
   const c = state.crossing!
   const k = resolved(state)
@@ -381,7 +409,7 @@ function CascoCard() {
   )
 }
 
-function ProvisionsCard() {
+export function ProvisionsCard() {
   const autoTxt = useAutoTxt()
   const { state, dispatch } = useGame()
   const c = state.crossing!

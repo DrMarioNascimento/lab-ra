@@ -1,5 +1,5 @@
 import { CHARS, CHAR_ORDER, CLUES, STORM_CLUE, voiceLine } from './data'
-import { islandOf, isFinalCrossing, routeLengths, nextStopName, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt } from './rules'
+import { islandOf, isFinalCrossing, routeLengths, nextStopName, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt, rotuloDaFuncao } from './rules'
 import {
   MUTINY_NEEDED,
   driftHour,
@@ -710,7 +710,7 @@ const T3: OppDef = {
         const asker = askerOf(s)
         giveSupply(s, asker.id, 'water')
         if (s.crossing && asker.post !== 'provisoes') s.crossing.restId = asker.id
-        return `${nameOf(asker.id)} bebeu uma porção e descansa na próxima hora${asker.post === 'comando' ? '' : `, deixando a função ${POSTS[asker.post].label} descoberta`}.`
+        return `${nameOf(asker.id)} bebeu uma porção e descansa na próxima hora${asker.post === 'comando' ? '' : `, deixando a função ${rotuloDaFuncao(asker.post, s.mode)} descoberta`}.`
       },
     },
   ],

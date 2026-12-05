@@ -13,6 +13,9 @@ const KIND_LABEL: Record<DiaryKind, string> = {
   voto: 'Voto',
   sistema: 'Marco',
   ordem: 'Ordem',
+  aviso: 'Aviso',
+  pedido: 'Pedido',
+  remo: 'Remo e casco',
 }
 
 export function EndingDiary() {

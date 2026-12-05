@@ -8,7 +8,7 @@ import { RecentLog } from './recent-log'
 import { useGame, useMeuChar } from './store'
 import { verBarras, verCasco, verEstoque } from '@/lib/engine/visao'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
-import { CAPACITY, POSTS, cargoWeight, energyBand, formatSupplies } from '@/lib/engine/rules'
+import { CAPACITY, POSTS, cargoWeight, energyBand, formatSupplies, rotuloDaFuncao } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
 import type { Aba } from './nav-abas'
 
@@ -27,7 +27,7 @@ function CartaGente({ id }: { id: CharId }) {
   const def = CHARS[id]
   const band = energyBand(c.energy)
   const atencao = ver && emAtencao(c)
-  const funcao = c.post && c.post !== 'comando' ? POSTS[c.post].label : null
+  const funcao = c.post && c.post !== 'comando' ? rotuloDaFuncao(c.post, state.mode) : null
   return (
     <li className={`${CARTA3D} flex flex-col gap-2.5 p-3.5 ${atencao ? 'border-destructive/70' : ''}`}>
       <div className="flex items-center gap-3">

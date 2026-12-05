@@ -40,6 +40,10 @@ export interface ActiveTask {
   remaining: number
   total: number
   reservedWood: number
+  /** Modo tripulação: nota (0 a 1) de cada hora da tarefa feita de fato pela pessoa. Hora sem rodada vale zero. */
+  desempenho?: number[]
+  /** A pessoa tocou "Terminei" na hora atual da tarefa. */
+  terminou?: boolean
 }
 
 export interface Crew {
@@ -94,7 +98,7 @@ export interface DecisionRecord {
   vote?: VoteRecord
 }
 
-export type DiaryKind = 'tarefa' | 'evento' | 'decisao' | 'voto' | 'sistema' | 'ordem'
+export type DiaryKind = 'tarefa' | 'evento' | 'decisao' | 'voto' | 'sistema' | 'ordem' | 'aviso' | 'pedido' | 'remo'
 
 /** Ordem do capitão. A objeção é só registro: não muda pontos, desgaste nem classificação. */
 export interface OrderRecord {
@@ -115,6 +119,10 @@ export interface DiaryEntry {
   kind: DiaryKind
   text: string
   decisionId?: string
+  /** Quem agiu (cor e ícone da função no bloco de notas do barco). */
+  quem?: CharId
+  /** Quem pode ler. Ausente = a história é de todos. O capitão só lê o que decide, ordena ou lhe chega. */
+  leitores?: CharId[]
 }
 
 export interface VoteLine {
@@ -149,6 +157,28 @@ export interface HourReport {
   lines: string[]
 }
 
+/** Janela de remadas da hora (modo tripulação): medida em remadas, sem relógio. */
+export interface Janela {
+  meta: number
+  esq: number
+  dir: number
+  /** Regularidade dos toques de cada remo, de 0 a 1. */
+  regEsq: number
+  regDir: number
+  /** Golpes de esgotar de quem saiu para consertar (a água retirada segue os golpes). */
+  bomba?: number
+  terminou: CharId[]
+}
+
+export type PedidoTipo = 'agua' | 'racao'
+export interface Pedido {
+  id: number
+  de: CharId
+  tipo: PedidoTipo
+  hora: string
+  estado: 'aberto' | 'dado' | 'negado'
+}
+
 export interface CrossingState {
   route: RouteId | null
   routeLength: number
@@ -175,6 +205,19 @@ export interface CrossingState {
   quota?: Record<CharId, Quota> | null
   restId?: CharId | null
   talkId?: CharId | null
+  /** Modo tripulação: janela de remadas aberta (ou null/ausente). */
+  janela?: Janela | null
+  /** Modo tripulação: qual das duas pessoas de Remo e casco saiu do remo para consertar. */
+  consertando?: CharId | null
+  /** Tipo do remo da direita (o da esquerda é a técnica). Remos diferentes geram desvio. */
+  remoDir?: Technique | null
+  pedidos?: Pedido[]
+  /** Ordem do capitão: Provisões segura o estoque nesta hora. */
+  segurar?: boolean
+  /** Desvio da última hora, em graus (negativo = esquerda). Só Navegação e capitão leem. */
+  desvio?: number
+  /** Último pedido de guia da Navegação aos remadores nesta hora. */
+  guia?: { lado: 'esq' | 'dir' | 'igual'; n: number } | null
 }
 
 export type OutcomeKind = 'chegada' | 'perdas' | 'interrompida'

@@ -169,6 +169,10 @@ export function Resultados({
                   <li>Momento: {onde(x)}</li>
                   <li>Capitão: {x.capitao ? CHARS[x.capitao].name : 'ainda não escolhido'}</li>
                   <li>Casco: {x.casco}</li>
+                  <li>Remo e casco: {x.funcoes.remadas} registros de remo no diário</li>
+                  <li>Navegação: {x.funcoes.avisos} avisos registrados</li>
+                  <li>Provisões: {x.funcoes.pedidos} pedidos registrados · água no estoque {x.funcoes.agua}</li>
+                  <li>Tensão a bordo: {x.funcoes.tensao}</li>
                   <li>Decisões registradas: {x.decisoes}</li>
                   <li>Objeções: {x.objecoes} em {x.ordens} ordens dadas</li>
                   {x.desfecho && <li>Desfecho: {x.desfecho}</li>}

@@ -76,9 +76,10 @@ export const barcoDaPessoa = (l: Lobby, id: string) => l.participantes.find((p) 
 
 /** O que cada função pode decidir sozinha (as demais escolhas são do capitão). */
 const CHAVES_DA_FUNCAO: Record<Exclude<Post, 'comando'>, string[]> = {
-  remo: ['technique', 'stance', 'rhythmOrdered'],
+  // Remo e casco é uma função só, com duas pessoas iguais: as duas escolhem ritmo, técnica, postura e a ação do casco
+  remo: ['technique', 'stance', 'rhythmOrdered', 'cascoAction'],
   navegacao: ['navFocus'],
-  casco: ['cascoAction'],
+  casco: ['technique', 'stance', 'rhythmOrdered', 'cascoAction'],
   provisoes: ['timing', 'restId', 'talkId', 'quota'],
 }
 
@@ -260,6 +261,25 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   else if (a.type === 'OPEN_MUTINY') {
     if (ehCapitao) return { ok: false, motivo: 'Quem comanda não abre votação sobre o próprio comando.' }
     final = { type: 'OPEN_MUTINY', who: eu }
+  } else if (a.type === 'REMADAS' || a.type === 'CONSERTAR') {
+    const post = s.crew[eu].post
+    if (post !== 'remo' && post !== 'casco') return { ok: false, motivo: 'Isso é de Remo e casco.' }
+    final = { ...a, who: eu }
+  } else if (a.type === 'REMO_DIR') {
+    if (s.crew[eu].post !== 'casco') return { ok: false, motivo: 'O remo da direita é de quem tem esse lado.' }
+  } else if (a.type === 'PEDIR') {
+    final = { type: 'PEDIR', who: eu, tipo: a.tipo }
+  } else if (a.type === 'ATENDER' || a.type === 'DAR_MAR') {
+    if (s.crew[eu].post !== 'provisoes') return { ok: false, motivo: 'Isso é de Provisões e cuidado.' }
+    final = { ...a, who: eu }
+  } else if (a.type === 'GUIAR') {
+    if (s.crew[eu].post !== 'navegacao') return { ok: false, motivo: 'Isso é da Navegação.' }
+    final = { ...a, who: eu }
+  } else if (a.type === 'AVISAR') {
+    if (s.crew[eu].post !== 'navegacao') return { ok: false, motivo: 'Isso é da Navegação.' }
+    final = { ...a, who: eu }
+  } else if (a.type === 'TAREFA') {
+    final = { type: 'TAREFA', who: eu, nota: a.nota }
   } else if (a.type === 'SET_REQUEST') {
     const minha = cargoRequests(s).find((r) => r.who === eu)
     if (!minha || minha.fn !== a.fn) return { ok: false, motivo: 'Esse pedido é de outra função.' }
@@ -268,7 +288,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
     const post = s.crew[eu].post
     if (DE_TODOS.has(a.type)) {
       // segue
-    } else if (post !== 'comando' && a.type === 'SET_RHYTHM' && post === 'remo') final = { ...a, own: true }
+    } else if (post !== 'comando' && a.type === 'SET_RHYTHM' && (post === 'remo' || post === 'casco')) final = { ...a, own: true }
     else if (post !== 'comando' && a.type === 'SET_QUOTA' && post === 'provisoes') final = { ...a, own: true }
     else if (post !== 'comando' && a.type === 'SET_FN') {
       const permitidas = CHAVES_DA_FUNCAO[post as Exclude<Post, 'comando'>]
@@ -311,6 +331,7 @@ export interface Leitura {
   objecoes: number
   ordens: number
   desfecho: string | null
+  funcoes: { remadas: number; avisos: number; pedidos: number; tensao: number; agua: number }
 }
 
 export function ler(b: BarcoJogo, barco: number): Leitura {
@@ -327,5 +348,12 @@ export function ler(b: BarcoJogo, barco: number): Leitura {
     objecoes: (s.orders ?? []).filter((o) => o.objection).length,
     ordens: (s.orders ?? []).length,
     desfecho: s.outcome ? s.outcome.title : null,
+    funcoes: {
+      remadas: s.diary.filter((e) => e.kind === 'remo').length,
+      avisos: s.diary.filter((e) => e.kind === 'aviso').length,
+      pedidos: s.diary.filter((e) => e.kind === 'pedido').length,
+      tensao: Math.round(Object.values(s.crew).reduce((a, m) => a + m.tension, 0) / Math.max(1, Object.keys(s.crew).length)),
+      agua: Math.round(s.supplies.water),
+    },
   }
 }

@@ -3,7 +3,7 @@
 import { verCasco, verEstoque } from '@/lib/engine/visao'
 import { Button } from '@/components/ui/button'
 import { CHARS } from '@/lib/engine/data'
-import { POSTS } from '@/lib/engine/rules'
+import { POSTS, rotuloDaFuncao } from '@/lib/engine/rules'
 import type { CharId, Post } from '@/lib/engine/types'
 import { GameIcon, POST_ICON } from '@/components/game/game-icon'
 import { Avatar } from '@/components/game/primitives'
@@ -85,7 +85,7 @@ export function Briefing({
   const abertura = (s.leg ?? 1) < 2 && s.phase === 'island'
   return (
     <Pagina>
-      <Topo rotulo={abertura ? 'Antes de começar' : 'Seu papel agora'} titulo={semFuncao ? 'Seu papel' : `Seu papel: ${POSTS[post].label}`} />
+      <Topo rotulo={abertura ? 'Antes de começar' : 'Seu papel agora'} titulo={semFuncao ? 'Seu papel' : `Seu papel: ${rotuloDaFuncao(post, s.mode)}`} />
       <Cartao>
         {resultado && (
           <p className="bg-secondary rounded-xl p-3 text-sm leading-relaxed" role="status">

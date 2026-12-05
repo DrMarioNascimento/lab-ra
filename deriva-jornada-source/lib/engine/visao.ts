@@ -18,11 +18,19 @@ export function verBarras(state: Visto, id: CharId, meu?: CharId | null) {
   return quem === state.captain || state.crew[quem]?.post === 'provisoes'
 }
 
-/** Casco e água no barco: só o capitão e quem cuida do Casco enxergam. */
+/** Casco e água no barco: só o capitão e as duas pessoas de Remo e casco enxergam. */
 export function verCasco(state: Visto, meu?: CharId | null) {
   if (state.mode !== 'grupo') return true
   const quem = meu ?? state.captain
-  return !!quem && (quem === state.captain || state.crew[quem]?.post === 'casco')
+  const post = quem ? state.crew[quem]?.post : null
+  return !!quem && (quem === state.captain || post === 'casco' || post === 'remo')
+}
+
+/** Rumo e desvio do barco: só o capitão e a Navegação enxergam. Quem rema está de costas para o caminho. */
+export function verRumo(state: Visto, meu?: CharId | null) {
+  if (state.mode !== 'grupo') return true
+  const quem = meu ?? state.captain
+  return !!quem && (quem === state.captain || state.crew[quem]?.post === 'navegacao')
 }
 
 /** Estoque de água, ração e madeira: só o capitão e quem cuida de Provisões e cuidado enxergam. */
@@ -32,6 +40,7 @@ export function verEstoque(state: Visto, meu?: CharId | null) {
   return !!quem && (quem === state.captain || state.crew[quem]?.post === 'provisoes')
 }
 
+const DESVIO_NUM = /^Desvio de \d+ graus/i
 const CASCO_NUM = /(casco[^.\n]*\d|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
 const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d)/i
 
@@ -39,7 +48,23 @@ const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d)
 export function linhaVisivel(linha: string, state: Visto, meu?: CharId | null) {
   if (CASCO_NUM.test(linha) && !verCasco(state, meu)) return false
   if (ESTOQUE_NUM.test(linha) && !verEstoque(state, meu)) return false
+  if (DESVIO_NUM.test(linha) && !verRumo(state, meu)) return false
   return true
+}
+
+/**
+ * Entrada do diário que a pessoa lê. Na tripulação cada um lê o seu e o que lhe cabe: o capitão lê o que decide,
+ * ordena e o que chega até ele (não lê cadência, pedidos de Provisões nem conversas entre outros).
+ */
+export function entradaVisivel(
+  e: { text: string; leitores?: CharId[]; quem?: CharId },
+  state: Visto,
+  meu?: CharId | null,
+) {
+  if (!linhaVisivel(e.text, state, meu)) return false
+  if (state.mode !== 'grupo' || !e.leitores) return true
+  const quem = meu ?? state.captain
+  return !!quem && (e.leitores.includes(quem) || e.quem === quem)
 }
 
 /** Texto corrido de cena: tira os números que a pessoa não enxerga, sem quebrar a frase. */
