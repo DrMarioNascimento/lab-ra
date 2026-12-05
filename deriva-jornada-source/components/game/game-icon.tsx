@@ -61,6 +61,7 @@ export type IconName =
   | 'pessoas-pegadas'
   | 'ilha-palmeiras'
   | 'barco-remos-novo'
+  | 'preparar-partida'
 
 /** Ilustração decorativa: o texto ao lado já nomeia o objeto. */
 export function GameIcon({ name, size = 32, className }: { name: IconName; size?: number; className?: string }) {

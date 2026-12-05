@@ -99,7 +99,7 @@ export function IslandScreen() {
             className="h-12 text-base"
             onClick={() => dispatch({ type: 'PREPARE_DEPARTURE' })}
           >
-            <GameIcon name="bote-carregado" size={36} className="h-auto w-9" />
+            <GameIcon name="preparar-partida" size={40} className="h-auto w-10" />
             Preparar partida
           </Button>
         </div>
