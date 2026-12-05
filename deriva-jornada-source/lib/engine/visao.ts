@@ -118,7 +118,8 @@ export function textoVisivel(texto: string, state: Visto, meu?: CharId | null) {
     const clausulas = f.replace(/[.!?]$/, '').split(/[:;]\s*|,\s+/).filter((cl) => cl.trim() && !/^[\d.,%\s]+$/.test(cl) && linhaVisivel(cl, state, meu))
     if (!clausulas.length) continue
     if (clausulas.join(' ').split(/\s+/).length < 6) continue
-    const juntas = clausulas.join(', ')
+    clausulas[0] = clausulas[0].replace(/^(e|mas|ou|porém)\s+/i, '')
+    const juntas = clausulas.reduce((a, c, i) => (i === 0 ? c : /^(e|ou|mas)\s/i.test(c) ? `${a} ${c}` : `${a}, ${c}`), '')
     saida.push(juntas.charAt(0).toUpperCase() + juntas.slice(1) + fim)
   }
   return saida.join(' ')
