@@ -33,7 +33,7 @@ export function Professor() {
   const sala = useRef<Anfitriao | null>(null)
   const [aba, setAba] = useState<'sala' | 'resultados'>('sala')
   const partida = useRef<Partida | null>(null)
-  const [, setVersao] = useState(0)
+  const [versao, setVersao] = useState(0)
   const salvarEm = useRef<ReturnType<typeof setTimeout> | 0>(0)
 
   const guardarPartida = useCallback(() => {
@@ -116,8 +116,16 @@ export function Professor() {
 
   // publica para o telão e para os celulares sempre que a sala muda
   useEffect(() => {
-    if (lobby && sala.current) sala.current.publicar(lobby)
-  }, [lobby])
+    if (!lobby || !sala.current) return
+    const p = partida.current
+    const andamento = lobby.fase === 'jogo' && p
+      ? Object.entries(p.barcos).map(([n, b]) => {
+          const x = ler(b, Number(n))
+          return { barco: x.barco, fase: x.fase, ponto: x.ponto, pontos: x.pontos, desfecho: x.desfecho }
+        })
+      : undefined
+    sala.current.publicar(andamento ? { ...lobby, andamento } : lobby)
+  }, [lobby, versao])
 
   const aoEntrar = useCallback(
     (nome: string, _uid: string, reassumir: boolean, atual?: string) => {

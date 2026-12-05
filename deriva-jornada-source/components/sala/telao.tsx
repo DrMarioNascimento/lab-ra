@@ -6,12 +6,21 @@ import { marcarPresencaTelao, normalizar, ouvirEstado } from '@/lib/sala/transpo
 import { corDoBarco, porBarco, type Lobby } from '@/lib/sala/lobby'
 import { Icone, Qr, urlEntrada } from './comum'
 
+const FASE_TELAO: Record<string, string> = {
+  intro: 'Começando',
+  captain: 'Escolhendo quem comanda',
+  island: 'Na ilha',
+  boarding: 'Carregando o barco',
+  crossing: 'Em travessia',
+  summary: 'Olhando como foi a travessia',
+}
+
 /** Telão: ocupa a tela inteira, com páginas por tema (Entrar, Barcos) e botão de tela cheia. */
 export function Telao({ codigoInicial, embutido = false }: { codigoInicial: string; embutido?: boolean }) {
   const [codigo, setCodigo] = useState(normalizar(codigoInicial))
   const [digitado, setDigitado] = useState('')
   const [lobby, setLobby] = useState<Lobby | null>(null)
-  const [pagina, setPagina] = useState<'entrar' | 'barcos'>('entrar')
+  const [pagina, setPagina] = useState<'entrar' | 'barcos' | 'andamento'>('entrar')
   const raiz = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -29,7 +38,8 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
   }, [codigo])
 
   useEffect(() => {
-    if (lobby?.barcos && lobby.fase !== 'sala') setPagina('barcos')
+    if (lobby?.barcos && lobby.fase === 'jogo') setPagina('andamento')
+    else if (lobby?.barcos && lobby.fase !== 'sala') setPagina('barcos')
   }, [lobby?.fase, lobby?.barcos])
 
   const telaCheia = () => {
@@ -67,14 +77,14 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
           <h1 className="font-heading text-[5vmin] leading-none font-bold">DERIVA · modo tripulação</h1>
         </div>
         <nav className="flex items-center gap-2">
-          {(['entrar', 'barcos'] as const).map((p) => (
+          {(['entrar', 'barcos', 'andamento'] as const).map((p) => (
             <button
               key={p}
               onClick={() => setPagina(p)}
               aria-pressed={pagina === p}
               className={`h-[7vmin] min-h-10 rounded-xl border px-[2.5vmin] text-[2.6vmin] font-semibold ${pagina === p ? 'bg-primary/30' : 'bg-white/5'}`}
             >
-              {p === 'entrar' ? 'Entrar' : 'Barcos'}
+              {p === 'entrar' ? 'Entrar' : p === 'barcos' ? 'Barcos' : 'Andamento'}
             </button>
           ))}
           {(
@@ -105,6 +115,38 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                 </p>
               )}
             </div>
+          </div>
+        ) : pagina === 'andamento' ? (
+          <div className="flex h-full w-full flex-col justify-center gap-[2vmin]">
+            <p className="text-center text-[3.4vmin] font-semibold">
+              {lobby.andamento?.length
+                ? `${lobby.andamento.filter((x) => x.fase === 'ending').length} de ${lobby.andamento.length} barcos terminaram a viagem`
+                : 'A viagem ainda não começou.'}
+            </p>
+            <ul className={`grid w-full gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+              {barcos.map((b) => {
+                const x = lobby.andamento?.find((a) => a.barco === b)
+                const fim = x?.fase === 'ending'
+                return (
+                  <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin]" style={{ borderColor: corDoBarco(b).hex }}>
+                    <div className="flex items-center gap-[1.5vmin] text-[3vmin] font-bold">
+                      <span className="flex size-[6vmin] shrink-0 items-center justify-center rounded-full text-[3.6vmin] text-white" style={{ background: corDoBarco(b).hex }}>
+                        {b}
+                      </span>
+                      Barco {b} · {corDoBarco(b).nome}
+                    </div>
+                    {x && (
+                      <div className="flex items-center gap-[1vmin]" aria-label={fim ? 'Viagem terminada' : `Ponto ${x.ponto} de ${x.pontos}`}>
+                        {Array.from({ length: x.pontos }, (_, i) => (
+                          <span key={i} className="size-[2.6vmin] rounded-full border" style={{ background: fim || i + 1 <= x.ponto ? corDoBarco(b).hex : 'transparent' }} />
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-[2.6vmin]">{!x ? 'Esperando começar' : fim ? (x.desfecho ?? 'Viagem terminada') : FASE_TELAO[x.fase] ?? 'Em viagem'}</p>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         ) : (
           <ul className={`grid h-full w-full content-center gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>

@@ -498,11 +498,13 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
       <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">Decisão do barco</p>
       <h2 className="font-heading text-xl leading-tight font-semibold text-balance">{def.title}</h2>
       <p className="text-foreground/90 text-sm leading-relaxed text-pretty">{textoVisivel(def.scene(s), s, meuChar)}</p>
-      <ul className="bg-secondary flex flex-col gap-1 rounded-xl p-3 text-sm">
-        {def.info(s).filter((l) => linhaVisivel(l, s, meuChar)).map((l) => (
-          <li key={l}>{l}</li>
-        ))}
-      </ul>
+      {def.info(s).filter((l) => linhaVisivel(l, s, meuChar)).length > 0 && (
+        <ul className="bg-secondary flex flex-col gap-1 rounded-xl p-3 text-sm">
+          {def.info(s).filter((l) => linhaVisivel(l, s, meuChar)).map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      )}
       {op.consulted && def.consult && <p className="border-primary/40 border-t pt-3 text-sm text-pretty">{textoVisivel(def.consult.text(s), s, meuChar)}</p>}
       {op.step === 'choose' && (
         <div className="flex flex-col gap-1.5">

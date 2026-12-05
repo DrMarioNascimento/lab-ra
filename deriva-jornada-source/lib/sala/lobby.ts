@@ -20,6 +20,8 @@ export interface Lobby {
   pontos: 3 | 4 | 5
   /** Semente do sorteio da rota: igual para todos os barcos da sala, para poderem ser comparados. */
   semente: number
+  /** Andamento público de cada barco, para o telão mostrar os resultados do começo ao fim (sem números de casco ou estoque). */
+  andamento?: Array<{ barco: number; fase: string; ponto: number; pontos: number; desfecho: string | null }>
 }
 
 /** Duração estimada da partida, em minutos, para cada tamanho de rota. */

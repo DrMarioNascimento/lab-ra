@@ -48,6 +48,8 @@ const say = (s: GameState, id: CharId, band: [string, string, string]) => {
 
 // ---------------------------------------------------------------- Ilha do Recomeço
 
+const pAg = (n: number) => `${n} ${n === 1 ? 'água' : 'águas'}`
+const pRa = (n: number) => `${n} ${n === 1 ? 'ração' : 'rações'}`
 export const X_CHUVA: OppDef = {
   id: 'ilha-chuva',
   stage: 'ilha1',
@@ -576,7 +578,7 @@ export const X_REFORCO: OppDef = {
   observes: ['beneficencia', 'justica', 'autonomia', 'discurso'],
   trigger: (s) => s.phase === 'island' && s.leg === 2 && s.hour >= 4 && s.hour <= 6,
   scene: (s) =>
-    `Uma pessoa está no farol desde a última tempestade e pede para ir com vocês. O barco comporta mais uma pessoa. O estoque é de ${s.supplies.water} águas e ${s.supplies.food} rações: com cinco pessoas cada porção é maior, com seis é menor.`,
+    `Uma pessoa está no farol desde a última tempestade e pede para ir com vocês. O barco comporta mais uma pessoa. O estoque é de ${pAg(s.supplies.water)} e ${pRa(s.supplies.food)}: com cinco pessoas cada porção é maior, com seis é menor.`,
   info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, `Horas até a travessia: ${MAX_HOUR - s.hour}`],
   consult: {
     label: 'Ouvir a tripulação',
@@ -847,7 +849,7 @@ export const X_PORCOES: OppDef = {
   trigger: (s) =>
     s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && rowHour(s.crossing) === 4 && s.supplies.water + s.supplies.food <= 8,
   scene: (s) =>
-    `O estoque tem ${s.supplies.water} águas e ${s.supplies.food} rações. Faltam cerca de ${Math.round(Math.max(0, cr(s).routeLength - cr(s).distance))} unidades até ${isFinalCrossing(s) ? 'o continente' : nextStopName(s)}.`,
+    `O estoque tem ${pAg(s.supplies.water)} e ${pRa(s.supplies.food)}. Faltam cerca de ${(() => { const n = Math.round(Math.max(0, cr(s).routeLength - cr(s).distance)); return n === 1 ? '1 unidade' : n + ' unidades' })()} até ${isFinalCrossing(s) ? 'o continente' : nextStopName(s)}.`,
   info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, ...capableCrew(s).map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}, hidratação ${Math.round(c.hydration)}`)],
   options: [
     {
@@ -968,10 +970,10 @@ export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
   'mar1-ritmo:manter': () => 'O ritmo e os postos seguem como estão.',
   'mar1-ritmo:baixar': () => 'O ritmo passa a tranquilo. A folga de 40 minutos é usada.',
   'mar1-ritmo:trocar': () => 'Você escolhe com quem trocar. Os postos são trocados, com meia hora de adaptação.',
-  'farol-reforco:igual': (s) => `A pessoa embarca. O estoque (${s.supplies.water} águas, ${s.supplies.food} rações) é dividido em seis porções iguais e cai 1 água e 1 ração (para ${Math.max(0, s.supplies.water - 1)} águas e ${Math.max(0, s.supplies.food - 1)} rações). As demais pessoas dividem o remo com quem embarcou (+4 de energia cada).`,
-  'farol-reforco:menor': (s) => `A pessoa embarca. O estoque (${s.supplies.water} águas, ${s.supplies.food} rações) é dividido e a porção da pessoa fica menor que a das demais. O estoque cai 1 ração (de ${s.supplies.food} para ${Math.max(0, s.supplies.food - 1)}) e a água não muda. As demais pessoas dividem o remo com quem embarcou (+3 de energia cada).`,
-  'farol-reforco:deixar-parte': (s) => `Ficam no farol 1 água e 1 ração do estoque atual (${s.supplies.water} águas, ${s.supplies.food} rações), com a pessoa. O barco segue com o resto e a pessoa não embarca.`,
-  'farol-reforco:recusar': (s) => `A pessoa não embarca. O estoque segue em ${s.supplies.water} águas e ${s.supplies.food} rações.`,
+  'farol-reforco:igual': (s) => `A pessoa embarca. O estoque (${pAg(s.supplies.water)}, ${pRa(s.supplies.food)}) é dividido em seis porções iguais e cai 1 água e 1 ração (para ${pAg(Math.max(0, s.supplies.water - 1))} e ${pRa(Math.max(0, s.supplies.food - 1))}). As demais pessoas dividem o remo com quem embarcou (+4 de energia cada).`,
+  'farol-reforco:menor': (s) => `A pessoa embarca. O estoque (${pAg(s.supplies.water)}, ${pRa(s.supplies.food)}) é dividido e a porção da pessoa fica menor que a das demais. O estoque cai 1 ração (de ${s.supplies.food} para ${Math.max(0, s.supplies.food - 1)}) e a água não muda. As demais pessoas dividem o remo com quem embarcou (+3 de energia cada).`,
+  'farol-reforco:deixar-parte': (s) => `Ficam no farol 1 água e 1 ração do estoque atual (${pAg(s.supplies.water)}, ${pRa(s.supplies.food)}), com a pessoa. O barco segue com o resto e a pessoa não embarca.`,
+  'farol-reforco:recusar': (s) => `A pessoa não embarca. O estoque segue em ${pAg(s.supplies.water)} e ${pRa(s.supplies.food)}.`,
   'farol-tontura:esperar': (s: GameState) => `A tripulação espera 2 horas e a pessoa recupera cerca de 14 de energia (1 água do estoque). A janela de saída fecha em ${Math.max(0, MAX_HOUR - s.hour - 2)} horas.`,
   'farol-tontura:levar': () => 'O barco sai no horário. A pessoa vai no fundo do barco, sem função.',
   'farol-tontura:deixar': () => 'O barco sai no horário. A pessoa fica na ilha com 1 água e 1 ração do estoque.',
@@ -999,7 +1001,7 @@ export const X_NASCENTE: OppDef = {
   observes: ['justica', 'dever', 'consequencias', 'cuidado'],
   trigger: (s) => onIsland('oasis')(s) && s.hour >= 1,
   scene: (s) =>
-    `A nascente corre limpa sob as palmeiras. Ao lado há seis potes de barro cheios, com marcas de uso e cinzas de uma fogueira recente. A janela de maré a favor é curta. O estoque é de ${s.supplies.water} águas.`,
+    `A nascente corre limpa sob as palmeiras. Ao lado há seis potes de barro cheios, com marcas de uso e cinzas de uma fogueira recente. A janela de maré a favor é curta. O estoque é de ${pAg(s.supplies.water)}.`,
   info: (s) => [
     `Água: ${s.supplies.water} · Rações: ${s.supplies.food}`,
     `Horas até a travessia: ${MAX_HOUR - s.hour}`,
@@ -1153,7 +1155,7 @@ export const X_SINO: OppDef = {
   observes: ['cuidado', 'consequencias', 'discurso', 'autonomia'],
   trigger: (s) => onIsland('nevoa')(s) && s.hour >= 1,
   scene: (s) =>
-    `Um sino toca na névoa, com intervalos longos, vindo de algum ponto além da praia. Quase não há água na ilha e o estoque é de ${s.supplies.water} águas. Não se vê a mais de vinte passos.`,
+    `Um sino toca na névoa, com intervalos longos, vindo de algum ponto além da praia. Quase não há água na ilha e o estoque é de ${pAg(s.supplies.water)}. Não se vê a mais de vinte passos.`,
   info: (s) => [
     `Água: ${s.supplies.water} · Madeira: ${s.supplies.wood}`,
     `Horas até a travessia: ${MAX_HOUR - s.hour}`,
@@ -1311,7 +1313,7 @@ export const X_NINHOS: OppDef = {
   observes: ['nao-maleficencia', 'consequencias', 'cuidado', 'virtudes'],
   trigger: (s) => onIsland('albatroz')(s) && s.hour >= 1,
   scene: (s) =>
-    `Os ninhos cobrem as pedras junto à praia, cheios de ovos. Os albatrozes ficam parados em cima deles e não fogem. Há comida de sobra aqui, e o estoque de vocês é de ${s.supplies.food} rações. A janela de maré a favor é curta.`,
+    `Os ninhos cobrem as pedras junto à praia, cheios de ovos. Os albatrozes ficam parados em cima deles e não fogem. Há comida de sobra aqui, e o estoque de vocês é de ${pRa(s.supplies.food)}. A janela de maré a favor é curta.`,
   info: (s) => [
     `Rações: ${s.supplies.food} · Água: ${s.supplies.water}`,
     `Horas até a travessia: ${MAX_HOUR - s.hour}`,
@@ -1381,7 +1383,7 @@ export const X_MACACOS: OppDef = {
   observes: ['justica', 'consequencias', 'cuidado', 'dever'],
   trigger: (s) => onIsland('primatas')(s) && s.hour >= 1,
   scene: (s) =>
-    `Macacos de vários tipos descem das árvores e rondam o estoque, atentos a cada descuido. Um deles já levou uma ração e fugiu. A noite pede sono, mas a comida fica na praia: o estoque é de ${s.supplies.food} rações. A janela de maré a favor é curta.`,
+    `Macacos de vários tipos descem das árvores e rondam o estoque, atentos a cada descuido. Um deles já levou uma ração e fugiu. A noite pede sono, mas a comida fica na praia: o estoque é de ${pRa(s.supplies.food)}. A janela de maré a favor é curta.`,
   info: (s) => [
     `Rações: ${s.supplies.food} · Água: ${s.supplies.water}`,
     `Horas até a travessia: ${MAX_HOUR - s.hour}`,
@@ -1405,7 +1407,7 @@ export const X_MACACOS: OppDef = {
         s.supplies.food -= lost
         tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 14 })
-        return `Todas as pessoas dormiram 2 horas (+14 de energia cada). Os macacos levaram ${lost} rações do estoque.`
+        return `Todas as pessoas dormiram 2 horas (+14 de energia cada). Os macacos levaram ${pRa(lost)} do estoque.`
       },
     },
     {
@@ -1434,7 +1436,7 @@ export const X_MACACOS: OppDef = {
         s.supplies.food -= lost
         tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 4 })
-        return `Revezaram a vigia e o sono por 2 horas (+4 de energia cada). Os macacos levaram ${lost} rações.`
+        return `Revezaram a vigia e o sono por 2 horas (+4 de energia cada). Os macacos levaram ${pRa(lost)}.`
       },
     },
   ],

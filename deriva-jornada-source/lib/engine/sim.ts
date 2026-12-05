@@ -848,7 +848,11 @@ export function advanceHour(s: GameState) {
         advance = advance * 0.7
         lines.push(`${nameOf(reparador.id)} saiu do remo para consertar o casco; ${nameOf(cad.sozinho)} remou pelos dois lados e o barco rendeu menos.`)
       }
+      const antes = advance
       advance = Math.round(advance * cad.fator * 10) / 10
+      if (Math.abs(advance - Math.round(antes * 10) / 10) >= 0.05) {
+        lines.push(`Com o passo dos dois lados, o avanço de ${advance.toFixed(1).replace('.', ',')} ficou valendo para a hora.`)
+      }
     }
   } else {
     lines.push(reparador ? 'Quem ficava no remo saiu para consertar: o barco ficou à deriva.' : 'Ninguém no remo: o barco ficou à deriva.')
