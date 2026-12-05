@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { BASE } from '@/lib/asset'
+import { asset } from '@/lib/asset'
 import { marcarPresencaTelao, normalizar, ouvirEstado } from '@/lib/sala/transporte'
 import { corDoBarco, porBarco, type Lobby } from '@/lib/sala/lobby'
 import { Icone, Qr, urlEntrada } from './comum'
@@ -71,10 +71,26 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
   const barcos = lobby ? Array.from({ length: lobby.barcos }, (_, i) => i + 1) : []
   return (
     <div ref={raiz} className={`bg-background flex flex-col overflow-hidden p-[2vmin] [&:fullscreen]:fixed [&:fullscreen]:inset-0 [&:fullscreen]:h-screen [&:fullscreen]:w-screen ${embutido ? 'absolute inset-0 h-full w-full [&>main]:origin-center [&>main]:scale-[0.7] [&:fullscreen>main]:scale-100' : 'fixed inset-0 h-dvh w-screen'}`}>
-      <header className="flex items-center justify-between gap-4">
+      {/* papel de parede: a mesma ilha da abertura do jogo, desfocada ao fundo e nítida à direita */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={asset('/images/abertura-ilha.webp')} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={asset('/images/abertura-ilha.webp')}
+          alt=""
+          className="absolute top-0 right-0 h-full w-auto max-w-none object-cover opacity-90 [mask-image:linear-gradient(to_left,#000_55%,transparent)]"
+        />
+        <div className="from-background/90 via-background/55 absolute inset-0 bg-gradient-to-r to-transparent" />
+        <div className="from-background absolute inset-x-0 bottom-0 h-[35%] bg-gradient-to-t to-transparent" />
+      </div>
+      <header className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Icone nome="ancora" tam={48} />
+          <div className="flex flex-col gap-[0.6vmin]">
+            <p className="text-accent text-[1.8vmin] font-medium tracking-[0.2em] uppercase">Jornada entre ilhas</p>
           <h1 className="font-heading text-[5vmin] leading-none font-bold [text-shadow:0_0.5vmin_0_#070f1a,0_1vmin_1.6vmin_#0008]">DERIVA · modo tripulação</h1>
+          </div>
         </div>
         <nav className="flex items-center gap-2">
           {(['entrar', 'barcos', 'andamento'] as const).map((p) => (
@@ -94,7 +110,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
           )}
         </nav>
       </header>
-      <main className="flex min-h-0 flex-1 items-center justify-center">
+      <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center">
         {lobby?.fase === 'encerrada' ? (
           <p className="text-center text-[5vmin] font-bold">A sala foi encerrada. Valeu por jogar.</p>
         ) : pagina === 'entrar' || !lobby?.barcos ? (
@@ -107,6 +123,9 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
               </p>
               <p className="text-[4vmin]">
                 {lobby ? `${lobby.participantes.length} ${lobby.participantes.length === 1 ? 'pessoa' : 'pessoas'} na sala` : 'Conectando…'}
+              </p>
+              <p className="text-foreground/90 max-w-[48vmin] text-[2.6vmin] leading-snug text-pretty">
+                Nesta atividade você vive o papel de uma tripulação do DERIVA. O mar trouxe vocês até a Ilha do Recomeço. O próximo passo é uma escolha.
               </p>
               <p className="text-muted-foreground text-[2.4vmin]">Não precisa de cadastro.</p>
               {lobby && (
