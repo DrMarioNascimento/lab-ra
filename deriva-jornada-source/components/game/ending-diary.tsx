@@ -24,6 +24,7 @@ export function EndingDiary() {
   const meu = useMeuChar()
   const grupo = state.mode === 'grupo'
   const ok = (t: string) => !grupo || linhaVisivel(t, state, meu)
+  const lê = (e: { leitores?: string[]; quem?: string }) => !grupo || !e.leitores || !!(meu ?? state.captain) && (e.leitores.includes((meu ?? state.captain)!) || e.quem === (meu ?? state.captain))
   const mask = (t: string) => (ok(t) ? t : t.replace(/\d+(?:[.,]\d+)?/g, '—'))
   const [openId, setOpenId] = useState<string | null>(null)
   const headingId = useId()
@@ -36,13 +37,13 @@ export function EndingDiary() {
         .map(([key, first]) => {
         const stage = first.stage
         const multi = !!state.points && state.points > 3
-        const entries = state.diary.filter((d) => d.stage === stage && (!multi || (d.stop ?? 1) === (first.stop ?? 1)))
+        const entries = state.diary.filter((d) => lê(d) && d.stage === stage && (!multi || (d.stop ?? 1) === (first.stop ?? 1)))
         if (!entries.length) return null
         const stageHeadingId = `${headingId}-${key.replace(/:/g, '-')}`
         return (
           <section key={key} className="flex flex-col gap-2" aria-labelledby={stageHeadingId}>
             <h3 id={stageHeadingId} className="font-heading text-lg font-semibold">
-              {endingStageTitle(stage, state.island, state.route, first.stop)}
+              {endingStageTitle(stage, state.island, state.route, first.stop, state.points)}
             </h3>
             <ol className="border-border ml-2 flex flex-col gap-2 border-l pl-4">
               {entries.map((e) => {

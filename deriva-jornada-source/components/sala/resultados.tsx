@@ -106,7 +106,7 @@ export function Resultados({
                 <span className="flex items-center gap-2 font-semibold">
                   <Icone nome="bote-carregado" tam={28} /> Barco {b}
                 </span>
-                <span className="text-muted-foreground text-xs">{porBarco(lobby, b).length} pessoas</span>
+                <span className="text-muted-foreground text-xs">{porBarco(lobby, b).length} {porBarco(lobby, b).length === 1 ? 'pessoa' : 'pessoas'}</span>
                 {leituras.find((x) => x.barco === b) && <span className="text-xs">{onde(leituras.find((x) => x.barco === b)!)}</span>}
               </button>
             </li>

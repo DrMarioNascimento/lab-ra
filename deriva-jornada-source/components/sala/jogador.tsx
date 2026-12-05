@@ -26,7 +26,7 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
       try {
         const novo = await entrarNaSala(c, n.trim(), reassumir)
         try {
-          localStorage.setItem('deriva-nome', n.trim())
+          if (!auto) localStorage.setItem('deriva-nome', n.trim())
           sessionStorage.setItem(chave(c), novo)
         } catch {}
         setId(novo)
@@ -137,6 +137,17 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
           >
             Entrar de novo
           </Button>
+        </Cartao>
+      </Pagina>
+    )
+  }
+  if (lobby?.fase === 'encerrada') {
+    return (
+      <Pagina>
+        <Topo rotulo={`Sala ${codigo}`} titulo="A sala foi encerrada" />
+        <Cartao>
+          <p className="text-sm">O professor encerrou esta sala. Obrigado por jogar.</p>
+          <Button className="h-12" onClick={() => { try { sessionStorage.removeItem(chave(normalizar(codigo))) } catch {} ; window.location.href = window.location.pathname }}>Voltar ao início</Button>
         </Cartao>
       </Pagina>
     )

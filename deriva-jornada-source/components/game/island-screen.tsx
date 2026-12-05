@@ -40,7 +40,7 @@ export function IslandScreen() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <Hud title="DERIVA" subtitle={`Ponto ${stopOf(state)} de ${pointsOf(state)} · casco ${state.hull}`} />
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-40">
+      <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-48">
         {aba !== 'local' ? (
           <PainelOutras aba={aba} onPick={setPicking} topo={
             <Button variant="outline" className="h-12 justify-start text-base" onClick={() => setDelegating(true)}>

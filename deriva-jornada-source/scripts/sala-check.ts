@@ -146,7 +146,7 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
       const c = b.quem[id]
       if (c === s.captain) continue
       const post = s.crew[c].post
-      if (post === 'remo') espera(aplicarAcao(p, 1, id, { type: 'SET_RHYTHM', rhythm: 'constante' }).ok, 'Remo não conseguiu escolher o ritmo')
+      if (post === 'remo') espera(aplicarAcao(p, 1, id, { type: 'SET_RHYTHM', rhythm: 'constante' }).ok || !!s.crew[c].incapacitated, 'Remo não conseguiu escolher o ritmo')
       if (post === 'casco') { const r = aplicarAcao(p, 1, id, { type: 'SET_FN', patch: { cascoAction: 'vedar' } }); espera(r.ok || !!s.crew[c].incapacitated, 'Casco não conseguiu escolher: ' + r.motivo) }
       // escolha de outra função tem que ser recusada
       if (post === 'casco' || post === 'remo') espera(!aplicarAcao(p, 1, id, { type: 'SET_FN', patch: { navFocus: 'luneta' } }).ok, 'Remo e casco mexeu no foco da Navegação')

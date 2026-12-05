@@ -81,8 +81,13 @@ type OrderPatch = Partial<
 /** Aplica as ordens na hora, sem aceite, e registra cada uma. Valor nulo devolve a decisão à pessoa da função. */
 /** Decisão da própria pessoa da função (modo tripulação): fica no diário, mas não é ordem do capitão. */
 let autorAtual: CharId | null = null
-function recordOwn(s: GameState, target: CharId | null, text: string) {
+function recordOwn(s: GameState, target: CharId | null, text: string, leitoresFixos?: (CharId | null)[]) {
   const quem = autorAtual ?? target
+  if (s.mode === 'grupo' && leitoresFixos) {
+    const leitores = [...new Set([...(quem ? [quem] : []), ...leitoresFixos.filter((x): x is CharId => !!x)])]
+    addDiary(s, 'decisao', `${quem ? CHARS[quem].name : 'A função'} decide: ${text}.`, undefined, undefined, { quem: quem ?? undefined, leitores })
+    return
+  }
   if (s.mode === 'grupo') {
     // a escolha própria é lida por quem decidiu, pela dupla da função e pelo capitão
     const dupla = target && (s.crew[target].post === 'remo' || s.crew[target].post === 'casco') ? pessoasDeRemoECasco(s) : []
@@ -136,10 +141,12 @@ function applyOrders(s: GameState, patch: OrderPatch, own = false) {
         recordOrder(s, holder('provisoes'), `entrega ${value === 'durante' ? 'durante o esforço' : `${value} do esforço`}`, 'entrega')
         break
       case 'restId':
-        recordOrder(s, own ? holder('provisoes') : (value as CharId), `${name(value as CharId)} repousa nesta hora`, 'repouso')
+        if (own) recordOwn(s, holder('provisoes'), `${name(value as CharId)} repousa nesta hora`, [value as CharId, s.captain])
+        else recordOrder(s, value as CharId, `${name(value as CharId)} repousa nesta hora`, 'repouso')
         break
       case 'talkId':
-        recordOrder(s, holder('provisoes'), `Provisões conversa com ${name(value as CharId)}`, 'conversa')
+        if (own) recordOwn(s, holder('provisoes'), `Provisões conversa com ${name(value as CharId)}`, [value as CharId])
+        else recordOrder(s, holder('provisoes'), `Provisões conversa com ${name(value as CharId)}`, 'conversa')
         break
     }
   }
@@ -425,6 +432,10 @@ export function reducer(state: GameState, action: Action): GameState {
         autorAtual = null
         if (s.crossing.restId && s.crossing.consertando === s.crossing.restId) s.crossing.consertando = null
         if (s.crossing.restId && s.crew[s.crossing.restId]?.post === 'navegacao') s.crossing.guia = null
+        if (s.crossing.janela && janelaCompleta(s)) {
+          advanceHour(s)
+          settle(s)
+        }
       }
       break
 
@@ -436,7 +447,7 @@ export function reducer(state: GameState, action: Action): GameState {
         s.crossing.quota = quota
         const water = CHAR_ORDER.filter((id) => quota[id]?.water).length
         const food = CHAR_ORDER.filter((id) => quota[id]?.food).length
-        if (action.own) recordOwn(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`)
+        if (action.own) recordOwn(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, [])
         else recordOrderOf(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, 'cota', true)
       }
       break

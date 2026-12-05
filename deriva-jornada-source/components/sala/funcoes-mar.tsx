@@ -305,7 +305,7 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
         {precisaJanela(s) && !c.janela && <p className="text-muted-foreground text-xs">Os botões acendem quando o capitão manda remar.</p>}
       </section>
 
-      <NavCard />
+      <ul className="flex flex-col gap-3"><NavCard /></ul>
       {c.restId === meu && <p className="bg-secondary rounded-xl p-3 text-sm leading-snug">Você descansa nesta hora: a Navegação fica com o barco.</p>}
 
       <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Avisar o grupo">
@@ -437,7 +437,7 @@ export function TelaProvisoes({ meu }: { meu: CharId }) {
         </ul>
       </section>
 
-      <ProvisionsCard />
+      <ul className="flex flex-col gap-3"><ProvisionsCard /></ul>
     </div>
   )
 }

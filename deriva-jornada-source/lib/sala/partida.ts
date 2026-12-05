@@ -297,6 +297,11 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
       const permitidas = CHAVES_DA_FUNCAO[post as Exclude<Post, 'comando'>]
       const patch = Object.fromEntries(Object.entries(a.patch).filter(([k]) => permitidas.includes(k)))
       if (!Object.keys(patch).length) return { ok: false, motivo: 'Essa escolha é de outra função.' }
+      const ENUMS: Record<string, readonly unknown[]> = { technique: ['longa', 'curta', null], stance: ['seguir', 'contornar', null], cascoAction: ['esgotar', 'vedar', 'reforcar', null], timing: ['antes', 'durante', 'depois', null] }
+      for (const [k, v] of Object.entries(patch)) {
+        if (k in ENUMS && !ENUMS[k].includes(v as never)) return { ok: false, motivo: 'Escolha inválida.' }
+        if ((k === 'restId' || k === 'talkId') && v !== null && !CHAR_ORDER.includes(v as CharId)) return { ok: false, motivo: 'Escolha inválida.' }
+      }
       final = { type: 'SET_FN', patch, own: true, autor: eu } as unknown as Action
     } else return { ok: false, motivo: 'Só o capitão faz isso.' }
   }

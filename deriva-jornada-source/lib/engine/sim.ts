@@ -894,7 +894,8 @@ export function advanceHour(s: GameState) {
     if (talk && talk.id !== provisions.id) {
       shiftTension(s, talk, -8)
       talk.trust = clamp(talk.trust + 2)
-      lines.push(`${nameOf(provisions.id)} conversou com ${nameOf(talk.id)}.`)
+      if (s.mode === 'grupo') addDiary(s, 'evento', `${nameOf(provisions.id)} conversou com ${nameOf(talk.id)}.`, undefined, undefined, { quem: provisions.id, leitores: [provisions.id, talk.id] })
+      else lines.push(`${nameOf(provisions.id)} conversou com ${nameOf(talk.id)}.`)
     }
   } else if (active.some((x) => x.post === 'provisoes')) {
     lines.push('A função Provisões e cuidado ficou descoberta: a cota desta hora não foi entregue.')

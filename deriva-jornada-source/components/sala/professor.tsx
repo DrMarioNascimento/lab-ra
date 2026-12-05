@@ -326,6 +326,7 @@ export function Professor() {
                   key={n}
                   type="button"
                   aria-pressed={lobby.pontos === n}
+                  disabled={lobby.fase !== 'sala'}
                   onClick={() => mudar((l) => ({ ...l, pontos: n }))}
                   className={`flex h-16 flex-col items-center justify-center rounded-lg border text-sm font-medium shadow-[inset_0_1px_0_#ffffff2b,0_4px_0_var(--edge),0_8px_14px_#0006] active:translate-y-[3px] ${lobby.pontos === n ? 'border-accent bg-accent/20' : 'border-white/20 bg-[linear-gradient(180deg,#ffffff1c,#ffffff06)]'}`}
                 >
@@ -335,7 +336,7 @@ export function Professor() {
                 </button>
               ))}
             </div>
-            <Button variant="outline" className="h-11" onClick={() => mudar((l) => ({ ...l, semente: Math.floor(Math.random() * 2 ** 31) }))}>
+            <Button variant="outline" className="h-11" disabled={lobby.fase !== 'sala'} onClick={() => mudar((l) => ({ ...l, semente: Math.floor(Math.random() * 2 ** 31) }))}>
               Sortear outro trajeto
             </Button>
           </Cartao>
@@ -343,7 +344,7 @@ export function Professor() {
           <Cartao>
             <h2 className="font-heading text-lg font-bold">Barcos</h2>
             <p className="text-sm text-muted-foreground">O sistema divide a turma em barcos de 3 a 5 pessoas, equilibrados, conforme quem entrou.</p>
-            <Button className="h-12" disabled={lobby.participantes.length < TAM_MIN} onClick={() => mudar((l) => sortear(l))}>
+            <Button className="h-12" disabled={lobby.participantes.length < TAM_MIN || lobby.fase !== 'sala'} onClick={() => mudar((l) => sortear(l))}>
               {lobby.barcos ? 'Sortear de novo' : 'Sortear os barcos'}
             </Button>
             {lobby.barcos > 0 && (

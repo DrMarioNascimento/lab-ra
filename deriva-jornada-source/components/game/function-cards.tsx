@@ -196,6 +196,7 @@ function ComandoDoMar() {
       <Button variant={c.segurar ? 'default' : 'outline'} className="h-11" disabled={!guarda} aria-pressed={!!c.segurar} onClick={() => dispatch({ type: 'SEGURAR', ativo: !c.segurar })}>
         {c.segurar ? 'Estoque seguro nesta hora (toque para soltar)' : 'Mandar Provisões segurar o estoque'}
       </Button>
+      {!guarda && <p className="text-muted-foreground text-xs">Ninguém cuida do estoque agora.</p>}
       {cap && cap !== guarda?.id && (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" className="h-11" disabled={aberto('agua') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: cap, tipo: 'agua' })}>
@@ -514,7 +515,7 @@ export function ProvisionsCard() {
       <PersonSelect
         label="Quem repousa nesta hora (a função fica descoberta)"
         value={k.restId}
-        options={people.filter((id) => id !== holder?.id)}
+        options={people.filter((id) => id !== holder?.id && state.crew[id].post !== 'comando')}
         emptyLabel="Ninguém"
         onChange={(id) => dispatch({ type: 'SET_FN', patch: { restId: id } })}
       />

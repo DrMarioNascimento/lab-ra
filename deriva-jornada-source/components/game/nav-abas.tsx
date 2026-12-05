@@ -38,7 +38,7 @@ export function useAlertas(): Record<Aba, boolean> {
   const { state } = useGame()
   const meu = useMeuChar()
   const c = state.crossing
-  const gente = Object.values(state.crew)
+  const gente = false && Object.values(state.crew)
     .filter((p) => verBarras(state, p.id, meu))
     .some(
     (p) => p.incapacitated || p.energy < 25 || p.hydration < 25 || p.food < 25 || p.tension > 75,

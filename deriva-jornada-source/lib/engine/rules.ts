@@ -243,7 +243,7 @@ export const START: StartIsland = {
 }
 
 /** Costa norte de Florianópolis, de longe para perto da costa: Deserta (saída, a mais afastada), Arvoredo, Macuco e João da Cunha, rumo a Porto Belo e Bombinhas. */
-export const COORDS_PONTOS = ['27° 17′ S · 48° 22′ O', '27° 12′ S · 48° 26′ O', '27° 10′ S · 48° 31′ O'] as const
+export const COORDS_PONTOS = ['27° 17′ S · 48° 22′ O', '27° 12′ S · 48° 26′ O', '27° 10′ S · 48° 29′ O', '27° 09′ S · 48° 32′ O'] as const
 export const coordsDoPonto = (stop: number) => COORDS_PONTOS[Math.min(Math.max(stop, 1), COORDS_PONTOS.length) - 1]
 
 export const startOf = (_s?: unknown): StartIsland => START

@@ -83,7 +83,9 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
         </nav>
       </header>
       <main className="flex min-h-0 flex-1 items-center justify-center">
-        {pagina === 'entrar' || !lobby?.barcos ? (
+        {lobby?.fase === 'encerrada' ? (
+          <p className="text-center text-[5vmin] font-bold">A sala foi encerrada. Obrigado por jogar.</p>
+        ) : pagina === 'entrar' || !lobby?.barcos ? (
           <div className="flex h-full w-full items-center justify-center gap-[6vmin]">
             <Qr texto={urlEntrada(codigo)} className="aspect-square h-[60vmin] max-h-full" />
             <div className="flex flex-col gap-[2vmin]">

@@ -99,7 +99,8 @@ export function PainelBarco() {
   const { state } = useGame()
   const c = state.crossing
   const noMar = state.phase === 'crossing' && !!c
-  const comCarga = state.phase === 'boarding' || noMar
+  const meuBarco = useMeuChar()
+  const comCarga = (state.phase === 'boarding' || noMar) && verEstoque(state, meuBarco)
   const peso = cargoWeight(state.load)
   return (
     <section aria-label="Barco" className="flex flex-col gap-3">
