@@ -647,7 +647,7 @@ function InformacaoDoCargo({ post, visao }: { post: Post; visao?: VisaoBarco | n
   const c = s.crossing
   const f = (n: number) => n.toFixed(1).replace('.', ',')
   const outros = (['remo', 'navegacao', 'casco', 'provisoes'] as const).filter((p) => p !== post)
-  const dono = (p: Post) => Object.values(s.crew).find((x) => x.post === p)
+  const dono = (p: Post) => donoDe(s, p)
   return (
     <>
       {post === 'casco' && (
@@ -695,10 +695,17 @@ function InformacaoDoCargo({ post, visao }: { post: Post; visao?: VisaoBarco | n
   )
 }
 
+function donoDe(s: GameState, p: Post) {
+  const pessoas = Object.values(s.crew)
+  const postos: Post[] = s.mode === 'grupo' && (p === 'casco' || p === 'remo') ? ['remo', 'casco'] : [p]
+  const candidatos = pessoas.filter((x) => postos.includes(x.post))
+  return candidatos.find((x) => s.humans?.includes(x.id)) ?? candidatos[0]
+}
+
 /** Informação que fica com outra função: mostra com quem falar, sem revelar o número. */
 function SoDoDono({ fn, titulo, visao }: { fn: 'provisoes' | 'casco'; titulo: string; visao?: VisaoBarco | null }) {
   const { state: s } = useGame()
-  const dono = Object.values(s.crew).find((x) => x.post === fn)
+  const dono = donoDe(s, fn)
   const humano = !!dono && !!s.humans?.includes(dono.id)
   const pessoa = dono ? Object.entries(visao?.quem ?? {}).find(([, c]) => c === dono.id)?.[0] : undefined
   const nomeDela = pessoa ? visao?.nomes?.[pessoa] : undefined

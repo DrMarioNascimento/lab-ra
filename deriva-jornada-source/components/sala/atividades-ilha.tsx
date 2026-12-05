@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { TASKS } from '@/lib/engine/data'
 import type { CharId, TaskId } from '@/lib/engine/types'
 import { GameIcon, TASK_ICON } from '@/components/game/game-icon'
-import { useGame } from '@/components/game/store'
+import { useGame, useSouCapitao } from '@/components/game/store'
 
 /**
  * Tarefas da ilha feitas de fato (modo tripulação). Cada rodada acaba quando a atividade acaba: sem relógio,
@@ -358,6 +358,7 @@ const SEM_ATIVIDADE: TaskId[] = ['rest', 'observe']
 /** A atividade de quem recebeu uma tarefa na ilha. Mostra a espera quando a pessoa já terminou a hora. */
 export function AtividadeDaIlha({ meu }: { meu: CharId }) {
   const { state: s, dispatch } = useGame()
+  const souCapitao = useSouCapitao()
   const eu = s.crew[meu]
   const t = eu?.task
   const tent = useRef({ k: '', n: 0 })
@@ -387,7 +388,7 @@ export function AtividadeDaIlha({ meu }: { meu: CharId }) {
       </div>
       {t.terminou ? (
         <p className="bg-secondary rounded-xl p-3 text-sm leading-snug" role="status">
-          Você terminou esta hora. Espere o capitão passar o tempo, e conte à tripulação como foi.
+          {souCapitao ? 'Você terminou esta hora. Passe o tempo quando todos terminarem.' : 'Você terminou esta hora. Espere o capitão passar o tempo, e conte à tripulação como foi.'}
         </p>
       ) : naoChegou ? (
         <div className="flex flex-col gap-2">

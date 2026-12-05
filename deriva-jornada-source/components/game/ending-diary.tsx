@@ -3,7 +3,8 @@
 import { useId, useState } from 'react'
 import type { DiaryKind } from '@/lib/engine/types'
 import { ENDING_STAGES, endingStageTitle } from './ending-stages'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
+import { linhaVisivel, verBarras } from '@/lib/engine/visao'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 const KIND_LABEL: Record<DiaryKind, string> = {
@@ -20,20 +21,28 @@ const KIND_LABEL: Record<DiaryKind, string> = {
 
 export function EndingDiary() {
   const { state } = useGame()
+  const meu = useMeuChar()
+  const grupo = state.mode === 'grupo'
+  const ok = (t: string) => !grupo || linhaVisivel(t, state, meu)
+  const mask = (t: string) => (ok(t) ? t : t.replace(/\d+(?:[.,]\d+)?/g, '—'))
   const [openId, setOpenId] = useState<string | null>(null)
   const headingId = useId()
 
   return (
     <div className="flex flex-col gap-6">
       <h2 className="font-heading text-xl font-semibold">Diário da expedição</h2>
-      {ENDING_STAGES.map((stage) => {
-        const entries = state.diary.filter((d) => d.stage === stage)
+      {Array.from(new Map(state.diary.map((d) => [`${d.stage}:${ENDING_STAGES.includes(d.stage) && state.points && state.points > 3 ? d.stop ?? 1 : 0}`, d] as const)).entries())
+        .sort((a, b) => ENDING_STAGES.indexOf(a[1].stage) - ENDING_STAGES.indexOf(b[1].stage) || (a[1].stop ?? 0) - (b[1].stop ?? 0))
+        .map(([key, first]) => {
+        const stage = first.stage
+        const multi = !!state.points && state.points > 3
+        const entries = state.diary.filter((d) => d.stage === stage && (!multi || (d.stop ?? 1) === (first.stop ?? 1)))
         if (!entries.length) return null
-        const stageHeadingId = `${headingId}-${stage}`
+        const stageHeadingId = `${headingId}-${key.replace(/:/g, '-')}`
         return (
-          <section key={stage} className="flex flex-col gap-2" aria-labelledby={stageHeadingId}>
+          <section key={key} className="flex flex-col gap-2" aria-labelledby={stageHeadingId}>
             <h3 id={stageHeadingId} className="font-heading text-lg font-semibold">
-              {endingStageTitle(stage, state.island)}
+              {endingStageTitle(stage, state.island, state.route, first.stop)}
             </h3>
             <ol className="border-border ml-2 flex flex-col gap-2 border-l pl-4">
               {entries.map((e) => {
@@ -63,19 +72,19 @@ export function EndingDiary() {
                             <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                               {state.mode === 'grupo' ? 'O que o barco sabia' : 'O que você sabia'}
                             </span>
-                            {decision.info.map((i) => (
+                            {decision.info.filter(ok).map((i) => (
                               <span key={i}>{i}</span>
                             ))}
                             {decision.consulted && <span>{state.mode === 'grupo' ? 'O barco consultou antes de decidir.' : 'Você consultou antes de decidir.'}</span>}
                             <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                               Efeito observado
                             </span>
-                            <span>{decision.effectText}</span>
+                            {ok(decision.effectText) && <span>{decision.effectText}</span>}
                           </span>
                         )}
                       </button>
                     ) : (
-                      <p className="text-sm leading-snug text-pretty">{e.text}</p>
+                      <p className="text-sm leading-snug text-pretty">{mask(e.text)}</p>
                     )}
                   </li>
                 )

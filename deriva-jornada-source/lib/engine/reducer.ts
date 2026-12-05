@@ -423,6 +423,8 @@ export function reducer(state: GameState, action: Action): GameState {
         autorAtual = (action as { autor?: CharId }).autor ?? null
         applyOrders(s, action.patch, action.own)
         autorAtual = null
+        if (s.crossing.restId && s.crossing.consertando === s.crossing.restId) s.crossing.consertando = null
+        if (s.crossing.restId && s.crew[s.crossing.restId]?.post === 'navegacao') s.crossing.guia = null
       }
       break
 

@@ -41,7 +41,7 @@ export function Simulador() {
           <iframe
             key={i}
             title={`Participante ${NOMES[i % NOMES.length]}`}
-            src={`${BASE}/?sala=${codigo}&auto=${encodeURIComponent(NOMES[i % NOMES.length] + (i >= NOMES.length ? i : ''))}`}
+            src={`${BASE}/?sala=${codigo}&auto=${encodeURIComponent(NOMES[i % NOMES.length] + (i >= NOMES.length ? i : '') + ' (sim)')}`}
             className="h-[320px] w-full rounded-lg border bg-black/30"
           />
         ))}

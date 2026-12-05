@@ -231,13 +231,13 @@ export type DestinoAviso = 'todos' | 'capitao'
 /** A Navegação pede aos remadores, sem registrar no diário (é conversa de bordo), mais força de um lado ou passo igual. */
 export function guiar(s: GameState, who: CharId, lado: 'esq' | 'dir' | 'igual'): boolean {
   const c = s.crossing
-  if (!c || s.crew[who].post !== 'navegacao' || !c.janela) return false
+  if (!c || s.crew[who].post !== 'navegacao' || !c.janela || descansa(s, who)) return false
   c.guia = { lado, n: (c.guia?.n ?? 0) + 1 }
   return true
 }
 
 export function avisar(s: GameState, who: CharId, fraseId: string | null, para: DestinoAviso): boolean {
-  if (s.crew[who].post !== 'navegacao' || !s.crossing) return false
+  if (s.crew[who].post !== 'navegacao' || !s.crossing || descansa(s, who)) return false
   const nome = nameOf(who)
   if (fraseId === null) {
     addDiary(s, 'aviso', `Navegação (${nome}) escolheu não avisar nesta hora.`, undefined, undefined, { quem: who, leitores: [who] })

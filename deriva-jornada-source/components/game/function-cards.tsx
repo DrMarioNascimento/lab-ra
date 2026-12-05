@@ -565,6 +565,14 @@ export { WORKERS }
 /** Textos do "deixar o jogo decidir": quem comanda fala de si; quem tem função, do jogo. */
 export function useAutoTxt() {
   const cap = useSouCapitao()
+  const { state } = useGame()
+  const prov = Object.values(state.crew).find((x) => x.post === 'provisoes')
+  const provReal = state.mode === 'grupo' && !!prov && !!state.humans?.includes(prov.id)
+  const base = autoTxtBase(cap)
+  return provReal ? { ...base, cota: 'Sem escolha, a cota fica igual para todas as pessoas.' } : base
+}
+
+function autoTxtBase(cap: boolean) {
   return cap
     ? { botao: 'Deixar a pessoa decidir', frase: 'A pessoa decide pela condição do momento.', cota: 'A pessoa decide a cota pela condição de cada pessoa.' }
     : { botao: 'Deixar o jogo decidir', frase: 'Sem escolha sua, o jogo decide pela condição do momento.', cota: 'Sem escolha sua, o jogo decide a cota pela condição de cada pessoa.' }

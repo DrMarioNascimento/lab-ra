@@ -89,7 +89,7 @@ export function CrossingScreen() {
           >
             <TriangleAlert className="text-destructive mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <p className="leading-snug">
-              Fissura aberta: entram {c.route === 'recifes' ? 12 : 6} pontos de água por hora. O Casco veda (usa 1
+              Fissura aberta: entram {c.route === 'recifes' ? 12 : 6} pontos de água por hora. Quem cuida do casco veda (usa 1
               madeira) ou esgota (tira até 15 de água), uma coisa por hora.
             </p>
           </div>

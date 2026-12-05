@@ -108,6 +108,7 @@ export function addDiary(
     id: s.nextId++,
     when: when ?? whenLabel(s),
     stage: stageOf(s),
+    stop: stopOf(s),
     kind,
     text,
     decisionId,
@@ -1254,6 +1255,12 @@ export function lostHour(s: GameState) {
   c.water = clamp(c.water + Math.max(0, Math.round((70 - s.hull) / 10)))
   c.hourIdx += 1
   c.lostHours = (c.lostHours ?? 0) + 1
+  c.janela = null
+  c.guia = null
+  c.segurar = false
+  c.restId = null
+  c.talkId = null
+  if (c.pedidos) c.pedidos = c.pedidos.filter((p) => p.estado === 'aberto')
   c.report = {
     hour: c.hourIdx,
     advance: 0,
@@ -1313,7 +1320,8 @@ export function registerObjection(s: GameState, orderId: number, who: CharId, co
   const order = (s.orders ?? []).find((o) => o.id === orderId)
   if (!order || order.objection) return
   order.objection = { who, context }
-  addDiary(s, 'ordem', `${nameOf(who)} registrou objeção à ordem "${order.text}" (${context}).`)
+  const leitores = s.mode === 'grupo' ? [...new Set([who, order.target, s.captain].filter((x): x is CharId => !!x))] : undefined
+  addDiary(s, 'ordem', `${nameOf(who)} registrou objeção à ordem "${order.text}" (${context}).`, undefined, undefined, leitores ? { quem: who, leitores } : undefined)
 }
 
 /** Ordem do capitão: vale na hora, sem aceite. Fica no diário e na lista de ordens do final. */

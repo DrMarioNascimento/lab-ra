@@ -1,5 +1,6 @@
 import { STAGE_LABEL } from '@/lib/engine/data'
-import type { StageId } from '@/lib/engine/types'
+import { ISLANDS } from '@/lib/engine/rules'
+import type { IslandId, StageId } from '@/lib/engine/types'
 
 export const ENDING_STAGES: StageId[] = ['ilha1', 'travessia1', 'ilha2', 'travessia2']
 
@@ -9,10 +10,11 @@ export const ENDING_STAGE_TITLE: Record<StageId, string> = {
   travessia2: 'Travessia rumo ao continente',
 }
 
-export function endingStageTitle(stage: StageId, island?: string): string {
-  const names: Record<string, string> = { farol: 'Ilha do Farol', oasis: 'Ilha do Oásis', recifes: 'Ilha dos Recifes', nevoa: 'Ilha da Névoa', deserta: 'Ilha Deserta' }
-  const name = names[island ?? 'farol'] ?? 'segunda ilha'
-  if (stage === 'ilha2') return name
-  if (stage === 'travessia1') return `Travessia rumo à ${name}`
-  return ENDING_STAGE_TITLE[stage]
+export function endingStageTitle(stage: StageId, island?: string, route?: IslandId[], stop?: number): string {
+  const nome = (id?: string) => (id && ISLANDS[id as IslandId]?.name) || 'segunda ilha'
+  if (stage === 'ilha1') return ENDING_STAGE_TITLE.ilha1
+  if (stage === 'travessia2') return ENDING_STAGE_TITLE.travessia2
+  const k = stop ?? 2
+  if (stage === 'ilha2') return nome(route && route.length ? route[Math.max(0, k - 2)] ?? island : island)
+  return `Travessia rumo à ${nome(route && route.length ? route[Math.max(0, k - 1)] ?? island : island)}`.replace('à Ilha', 'à Ilha')
 }

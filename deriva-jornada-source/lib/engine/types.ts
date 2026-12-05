@@ -119,6 +119,8 @@ export interface DiaryEntry {
   kind: DiaryKind
   text: string
   decisionId?: string
+  /** Parada da rota em que a entrada foi escrita. */
+  stop?: number
   /** Quem agiu (cor e ícone da função no bloco de notas do barco). */
   quem?: CharId
   /** Quem pode ler. Ausente = a história é de todos. O capitão só lê o que decide, ordena ou lhe chega. */

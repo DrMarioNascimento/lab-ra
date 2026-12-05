@@ -47,7 +47,7 @@ export function Jogador({ codigoInicial, auto }: { codigoInicial: string; auto?:
       if (!auto && !nome) setNome(localStorage.getItem('deriva-nome') || '')
     } catch {}
     if (salvo) setId(salvo)
-    else if (auto && codigoInicial.length === 5) entrar(false, normalizar(codigoInicial), auto)
+    else if (auto && codigoInicial.length === 5) entrar(true, normalizar(codigoInicial), auto)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

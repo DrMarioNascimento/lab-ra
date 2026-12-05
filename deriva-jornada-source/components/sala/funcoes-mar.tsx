@@ -165,7 +165,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           : parceiroConserta
             ? `${CHARS[parceiro!].name} está consertando o casco. Você rema pelos dois lados.`
             : parceiro && s.humans?.includes(parceiro)
-              ? 'Você puxa o seu remo. Combine o passo com a outra pessoa de Remo e casco: vocês não veem a barra uma da outra.'
+              ? 'Você puxa o seu remo. Combine o passo com a outra pessoa de Remo e casco: vocês não veem a barra da outra pessoa.'
               : 'Você puxa o seu remo. O outro remo é conduzido pelo barco.'}
       </p>
 
@@ -249,7 +249,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
         <Button
           className="h-12 w-full text-base"
           variant={euConserto ? 'default' : 'secondary'}
-          disabled={descansando || parceiroConserta || (!euConserto && !c.route)}
+          disabled={(descansando && !euConserto) || parceiroConserta || (!euConserto && !c.route)}
           onClick={() => dispatch({ type: 'CONSERTAR', who: meu, ativo: !euConserto })}
         >
           {euConserto ? 'Voltar ao remo' : parceiroConserta ? `${CHARS[parceiro!].name} está consertando` : 'Sair para consertar o casco'}
@@ -296,7 +296,7 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
         ) : (
         <div className="grid w-full grid-cols-3 gap-2">
           {([['esq', 'Mais esquerda'], ['igual', 'Passo igual'], ['dir', 'Mais direita']] as const).map(([lado, rotulo]) => (
-            <Button key={lado} variant="secondary" className="h-14 text-sm leading-tight" disabled={!c.janela} onClick={() => dispatch({ type: 'GUIAR', who: meu, lado })}>
+            <Button key={lado} variant="secondary" className="h-14 text-sm leading-tight" disabled={!c.janela || c.restId === meu} onClick={() => dispatch({ type: 'GUIAR', who: meu, lado })}>
               {rotulo}
             </Button>
           ))}
@@ -306,12 +306,13 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
       </section>
 
       <NavCard />
+      {c.restId === meu && <p className="bg-secondary rounded-xl p-3 text-sm leading-snug">Você descansa nesta hora: a Navegação fica com o barco.</p>}
 
       <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Avisar o grupo">
         <h3 className="font-heading text-base font-semibold">Avisar</h3>
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Para quem">
           {([['todos', 'Para todos'], ['capitao', 'Só ao capitão']] as const).map(([id, rotulo]) => (
-            <button key={id} type="button" role="radio" aria-checked={para === id} onClick={() => setPara(id)} className={`min-h-11 rounded-xl border text-sm ${para === id ? 'border-primary bg-primary/15' : 'bg-secondary'}`}>
+            <button key={id} type="button" role="radio" aria-checked={para === id} disabled={c.restId === meu} onClick={() => setPara(id)} className={`min-h-11 rounded-xl border text-sm ${para === id ? 'border-primary bg-primary/15' : 'bg-secondary'}`}>
               {rotulo}
             </button>
           ))}
@@ -319,13 +320,13 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
         <ul className="flex flex-col gap-2">
           {frases.map((f) => (
             <li key={f.id}>
-              <Button variant="outline" className="h-12 w-full justify-start text-left text-sm whitespace-normal" onClick={() => aviso(f.id)}>
+              <Button variant="outline" className="h-12 w-full justify-start text-left text-sm whitespace-normal" disabled={c.restId === meu} onClick={() => aviso(f.id)}>
                 {f.texto}
               </Button>
             </li>
           ))}
         </ul>
-        <Button variant="ghost" className="h-11 justify-start text-sm" onClick={() => aviso(null)}>
+        <Button variant="ghost" className="h-11 justify-start text-sm" disabled={c.restId === meu} onClick={() => aviso(null)}>
           Não avisar nesta hora
         </Button>
         {enviado && <p className="text-muted-foreground text-xs leading-snug" role="status">Registrado no diário.</p>}

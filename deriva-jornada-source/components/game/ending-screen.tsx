@@ -10,11 +10,13 @@ import { EndingDiary } from './ending-diary'
 import { EndingReflection } from './ending-reflection'
 import { RouteMap } from './route-map'
 import { Meter } from './primitives'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
+import { linhaVisivel, verBarras } from '@/lib/engine/visao'
 import { asset } from '@/lib/asset'
 
 export function EndingScreen() {
   const { state, dispatch, clearSave } = useGame()
+  const meu = useMeuChar()
   const outcome = state.outcome
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 pt-4 pb-10">
@@ -49,7 +51,7 @@ export function EndingScreen() {
               sizes="(max-width: 448px) 100vw, 448px"
             />
           </div>
-          {outcome && <p className="leading-relaxed text-pretty">{outcome.text}</p>}
+          {outcome && <p className="leading-relaxed text-pretty">{state.mode === 'grupo' && !linhaVisivel(outcome.text, state, meu) ? outcome.text.replace(/\d+(?:[.,]\d+)?/g, '—') : outcome.text}</p>}
           <RouteMap />
           <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-labelledby="ending-crew-title">
             <h2 id="ending-crew-title" className="font-heading text-lg font-semibold">Condição da tripulação</h2>
@@ -62,7 +64,7 @@ export function EndingScreen() {
                       <span className="text-muted-foreground">Sem condição de atuar</span>
                     )}
                   </div>
-                  <Meter label="Energia" value={state.crew[id].energy} tone="energy" />
+                  {verBarras(state, id, meu) && <Meter label="Energia" value={state.crew[id].energy} tone="energy" />}
                 </li>
               ))}
             </ul>
