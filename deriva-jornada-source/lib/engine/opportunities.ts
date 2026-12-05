@@ -1691,7 +1691,5 @@ export function voteRule(def: OppDef, s: GameState): string {
 
 /** Texto das pistas da carta; a pista da tempestade acompanha o céu sorteado da partida. */
 function cluesText(s: GameState): string {
-  return s.clues
-    .map((c) => (c === STORM_CLUE ? (s.leg === 2 && !isFinalCrossing(s) ? 'A previsão pesada fica para a última travessia.' : stormClue(s)) : c))
-    .join(' ')
+  return s.clues.map((c) => clueTexto(s, c)).join(' ')
 }

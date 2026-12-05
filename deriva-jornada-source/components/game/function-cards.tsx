@@ -3,7 +3,7 @@
 import { Luneta } from './luneta'
 import { Button } from '@/components/ui/button'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
-import { CURRENT_LABEL, POSTS, TECHNIQUES, stormForecast, currentAt, energyBand, tensionBand } from '@/lib/engine/rules'
+import { CURRENT_LABEL, POSTS, isFinalCrossing, TECHNIQUES, stormForecast, currentAt, energyBand, tensionBand } from '@/lib/engine/rules'
 import { effectiveCurrent, etaRange, functionHolder, projectRhythm, resolved } from '@/lib/engine/sim'
 import type { CascoAction, CharId, DeliveryTiming, NavFocus, Post, Stance, Technique } from '@/lib/engine/types'
 import { GameIcon, POST_ICON } from './game-icon'
@@ -363,7 +363,7 @@ export function NavCard() {
         {k.navFocus === 'carta' ? (
           <>
             <p>{hint}</p>
-            {(c.route === 'canal' || c.route === 'aberta') && !state.seenOpportunities.includes('t6-tempestade') && (
+            {(c.route === 'canal' || c.route === 'aberta') && isFinalCrossing(state) && !state.seenOpportunities.includes('t6-tempestade') && (
               <p>{stormForecast(state)}</p>
             )}
             <p>
