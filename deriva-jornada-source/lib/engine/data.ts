@@ -385,4 +385,4 @@ export function voiceLine(id: CharId, topic: VoiceTopic, value: number, ceiling 
 import { stormClue as _stormClue, isFinalCrossing as _isFinal } from './rules'
 /** Texto de pista como a carta mostra: a pista de tempestade segue a previsão real do jogo. */
 export const clueTexto = (s: { seed?: number; leg?: number; stop?: number; points?: 3 | 4 | 5 }, c: string) =>
-  c !== STORM_CLUE ? c : s.leg === 2 && s.stop != null && s.points != null && !_isFinal({ stop: s.stop, points: s.points }) ? 'A previsão pesada fica para a última travessia.' : _stormClue(s)
+  c !== STORM_CLUE ? c : s.stop != null && s.points != null && !_isFinal({ stop: s.stop, points: s.points }) ? 'A previsão pesada fica para a última travessia.' : _stormClue(s)
