@@ -94,7 +94,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
               <p className="text-[4vmin]">
                 {lobby ? `${lobby.participantes.length} ${lobby.participantes.length === 1 ? 'pessoa' : 'pessoas'} na sala` : 'Conectando…'}
               </p>
-              <p className="text-muted-foreground text-[2.4vmin]">{BASE ? '' : ''}Não precisa de cadastro.</p>
+              <p className="text-muted-foreground text-[2.4vmin]">Não precisa de cadastro.</p>
               {lobby && (
                 <p className="text-[2.8vmin]">
                   Trajeto: {lobby.pontos} pontos, do Recomeço ao continente · {lobby.pontos - 2} {lobby.pontos - 2 === 1 ? 'ilha' : 'ilhas'} no meio
@@ -103,7 +103,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
             </div>
           </div>
         ) : (
-          <ul className="grid h-full w-full grid-cols-3 content-center gap-[2vmin]">
+          <ul className={`grid h-full w-full content-center gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>
             {barcos.map((b) => (
               <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin]" style={{ borderColor: corDoBarco(b).hex }}>
                 <div className="flex items-center gap-[1.5vmin] text-[3.4vmin] font-bold">

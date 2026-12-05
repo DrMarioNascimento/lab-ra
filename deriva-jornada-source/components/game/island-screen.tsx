@@ -21,12 +21,15 @@ import { useGame } from './store'
 import { TaskSheet } from './task-sheet'
 import { TideClock } from './tide-clock'
 import { asset } from '@/lib/asset'
+import { tarefasPendentes } from '@/lib/engine/funcoes'
+import { AtividadeDaIlha } from '@/components/sala/atividades-ilha'
 
 export function IslandScreen() {
   const { state, dispatch } = useGame()
   const [picking, setPicking] = useState<CharId | null>(null)
   const [delegating, setDelegating] = useState(false)
   const { aba } = useAba()
+  const faltam = tarefasPendentes(state).length
 
   const active = CHAR_ORDER.map((id) => state.crew[id].task).filter(Boolean)
   const step = active.length ? Math.min(...active.map((t) => t!.remaining)) : 1
@@ -83,6 +86,7 @@ export function IslandScreen() {
             </li>
           </ul>
         </section>
+        {state.mode === 'grupo' && state.captain && state.crew[state.captain]?.task && <AtividadeDaIlha meu={state.captain} />}
         <RecentLog />
           </>
         )}
@@ -90,9 +94,14 @@ export function IslandScreen() {
 
       <div className="from-background via-background/95 fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent pt-6">
         <div className="mx-auto flex w-full max-w-md flex-col gap-2 px-4 pb-5">
-          <Button className="h-12 text-base" onClick={() => dispatch({ type: 'ADVANCE' })}>
+          {faltam > 0 && (
+            <p className="text-muted-foreground text-center text-xs" aria-live="polite">
+              Esperando {faltam} {faltam === 1 ? 'pessoa terminar' : 'pessoas terminarem'} a atividade.
+            </p>
+          )}
+          <Button className="h-12 text-base" variant={faltam > 0 ? 'outline' : 'default'} onClick={() => dispatch({ type: 'ADVANCE', forcar: faltam > 0 } as never)}>
             <FastForward aria-hidden="true" />
-            Passar {hours} h<span className="text-primary-foreground/70 text-xs font-normal">({hint})</span>
+            {faltam > 0 ? 'Passar sem esperar ' : 'Passar '}{hours} h<span className="text-primary-foreground/70 text-xs font-normal">({hint})</span>
           </Button>
           <Button
             variant="secondary"

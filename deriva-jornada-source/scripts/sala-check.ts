@@ -193,6 +193,8 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
       aplicarAcao(p, 1, capAgora, { type: 'ADVANCE' })
       espera(!!b.estado.crossing!.janela, 'Remar não abriu a janela de remadas')
       aplicarAcao(p, 1, remo, { type: 'REMADAS', esq: 16, dir: 16, regEsq: 0.9, regDir: 0.9, fim: true })
+      espera(!!b.estado.crossing?.janela, 'a janela fechou sem quem conserta terminar')
+      aplicarAcao(p, 1, casco, { type: 'REMADAS', bomba: 16, fim: true })
       espera(!b.estado.crossing || !b.estado.crossing.janela, 'a janela não fechou quando quem remava terminou')
       aplicarAcao(p, 1, casco, { type: 'CONSERTAR', ativo: false })
       espera(b.estado.crossing!.consertando == null, 'voltar ao remo não desligou o conserto')

@@ -27,6 +27,7 @@ function regularidade(marcas: number[]): number {
 function Remo({
   lado,
   ativo,
+  podeTrocar,
   feitas,
   meta,
   tipo,
@@ -35,6 +36,7 @@ function Remo({
 }: {
   lado: 'esq' | 'dir'
   ativo: boolean
+  podeTrocar: boolean
   feitas: number
   meta: number
   tipo: Technique
@@ -43,7 +45,7 @@ function Remo({
 }) {
   const nome = lado === 'esq' ? 'Remo da esquerda' : 'Remo da direita'
   return (
-    <div className={`bg-card flex min-w-0 flex-1 flex-col gap-2 rounded-2xl border p-2.5 ${ativo ? '' : 'opacity-50'}`} aria-label={nome}>
+    <div className={`bg-card flex min-w-0 flex-1 flex-col gap-2 rounded-2xl border p-2.5 ${ativo ? '' : 'opacity-50'}`} role="group" aria-label={nome}>
       <div className="flex items-center gap-1.5">
         <GameIcon name="barco-remos-novo" size={28} className="h-auto w-7" />
         <span className="text-sm leading-tight font-semibold">{nome}</span>
@@ -68,7 +70,7 @@ function Remo({
             type="button"
             role="radio"
             aria-checked={tipo === t}
-            disabled={!ativo || !onTipo}
+            disabled={!podeTrocar || !onTipo}
             onClick={() => onTipo?.(t)}
             className={`min-h-11 rounded-lg border px-1.5 text-xs leading-tight ${tipo === t ? 'border-primary bg-primary/15' : 'bg-secondary'}`}
           >
@@ -76,7 +78,7 @@ function Remo({
           </button>
         ))}
       </div>
-      <Button className="h-20 text-base" disabled={!ativo} onClick={onToque}>
+      <Button className="h-20 text-base" disabled={!ativo} aria-label={`Puxar o ${nome.toLowerCase()}`} onClick={onToque}>
         Puxar
       </Button>
     </div>
@@ -126,7 +128,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
   const tocar = (lado: 'esq' | 'dir') => {
     if (!j) return
     marcas.current[lado].push(Date.now())
-    const novo = { ...n, [lado]: Math.min(meta, n[lado] + 1) }
+    const novo = { ...n, [lado]: Math.min(meta, feitas(lado) + 1) }
     setN(novo)
     if (novo[lado] % 4 === 0 || novo[lado] >= meta) enviar(novo.esq, novo.dir, novo.bomba)
   }
@@ -164,7 +166,9 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           ? 'Você saiu do remo e está consertando o casco.'
           : parceiroConserta
             ? `${CHARS[parceiro!].name} está consertando o casco. Você rema pelos dois lados.`
-            : 'Você puxa o seu remo. Combine o passo com a outra pessoa de Remo e casco: vocês não veem a barra uma da outra.'}
+            : parceiro && s.humans?.includes(parceiro)
+              ? 'Você puxa o seu remo. Combine o passo com a outra pessoa de Remo e casco: vocês não veem a barra uma da outra.'
+              : 'Você puxa o seu remo. O outro lado segue no passo certo.'}
       </p>
 
       <div className="flex gap-2">
@@ -172,6 +176,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           <Remo
             lado="esq"
             ativo={ativoEsq && !!j}
+            podeTrocar={!euConserto}
             feitas={feitas('esq')}
             meta={meta}
             tipo={tipoEsq}
@@ -183,6 +188,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           <Remo
             lado="dir"
             ativo={ativoDir && !!j}
+            podeTrocar={!euConserto}
             feitas={feitas('dir')}
             meta={meta}
             tipo={tipoDir}
@@ -192,7 +198,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
         )}
       </div>
       {!j && <p className="text-muted-foreground text-xs leading-snug">Os remos acendem quando o capitão manda remar.</p>}
-      {j && !euConserto && (
+      {j && (
         <Button variant="outline" className="h-11" disabled={terminou} onClick={() => enviar(n.esq, n.dir, n.bomba, true)}>
           {terminou ? 'Você terminou' : 'Terminei'}
         </Button>
@@ -206,8 +212,8 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
         value={k.stance}
         onChange={(v) => dispatch({ type: 'SET_FN', patch: { stance: v } })}
         options={[
-          { id: 'seguir', label: 'Remar com ela', hint: 'Ganha ou perde conforme o sentido' },
-          { id: 'contornar', label: 'Contornar', hint: 'Avanço neutro, gasta 25% mais energia' },
+          { id: 'seguir', label: 'Remar com ela', hint: 'Rema no sentido da correnteza' },
+          { id: 'contornar', label: 'Contornar', hint: 'Gasta 25% mais energia' },
         ]}
       />
 
@@ -218,7 +224,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
         </div>
         <p className="text-sm leading-snug tabular-nums">
           Casco: {Math.round(s.hull)}. Água no barco: {Math.round(c.water)}.{' '}
-          {c.fissure && c.fissureSeen ? `Fissura aberta: entram ${c.route === 'recifes' ? 12 : 6} por hora.` : 'Nenhuma fissura à vista.'} Madeira no estoque: {s.supplies.wood}.
+          {c.fissure && c.fissureSeen ? `Fissura aberta: entram ${c.route === 'recifes' ? 12 : 6} por hora.` : 'Nenhuma fissura à vista.'}
         </p>
         <Choice<CascoAction>
           label="O que fazer (uma coisa por hora)"
@@ -228,9 +234,9 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           onChange={(v) => dispatch({ type: 'SET_FN', patch: { cascoAction: v } })}
           cols={3}
           options={[
-            { id: 'esgotar', label: 'Esgotar', hint: 'Balde e bomba: até 15 de água', disabled: !euConserto },
-            { id: 'vedar', label: 'Vedar', hint: 'Cunha e calafeto: 1 madeira', disabled: !euConserto || s.supplies.wood < 1 },
-            { id: 'reforcar', label: 'Reforçar', hint: '2 madeiras, casco +6', disabled: !euConserto || s.supplies.wood < 2 },
+            { id: 'esgotar', label: 'Esgotar', hint: 'Balde e bomba, por golpes', disabled: !euConserto },
+            { id: 'vedar', label: 'Vedar', hint: 'Gasta 1 madeira', disabled: !euConserto },
+            { id: 'reforcar', label: 'Reforçar', hint: 'Gasta 2 madeiras', disabled: !euConserto },
           ]}
         />
         {euConserto && k.cascoAction === 'esgotar' && (
@@ -281,7 +287,7 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
           <circle cx="60" cy="60" r="5" fill="currentColor" />
         </svg>
         <p className="text-sm tabular-nums" aria-live="polite">
-          {graus === 0 ? 'Rumo certo' : `Desvio de ${Math.abs(graus)}° para a ${graus < 0 ? 'esquerda' : 'direita'}`}
+          {graus === 0 ? 'Sem desvio' : `Desvio de ${Math.abs(graus)}° para a ${graus < 0 ? 'esquerda' : 'direita'}`}
         </p>
         <p className="text-muted-foreground text-center text-xs leading-snug">
           Quem rema está de costas para o caminho. Só você e o capitão veem o rumo: diga a eles o que fazer.
@@ -378,7 +384,7 @@ export function TelaProvisoes({ meu }: { meu: CharId }) {
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button className="h-11" onClick={() => dispatch({ type: 'ATENDER', who: meu, id: p.id, dar: true })}>
+                  <Button className="h-11" disabled={s.supplies[p.tipo === 'agua' ? 'water' : 'food'] < 1 || (p.tipo === 'racao' && s.crew[p.de].incapacitated)} onClick={() => dispatch({ type: 'ATENDER', who: meu, id: p.id, dar: true })}>
                     Dar
                   </Button>
                   <Button variant="outline" className="h-11" onClick={() => dispatch({ type: 'ATENDER', who: meu, id: p.id, dar: false })}>

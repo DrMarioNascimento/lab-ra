@@ -10,6 +10,7 @@ import { GameIcon, POST_ICON } from './game-icon'
 import { Avatar, Meter } from './primitives'
 import { RhythmPanel } from './rhythm-panel'
 import { useGame, useSouCapitao } from './store'
+import { entradaVisivel } from '@/lib/engine/visao'
 import { rowHour } from '@/lib/engine/rules'
 
 const WORKERS: Exclude<Post, 'comando'>[] = ['remo', 'navegacao', 'casco', 'provisoes']
@@ -55,7 +56,7 @@ export function Choice<T extends string>({
         (auto ? (
           <p className="text-muted-foreground text-xs leading-snug">{autoTxt.frase}</p>
         ) : (
-          <Button variant="ghost" className="h-10 justify-start px-2 text-sm" onClick={onAuto}>
+          <Button variant="ghost" className="h-11 justify-start px-2 text-sm" onClick={onAuto}>
             {autoTxt.botao}
           </Button>
         ))}
@@ -205,6 +206,7 @@ function ComandoDoMar() {
 function CommandCard() {
   const { state, dispatch } = useGame()
   const rower = functionHolder(state, 'remo')
+  const avisosDaNavegacao = state.diary.filter((e) => e.kind === 'aviso' && entradaVisivel(e, state, state.captain)).slice(-3)
   const swaps =
     rower && rower.energy < 40
       ? CHAR_ORDER.filter((id) => id !== state.captain && id !== rower.id && !state.crew[id].incapacitated)
@@ -243,9 +245,15 @@ function CommandCard() {
               ))}
             </div>
           </div>
-        ) : (
-          <p className="text-muted-foreground text-sm">Nenhum aviso agora.</p>
+        ) : null}
+        {state.mode === 'grupo' && avisosDaNavegacao.length > 0 && (
+          <ul className="flex flex-col gap-1.5">
+            {avisosDaNavegacao.map((e) => (
+              <li key={e.id} className="text-sm leading-snug">{e.text}</li>
+            ))}
+          </ul>
         )}
+        {!(rower && swaps.length) && avisosDaNavegacao.length === 0 && <p className="text-muted-foreground text-sm">Nenhum aviso agora.</p>}
       </div>
       <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3">
         <p className="text-sm font-medium">Suas últimas ordens</p>
@@ -389,7 +397,6 @@ function CascoCard() {
           {c.fissure && c.fissureSeen
             ? `Fissura aberta: entram ${c.route === 'recifes' ? 12 : 6} por hora.`
             : 'Nenhuma fissura à vista.'}{' '}
-          Madeira no estoque: {wood}.
         </p>
       </div>
       <Choice<CascoAction>

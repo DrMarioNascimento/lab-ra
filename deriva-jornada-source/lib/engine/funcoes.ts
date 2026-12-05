@@ -46,8 +46,8 @@ export function abrirJanela(s: GameState) {
 
 /** Quem tem de terminar antes de a janela fechar sozinha. */
 export function aguardandoRemadas(s: GameState): CharId[] {
-  // quem saiu para consertar não rema: a janela não espera por ele
-  return pessoasDeRemoECasco(s).filter((id) => ehHumano(s, id) && id !== s.crossing?.consertando)
+  // quem conserta também termina a sua parte (esgotar ou "Terminei") antes de a hora fechar
+  return pessoasDeRemoECasco(s).filter((id) => ehHumano(s, id))
 }
 
 export function janelaCompleta(s: GameState): boolean {
@@ -85,6 +85,7 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
   if (!c || !j) return false
   if (c.consertando === who) {
     if (typeof e.bomba === 'number') j.bomba = Math.max(j.bomba ?? 0, Math.max(0, Math.min(j.meta, Math.round(e.bomba))))
+    if ((e.fim || (j.bomba ?? 0) >= j.meta) && !j.terminou.includes(who)) j.terminou.push(who)
     return true
   }
   const lados = ladosDe(s, who)
@@ -114,10 +115,14 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
   const quem = pessoasDeRemoECasco(s)
   if (!quem.includes(who)) return false
   const outro = quem.find((x) => x !== who)
+  // conserto de quem ficou sem condição não prende a dupla
+  if (c.consertando && !quem.includes(c.consertando)) c.consertando = null
+  if (c.consertando && s.crew[c.consertando].incapacitated) c.consertando = null
   if (ativo) {
     if (c.consertando && c.consertando !== who) return false
     if (c.consertando === who) return true
     c.consertando = who
+    if (c.janela) c.janela.terminou = c.janela.terminou.filter((x) => x !== who && x !== outro)
     const leitores = [...quem, ...(s.captain ? [s.captain] : [])]
     addDiary(
       s,
@@ -131,6 +136,7 @@ export function consertar(s: GameState, who: CharId, ativo: boolean): boolean {
   }
   if (c.consertando !== who) return false
   c.consertando = null
+  if (c.janela) c.janela.terminou = c.janela.terminou.filter((x) => x !== who && x !== outro)
   const leitores = [...quem, ...(s.captain ? [s.captain] : [])]
   addDiary(s, 'remo', `${nameOf(who)} voltou ao remo.`, undefined, undefined, { quem: who, leitores: [...new Set(leitores)] })
   return true
@@ -162,7 +168,7 @@ export function lerCadencia(s: GameState, tecnica: 'longa' | 'curta'): Cadencia 
   // lado sem pessoa real: assume a meta inteira (a simulação rema certo)
   const real = (lado: 'esq' | 'dir') => {
     const dono = quem.find((id) => ladoDoPosto(s.crew[id].post) === lado)
-    return !!dono && ehHumano(s, dono)
+    return !!dono && ehHumano(s, dono) && dono !== c.consertando
   }
   const efetiva = (lado: 'esq' | 'dir') => {
     const n = lado === 'esq' ? j.esq : j.dir
@@ -199,19 +205,17 @@ export interface FraseAviso {
 export function frasesDeAviso(s: GameState): FraseAviso[] {
   const c = s.crossing
   if (!c || !c.route) return []
-  const hourNo = c.hourIdx - (c.lostHours ?? 0) + 1
-  const out: FraseAviso[] = []
-  if (c.fissure && c.fissureSeen) out.push({ id: 'fissura', texto: 'Tem uma fissura no casco.' })
-  if (c.water >= 40) out.push({ id: 'agua', texto: 'A água no barco está alta.' })
-  const { cur } = effectiveCurrent(s, hourNo)
-  if (cur === 'contraria') out.push({ id: 'contraria', texto: 'A correnteza vem contra.' })
-  if (cur === 'favoravel') out.push({ id: 'favoravel', texto: 'A correnteza está a favor.' })
-  if (c.route === 'recifes' && hourNo <= 2) out.push({ id: 'recifes', texto: 'Tem recifes pela frente.' })
-  if (c.desvio && Math.abs(c.desvio) >= 3) {
-    out.push({ id: 'desvio', texto: `O barco está desviando para a ${c.desvio < 0 ? 'esquerda' : 'direita'}.` })
-  }
-  out.push({ id: 'calmo', texto: 'Mar calmo por enquanto.' })
-  return out
+  // lista fixa, igual em toda hora: a Navegação escolhe o que acredita saber, sem o jogo entregar o estado
+  return [
+    { id: 'fissura', texto: 'Tem uma fissura no casco.' },
+    { id: 'agua', texto: 'A água no barco está alta.' },
+    { id: 'contraria', texto: 'A correnteza vem contra.' },
+    { id: 'favoravel', texto: 'A correnteza está a favor.' },
+    { id: 'recifes', texto: 'Tem recifes pela frente.' },
+    { id: 'desvio-esq', texto: 'O barco está desviando para a esquerda.' },
+    { id: 'desvio-dir', texto: 'O barco está desviando para a direita.' },
+    { id: 'calmo', texto: 'Mar calmo por enquanto.' },
+  ]
 }
 
 export type DestinoAviso = 'todos' | 'capitao'
@@ -257,6 +261,15 @@ export function pedir(s: GameState, who: CharId, tipo: PedidoTipo): boolean {
   lista.push(pedido)
   const leitores = [who, ...(guarda ? [guarda.id] : [])]
   addDiary(s, 'pedido', `${nameOf(who)} pediu ${tipo === 'agua' ? 'água' : 'ração'} a Provisões.`, undefined, undefined, { quem: who, leitores })
+  // Provisões simulada responde na hora, pelo estoque e pela ordem de segurar
+  if (guarda && !ehHumano(s, guarda.id)) {
+    const kind = tipo === 'agua' ? 'water' : 'food'
+    if (!c.segurar && darNoMar(s, guarda.id, who, kind)) pedido.estado = 'dado'
+    else {
+      pedido.estado = 'negado'
+      addDiary(s, 'pedido', `Provisões (${nameOf(guarda.id)}) não deu ${tipo === 'agua' ? 'água' : 'ração'} a ${nameOf(who)}.`, undefined, undefined, { quem: guarda.id, leitores: [guarda.id, who] })
+    }
+  }
   return true
 }
 
@@ -321,7 +334,7 @@ export function registrarTarefa(s: GameState, who: CharId, nota: number): boolea
   const horasFeitas = c.task.total - c.task.remaining
   // uma nota por hora da tarefa; repetir a rodada da mesma hora vale a melhor
   const i = Math.min(horasFeitas, c.task.total - 1)
-  lista[i] = Math.max(lista[i] ?? 0, clamp01(nota))
+  lista[i] = Math.max(lista[i] ?? 0, clamp01(Number.isFinite(nota) ? nota : 0))
   c.task.terminou = true
   return true
 }

@@ -264,6 +264,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   } else if (a.type === 'REMADAS' || a.type === 'CONSERTAR') {
     const post = s.crew[eu].post
     if (post !== 'remo' && post !== 'casco') return { ok: false, motivo: 'Isso é de Remo e casco.' }
+    if (s.crew[eu].incapacitated) return { ok: false, motivo: 'Sem condição de remar agora.' }
     final = { ...a, who: eu }
   } else if (a.type === 'REMO_DIR') {
     if (s.crew[eu].post !== 'casco') return { ok: false, motivo: 'O remo da direita é de quem tem esse lado.' }
@@ -279,6 +280,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
     if (s.crew[eu].post !== 'navegacao') return { ok: false, motivo: 'Isso é da Navegação.' }
     final = { ...a, who: eu }
   } else if (a.type === 'TAREFA') {
+    if (typeof a.nota !== 'number' || !Number.isFinite(a.nota)) return { ok: false, motivo: 'Nota inválida.' }
     final = { type: 'TAREFA', who: eu, nota: a.nota }
   } else if (a.type === 'SET_REQUEST') {
     const minha = cargoRequests(s).find((r) => r.who === eu)

@@ -376,7 +376,9 @@ export function tickIsland(s: GameState, hours: number) {
 
 export function advanceIsland(s: GameState) {
   const active = CHAR_ORDER.map((id) => s.crew[id].task).filter(Boolean)
-  const step = active.length ? Math.min(...active.map((t) => t!.remaining)) : 1
+  const comHumano = s.mode === 'grupo' && CHAR_ORDER.some((id) => s.crew[id].task && ehHumano(s, id))
+  // com pessoas reais trabalhando, cada hora é uma rodada da atividade
+  const step = comHumano ? 1 : active.length ? Math.min(...active.map((t) => t!.remaining)) : 1
   tickIsland(s, Math.max(1, Math.min(step, MAX_HOUR - s.hour)))
 }
 
@@ -598,6 +600,13 @@ export function controls(c: CrossingState) {
   }
 }
 
+/** Ponto de partida da cota quando uma pessoa cuida de Provisões: igual para todos, sem apontar ninguém. */
+function igualParaTodos(s: GameState): Record<CharId, Quota> {
+  const q = emptyQuota()
+  for (const id of CHAR_ORDER) if (!s.crew[id].incapacitated) q[id] = { water: true, food: true }
+  return q
+}
+
 /** Cota que Provisões e cuidado entrega sozinha: água a quem está abaixo de 50 e ração a quem está abaixo de 40. */
 export function autoQuota(s: GameState): Record<CharId, Quota> {
   const q = emptyQuota()
@@ -618,7 +627,12 @@ export function resolved(s: GameState) {
   const wood = s.supplies.wood
   const rhythm: Rhythm = c.rhythmOrdered ? c.rhythm : rower && rower.energy < 50 ? 'tranquilo' : 'constante'
   const navFocus: NavFocus =
-    o.navFocus ?? ((c.fissure && !c.fissureSeen) || (c.route === 'recifes' && hourNo === 2) ? 'luneta' : 'carta')
+    o.navFocus ??
+    (s.mode === 'grupo' && functionHolder(s, 'navegacao') && ehHumano(s, functionHolder(s, 'navegacao')!.id)
+      ? 'carta'
+      : (c.fissure && !c.fissureSeen) || (c.route === 'recifes' && hourNo === 2)
+        ? 'luneta'
+        : 'carta')
   const cascoAction: CascoAction =
     o.cascoAction === 'vedar' && wood < 1
       ? 'esgotar'
@@ -630,7 +644,7 @@ export function resolved(s: GameState) {
     navFocus,
     cascoAction,
     timing: o.timing ?? ('durante' as DeliveryTiming),
-    quota: o.quota ?? autoQuota(s),
+    quota: o.quota ?? (s.mode === 'grupo' && functionHolder(s, 'provisoes') && ehHumano(s, functionHolder(s, 'provisoes')!.id) ? igualParaTodos(s) : autoQuota(s)),
     restId: o.restId,
     talkId: o.talkId,
     auto: {

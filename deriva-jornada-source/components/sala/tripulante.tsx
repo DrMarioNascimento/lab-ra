@@ -421,7 +421,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
             <section className="bg-secondary rounded-2xl p-4" aria-live="polite">
               <h2 className="font-heading mb-2 text-base font-semibold">
                 Hora {c.report.hour}
-                {post === 'remo' || post === 'navegacao' ? `: avanço ${c.report.advance.toFixed(1).replace('.', ',')}` : ''}
+                {post === 'remo' || post === 'casco' || post === 'navegacao' ? `: avanço ${c.report.advance.toFixed(1).replace('.', ',')}` : ''}
               </h2>
               <ul className="text-muted-foreground flex flex-col gap-1 text-sm leading-snug">
                 {c.report.lines.filter((l) => linhaVisivel(l, s, meuChar)).map((l, i) => (

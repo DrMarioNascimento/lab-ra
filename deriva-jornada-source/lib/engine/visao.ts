@@ -61,10 +61,13 @@ export function entradaVisivel(
   state: Visto,
   meu?: CharId | null,
 ) {
-  if (!linhaVisivel(e.text, state, meu)) return false
-  if (state.mode !== 'grupo' || !e.leitores) return true
-  const quem = meu ?? state.captain
-  return !!quem && (e.leitores.includes(quem) || e.quem === quem)
+  if (state.mode === 'grupo' && e.leitores) {
+    const quem = meu ?? state.captain
+    if (!quem || !(e.leitores.includes(quem) || e.quem === quem)) return false
+    // autor e destinatários leem o que escreveram e receberam
+    return true
+  }
+  return linhaVisivel(e.text, state, meu)
 }
 
 /** Texto corrido de cena: tira os números que a pessoa não enxerga, sem quebrar a frase. */
