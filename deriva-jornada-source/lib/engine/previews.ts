@@ -91,11 +91,11 @@ const PREVIEWS: Record<string, Preview> = {
   't2-fissura:reduzir': (s) =>
     `O ritmo passa a tranquilo (avança 2 por hora em vez de 3) nesta hora. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Provisões ajuda a esgotar agora (-4 de energia; até 10 de água a bordo saem).`,
   't2-fissura:remo-segue-esgotar': () =>
-    'O Remo mantém a pessoa no posto. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. Entram 6 de água por hora. Na rota dos recifes entram 12 por hora.',
+    'O Remo mantém a pessoa no posto. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. A fissura deixa entrar 6 de água por hora, ou 12 na rota dos recifes, fora o que o casco baixo já deixa entrar.',
   't2-fissura:trocar-esgotar': () =>
-    'Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua, com meia hora de adaptação. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. Entram 6 de água por hora. Na rota dos recifes entram 12 por hora.',
+    'Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua, com meia hora de adaptação. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. A fissura deixa entrar 6 de água por hora, ou 12 na rota dos recifes, fora o que o casco baixo já deixa entrar.',
   't2-fissura:reduzir-esgotar': () =>
-    'O ritmo passa a tranquilo (avança 2 por hora em vez de 3) nesta hora. Provisões ajuda a esgotar agora (-4 de energia). O Casco esgota na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. Entram 6 de água por hora. Na rota dos recifes entram 12 por hora.',
+    'O ritmo passa a tranquilo (avança 2 por hora em vez de 3) nesta hora. Provisões ajuda a esgotar agora (-4 de energia). O Casco esgota na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. A fissura deixa entrar 6 de água por hora, ou 12 na rota dos recifes, fora o que o casco baixo já deixa entrar.',
 
   't3-agua:remador': (s) =>
     `Quem está no remo recebe 1 porção (+20 de hidratação). A reserva passa de ${water(s)} para ${Math.max(0, water(s) - 1)}.`,

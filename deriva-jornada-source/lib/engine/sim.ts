@@ -852,7 +852,7 @@ export function advanceHour(s: GameState) {
       const antes = advance
       advance = Math.round(advance * cad.fator * 10) / 10
       if (Math.abs(advance - Math.round(antes * 10) / 10) >= 0.05) {
-        lines.push(`Com o passo dos dois lados, o avanço de ${advance.toFixed(1).replace('.', ',')} ficou valendo para a hora.`)
+        lines.push(`O passo dos dois lados deixou o avanço de ${advance.toFixed(1).replace('.', ',')} para a hora.`)
       }
     }
   } else {

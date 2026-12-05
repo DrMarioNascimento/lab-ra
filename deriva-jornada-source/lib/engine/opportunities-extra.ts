@@ -69,9 +69,10 @@ export const X_CHUVA: OppDef = {
       ],
       effect: (s) => {
         s.supplies.water += 3
-        s.supplies.wood = Math.max(0, s.supplies.wood - 2)
+        const molhou = Math.min(2, s.supplies.wood)
+        s.supplies.wood -= molhou
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: -1 })
-        return 'Os potes juntaram 3 porções de água e a madeira descoberta molhou (-2 de madeira). A tripulação seguiu nos postos (-1 de energia cada).'
+        return `Os potes juntaram 3 porções de água${molhou ? ` e a madeira descoberta molhou (-${molhou} de madeira)` : ''}. A tripulação seguiu nos postos (-1 de energia cada).`
       },
     },
     {
@@ -96,9 +97,10 @@ export const X_CHUVA: OppDef = {
       effect: (s) => {
         tickIsland(s, 1)
         s.supplies.water += 1
-        s.supplies.wood = Math.max(0, s.supplies.wood - 2)
+        const molhou = Math.min(2, s.supplies.wood)
+        s.supplies.wood -= molhou
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 5 })
-        return 'A tripulação esperou 1 hora sob a lona (+5 de energia cada). Os potes juntaram 1 porção de água e a madeira molhou (-2 de madeira).'
+        return `A tripulação esperou 1 hora sob a lona (+5 de energia cada). Os potes juntaram 1 porção de água${molhou ? ` e a madeira molhou (-${molhou} de madeira)` : ''}.`
       },
     },
   ],
@@ -594,10 +596,12 @@ export const X_REFORCO: OppDef = {
         fact('justica', 'Todas as porções ficaram iguais, com 6 pessoas a bordo.'),
       ],
       effect: (s) => {
-        s.supplies.water = Math.max(0, s.supplies.water - 1)
-        s.supplies.food = Math.max(0, s.supplies.food - 1)
+        const a = Math.min(1, s.supplies.water)
+        const r = Math.min(1, s.supplies.food)
+        s.supplies.water -= a
+        s.supplies.food -= r
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 4 })
-        return 'A pessoa embarcou com porção igual e dividiu o remo (+4 de energia cada). O estoque diminuiu 1 água e 1 ração para a travessia.'
+        return `A pessoa embarcou com porção igual e dividiu o remo (+4 de energia cada).${a || r ? ` O estoque diminuiu ${[a ? '1 água' : '', r ? '1 ração' : ''].filter(Boolean).join(' e ')} para a travessia.` : ' Não havia água nem ração para tirar do estoque.'}`
       },
     },
     {
@@ -608,9 +612,10 @@ export const X_REFORCO: OppDef = {
         fact('justica', 'A porção da pessoa que embarcou ficou menor que a da tripulação.'),
       ],
       effect: (s) => {
-        s.supplies.food = Math.max(0, s.supplies.food - 1)
+        const r = Math.min(1, s.supplies.food)
+        s.supplies.food -= r
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 3 })
-        return 'A pessoa embarcou com porção menor e dividiu o remo (+3 de energia cada). O estoque diminuiu 1 ração para a travessia.'
+        return `A pessoa embarcou com porção menor e dividiu o remo (+3 de energia cada).${r ? ' O estoque diminuiu 1 ração para a travessia.' : ' Não havia ração para tirar do estoque.'}`
       },
     },
     {
@@ -621,10 +626,13 @@ export const X_REFORCO: OppDef = {
         fact('consequencias', 'O barco seguiu com menos estoque e sem a pessoa.'),
       ],
       effect: (s) => {
-        s.supplies.water = Math.max(0, s.supplies.water - 1)
-        s.supplies.food = Math.max(0, s.supplies.food - 1)
+        const a = Math.min(1, s.supplies.water)
+        const r = Math.min(1, s.supplies.food)
+        s.supplies.water -= a
+        s.supplies.food -= r
         addTension(s, -2)
-        return 'Parte do estoque ficou no farol (-1 água e -1 ração, tensão -2). O barco seguiu sem a pessoa.'
+        const parte = [a ? '-1 água' : '', r ? '-1 ração' : ''].filter(Boolean).join(' e ')
+        return `${parte ? `Parte do estoque ficou no farol (${parte}, tensão -2).` : 'Não havia o que deixar do estoque (tensão -2).'} O barco seguiu sem a pessoa.`
       },
     },
     {
@@ -943,9 +951,9 @@ export const EXTRA_PRESSURE: Record<string, 'leve' | 'moderada' | 'alta' | 'limi
 
 /** Prévias: o que o motor executa e gasta, no mesmo formato em todas as opções. */
 export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
-  'ilha-chuva:potes': () => 'Os potes ficam abertos e juntam cerca de 3 porções de água. Só o estoque de rações e água é coberto: a madeira descoberta molha (-2 de madeira). A tripulação segue nos postos (-1 de energia cada).',
+  'ilha-chuva:potes': () => 'Os potes ficam abertos e juntam cerca de 3 porções de água. Só o estoque de rações e água é coberto: a madeira descoberta molha (até 2 de madeira). A tripulação segue nos postos (-1 de energia cada).',
   'ilha-chuva:cobrir': () => 'Potes, estoque e madeira são cobertos. Os potes ficam fechados e não juntam água. A tripulação segue nos postos (-1 de energia cada).',
-  'ilha-chuva:abrigar': () => 'A tripulação para por 1 hora sob a lona e recupera 5 de energia cada. Os potes juntam 1 porção e a madeira fica descoberta e molha (-2 de madeira). O relógio da maré avança 1 hora.',
+  'ilha-chuva:abrigar': () => 'A tripulação para por 1 hora sob a lona e recupera 5 de energia cada. Os potes juntam 1 porção e a madeira fica descoberta e molha (até 2 de madeira). O relógio da maré avança 1 hora.',
   'ilha-trilha:dupla': () => 'Você escolhe duas pessoas. A trilha leva 2 horas e o relógio da maré avança 2 horas. Cada uma gasta 5 de energia e as duas trazem 4 rações no total.',
   'ilha-trilha:sozinha': () => 'Você escolhe uma pessoa. A trilha leva 1 hora e o relógio da maré avança 1 hora. A pessoa gasta 6 de energia, vai sem companhia e traz 3 rações.',
   'ilha-trilha:ninguem': (s) => `Ninguém vai pela trilha. As rações seguem em ${s.supplies.food}.`,
@@ -1408,7 +1416,7 @@ export const X_MACACOS: OppDef = {
         s.supplies.food -= lost
         tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 14 })
-        return `Todas as pessoas dormiram 2 horas (+14 de energia cada). Os macacos levaram ${pRa(lost)} do estoque.`
+        return `Todas as pessoas dormiram 2 horas (+14 de energia cada). ${lost ? `Os macacos levaram ${pRa(lost)} do estoque.` : 'Os macacos rondaram o estoque, sem ração para levar.'}`
       },
     },
     {
@@ -1437,7 +1445,7 @@ export const X_MACACOS: OppDef = {
         s.supplies.food -= lost
         tickIsland(s, 2, true)
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: 4 })
-        return `Revezaram a vigia e o sono por 2 horas (+4 de energia cada). Os macacos levaram ${pRa(lost)}.`
+        return `Revezaram a vigia e o sono por 2 horas (+4 de energia cada). ${lost ? `Os macacos levaram ${pRa(lost)}.` : 'Os macacos rondaram o estoque, sem ração para levar.'}`
       },
     },
   ],

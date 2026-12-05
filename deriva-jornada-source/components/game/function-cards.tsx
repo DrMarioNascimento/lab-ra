@@ -403,7 +403,7 @@ function CascoCard() {
         <p>
           Casco: {state.hull}. Água no barco: {c.water}.{' '}
           {c.fissure && c.fissureSeen
-            ? `Fissura aberta: entram ${c.route === 'recifes' ? 12 : 6} por hora.`
+            ? `Fissura aberta: entram ${(c.route === 'recifes' ? 12 : 6) + Math.max(0, Math.round((70 - state.hull) / 10))} por hora.`
             : 'Nenhuma fissura à vista.'}{' '}
         </p>
       </div>
@@ -433,7 +433,8 @@ export function ProvisionsCard() {
   const holder = functionHolder(state, 'provisoes')
   const water = people.filter((id) => k.quota[id]?.water).length
   const food = people.filter((id) => k.quota[id]?.food).length
-  const over = water > state.supplies.water || food > state.supplies.food
+  const segurando = !!c.segurar
+  const over = !segurando && (water > state.supplies.water || food > state.supplies.food)
   return (
     <Shell fn="provisoes">
       <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3" aria-live="polite">
@@ -444,11 +445,11 @@ export function ProvisionsCard() {
           </div>
           <div>
             <dt className="font-medium">Cota desta hora</dt>
-            <dd>Água: {water} · Rações: {food}</dd>
+            <dd>{segurando ? 'Estoque seguro: nada sai nesta hora' : `Água: ${water} · Rações: ${food}`}</dd>
           </div>
           <div>
             <dt className="font-medium">Saldo depois</dt>
-            <dd>Água: {Math.max(0, state.supplies.water - water)} · Rações: {Math.max(0, state.supplies.food - food)}</dd>
+            <dd>Água: {segurando ? state.supplies.water : Math.max(0, state.supplies.water - water)} · Rações: {segurando ? state.supplies.food : Math.max(0, state.supplies.food - food)}</dd>
           </div>
         </dl>
         {over && <p className="text-destructive text-sm">A cota passa do estoque: o que faltar fica sem entrega.</p>}

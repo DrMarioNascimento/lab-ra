@@ -18,8 +18,8 @@ export function OrdersPanel() {
         pontos nem desgaste e não entra em nenhuma classificação.
       </p>
       <p className="text-base">
-        <strong className="font-heading text-2xl tabular-nums">{objections.length}</strong> objeção(ões) em{' '}
-        <strong className="tabular-nums">{orders.length}</strong> ordem(ns) dada(s).
+        <strong className="font-heading text-2xl tabular-nums">{objections.length}</strong> {objections.length === 1 ? 'objeção' : 'objeções'} em{' '}
+        <strong className="tabular-nums">{orders.length}</strong> {orders.length === 1 ? 'ordem dada' : 'ordens dadas'}.
       </p>
       {objections.length > 0 ? (
         <ul className="flex flex-col gap-2">

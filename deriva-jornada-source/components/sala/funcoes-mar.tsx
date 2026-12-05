@@ -226,7 +226,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
         </div>
         <p className="text-sm leading-snug tabular-nums">
           Casco: {Math.round(s.hull)}. Água no barco: {Math.round(c.water)}.{' '}
-          {c.fissure && c.fissureSeen ? `Fissura aberta: entram ${c.route === 'recifes' ? 12 : 6} por hora.` : 'Nenhuma fissura à vista.'}
+          {c.fissure && c.fissureSeen ? `Fissura aberta: entram ${(c.route === 'recifes' ? 12 : 6) + Math.max(0, Math.round((70 - s.hull) / 10))} por hora.` : 'Nenhuma fissura à vista.'}
         </p>
         <Choice<CascoAction>
           label="O que fazer (uma coisa por hora)"

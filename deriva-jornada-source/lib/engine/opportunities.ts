@@ -342,8 +342,8 @@ const I3: OppDef = {
       effect: (s) => {
         const n = semRacao(s, [])
         return n
-          ? `As ${pl(s.supplies.food, 'ração', 'rações')} ficaram no estoque. ${n === 1 ? '1 pessoa com a reserva de comida baixa perdeu' : n + ' pessoas com a reserva de comida baixa perderam'} 4 de energia (tensão +3).`
-          : `As ${pl(s.supplies.food, 'ração', 'rações')} ficaram no estoque.`
+          ? `O estoque segue em ${pl(s.supplies.food, 'ração', 'rações')}. ${n === 1 ? '1 pessoa com a reserva de comida baixa perdeu' : n + ' pessoas com a reserva de comida baixa perderam'} 4 de energia (tensão +3).`
+          : `O estoque segue em ${pl(s.supplies.food, 'ração', 'rações')}.`
       },
     },
   ],
@@ -637,7 +637,7 @@ const T3: OppDef = {
   scene: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
-    return `Restam ${pl(s.supplies.water, 'porção', 'porções')} de água. ${nameOf(r.id)} está nos remos desde a saída. ${nameOf(asker.id)} pede uma pausa. A próxima ilha ainda não está visível.`
+    return `${s.supplies.water === 1 ? 'Resta' : 'Restam'} ${pl(s.supplies.water, 'porção', 'porções')} de água. ${nameOf(r.id)} está nos remos desde a saída. ${nameOf(asker.id)} pede uma pausa. A próxima ilha ainda não está visível.`
   },
   info: (s) => {
     const r = rowerOf(s)!
@@ -831,8 +831,9 @@ const I5: OppDef = {
         for (const c of capableCrew(s)) adjust(s, c.id, { energy: sleepGain(s, 14, 10) })
         if (!s.structures.fire) {
           addTension(s, 8)
-          s.supplies.food = Math.max(0, s.supplies.food - 1)
-          return `O abrigo ficou pronto (-2 madeiras, 1 hora) e todas as pessoas dormiram (+${sleepGain(s, 14, 10)} de energia). Sem fogueira e sem vigia, um animal levou 1 ração (tensão +8).`
+          const levou = Math.min(1, s.supplies.food)
+          s.supplies.food -= levou
+          return `O abrigo ficou pronto (-2 madeiras, 1 hora) e todas as pessoas dormiram (+${sleepGain(s, 14, 10)} de energia). Sem fogueira e sem vigia, ${levou ? 'um animal levou 1 ração' : 'um animal rondou o estoque, sem ração para levar'} (tensão +8).`
         }
         return `O abrigo ficou pronto (-2 madeiras, 1 hora) e todas as pessoas dormiram (+${sleepGain(s, 14, 10)} de energia). A fogueira acesa afastou os animais.`
       },
@@ -851,8 +852,9 @@ const I5: OppDef = {
           return `A fogueira ficou acesa e a noite passou sem ocorrência. Todas as pessoas dormiram (+${sleepGain(s, 14, 10)} de energia).`
         }
         addTension(s, 8)
-        s.supplies.food = Math.max(0, s.supplies.food - 1)
-        return `Sem fogueira e sem vigia, um animal levou 1 ração durante a noite. Todas as pessoas dormiram (+${sleepGain(s, 14, 10)} de energia, tensão +8).`
+        const levou = Math.min(1, s.supplies.food)
+        s.supplies.food -= levou
+        return `Sem fogueira e sem vigia, ${levou ? 'um animal levou 1 ração durante a noite' : 'um animal rondou o estoque durante a noite, sem ração para levar'}. Todas as pessoas dormiram (+${sleepGain(s, 14, 10)} de energia, tensão +8).`
       },
     },
   ],
@@ -1417,7 +1419,7 @@ const T5: OppDef = {
     text: (s) =>
       s.clues.length > 3
         ? `A carta mostra o canal estreito. ${isFinalCrossing(s) ? stormClue(s).replace(/ Nas duas rotas: (.)/, (_m, c: string) => ` ${c.toUpperCase()}`) : 'O céu está firme neste trecho. A previsão pesada fica para a última travessia.'}`
-        : `Naira diz: "No canal o meio da passagem fica longe das duas margens. Na rota aberta a costa fica perto o tempo todo. Pela carta, no canal a corrente da hora 3 empurra para a margem e não há onde virar. Na rota aberta a costa fica mais perto, mas o mar engrossa nas horas 4 e 5, ao que parece.${isFinalCrossing(s) && stormHourOf(s) != null ? ' Não sei dizer se a frente vem.' : ''}"`,
+        : `A carta mostra: "No canal o meio da passagem fica longe das duas margens. Na rota aberta a costa fica perto o tempo todo. Pela carta, no canal a corrente da hora 3 empurra para a margem e não há onde virar. Na rota aberta a costa fica mais perto, mas o mar engrossa nas horas 4 e 5, ao que parece.${isFinalCrossing(s) && stormHourOf(s) != null ? ' Não sei dizer se a frente vem.' : ''}"`,
   },
   options: [
     {
@@ -1589,7 +1591,7 @@ const T3B: OppDef = {
   scene: (s) => {
     const r = rowerOf(s)!
     const asker = askerOf(s)
-    return `O sol está a pino e a água guardada no casco ficou morna. Restam ${pl(s.supplies.water, 'porção', 'porções')}. ${nameOf(r.id)} segue nos remos desde a saída e ${nameOf(asker.id)} larga a corda e pede uma pausa. A próxima terra ainda não está visível.`
+    return `O sol está a pino e a água guardada no casco ficou morna. ${s.supplies.water === 1 ? 'Resta' : 'Restam'} ${pl(s.supplies.water, 'porção', 'porções')}. ${nameOf(r.id)} segue nos remos desde a saída e ${nameOf(asker.id)} larga a corda e pede uma pausa. A próxima terra ainda não está visível.`
   },
 }
 const T4B: OppDef = {

@@ -1,3 +1,4 @@
+import { pl } from './plural'
 import { CHARS, CHAR_ORDER, STORM_CLUE } from './data'
 import { POSTS, RHYTHMS, TECHNIQUES } from './rules'
 import { pessoasDeRemoECasco } from './funcoes'
@@ -459,8 +460,8 @@ function reducerBase(state: GameState, action: Action): GameState {
         s.crossing.quota = quota
         const water = CHAR_ORDER.filter((id) => quota[id]?.water).length
         const food = CHAR_ORDER.filter((id) => quota[id]?.food).length
-        if (action.own) recordOwn(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, [])
-        else recordOrderOf(s, prov?.id ?? null, `cota de ${water} água e ${food} ração`, 'cota', true)
+        if (action.own) recordOwn(s, prov?.id ?? null, `cota de ${pl(water, 'água', 'águas')} e ${pl(food, 'ração', 'rações')}`, [])
+        else recordOrderOf(s, prov?.id ?? null, `cota de ${pl(water, 'água', 'águas')} e ${pl(food, 'ração', 'rações')}`, 'cota', true)
       }
       break
 
