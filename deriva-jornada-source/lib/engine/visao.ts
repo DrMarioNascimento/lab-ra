@@ -54,7 +54,7 @@ const DESVIO_NUM = /^Desvio de \d+ graus/i
 const CASCO_NUM = /(casco[^.\n]*\d|entraram[^.\n]*\d|entram\b[^.\n]*\d|retira até \d+ de água|esgot\w+ \d+ de água|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
 const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d|madeira para|\d[^.\n]*(rações?|porções)[^.\n]*estoque|\d[\d.,]*\s+de\s+ração|há \d+ porções|restam \d+ porções|^\s*Água(\s+potável)?:\s*\d)/i
 const DISTANCIA_NUM = /(distância restante|faltam cerca de [\d.,]+ unidades|\d[\d.,]*\s+(unidades?\s+)?de distância)/i
-const BARRAS_NUM = /((energia|tensão|condição|hidrata\w*|aliment\w*)[^.\n]*\d|\d[\d.,]*\s+(de\s+)?(energia|hidrata\w*|aliment\w*))/i
+const BARRAS_NUM = /((energia|tensão|condição|confian\w*|hidrata\w*|aliment\w*)[^.\n]*\d|\d[\d.,]*\s+(de\s+)?(energia|hidrata\w*|aliment\w*))/i
 
 /** Linha de lista (informações, relatório, diário) que mostra número de casco ou de estoque a quem não enxerga. */
 export function linhaVisivel(linha: string, state: Visto, meu?: CharId | null) {

@@ -824,7 +824,7 @@ export function advanceHour(s: GameState) {
     )
   }
   if (resting) {
-    lines.push(`${nameOf(resting.id)} descansou nesta hora e deixou a função ${rotuloDaFuncao(resting.post, s.mode)} descoberta.`)
+    lines.push(resting.post === 'comando' ? `${nameOf(resting.id)} descansou nesta hora.` : `${nameOf(resting.id)} descansou nesta hora e deixou a função ${rotuloDaFuncao(resting.post, s.mode)} descoberta.`)
   }
 
   if (rower && k.auto.rhythm && k.rhythm === 'tranquilo') {
