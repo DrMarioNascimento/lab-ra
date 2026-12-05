@@ -269,6 +269,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
     const ld = x.load as Record<string, unknown> | undefined
     if (!ld || typeof ld !== 'object' || !(['water', 'food', 'wood'] as const).every((k) => typeof ld[k] === 'number' && Number.isFinite(ld[k]))) return inv
   }
+  if (a.type === 'REMO_DIR' && s.crossing && (s.crossing.consertando === eu || s.crossing.restId === eu)) return { ok: false, motivo: 'Você não está no remo agora.' }
   if (a.type === 'SEGURAR' && typeof x.ativo !== 'boolean') return inv
   if (a.type === 'SET_RHYTHM' && !(typeof x.rhythm === 'string' && Object.prototype.hasOwnProperty.call(RHYTHMS, x.rhythm))) return inv
   if ((a.type === 'ASSIGN' || a.type === 'CANCEL' || a.type === 'SET_POST') && !char(x.id)) return inv

@@ -87,10 +87,10 @@ export function IslandScreen() {
             </li>
           </ul>
         </section>
-        {state.mode === 'grupo' && state.captain && state.crew[state.captain]?.task && <AtividadeDaIlha meu={state.captain} />}
         <RecentLog />
           </>
         )}
+        {state.mode === 'grupo' && state.captain && state.crew[state.captain]?.task && <div hidden={aba !== 'local'}><AtividadeDaIlha meu={state.captain} /></div>}
       </main>
 
       <div className="from-background via-background/95 fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent pt-6">

@@ -437,7 +437,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       {s.phase === 'summary' && s.outcome && (
         <section className="bg-secondary rounded-2xl p-4">
           <h2 className="font-heading text-base font-semibold">{s.outcome.title}</h2>
-          <p className="text-muted-foreground mt-1 text-sm leading-snug">{s.mode === 'grupo' && !linhaVisivel(s.outcome.text, s, meuChar) ? s.outcome.text.replace(/\d+(?:[.,]\d+)?/g, '—') : s.outcome.text}</p>
+          <p className="text-muted-foreground mt-1 text-sm leading-snug">{textoVisivel(s.outcome.text, s, meuChar)}</p>
           <p className="mt-2 text-sm">O capitão decide quando seguir.</p>
         </section>
       )}

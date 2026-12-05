@@ -41,7 +41,8 @@ export function Resultados({
   onRepetir?: (barco: number) => void
 }) {
   const [visao, setVisao] = useState<Visao>('turma')
-  const [barco, setBarco] = useState(1)
+  const [barcoSel, setBarco] = useState(1)
+  const barco = Math.min(barcoSel, Math.max(1, lobby.barcos))
   const barcos = Array.from({ length: lobby.barcos }, (_, i) => i + 1)
   const abas: Array<[Visao, string]> = [
     ['turma', 'Turma inteira'],
@@ -115,7 +116,7 @@ export function Resultados({
       ) : (
         <div className="flex flex-col gap-2">
           <select
-            value={Math.min(barco, Math.max(1, lobby.barcos))}
+            value={barco}
             onChange={(e) => setBarco(Number(e.target.value))}
             aria-label="Escolher o barco"
             className="bg-background/60 h-11 rounded-xl border px-3"
@@ -127,7 +128,7 @@ export function Resultados({
             ))}
           </select>
           <ul className="flex flex-col gap-1">
-            {porBarco(lobby, Math.min(barco, Math.max(1, lobby.barcos))).map((p) => (
+            {porBarco(lobby, barco).map((p) => (
               <li key={p.id} className="bg-card flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
                 <span className="min-w-0 flex-1 truncate">
                   {p.nome}

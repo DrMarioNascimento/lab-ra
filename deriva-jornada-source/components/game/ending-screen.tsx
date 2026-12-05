@@ -11,7 +11,7 @@ import { EndingReflection } from './ending-reflection'
 import { RouteMap } from './route-map'
 import { Meter } from './primitives'
 import { useGame, useMeuChar } from './store'
-import { linhaVisivel, verBarras } from '@/lib/engine/visao'
+import { textoVisivel, verBarras } from '@/lib/engine/visao'
 import { asset } from '@/lib/asset'
 
 export function EndingScreen() {
@@ -51,7 +51,7 @@ export function EndingScreen() {
               sizes="(max-width: 448px) 100vw, 448px"
             />
           </div>
-          {outcome && <p className="leading-relaxed text-pretty">{state.mode === 'grupo' && !linhaVisivel(outcome.text, state, meu) ? outcome.text.replace(/\d+(?:[.,]\d+)?/g, '—') : outcome.text}</p>}
+          {outcome && <p className="leading-relaxed text-pretty">{textoVisivel(outcome.text, state, meu)}</p>}
           <RouteMap />
           <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-labelledby="ending-crew-title">
             <h2 id="ending-crew-title" className="font-heading text-lg font-semibold">Condição da tripulação</h2>

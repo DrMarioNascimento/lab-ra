@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 import type { DiaryKind } from '@/lib/engine/types'
 import { ENDING_STAGES, endingStageTitle } from './ending-stages'
 import { useGame, useMeuChar } from './store'
-import { linhaVisivel, verBarras } from '@/lib/engine/visao'
+import { linhaVisivel, textoVisivel, verBarras } from '@/lib/engine/visao'
 import { paraOGrupo } from '@/lib/engine/texto-grupo'
 
 const KIND_LABEL: Record<DiaryKind, string> = {
@@ -25,7 +25,7 @@ export function EndingDiary() {
   const grupo = state.mode === 'grupo'
   const ok = (t: string) => !grupo || linhaVisivel(t, state, meu)
   const lê = (e: { leitores?: string[]; quem?: string }) => !grupo || !e.leitores || !!(meu ?? state.captain) && (e.leitores.includes((meu ?? state.captain)!) || e.quem === (meu ?? state.captain))
-  const mask = (t: string) => (ok(t) ? t : t.replace(/\d+(?:[.,]\d+)?/g, '—'))
+  const mask = (t: string) => textoVisivel(t, state, meu)
   const [openId, setOpenId] = useState<string | null>(null)
   const headingId = useId()
 
@@ -37,7 +37,7 @@ export function EndingDiary() {
         .map(([key, first]) => {
         const stage = first.stage
         const multi = !!state.points && state.points > 3
-        const entries = state.diary.filter((d) => lê(d) && d.stage === stage && (!multi || (d.stop ?? 1) === (first.stop ?? 1)))
+        const entries = state.diary.filter((d) => lê(d) && (!grupo || d.decisionId || mask(d.text).trim()) && d.stage === stage && (!multi || (d.stop ?? 1) === (first.stop ?? 1)))
         if (!entries.length) return null
         const stageHeadingId = `${headingId}-${key.replace(/:/g, '-')}`
         return (

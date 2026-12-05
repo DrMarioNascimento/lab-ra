@@ -16,7 +16,7 @@ export function RecentLog({ count = 3, title = 'O que acabou de acontecer' }: { 
         {entries.map((e, i) => (
           <li key={e.id} className={`flex flex-col gap-0.5 text-sm leading-snug ${i === 0 ? '' : 'text-muted-foreground'}`}>
             <span className="text-muted-foreground text-xs tabular-nums">{e.when}</span>
-            <span className="text-pretty">{state.mode === 'grupo' ? paraOGrupo(textoVisivel(e.text, state, meu), true) : e.text}</span>
+            <span className="text-pretty">{state.mode === 'grupo' ? paraOGrupo(e.kind === 'aviso' ? e.text : textoVisivel(e.text, state, meu), true) : e.text}</span>
           </li>
         ))}
       </ul>
