@@ -131,9 +131,9 @@ const PREVIEWS: Record<string, Preview> = {
     `${routeLengths(s).aberta} unidades. Passa mais perto da costa, com espaço para virar. Mar grosso possível nas horas 4 e 5. ${isFinalCrossing(s) ? stormForecast(s) : 'Céu firme neste trecho.'} Casco: ${s.hull}.`,
   't5-rota:votar': vote('t5-rota'),
 
-  't6-tempestade:cortar-vela': () => 'A vela é cortada e o barco fica parado até a frente passar. O barco perde 1 unidade de distância e o casco não sofre.',
+  't6-tempestade:cortar-vela': () => 'A vela é cortada e o barco fica parado até a frente passar. O barco perde 1 unidade de distância.',
   't6-tempestade:esgotar-todos': () => 'Todas as pessoas em condição esgotam água (até 25 de água a bordo saem, -8 de energia cada) e uma delas segura o rumo. O casco leva um golpe de 5 e a distância não muda.',
-  't6-tempestade:forcar': () => 'O remo segue contra a frente, sem reduzir a marcha: o barco ganha 1,5 de distância, o casco leva 15 e quem rema gasta 10 de energia.',
+  't6-tempestade:forcar': () => 'O remo segue contra a frente, sem reduzir a marcha. O casco leva 15. Quem rema gasta 10 de energia.',
 }
 
 /** As cenas da segunda ilha reutilizam as da primeira com outro id (i4b-mare, t2b-fissura...). */
