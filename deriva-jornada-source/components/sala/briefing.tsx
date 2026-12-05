@@ -81,9 +81,10 @@ export function Briefing({
   const semFuncao = !capitao && post === 'comando'
   const papel = semFuncao ? null : PAPEL[post]
   const meio = (s.points ?? 3) - 2
+  const abertura = (s.leg ?? 1) < 2 && s.phase === 'island'
   return (
     <Pagina>
-      <Topo rotulo="Antes de começar" titulo={semFuncao ? 'Seu papel' : `Seu papel: ${POSTS[post].label}`} />
+      <Topo rotulo={abertura ? 'Antes de começar' : 'Seu papel agora'} titulo={semFuncao ? 'Seu papel' : `Seu papel: ${POSTS[post].label}`} />
       <Cartao>
         {resultado && (
           <p className="bg-secondary rounded-xl p-3 text-sm leading-relaxed" role="status">
@@ -136,10 +137,12 @@ export function Briefing({
       </Cartao>
 
       <Cartao>
-        <h2 className="font-heading text-base font-semibold">A história até aqui</h2>
+        <h2 className="font-heading text-base font-semibold">{abertura ? 'A história até aqui' : 'Sobre a viagem'}</h2>
+        {abertura && (
         <p className="text-sm leading-relaxed text-pretty">
-          O último barco se partiu na costa e a tripulação chegou à Ilha do Recomeço. O casco está em {Math.round(s.hull)}. No estoque há {s.supplies.water} águas, {s.supplies.food} rações e {s.supplies.wood} de madeira. Ninguém sabe o que há do outro lado do mar.
+          O último barco se partiu na costa e a tripulação chegou à Ilha do Recomeço. O casco está em {Math.round(s.hull)}. No estoque há {s.supplies.water} {s.supplies.water === 1 ? 'água' : 'águas'}, {s.supplies.food} {s.supplies.food === 1 ? 'ração' : 'rações'} e {s.supplies.wood} de madeira. Ninguém sabe o que há do outro lado do mar.
         </p>
+        )}
         <p className="text-sm leading-relaxed text-pretty">
           O caminho vai da Ilha do Recomeço ao continente em {s.points ?? 3} pontos, com {meio} {meio === 1 ? 'ilha' : 'ilhas'} no meio. Elas só aparecem quando a tripulação chega perto. Em cada ilha vocês passam horas com a maré andando, fazem tarefas e decidem quando zarpar. Entre as ilhas há travessias, e o mar muda de uma partida para outra.
         </p>

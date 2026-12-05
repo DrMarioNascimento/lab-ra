@@ -514,7 +514,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
                 ))}
               </ul>
               <p className="text-sm">
-                {op.id === 'c2-quem' ? 'Contagem' : 'Resultado'}: {op.id === 'c2-quem' ? null : <strong>{op.vote.choices.find((x) => x.id === op.vote!.winner)?.label}</strong>} ({op.vote.choices.map((x) => `${x.label} ${op.vote!.tally[x.id] ?? 0}`).join(' x ')}). {op.id === 'c2-quem' ? 'Quem comanda confirma e os dois mais votados passam.' : 'Quem comanda segue o resultado.'}
+                {op.id === 'c2-quem' ? 'Contagem' : 'Resultado'}: {op.id === 'c2-quem' ? null : <strong>{op.vote.choices.find((x) => x.id === op.vote!.winner)?.label}</strong>} ({op.vote.choices.map((x) => `${x.label} ${op.vote!.tally[x.id] ?? 0}`).join(' x ')}). {op.id === 'c2-quem' ? 'Quem comanda confirma e os dois nomes mais votados passam.' : 'Quem comanda segue o resultado.'}
               </p>
             </>
           )}

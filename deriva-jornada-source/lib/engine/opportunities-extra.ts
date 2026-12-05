@@ -587,7 +587,7 @@ export const X_REFORCO: OppDef = {
       id: 'igual',
       label: 'Levar a pessoa e dividir as porções igualmente',
       marks: [
-        fact('beneficencia', 'Uma pessoa foi levada no barco e recebeu porção igual à dos outros.'),
+        fact('beneficencia', 'Uma pessoa foi levada no barco e recebeu porção igual à das outras pessoas.'),
         fact('justica', 'Todas as porções ficaram iguais, com 6 pessoas a bordo.'),
       ],
       effect: (s) => {

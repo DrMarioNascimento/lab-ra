@@ -288,7 +288,7 @@ function completeTask(s: GameState, c: Crew) {
       break
     case 'build-fire':
       s.structures.fire = true
-      addDiary(s, 'tarefa', `${who} acendeu a fogueira: a comida de todos vai durar mais.`)
+      addDiary(s, 'tarefa', `${who} acendeu a fogueira: a comida de todo mundo vai durar mais.`)
       break
     case 'fish': {
       const favorable = tideAt(s.hour, s.leg, s).favorable
@@ -379,6 +379,7 @@ export function prepareDeparture(s: GameState) {
 
 export function enterBoarding(s: GameState) {
   s.phase = 'boarding'
+  if (s.humans?.length) assignFunctions(s)
   s.requestsSet = {}
   s.load = { ...s.supplies }
 }

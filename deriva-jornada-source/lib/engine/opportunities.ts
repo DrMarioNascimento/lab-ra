@@ -223,7 +223,7 @@ const I2: OppDef = {
       label: 'Parar 1 hora e conversar com a pessoa sobre o pedido',
       marks: [
         fact('discurso', 'A pessoa pôde dizer o que precisava antes da decisão.'),
-        fact('autonomia', 'A decisão sobre a pessoa foi tomada com ela.'),
+        fact('autonomia', 'A decisão sobre a pessoa foi tomada com a própria pessoa.'),
         fact('cuidado', 'A pessoa pediu uma pausa e a decisão abriu espaço para ouvi-la.'),
       ],
       effect: (s) => {

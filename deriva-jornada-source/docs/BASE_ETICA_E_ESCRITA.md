@@ -110,7 +110,7 @@ Feito no solo:
 - Sem pressão de tempo artificial (contagem regressiva e opção padrão removidas).
 - Frase de papel, manual com "Entendi" e botão "i" no cabeçalho, aviso de cuidado.
 - Pedido de carga: quatro pedidos por função (Remo, Navegação, Casco, Provisões e cuidado) ao lado do quadro do capitão, "Usar o pedido", "Usar a mediana", a carga final é de quem comanda (a mediana é um botão, sem prazo), pedidos e carga final no diário. Pesos e multiplicadores (até 20 = 1,0; 21 a 25 = 1,10; 26 a 30 = 1,25; acima de 30 bloqueia).
-- Troca de capitão na segunda ilha (e a qualquer momento por pedido de uma pessoa), em dois turnos (primeiro turno em quatro nomes, dois mais votados, segundo turno por maioria, sorteio anunciado em empate pela segunda vaga). Motim com regra pública (qualquer pessoa pode pedir; 3 votos de 5).
+- Troca de capitão na segunda ilha (e a qualquer momento por pedido de uma pessoa), em dois turnos (primeiro turno com todos os nomes (três a quatro, conforme o barco), dois mais votados, segundo turno por maioria, sorteio anunciado em empate pela segunda vaga). Motim com regra pública (qualquer pessoa, menos quem comanda, pode pedir; 3 votos de 5).
 - Ilha com as seis estações e custos da tabela da seção 8 do GDD.
 - Cinco funções no mar (Capitão, Remo, Navegação, Casco, Provisões e cuidado). O capitão só comanda e designa quem ocupa cada função; quem não é designado cobre a função pela experiência. Escolhas por função, com "se não decidir" repetindo a hora anterior:
   - Remo: ritmo, técnica (longa ou curta) e postura diante da correnteza (remar com ela ou contornar).
@@ -136,5 +136,5 @@ Ainda não feito (ordem sugerida pelo plano do GDD):
 - Objeções e votos nunca entram em classificação, pontuação, desgaste ou ranking de equipes.
 - Sem ordem, a pessoa da função decide pela condição: o Remo desacelera quando cansa, o Casco veda quando vê a fissura, a Navegação pega a luneta quando há risco, Provisões e cuidado entrega água e ração a quem está abaixo do limite. O diário registra a ordem e o que foi feito.
 - Uma função por pessoa nos padrões iniciais (Remo: Aru; Navegação: Naira; Casco: Kael; Provisões e cuidado: Mirah; Torin sem função até haver vaga) e na carga (um pedido por função).
-- Votação sobre o comando: qualquer pessoa abre a qualquer momento (ilha ou mar), uma vez por pessoa em cada trecho. Precisa de 3 votos de 5. O relógio corre (no mar, o barco segue à deriva por 1 hora). Se passar, começa a escolha do novo capitão em dois turnos. O diário registra quem abriu, os votos e o resultado.
+- Votação sobre o comando: qualquer pessoa, menos quem comanda, abre na ilha ou no mar (não no embarque nem no resumo), uma vez por pessoa em cada trecho. Precisa de 3 votos de 5. O relógio corre (no mar, o barco segue à deriva por 1 hora). Se passar, começa a escolha do novo capitão em dois turnos. O diário registra quem abriu, os votos e o resultado.
 - Viabilidade: `scripts/viability.ts` joga centenas de partidas com um perfil cuidadoso e um descuidado e informa as taxas por rota. Rodar depois de qualquer mudança de números do mar.

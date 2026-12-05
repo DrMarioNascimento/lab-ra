@@ -4,7 +4,7 @@ O aparelho do professor é o cérebro: roda um jogo por barco (`lib/sala/partida
 
 Fluxo no celular: história e papel → "Procure sua tripulação" (cor e número, também no telão) → "Achei minha tripulação" (a votação só abre quando todas as pessoas presentes acharam) → eleição do capitão (um turno, empate sorteado com sorteio anunciado) → tela de papel detalhada → jogo.
 
-Quem pode o quê: o capitão usa as telas do solo e comanda tudo. As outras pessoas votam (cada uma no próprio celular; quem não é pessoa real vota pela simulação), registram objeção às ordens que receberam e decidem as escolhas da própria função (Remo: ritmo, técnica, postura; Navegação: foco; Casco: ação; Provisões: cota, entrega, repouso, conversa). A escolha da função aparece no diário como "decide", nunca como ordem. A 6ª pessoa do barco acompanha sem personagem.
+Quem pode o quê: o capitão usa as telas do solo e comanda tudo. As outras pessoas votam (cada uma no próprio celular; quem não é pessoa real vota pela simulação), registram objeção às ordens que receberam e decidem as escolhas da própria função (Remo: ritmo, técnica, postura; Navegação: foco; Casco: ação; Provisões: cota, entrega, repouso, conversa). A escolha da função aparece no diário como "decide", nunca como ordem.
 
 Professor: "Tirar da partida" (abandono ou problema técnico) mantém o lugar; o personagem passa a reagir pela simulação e a pessoa volta com "Voltar para o meu barco" ou "Recolocar". Se sai o capitão, abre nova votação do capitão e o jogo espera. "Repetir a votação aberta" zera os votos da eleição ou da votação de cena. "Nova votação do capitão" abre a eleição a qualquer momento. Se quem faltava votar sai, a votação fecha com quem ficou.
 
@@ -28,4 +28,4 @@ Limites desta etapa: o manual do solo ("você comanda") continua só no solo.
 - Troca de capitão: dois turnos quando há mais de dois nomes (primeiro turno: os dois mais votados passam). Em barco de 3 pessoas, com o capitão fora restam dois nomes e a votação é direta. A escolha do novo capitão vem antes de qualquer outra cena.
 - Eleição do capitão: o diário registra o placar, o sorteio (se houve empate) e quem passa a comandar.
 - Barco com menos de 5 pessoas: os personagens sem pessoa votam e agem pela simulação, e o manual avisa isso.
-- Mais de 5 pessoas num barco só acontece se o professor mover alguém à mão; a pessoa extra acompanha sem personagem.
+- O professor só consegue começar com 3 a 5 pessoas por barco; as telas "sem personagem" ficam só como reserva.
