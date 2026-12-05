@@ -58,7 +58,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
 
   const barcos = lobby ? Array.from({ length: lobby.barcos }, (_, i) => i + 1) : []
   return (
-    <div ref={raiz} className="bg-background fixed inset-0 flex h-dvh w-screen flex-col overflow-hidden p-[2vmin]">
+    <div ref={raiz} className={`bg-background flex flex-col overflow-hidden p-[2vmin] [&:fullscreen]:fixed [&:fullscreen]:inset-0 [&:fullscreen]:h-screen [&:fullscreen]:w-screen ${embutido ? 'absolute inset-0 h-full w-full' : 'fixed inset-0 h-dvh w-screen'}`}>
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Icone nome="ancora" tam={48} />
@@ -75,7 +75,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
               {p === 'entrar' ? 'Entrar' : 'Barcos'}
             </button>
           ))}
-          {!embutido && (
+          {(
             <button onClick={telaCheia} aria-label="Tela cheia" className="h-[7vmin] min-h-10 rounded-xl border bg-white/5 px-[2.5vmin] text-[2.6vmin] font-semibold">
               Tela cheia
             </button>

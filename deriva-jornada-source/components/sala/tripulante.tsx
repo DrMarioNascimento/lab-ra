@@ -111,7 +111,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
       }
       if (me && s.mode === 'grupo') {
         const m = s.crew[me]
-        if (s.phase === 'island' && m?.task && !m.task.terminou && !['rest', 'observe'].includes(m.task.taskId)) mandar({ type: 'TAREFA', who: me, nota: 0.5 + Math.random() * 0.4 } as Action)
+        if (s.phase === 'island' && m?.task && !m.task.terminou && !['rest', 'observe'].includes(m.task.taskId)) mandar({ type: 'TAREFA', who: me, nota: Math.random() < 0.15 ? 0 : Math.random() < 0.3 ? 1 : 0.5 + Math.random() * 0.4, hora: s.hour } as unknown as Action)
         const j = s.crossing?.janela
         if (s.phase === 'crossing' && j && (m?.post === 'remo' || m?.post === 'casco') && !j.terminou.includes(me) && s.crossing?.consertando !== me) {
           mandar({ type: 'REMADAS', who: me, esq: j.meta, dir: j.meta, bomba: j.meta, regEsq: 0.6 + Math.random() * 0.3, regDir: 0.6 + Math.random() * 0.3, fim: true } as unknown as Action)
@@ -367,7 +367,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
             type="button"
             onClick={() => setManual(true)}
             aria-label="Abrir o manual"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] shadow-[inset_0_1px_0_#ffffff44,0_3px_0_#060e18,0_6px_10px_#0006] transition-all active:translate-y-[2px] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#060e18]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] shadow-[inset_0_1px_0_#ffffff44,0_3px_0_#060e18,0_6px_10px_#0006] transition-all active:translate-y-[2px] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#060e18]"
           >
             <Info className="size-5" aria-hidden="true" />
           </button>
@@ -455,7 +455,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
                 {o.objection ? (
                   <span className="text-muted-foreground text-xs">objeção registrada</span>
                 ) : (
-                  <Button size="sm" variant="outline" className="h-10" onClick={() => dispatch({ type: 'OBJECT', orderId: o.id, who: meuChar })}>
+                  <Button size="sm" variant="outline" className="h-11" onClick={() => dispatch({ type: 'OBJECT', orderId: o.id, who: meuChar })}>
                     Registrar objeção
                   </Button>
                 )}

@@ -49,7 +49,7 @@ export function verEstoque(state: Visto, meu?: CharId | null) {
 }
 
 const AVANCO_NUM = /remou no ritmo[^.\n]*avanço de \d/i
-const FISSURA_OCULTA = /fissura ainda não foi vista/i
+const FISSURA_OCULTA = /fissura ainda não foi vista|a água não foi esgotada|abriu uma infiltração/i
 const DESVIO_NUM = /^Desvio de \d+ graus/i
 const CASCO_NUM = /(casco[^.\n]*\d|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
 const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d)/i

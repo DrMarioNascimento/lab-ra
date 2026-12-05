@@ -14,6 +14,16 @@ import { useGame } from '@/components/game/store'
 
 type Fim = (nota: number) => void
 
+/** A rodada termina uma vez só: toques que chegam depois (rede lenta) não mudam a nota. */
+function useUnico(onFim: Fim): Fim {
+  const feito = useRef(false)
+  return (n) => {
+    if (feito.current) return
+    feito.current = true
+    onFim(n)
+  }
+}
+
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 
 function Quadro({ titulo, texto, children }: { titulo: string; texto: string; children: React.ReactNode }) {
@@ -28,6 +38,7 @@ function Quadro({ titulo, texto, children }: { titulo: string; texto: string; ch
 
 /** Machado: a marca vai e volta; toque quando ela passar pela faixa do meio. Quatro golpes. */
 function Machado({ onFim }: { onFim: Fim }) {
+  const fim = useUnico(onFim)
   const [pos, setPos] = useState(0)
   const [golpes, setGolpes] = useState<number[]>([])
   const raf = useRef(0)
@@ -44,7 +55,7 @@ function Machado({ onFim }: { onFim: Fim }) {
     const certo = clamp01(1 - Math.abs(pos - 0.5) / 0.5)
     const novos = [...golpes, certo]
     setGolpes(novos)
-    if (novos.length >= 4) onFim(novos.reduce((a, b) => a + b, 0) / 4)
+    if (novos.length >= 4) fim(novos.reduce((a, b) => a + b, 0) / 4)
   }
   return (
     <Quadro titulo="Cortar madeira" texto="A marca vai e volta. Toque em Golpe quando ela passar pela faixa do meio.">
@@ -62,15 +73,16 @@ function Machado({ onFim }: { onFim: Fim }) {
 
 /** Gravetos: grade de nove pontos com três gravetos escondidos; cinco toques para achar. */
 function Gravetos({ onFim, semente }: { onFim: Fim; semente: number }) {
+  const fim = useUnico(onFim)
   const escondidos = useRef(new Set<number>([semente % 9, (semente * 3 + 2) % 9, (semente * 5 + 4) % 9]))
   if (escondidos.current.size < 3) for (let i = 0; escondidos.current.size < 3; i++) escondidos.current.add((semente + i * 2 + 1) % 9)
   const [tocados, setTocados] = useState<number[]>([])
   const achados = tocados.filter((i) => escondidos.current.has(i)).length
   const tocar = (i: number) => {
-    if (tocados.includes(i)) return
+    if (tocados.includes(i) || tocados.length >= 5) return
     const novos = [...tocados, i]
     setTocados(novos)
-    if (novos.length >= 5) onFim(novos.filter((x) => escondidos.current.has(x)).length / 3)
+    if (novos.length >= 5) fim(novos.filter((x) => escondidos.current.has(x)).length / 3)
   }
   return (
     <Quadro titulo="Recolher madeira caída" texto="Há três gravetos entre as folhas. Você tem cinco toques para procurar.">
@@ -97,8 +109,9 @@ function Gravetos({ onFim, semente }: { onFim: Fim; semente: number }) {
 
 /** Frutas: só as maduras (alaranjadas) entram no cesto. As verdes ficam. */
 function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente: number }) {
+  const fim = useUnico(onFim)
   const total = longe ? 12 : 9
-  const maduras = useRef<boolean[]>(Array.from({ length: total }, (_, i) => (semente + i * 7) % 3 !== 0))
+  const maduras = useRef<boolean[]>(Array.from({ length: total }, (_, i) => ((semente + i) * 2654435761 >>> 0) % 7 > 2))
   const [pegas, setPegas] = useState<number[]>([])
   const [pronto, setPronto] = useState(false)
   const nMaduras = maduras.current.filter(Boolean).length
@@ -110,7 +123,7 @@ function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente
     setPronto(true)
     const certas = pegas.filter((i) => maduras.current[i]).length
     const erradas = pegas.length - certas
-    onFim(clamp01(certas / nMaduras - erradas * 0.2))
+    fim(clamp01(certas / nMaduras - erradas * 0.2))
   }
   return (
     <Quadro titulo="Colher alimento" texto={`Toque nas frutas maduras, que são alaranjadas. As verdes ainda não servem. ${longe ? 'O caminho é mais longo, e tem mais fruta.' : ''}`}>
@@ -124,7 +137,7 @@ function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente
             aria-label={`Fruta ${m ? 'alaranjada' : 'verde'} ${i + 1}`}
             className="bg-secondary flex h-14 items-center justify-center rounded-xl border disabled:opacity-40"
           >
-            <span className={`size-8 rounded-full ${m ? 'bg-orange-400' : 'bg-lime-600'}`} aria-hidden="true" />
+            <span className={`rounded-full ${m ? 'bg-orange-400 size-9' : 'bg-lime-600 size-6 border-2 border-dashed border-black/50'}`} aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -137,6 +150,7 @@ function Frutas({ onFim, longe, semente }: { onFim: Fim; longe: boolean; semente
 
 /** Pesca: espere a boia afundar e toque em Fisgar. Três tentativas. */
 function Pesca({ onFim }: { onFim: Fim }) {
+  const fim = useUnico(onFim)
   const [rodada, setRodada] = useState(0)
   const [boia, setBoia] = useState<'parada' | 'mexe'>('parada')
   const [notas, setNotas] = useState<number[]>([])
@@ -156,7 +170,7 @@ function Pesca({ onFim }: { onFim: Fim }) {
     if (boia === 'mexe') nota = clamp01(1 - (Date.now() - quando.current) / 1800)
     const novas = [...notas, nota]
     setNotas(novas)
-    if (novas.length >= 3) onFim(novas.reduce((a, b) => a + b, 0) / 3)
+    if (novas.length >= 3) fim(novas.reduce((a, b) => a + b, 0) / 3)
     else setRodada(rodada + 1)
   }
   return (
@@ -174,6 +188,7 @@ function Pesca({ onFim }: { onFim: Fim }) {
 
 /** Água: segure para encher até a marca e solte; depois carregue com passos alternados e parecidos. */
 function Agua({ onFim }: { onFim: Fim }) {
+  const fim = useUnico(onFim)
   const [enchendo, setEnchendo] = useState(false)
   const [nivel, setNivel] = useState(0)
   const [notaEncher, setNotaEncher] = useState<number | null>(null)
@@ -205,7 +220,7 @@ function Agua({ onFim }: { onFim: Fim }) {
       const m = ints.reduce((a, b) => a + b, 0) / ints.length
       const sd = Math.sqrt(ints.reduce((a, b) => a + (b - m) ** 2, 0) / ints.length)
       const andar = clamp01(1 - sd / Math.max(1, m))
-      onFim(((notaEncher ?? 0) + andar) / 2)
+      fim(((notaEncher ?? 0) + andar) / 2)
     }
   }
   if (notaEncher === null) {
@@ -221,6 +236,16 @@ function Agua({ onFim }: { onFim: Fim }) {
             setNivel(0)
             setEnchendo(true)
           }}
+          onKeyDown={(e) => {
+            if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+              e.preventDefault()
+              if (enchendo) soltar()
+              else {
+                setNivel(0)
+                setEnchendo(true)
+              }
+            }
+          }}
           onPointerUp={soltar}
           onPointerLeave={soltar}
           onPointerCancel={soltar}
@@ -229,7 +254,7 @@ function Agua({ onFim }: { onFim: Fim }) {
             soltar()
           }}
         >
-          Segurar para encher
+          Segurar para encher (ou Espaço para começar e parar)
         </Button>
       </Quadro>
     )
@@ -251,6 +276,7 @@ function Agua({ onFim }: { onFim: Fim }) {
 
 /** Encaixar: pontos numerados espalhados; toque na ordem dos números. */
 function Encaixar({ onFim, titulo, pontos, semente }: { onFim: Fim; titulo: string; pontos: number; semente: number }) {
+  const fim = useUnico(onFim)
   const ordem = useRef(
     Array.from({ length: pontos }, (_, i) => i + 1)
       .map((n, i) => ({ n, k: (semente * (i + 3) * 7919) % 101 }))
@@ -265,7 +291,7 @@ function Encaixar({ onFim, titulo, pontos, semente }: { onFim: Fim; titulo: stri
       setErros(erros + 1)
       return
     }
-    if (n === pontos) onFim(clamp01(1 - erros * 0.2))
+    if (n === pontos) fim(clamp01(1 - erros * 0.2))
     else setProximo(proximo + 1)
   }
   return (
@@ -290,6 +316,7 @@ function Encaixar({ onFim, titulo, pontos, semente }: { onFim: Fim; titulo: stri
 
 /** Fogueira: fricção em passo parecido, dez toques. */
 function Friccao({ onFim }: { onFim: Fim }) {
+  const fim = useUnico(onFim)
   const [marcas, setMarcas] = useState<number[]>([])
   const tocar = () => {
     const novas = [...marcas, Date.now()]
@@ -298,7 +325,7 @@ function Friccao({ onFim }: { onFim: Fim }) {
       const ints = novas.slice(1).map((t, i) => t - novas[i])
       const m = ints.reduce((a, b) => a + b, 0) / ints.length
       const sd = Math.sqrt(ints.reduce((a, b) => a + (b - m) ** 2, 0) / ints.length)
-      onFim(clamp01(1 - sd / Math.max(1, m)))
+      fim(clamp01(1 - sd / Math.max(1, m)))
     }
   }
   return (

@@ -183,7 +183,13 @@ function ComandoDoMar() {
   const c = state.crossing!
   const cap = state.captain
   const guarda = functionHolder(state, 'provisoes')
-  const aberto = (t: 'agua' | 'racao') => !!c.pedidos?.some((p) => p.de === cap && p.tipo === t && p.estado === 'aberto')
+  const ultimo = (t: 'agua' | 'racao') => c.pedidos?.find((p) => p.de === cap && p.tipo === t && (p.estado === 'aberto' || p.hora === `h${c.hourIdx + 1}`))
+  const aberto = (t: 'agua' | 'racao') => !!ultimo(t)
+  const rotulo = (t: 'agua' | 'racao', pedir: string) => {
+    const p = ultimo(t)
+    return !p ? pedir : p.estado === 'aberto' ? 'Pedido feito' : p.estado === 'dado' ? 'Atendido' : 'Não atendido'
+  }
+  const semRacao = !!cap && state.crew[cap].incapacitated
   return (
     <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3">
       <p className="text-sm font-medium">Estoque e pedidos</p>
@@ -193,10 +199,10 @@ function ComandoDoMar() {
       {cap && cap !== guarda?.id && (
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" className="h-11" disabled={aberto('agua') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: cap, tipo: 'agua' })}>
-            {aberto('agua') ? 'Pedido feito' : 'Pedir água'}
+            {rotulo('agua', 'Pedir água')}
           </Button>
-          <Button variant="secondary" className="h-11" disabled={aberto('racao') || !guarda} onClick={() => dispatch({ type: 'PEDIR', who: cap, tipo: 'racao' })}>
-            {aberto('racao') ? 'Pedido feito' : 'Pedir ração'}
+          <Button variant="secondary" className="h-11" disabled={aberto('racao') || !guarda || semRacao} onClick={() => dispatch({ type: 'PEDIR', who: cap, tipo: 'racao' })}>
+            {rotulo('racao', 'Pedir ração')}
           </Button>
         </div>
       )}

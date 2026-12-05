@@ -732,7 +732,7 @@ export interface RhythmProjection {
 export function projectRhythm(s: GameState, rhythmKey: Rhythm): RhythmProjection | null {
   const c = s.crossing
   if (!c || !c.route) return null
-  const rower = functionHolder(s, 'remo')
+  const rower = functionHolder(s, 'remo') ?? (s.mode === 'grupo' ? functionHolder(s, 'casco') : undefined)
   if (!rower) return null
   const R = RHYTHMS[rhythmKey]
   let energy = rower.energy
@@ -800,8 +800,8 @@ export function advanceHour(s: GameState) {
   const reparador = dupla && c.consertando ? active.find((x) => x.id === c.consertando && (x.post === 'remo' || x.post === 'casco')) : undefined
   if (dupla) {
     if (reparador) {
-      hullCrew = reparador
-      rower = cad.sozinho ? active.find((x) => x.id === cad.sozinho) : undefined
+      hullCrew = reparador.id === resting?.id ? undefined : reparador
+      rower = cad.sozinho && cad.sozinho !== resting?.id ? active.find((x) => x.id === cad.sozinho) : undefined
     } else if (covered('casco') && ehHumano(s, covered('casco')!.id)) {
       hullCrew = undefined
       // sem ninguém no posto de remo, quem tem o casco rema
@@ -979,7 +979,7 @@ export function advanceHour(s: GameState) {
     c.water -= out
     lines.push(`Água no barco: ${nameOf(hullCrew.id)} retirou ${out}.`)
   } else if (!hullCrew) {
-    lines.push(dupla ? 'Ninguém saiu do remo para consertar: a água não foi esgotada nem a fissura vedada.' : 'Ninguém no Casco: a água não foi esgotada nem a fissura vedada.')
+    if (!dupla || c.water > 0 || c.fissure) lines.push(dupla ? 'Ninguém saiu do remo para consertar: a água não foi esgotada nem a fissura vedada.' : 'Ninguém no Casco: a água não foi esgotada nem a fissura vedada.')
   }
   c.water = clamp(c.water, 0, 100)
 
@@ -1000,7 +1000,7 @@ export function advanceHour(s: GameState) {
     if (s.hull < 60) {
       c.fissure = true
       newFissure = true
-      lines.push('As ondas pesadas abriram uma infiltração no casco.')
+      lines.push(s.mode !== 'grupo' || watch ? 'As ondas pesadas abriram uma infiltração no casco.' : 'As ondas pesadas bateram forte no casco.')
     } else {
       const w = Math.round(6 * waves)
       c.water = clamp(c.water + w)
@@ -1011,7 +1011,7 @@ export function advanceHour(s: GameState) {
     if (s.hull < 70) {
       c.fissure = true
       newFissure = true
-      lines.push('A primeira onda grande abriu uma infiltração no casco.')
+      lines.push(s.mode !== 'grupo' || watch ? 'A primeira onda grande abriu uma infiltração no casco.' : 'A primeira onda grande bateu forte no casco.')
     } else {
       const w = Math.round(10 * waves)
       c.water = clamp(c.water + w)

@@ -84,7 +84,8 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
   const j = c?.janela
   if (!c || !j) return false
   if (c.consertando === who) {
-    if (typeof e.bomba === 'number') j.bomba = Math.max(j.bomba ?? 0, Math.max(0, Math.min(j.meta, Math.round(e.bomba))))
+    if (j.terminou.includes(who)) return true
+    if (typeof e.bomba === 'number' && Number.isFinite(e.bomba)) j.bomba = Math.max(j.bomba ?? 0, Math.max(0, Math.min(j.meta, Math.round(e.bomba))))
     if ((e.fim || (j.bomba ?? 0) >= j.meta) && !j.terminou.includes(who)) j.terminou.push(who)
     return true
   }
@@ -95,12 +96,12 @@ export function registrarRemadas(s: GameState, who: CharId, e: RemadasEntrada): 
   for (const lado of lados) {
     const n = lado === 'esq' ? e.esq : e.dir
     const reg = lado === 'esq' ? e.regEsq : e.regDir
-    if (typeof n === 'number') {
+    if (typeof n === 'number' && Number.isFinite(n)) {
       const v = Math.max(0, Math.min(j.meta, Math.round(n)))
       if (lado === 'esq') j.esq = Math.max(j.esq, v)
       else j.dir = Math.max(j.dir, v)
     }
-    if (typeof reg === 'number') {
+    if (typeof reg === 'number' && Number.isFinite(reg)) {
       if (lado === 'esq') j.regEsq = clamp01(reg)
       else j.regDir = clamp01(reg)
     }
@@ -175,8 +176,8 @@ export function lerCadencia(s: GameState, tecnica: 'longa' | 'curta'): Cadencia 
   const efetiva = (lado: 'esq' | 'dir') => {
     const n = lado === 'esq' ? j.esq : j.dir
     if (!real(lado) && !(sozinho && ehHumano(s, sozinho))) return j.meta
-    // quem rema pelos dois lados de uma vez só consegue a metade de cada lado
-    return n
+    // quem não tocou não vira desvio máximo: as remadas faltantes saem no ritmo mais lento (metade da meta)
+    return Math.max(n, Math.ceil(j.meta / 2))
   }
   const esq = efetiva('esq')
   const dir = efetiva('dir')
@@ -260,7 +261,7 @@ export function pedir(s: GameState, who: CharId, tipo: PedidoTipo): boolean {
   if (s.crew[who].incapacitated && tipo === 'racao') return false
   const lista = (c.pedidos ??= [])
   // um pedido por pessoa e tipo em cada hora
-  if (lista.some((p) => p.de === who && p.tipo === tipo && p.hora === `h${c.hourIdx + 1}`)) return false
+  if (lista.some((p) => p.de === who && p.tipo === tipo && (p.estado === 'aberto' || p.hora === `h${c.hourIdx + 1}`))) return false
   const pedido: Pedido = { id: s.nextId++, de: who, tipo, hora: `h${c.hourIdx + 1}`, estado: 'aberto' }
   lista.push(pedido)
   const leitores = [who, ...(guarda ? [guarda.id] : [])]

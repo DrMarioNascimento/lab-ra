@@ -5,7 +5,7 @@ import { CHARS } from '@/lib/engine/data'
 import { RHYTHMS, energyBand } from '@/lib/engine/rules'
 import { etaRange, projectRhythm, resolved, type RhythmProjection } from '@/lib/engine/sim'
 import type { GameState, Rhythm } from '@/lib/engine/types'
-import { useGame } from './store'
+import { useGame, useSouCapitao } from './store'
 import { useAutoTxt } from './function-cards'
 
 const KEYS = Object.keys(RHYTHMS) as Rhythm[]
@@ -18,10 +18,12 @@ function hoursText(p: RhythmProjection, state: GameState) {
 export function RhythmPanel() {
   const autoTxt = useAutoTxt()
   const { state, dispatch } = useGame()
+  const capitao = useSouCapitao()
   const c = state.crossing
   if (!c) return null
 
   const executed = resolved(state)
+  const simples = state.mode === 'grupo' && !capitao
   const projections = KEYS.map((r) => ({ r, p: projectRhythm(state, r) }))
   const ready = projections.every((x) => x.p)
   const rowerId = projections.find((x) => x.p)?.p?.rowerId
@@ -47,7 +49,23 @@ export function RhythmPanel() {
         </p>
       </div>
 
-      {!ready ? (
+      {simples ? (
+        <div className="flex flex-col gap-2" role="radiogroup" aria-label="Ritmo do remo">
+          {KEYS.map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="radio"
+              aria-checked={executed.rhythm === r}
+              onClick={() => dispatch({ type: 'SET_RHYTHM', rhythm: r })}
+              className={`flex min-h-16 flex-col gap-1 rounded-xl border p-3 text-left ${executed.rhythm === r ? 'border-primary bg-primary/15' : 'bg-secondary'}`}
+            >
+              <span className="font-medium">{RHYTHMS[r].label}</span>
+              <span className="text-muted-foreground text-sm">Gasta {RHYTHMS[r].energy} de energia e {RHYTHMS[r].hydration} de água por hora.</span>
+            </button>
+          ))}
+        </div>
+      ) : !ready ? (
         <p className="bg-secondary text-muted-foreground rounded-xl p-3 text-sm leading-snug">
           {c.route
             ? 'Ninguém ocupa a função Remo. Designe uma pessoa para ver a previsão de cada ritmo.'

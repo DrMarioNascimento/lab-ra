@@ -15,7 +15,7 @@ import { useGame } from '@/components/game/store'
 
 /** Regularidade dos toques, de 0 a 1: intervalos parecidos entre si. Não mostra relógio nem cor de acerto. */
 function regularidade(marcas: number[]): number {
-  if (marcas.length < 3) return 0.5
+  if (marcas.length < 3) return 0
   const ints = marcas.slice(1).map((t, i) => t - marcas[i])
   const m = ints.reduce((a, b) => a + b, 0) / ints.length
   if (m <= 0) return 0.5
@@ -240,7 +240,7 @@ export function TelaRemoECasco({ meu }: { meu: CharId }) {
           ]}
         />
         {euConserto && k.cascoAction === 'esgotar' && (
-          <Button className="h-16 text-base" disabled={!j} onClick={esgotar}>
+          <Button className="h-16 text-base" disabled={!j || terminou} onClick={esgotar}>
             Esgotar ({Math.max(n.bomba, j?.bomba ?? 0)} de {meta})
           </Button>
         )}
@@ -287,7 +287,7 @@ export function TelaNavegacao({ meu }: { meu: CharId }) {
           <circle cx="60" cy="60" r="5" fill="currentColor" />
         </svg>
         <p className="text-sm tabular-nums" aria-live="polite">
-          {graus === 0 ? 'Sem desvio' : `Desvio de ${Math.abs(graus)}° para a ${graus < 0 ? 'esquerda' : 'direita'}`}
+          {!c.janela && graus !== 0 ? 'Na última hora: ' : ''}{graus === 0 ? 'Sem desvio' : `Desvio de ${Math.abs(graus)}° para a ${graus < 0 ? 'esquerda' : 'direita'}`}
         </p>
         <p className="text-muted-foreground text-center text-xs leading-snug">
           Quem rema está de costas para o caminho. Só você e o capitão veem o rumo: diga o que fazer a quem rema e ao capitão.
