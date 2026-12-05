@@ -146,6 +146,7 @@ function fecharEleicao(b: BarcoJogo) {
 export function abrirEleicao(p: Partida, barco: number): Resultado {
   const b = p.barcos[barco]
   if (!b) return { ok: false, motivo: 'Barco não encontrado.' }
+  if (b.estado.phase === 'ending') return { ok: false, motivo: 'A partida já terminou.' }
   const candidatos = presentes(b).map((id) => b.quem[id])
   if (!candidatos.length) return { ok: false, motivo: 'Ninguém presente neste barco.' }
   b.eleicao = { candidatos, votos: {}, resultado: null }
@@ -252,7 +253,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (!eu) return { ok: false, motivo: 'Você acompanha sem personagem.' }
   const ehCapitao = s.captain === eu
 
-  if (s.crew[eu].incapacitated && ['SET_RHYTHM', 'SET_QUOTA', 'SET_FN', 'OPEN_MUTINY'].includes(a.type)) return { ok: false, motivo: 'Você está sem condição de atuar agora.' }
+  if (!ehCapitao && s.crew[eu].incapacitated && ['SET_RHYTHM', 'SET_QUOTA', 'SET_FN', 'OPEN_MUTINY'].includes(a.type)) return { ok: false, motivo: 'Você está sem condição de atuar agora.' }
   let final: Action = a
   if (a.type === 'CAST_VOTE') final = { ...a, who: eu }
   else if (a.type === 'OBJECT') final = { ...a, who: eu }

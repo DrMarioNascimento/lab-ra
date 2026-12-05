@@ -9,7 +9,7 @@ import { previewFor } from '@/lib/engine/previews'
 import { CHARS, TASKS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf } from '@/lib/engine/rules'
-import { cargoRequests, stageOf } from '@/lib/engine/sim'
+import { cargoRequests, FUNCTION_LABEL, stageOf } from '@/lib/engine/sim'
 import type { Action } from '@/lib/engine/reducer'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
 import { BoatChart } from '@/components/game/boat-chart'
@@ -540,7 +540,7 @@ function PedidoDeCarga({ meuChar }: { meuChar: CharId }) {
     <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Seu pedido de carga">
       <h2 className="font-heading flex items-center gap-2 text-lg font-semibold">
         <GameIcon name="pergaminho" size={36} />
-        Seu pedido de carga
+        Seu pedido de carga: {FUNCTION_LABEL[r.fn]}
       </h2>
       <p className="text-muted-foreground text-sm leading-snug text-pretty">
         Peça o que a sua função quer levar. O limite do barco é {CAPACITY} de carga. A carga final é de quem comanda, que pode usar a mediana dos pedidos, cortada em {CAPACITY}.

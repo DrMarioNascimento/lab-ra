@@ -19,7 +19,7 @@ for (const humanos of [['aru', 'naira', 'kael', 'mirah', 'torin'], ['aru', 'nair
     s.humans = humanos
     s.captain = humanos[humanos.length - 1]
     s.captainVotePending = true
-    s.runoff = id === 'c3-segundo-turno' && humanos.length > 2 ? ([humanos[humanos.length - 1], humanos[0]] as never) : undefined
+    s.runoff = id === 'c3-segundo-turno' && humanos.length > 3 ? (humanos.filter((h) => h !== s.captain).slice(0, 2) as never) : undefined
     s.island = 'farol'
     if (!def.trigger(s)) {
       out.push(`### ${id} — não abre aqui com ${humanos.length} pessoas (${id === 'c2-quem' ? 'c2 só abre com mais de 2 nomes a escolher' : 'c3 abre depois da primeira votação, com 4 ou 5 pessoas, ou direto com 3'})\n`)

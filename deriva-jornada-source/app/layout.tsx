@@ -10,9 +10,9 @@ const display = Bricolage_Grotesque({
 const body = DM_Sans({ subsets: ['latin'], variable: '--font-body' })
 
 export const metadata: Metadata = {
-  title: 'DERIVA: Jornada Ética entre Ilhas',
+  title: 'DERIVA: Jornada entre Ilhas',
   description:
-    'Cinco pessoas, um barco quebrado e um mar que muda. Prepare a partida, atravesse e leia a sua bússola ética ao final da expedição.',
+    'Uma tripulação, um barco quebrado e um mar que muda. Prepare a partida, atravesse e leia o diário e a Bússola ao final.',
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/icon.svg` },
 }
 

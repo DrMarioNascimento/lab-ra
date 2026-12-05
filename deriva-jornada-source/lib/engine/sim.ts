@@ -209,7 +209,7 @@ export function cancelTask(s: GameState, id: CharId, silent = false) {
     addDiary(
       s,
       'tarefa',
-      `${nameOf(id)} foi chamado de volta: ${TASKS[c.task.taskId].label.toLowerCase()} interrompida.`,
+      `Chamaram ${nameOf(id)} de volta: ${TASKS[c.task.taskId].label.toLowerCase()} interrompida.`,
     )
   c.task = null
 }
@@ -435,7 +435,8 @@ export interface CargoRequest {
 export function cargoRequests(s: GameState): CargoRequest[] {
   const used = new Set<CharId>(s.captain ? [s.captain] : [])
   return (['remo', 'navegacao', 'casco', 'provisoes'] as CrewFunction[]).flatMap((fn) => {
-    const who = FUNCTION_PREFERENCE[fn].find((id) => !used.has(id) && !s.crew[id].incapacitated)
+    const livre = (id: CharId) => !used.has(id) && !s.crew[id].incapacitated
+    const who = CHAR_ORDER.find((id) => livre(id) && s.crew[id].post === fn) ?? FUNCTION_PREFERENCE[fn].find(livre)
     if (!who) return []
     used.add(who)
     const b = s.requestsSet?.[fn] ?? BASE_REQUEST[fn]

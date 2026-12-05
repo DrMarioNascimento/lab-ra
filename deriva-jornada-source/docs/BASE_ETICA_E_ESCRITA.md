@@ -110,7 +110,7 @@ Feito no solo:
 - Sem pressão de tempo artificial (contagem regressiva e opção padrão removidas).
 - Frase de papel, manual com "Entendi" e botão "i" no cabeçalho, aviso de cuidado.
 - Pedido de carga: quatro pedidos por função (Remo, Navegação, Casco, Provisões e cuidado) ao lado do quadro do capitão, "Usar o pedido", "Usar a mediana", a carga final é de quem comanda (a mediana é um botão, sem prazo), pedidos e carga final no diário. Pesos e multiplicadores (até 20 = 1,0; 21 a 25 = 1,10; 26 a 30 = 1,25; acima de 30 bloqueia).
-- Troca de capitão a cada ilha em dois turnos (primeiro turno em quatro nomes, dois mais votados, segundo turno por maioria, sorteio anunciado em empate pela segunda vaga). Motim com regra pública (qualquer pessoa pode pedir; 3 votos de 5).
+- Troca de capitão na segunda ilha (e a qualquer momento por pedido de uma pessoa), em dois turnos (primeiro turno em quatro nomes, dois mais votados, segundo turno por maioria, sorteio anunciado em empate pela segunda vaga). Motim com regra pública (qualquer pessoa pode pedir; 3 votos de 5).
 - Ilha com as seis estações e custos da tabela da seção 8 do GDD.
 - Cinco funções no mar (Capitão, Remo, Navegação, Casco, Provisões e cuidado). O capitão só comanda e designa quem ocupa cada função; quem não é designado cobre a função pela experiência. Escolhas por função, com "se não decidir" repetindo a hora anterior:
   - Remo: ritmo, técnica (longa ou curta) e postura diante da correnteza (remar com ela ou contornar).

@@ -37,9 +37,9 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos quatro
 
 ### c3-segundo-turno — Quem assume o comando? Votação final
 
-Cena: Segundo turno entre Torin e Aru. Cada pessoa vota em um dos dois nomes, e a maioria decide.
+Cena: Segundo turno entre Aru e Naira. Cada pessoa vota em um dos dois nomes, e a maioria decide.
 
-Informação: Torin: confiança 30, energia 72 | Aru: confiança 30, energia 92
+Informação: Aru: confiança 30, energia 92 | Naira: confiança 30, energia 82
 
 Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
 
@@ -87,9 +87,9 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos três 
 
 ### c3-segundo-turno — Quem assume o comando? Votação final
 
-Cena: Segundo turno entre Mirah e Aru. Cada pessoa vota em um dos dois nomes, e a maioria decide.
+Cena: Segundo turno entre Aru e Naira. Cada pessoa vota em um dos dois nomes, e a maioria decide.
 
-Informação: Mirah: confiança 30, energia 78 | Aru: confiança 30, energia 92
+Informação: Aru: confiança 30, energia 92 | Naira: confiança 30, energia 82
 
 Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. 1 voto vem da simulação, das vozes sem pessoa. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
 
@@ -124,9 +124,9 @@ Regra do voto: Cada pessoa tem um voto, inclusive quem comanda. Vence a maioria.
 
 ### c3-segundo-turno — Quem assume o comando? Votação final
 
-Cena: Segundo turno entre Kael e Aru. Cada pessoa vota em um dos dois nomes, e a maioria decide.
+Cena: Votação final entre Aru e Naira. Cada pessoa vota em um dos dois nomes, e a maioria decide.
 
-Informação: Kael: confiança 30, energia 38 | Aru: confiança 30, energia 92
+Informação: Aru: confiança 30, energia 92 | Naira: confiança 30, energia 82
 
 Regra do voto: Cada pessoa tem um voto, inclusive quem comanda, em um dos dois nomes. Vence a maioria. 2 votos vêm da simulação, das vozes sem pessoa. O resultado é executado como ordem do capitão. Depois da votação, a tensão do grupo diminui e a confiança entre as pessoas aumenta um pouco.
 
