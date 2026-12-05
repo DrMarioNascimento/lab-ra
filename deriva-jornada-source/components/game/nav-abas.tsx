@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { GameIcon, type IconName } from './game-icon'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
 
 export type Aba = 'local' | 'gente' | 'estoque' | 'barco' | 'diario'
 
@@ -35,14 +35,19 @@ function primeira(fase: string): { nome: string; icone: IconName } {
 /** Sinais de atenção: um ponto vermelho no botão quando algo está crítico. */
 export function useAlertas(): Record<Aba, boolean> {
   const { state } = useGame()
+  const meu = useMeuChar()
   const c = state.crossing
   const gente = Object.values(state.crew)
-    .filter((p) => state.mode !== 'grupo' || state.captain === p.id)
+    .filter((p) => state.mode !== 'grupo' || p.id === (meu ?? state.captain))
     .some(
     (p) => p.incapacitated || p.energy < 25 || p.hydration < 25 || p.food < 25 || p.tension > 75,
   )
-  const estoque = state.supplies.water <= 0 || state.supplies.food <= 0
-  const barco = state.hull < 20 || (state.phase === 'crossing' && !!c && (c.water >= 60 || (c.fissure && c.fissureSeen)))
+  const meuPost = meu ? state.crew[meu]?.post : undefined
+  /** Na tripulação o alerta de estoque e de barco só aparece para quem cuida deles. */
+  const doEstoque = !meu || state.captain === meu || meuPost === 'provisoes'
+  const doBarco = !meu || state.captain === meu || meuPost === 'casco'
+  const estoque = doEstoque && (state.supplies.water <= 0 || state.supplies.food <= 0)
+  const barco = doBarco && (state.hull < 20 || (state.phase === 'crossing' && !!c && (c.water >= 60 || (c.fissure && c.fissureSeen))))
   return { local: false, gente, estoque, barco, diario: false }
 }
 

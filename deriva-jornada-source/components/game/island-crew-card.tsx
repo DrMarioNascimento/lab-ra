@@ -7,14 +7,15 @@ import { energyBand, tensionBand } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
 import { Avatar, Meter } from './primitives'
 import { GameIcon, TASK_ICON } from './game-icon'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
 import { verBarras } from './painel-abas'
 
 export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId) => void }) {
   const { state, dispatch } = useGame()
   const c = state.crew[id]
   const def = CHARS[id]
-  const ver = verBarras(state, id)
+  const meu = useMeuChar()
+  const ver = verBarras(state, id, meu)
   const band = energyBand(c.energy)
   const tb = tensionBand(c.tension)
   const task = c.task ? TASKS[c.task.taskId] : null

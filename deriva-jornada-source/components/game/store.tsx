@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { reducer, type Action } from '@/lib/engine/reducer'
 import { newGame } from '@/lib/engine/sim'
-import type { GameState } from '@/lib/engine/types'
+import type { CharId, GameState } from '@/lib/engine/types'
 
 const SAVE_KEY = 'deriva:partida:v2'
 
@@ -25,8 +25,10 @@ export interface GameContextValue {
 export const GameContext = createContext<GameContextValue | null>(null)
 
 /** Quem está olhando a tela. No solo e no aparelho do capitão é o capitão: vê e usa os controles de comando. */
-export const PapelContext = createContext<{ capitao: boolean }>({ capitao: true })
+export const PapelContext = createContext<{ capitao: boolean; meu?: CharId | null }>({ capitao: true })
 export const useSouCapitao = () => useContext(PapelContext).capitao
+/** Personagem de quem olha a tela (só na tripulação). */
+export const useMeuChar = () => useContext(PapelContext).meu
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, newGame)

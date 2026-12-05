@@ -29,3 +29,10 @@ Limites desta etapa: o manual do solo ("você comanda") continua só no solo.
 - Eleição do capitão: o diário registra o placar, o sorteio (se houve empate) e quem passa a comandar.
 - Barco com menos de 5 pessoas: os personagens sem pessoa votam e agem pela simulação, e o manual avisa isso.
 - O professor só consegue começar com 3 a 5 pessoas por barco; as telas "sem personagem" ficam só como reserva.
+
+## Navegação por abas e privacidade das barras (04/12/2026)
+
+- Todos os celulares (capitão e demais funções) usam o mesmo topo fixo com cinco botões: Ilha (ou Viagem, Embarque, Resumo), Gente, Estoque, Barco e Diário.
+- Cada jogador vê só as próprias barras de energia, hidratação, alimentação e tensão. Dos outros aparecem nome, papel e função, sem números. Isso vale também para o capitão e para o "Espiar" das decisões.
+- Estoque e Barco mostram os números só para o capitão e para quem cuida de Provisões e do Casco. Para as demais funções a aba indica com quem falar. A navegação vê a distância na aba Barco.
+- A bolinha vermelha de alerta segue a mesma regra: Gente só pelas próprias barras; Estoque e Barco só para quem cuida deles.

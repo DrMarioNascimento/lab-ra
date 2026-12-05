@@ -17,7 +17,8 @@ import { CartaoDaFuncao } from '@/components/game/function-cards'
 import { EndingScreen } from '@/components/game/ending-screen'
 import { GameIcon, POST_ICON } from '@/components/game/game-icon'
 import { OpportunitySheet } from '@/components/game/opportunity-sheet'
-import { AbaProvider } from '@/components/game/nav-abas'
+import { AbaProvider, NavAbas, useAba } from '@/components/game/nav-abas'
+import { PainelBarco, PainelDiario, PainelEstoque, PainelGente } from '@/components/game/painel-abas'
 import { Screen } from '@/components/game/game'
 import { Avatar, Meter } from '@/components/game/primitives'
 import { RecentLog } from '@/components/game/recent-log'
@@ -145,7 +146,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
 
   return (
     <GameContext.Provider value={{ state: s, dispatch, saved: null, clearSave: noop }}>
-      <PapelContext.Provider value={{ capitao }}>
+      <PapelContext.Provider value={{ capitao, meu: meuChar }}>
         <ManualSheet open={manualInicial} onClose={() => setManualInicial(false)} sala />
         {s.phase === 'captain' && !leu ? (
           <Historia
@@ -319,51 +320,58 @@ const faseTexto = (s: GameState) =>
         : `${isFinalCrossing(s) ? 'Travessia final' : 'Travessia'} · hora ${(s.crossing ? rowHour(s.crossing) : 0) + 1}`
 
 /** Tela de quem não comanda: a própria função, as ordens que recebeu, a votação aberta e o que acontece no barco. */
-function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onPapel: () => void; visao?: VisaoBarco | null }) {
+function TelaDaFuncao(props: { meuChar: CharId | null; onPapel: () => void; visao?: VisaoBarco | null }) {
+  return (
+    <AbaProvider>
+      <TelaDaFuncaoAbas {...props} />
+    </AbaProvider>
+  )
+}
+
+function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null; onPapel: () => void; visao?: VisaoBarco | null }) {
   const { state: s, dispatch } = useGame()
+  const { aba } = useAba()
   const eu = meuChar ? s.crew[meuChar] : null
   const post = eu?.post ?? 'comando'
   const ordens = meuChar ? (s.orders ?? []).filter((o) => o.target === meuChar).slice(-3).reverse() : []
   const c = s.crossing
   const [manual, setManual] = useState(false)
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 py-4">
-      <header className="flex items-center gap-3">
-        {meuChar ? <Avatar id={meuChar} size="lg" /> : <Icone nome="bote-carregado" tam={48} />}
-        <div className="min-w-0 flex-1">
-          <p className="text-accent text-xs font-medium tracking-[0.2em] uppercase">{faseTexto(s)}</p>
-          <h1 className="font-heading truncate text-xl font-semibold">{meuChar ? CHARS[meuChar].name : 'Você acompanha'}</h1>
-          <p className="text-muted-foreground text-xs">
-            {meuChar ? (post === 'comando' ? 'Sem função agora: ajude pelo voto e pela conversa' : POSTS[post].label) : 'Sem personagem neste barco'}
-            {s.captain ? ` · capitão: ${CHARS[s.captain].name}` : ''}
-          </p>
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      <header className="bg-background/90 sticky top-0 z-30 border-b backdrop-blur">
+        <div className="flex items-center gap-3 px-4 pt-2.5 pb-1">
+          {meuChar ? <Avatar id={meuChar} /> : <Icone nome="bote-carregado" tam={40} />}
+          <div className="min-w-0 flex-1">
+            <h1 className="font-heading truncate text-lg leading-tight font-semibold">{meuChar ? CHARS[meuChar].name : 'Você acompanha'}</h1>
+            <p className="text-muted-foreground truncate text-xs">
+              {faseTexto(s)}
+              {meuChar ? ` · ${post === 'comando' ? 'sem função agora' : POSTS[post].label}` : ''}
+              {s.captain ? ` · capitão: ${CHARS[s.captain].name}` : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setManual(true)}
+            aria-label="Abrir o manual"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] shadow-[inset_0_1px_0_#ffffff44,0_3px_0_#060e18,0_6px_10px_#0006] transition-all active:translate-y-[2px] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#060e18]"
+          >
+            <Info className="size-5" aria-hidden="true" />
+          </button>
         </div>
-        {meuChar && post !== 'comando' && <GameIcon name={POST_ICON[post]} size={44} />}
-        <button
-          type="button"
-          onClick={() => setManual(true)}
-          aria-label="Abrir o manual"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] shadow-[inset_0_1px_0_#ffffff44,0_3px_0_#060e18,0_6px_10px_#0006] transition-all active:translate-y-[2px] active:shadow-[inset_0_2px_4px_#0005,0_1px_0_#060e18]"
-        >
-          <Info className="size-5" aria-hidden="true" />
-        </button>
+        <NavAbas />
         <ManualSheet open={manual} onClose={() => setManual(false)} sala />
       </header>
 
+      <div className="flex flex-col gap-4 px-4 py-4">
+      {aba === 'gente' && <PainelGente />}
+      {aba === 'estoque' && (post === 'provisoes' || s.captain === meuChar ? <PainelEstoque /> : <SoDoDono fn="provisoes" titulo="O estoque" visao={visao} />)}
+      {aba === 'barco' && (post === 'casco' || s.captain === meuChar ? <PainelBarco /> : post === 'navegacao' ? <InformacaoDoCargo post={post} visao={visao} /> : <SoDoDono fn="casco" titulo="O casco e a água no barco" visao={visao} />)}
+      {aba === 'diario' && <PainelDiario />}
+      {aba === 'local' && (
+        <>
       <RouteStrip />
 
-      {eu && (
-        <section className="bg-card flex flex-col gap-1 rounded-2xl border p-3" aria-label="Como você está">
-          <Meter label="Energia" value={eu.energy} tone="energy" />
-          <Meter label="Hidratação" value={eu.hydration} tone="water" />
-          <Meter label="Alimentação" value={eu.food} tone="food" />
-          <Meter label="Tensão" value={eu.tension} tone="danger" />
-        </section>
-      )}
-
       <DecisaoRemota meuChar={meuChar} />
-
-      {meuChar && <InformacaoDoCargo post={post} visao={visao} />}
 
       {s.phase === 'island' && eu?.task && (
         <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} hora(s). Na ilha, a tarefa também se conversa.</p>
@@ -435,10 +443,12 @@ function TelaDaFuncao({ meuChar, onPapel, visao }: { meuChar: CharId | null; onP
         </section>
       )}
 
-      <RecentLog count={3} title="Últimas decisões e eventos" />
       <Button variant="outline" className="h-11" onClick={onPapel}>
         Ver meu papel e a história
       </Button>
+        </>
+      )}
+      </div>
     </div>
   )
 }
@@ -660,5 +670,23 @@ function InformacaoDoCargo({ post, visao }: { post: Post; visao?: VisaoBarco | n
         </p>
       )}
     </>
+  )
+}
+
+/** Informação que fica com outra função: mostra com quem falar, sem revelar o número. */
+function SoDoDono({ fn, titulo, visao }: { fn: 'provisoes' | 'casco'; titulo: string; visao?: VisaoBarco | null }) {
+  const { state: s } = useGame()
+  const dono = Object.values(s.crew).find((x) => x.post === fn)
+  const humano = !!dono && !!s.humans?.includes(dono.id)
+  const pessoa = dono ? Object.entries(visao?.quem ?? {}).find(([, c]) => c === dono.id)?.[0] : undefined
+  const nomeDela = pessoa ? visao?.nomes?.[pessoa] : undefined
+  return (
+    <section className="bg-card flex flex-col items-center gap-3 rounded-2xl border p-6 text-center" aria-label={titulo}>
+      <GameIcon name={POST_ICON[fn]} size={64} />
+      <p className="font-heading text-lg font-semibold">{titulo} ficam com {POSTS[fn].label}</p>
+      <p className="text-muted-foreground text-sm leading-snug">
+        {humano && dono ? `Pergunte a ${CHARS[dono.id].name}${nomeDela ? ` (${nomeDela})` : ''}.` : 'Pergunte a quem comanda.'}
+      </p>
+    </section>
   )
 }

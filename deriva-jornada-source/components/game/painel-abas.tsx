@@ -5,7 +5,7 @@ import { GameIcon } from './game-icon'
 import { IslandCrewCard } from './island-crew-card'
 import { BoatChart } from './boat-chart'
 import { RecentLog } from './recent-log'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
 import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { CAPACITY, POSTS, cargoWeight, energyBand, formatSupplies } from '@/lib/engine/rules'
 import type { CharId } from '@/lib/engine/types'
@@ -19,13 +19,14 @@ function emAtencao(c: { incapacitated: boolean; energy: number; hydration: numbe
 }
 
 /** Na tripulação cada jogador só vê as próprias barras: o capitão enxerga as dele, não as dos outros. */
-export function verBarras(state: { mode?: string; captain?: CharId | null }, id: CharId) {
-  return state.mode !== 'grupo' || state.captain === id
+export function verBarras(state: { mode?: string; captain?: CharId | null }, id: CharId, meu?: CharId | null) {
+  return state.mode !== 'grupo' || id === (meu ?? state.captain)
 }
 
 function CartaGente({ id }: { id: CharId }) {
   const { state } = useGame()
-  const ver = verBarras(state, id)
+  const meu = useMeuChar()
+  const ver = verBarras(state, id, meu)
   const c = state.crew[id]
   const def = CHARS[id]
   const band = energyBand(c.energy)
@@ -138,6 +139,7 @@ export function PainelDiario() {
 /** Resumo compacto de pessoas e estoque, para espiar durante uma decisão. */
 export function ResumoCompacto() {
   const { state } = useGame()
+  const meu = useMeuChar()
   const s = state.supplies
   return (
     <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3" aria-label="Situação do barco">
@@ -149,7 +151,7 @@ export function ResumoCompacto() {
         {state.crossing && state.phase === 'crossing' && <span>Água no barco {Math.round(state.crossing.water)}</span>}
       </p>
       <ul className="flex flex-col gap-2">
-        {CHAR_ORDER.filter((id) => verBarras(state, id)).map((id) => {
+        {CHAR_ORDER.filter((id) => verBarras(state, id, meu)).map((id) => {
           const c = state.crew[id]
           return (
             <li key={id} className="flex flex-col gap-1">
