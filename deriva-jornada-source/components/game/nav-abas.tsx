@@ -36,7 +36,9 @@ function primeira(fase: string): { nome: string; icone: IconName } {
 export function useAlertas(): Record<Aba, boolean> {
   const { state } = useGame()
   const c = state.crossing
-  const gente = Object.values(state.crew).some(
+  const gente = Object.values(state.crew)
+    .filter((p) => state.mode !== 'grupo' || state.captain === p.id)
+    .some(
     (p) => p.incapacitated || p.energy < 25 || p.hydration < 25 || p.food < 25 || p.tension > 75,
   )
   const estoque = state.supplies.water <= 0 || state.supplies.food <= 0

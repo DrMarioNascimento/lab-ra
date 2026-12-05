@@ -18,12 +18,18 @@ function emAtencao(c: { incapacitated: boolean; energy: number; hydration: numbe
   return c.incapacitated || c.energy < 25 || c.hydration < 25 || c.food < 25 || c.tension > 75
 }
 
+/** Na tripulação cada jogador só vê as próprias barras: o capitão enxerga as dele, não as dos outros. */
+export function verBarras(state: { mode?: string; captain?: CharId | null }, id: CharId) {
+  return state.mode !== 'grupo' || state.captain === id
+}
+
 function CartaGente({ id }: { id: CharId }) {
   const { state } = useGame()
+  const ver = verBarras(state, id)
   const c = state.crew[id]
   const def = CHARS[id]
   const band = energyBand(c.energy)
-  const atencao = emAtencao(c)
+  const atencao = ver && emAtencao(c)
   const funcao = c.post && c.post !== 'comando' ? POSTS[c.post].label : null
   return (
     <li className={`${CARTA3D} flex flex-col gap-2.5 p-3.5 ${atencao ? 'border-destructive/70' : ''}`}>
@@ -36,15 +42,17 @@ function CartaGente({ id }: { id: CharId }) {
             {funcao && <span className="bg-secondary rounded-full px-2 py-0.5 text-[11px] font-medium">{funcao}</span>}
             {atencao && <span className="bg-destructive/20 text-destructive rounded-full px-2 py-0.5 text-[11px] font-semibold">Atenção</span>}
           </div>
-          <p className="text-muted-foreground text-xs">{c.incapacitated ? 'Sem condição de atuar' : `${def.role} · ${band.label}`}</p>
+          <p className="text-muted-foreground text-xs">{!ver ? def.role : c.incapacitated ? 'Sem condição de atuar' : `${def.role} · ${band.label}`}</p>
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Meter label="Energia" value={c.energy} tone="energy" />
-        <Meter label="Hidratação" value={c.hydration} tone="water" />
-        <Meter label="Alimentação" value={c.food} tone="food" />
-        <Meter label="Tensão" value={c.tension} tone="danger" />
-      </div>
+      {ver && (
+        <div className="flex flex-col gap-1.5">
+          <Meter label="Energia" value={c.energy} tone="energy" />
+          <Meter label="Hidratação" value={c.hydration} tone="water" />
+          <Meter label="Alimentação" value={c.food} tone="food" />
+          <Meter label="Tensão" value={c.tension} tone="danger" />
+        </div>
+      )}
     </li>
   )
 }
@@ -141,7 +149,7 @@ export function ResumoCompacto() {
         {state.crossing && state.phase === 'crossing' && <span>Água no barco {Math.round(state.crossing.water)}</span>}
       </p>
       <ul className="flex flex-col gap-2">
-        {CHAR_ORDER.map((id) => {
+        {CHAR_ORDER.filter((id) => verBarras(state, id)).map((id) => {
           const c = state.crew[id]
           return (
             <li key={id} className="flex flex-col gap-1">

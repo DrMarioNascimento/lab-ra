@@ -8,11 +8,13 @@ import type { CharId } from '@/lib/engine/types'
 import { Avatar, Meter } from './primitives'
 import { GameIcon, TASK_ICON } from './game-icon'
 import { useGame } from './store'
+import { verBarras } from './painel-abas'
 
 export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId) => void }) {
   const { state, dispatch } = useGame()
   const c = state.crew[id]
   const def = CHARS[id]
+  const ver = verBarras(state, id)
   const band = energyBand(c.energy)
   const tb = tensionBand(c.tension)
   const task = c.task ? TASKS[c.task.taskId] : null
@@ -32,7 +34,9 @@ export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId
             )}
           </div>
           <p className="text-muted-foreground text-xs">
-            {c.incapacitated
+            {!ver
+              ? def.role
+              : c.incapacitated
               ? 'Sem condição de atuar'
               : `${def.role} · ${band.label}${tb.factor < 1 ? ` · ${tb.label.toLowerCase()}` : ''}`}
             {c.heavyCount > 0 && ` · pesadas: ${c.heavyCount}`}
@@ -40,12 +44,14 @@ export function IslandCrewCard({ id, onPick }: { id: CharId; onPick: (id: CharId
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Meter label="Energia" value={c.energy} tone="energy" />
-        <Meter label="Hidratação" value={c.hydration} tone="water" />
-        <Meter label="Alimentação" value={c.food} tone="food" />
-        <Meter label="Tensão" value={c.tension} tone="danger" />
-      </div>
+      {ver && (
+        <div className="flex flex-col gap-1.5">
+          <Meter label="Energia" value={c.energy} tone="energy" />
+          <Meter label="Hidratação" value={c.hydration} tone="water" />
+          <Meter label="Alimentação" value={c.food} tone="food" />
+          <Meter label="Tensão" value={c.tension} tone="danger" />
+        </div>
+      )}
 
       {task && c.task && (
         <div className="bg-secondary flex flex-col gap-2 rounded-xl p-3">
