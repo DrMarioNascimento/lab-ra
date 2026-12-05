@@ -266,7 +266,7 @@ export function limparConserto(s: GameState) {
   if (!c?.consertando) return
   const id = c.consertando
   const fora = !!s.humans?.length && !s.humans.includes(id)
-  if (fora || s.crew[id].incapacitated || !pessoasDeRemoECasco(s).includes(id)) {
+  if (fora || s.crew[id].incapacitated || c.restId === id || !pessoasDeRemoECasco(s).includes(id)) {
     c.consertando = null
     if (c.janela) c.janela.bomba = 0
   }

@@ -266,7 +266,17 @@ function finalize(s: GameState, def: OppDef, res: Resolution) {
   s.opportunity = null
 }
 
+/** Depois de qualquer ação no mar, solta o conserto de quem não pode mais consertar e resolve pedidos sem Provisões real. */
 export function reducer(state: GameState, action: Action): GameState {
+  const r = reducerBase(state, action)
+  if (r !== state && r.phase === 'crossing' && r.crossing) {
+    limparConserto(r)
+    resolverPedidosSemGuarda(r)
+  }
+  return r
+}
+
+function reducerBase(state: GameState, action: Action): GameState {
   if (action.type === 'NEW_GAME') return newGame(action.mode ?? 'solo', action.seed, action.points ?? 4)
   if (action.type === 'RESTART') return newGame(state.mode ?? 'solo', undefined, state.points ?? 3)
   if (action.type === 'RESTORE') {
@@ -473,6 +483,10 @@ export function reducer(state: GameState, action: Action): GameState {
         const before = s.crew[action.id].post
         const other = CHAR_ORDER.map((x) => s.crew[x]).find((x) => x.id !== action.id && x.post === action.post)
         setPost(s, action.id, action.post)
+        if (s.crossing?.janela && janelaCompleta(s)) {
+          advanceHour(s)
+          settle(s)
+        }
         if (s.crew[action.id].post !== before) {
           const kind = action.post === 'remo' ? 'assumir-remo' : action.post === 'casco' ? 'assumir-casco' : 'trocar'
           recordOrderOf(

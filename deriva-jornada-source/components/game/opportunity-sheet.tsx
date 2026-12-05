@@ -139,7 +139,7 @@ export function OpportunitySheet() {
                         <li key={c.id}>
                           <Button
                             variant="outline"
-                            className="h-14 w-full justify-start text-base"
+                            className="h-auto min-h-14 w-full justify-start py-2 text-left text-base whitespace-normal"
                             onClick={() => dispatch({ type: 'CAST_VOTE', choice: c.id })}
                           >
                             <GameIcon name="pergaminho" size={28} className="h-auto w-6" />

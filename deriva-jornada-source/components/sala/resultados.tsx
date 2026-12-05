@@ -191,7 +191,7 @@ export function Resultados({
 function Numero({ v, r }: { v: number | string; r: string }) {
   return (
     <div className="bg-card rounded-xl border p-2">
-      <div className="font-heading text-xl font-bold">{v}</div>
+      <div className={`font-heading font-bold ${typeof v === 'number' ? 'text-xl' : 'text-base break-words'}`}>{v}</div>
       <div className="text-muted-foreground text-xs">{r}</div>
     </div>
   )

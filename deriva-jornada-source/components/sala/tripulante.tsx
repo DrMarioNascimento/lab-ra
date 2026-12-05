@@ -381,6 +381,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       {aba === 'estoque' && (verEstoque(s, meuChar) ? <PainelEstoque /> : <SoDoDono fn="provisoes" titulo="O estoque" visao={visao} />)}
       {aba === 'barco' && (verCasco(s, meuChar) ? <PainelBarco /> : post === 'navegacao' ? <InformacaoDoCargo post={post} visao={visao} /> : <SoDoDono fn="casco" titulo="O casco e a água no barco" visao={visao} />)}
       {aba === 'diario' && <PainelDiario />}
+      {s.phase === 'island' && meuChar && <div hidden={aba !== 'local'}><AtividadeDaIlha meu={meuChar} /></div>}
       {aba === 'local' && (
         <>
       <RouteStrip />
@@ -390,7 +391,6 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       {s.phase === 'island' && eu?.task && (
         <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} {eu.task.remaining === 1 ? 'hora' : 'horas'}. Na ilha, a tarefa também se conversa.</p>
       )}
-      {s.phase === 'island' && meuChar && <AtividadeDaIlha meu={meuChar} />}
       {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. Use a hora para conversar com a tripulação e acompanhar as decisões.</p>}
       {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
       {s.phase === 'boarding' && meuChar && <PedidoDeCarga meuChar={meuChar} />}
@@ -512,7 +512,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
               .map((o) => (
                 <li key={o.id} className="bg-secondary/60 flex flex-col gap-0.5 rounded-lg px-2.5 py-1.5">
                   <span className="text-foreground/90">{paraOGrupo(o.label, true)}</span>
-                  {previewFor(def.id, o.id, s) && <span className="text-xs leading-snug">{paraOGrupo(previewFor(def.id, o.id, s) as string, true)}</span>}
+                  {previewFor(def.id, o.id, s) && textoVisivel(paraOGrupo(previewFor(def.id, o.id, s) as string, true), s, meuChar) && <span className="text-xs leading-snug">{textoVisivel(paraOGrupo(previewFor(def.id, o.id, s) as string, true), s, meuChar)}</span>}
                 </li>
               ))}
           </ul>
@@ -528,7 +528,7 @@ function DecisaoRemota({ meuChar }: { meuChar: CharId | null }) {
                 <ul className="flex flex-col gap-2">
                   {op.vote.choices.map((ch) => (
                     <li key={ch.id}>
-                      <Button variant="outline" className="h-14 w-full justify-start text-base" onClick={() => dispatch({ type: 'CAST_VOTE', choice: ch.id })}>
+                      <Button variant="outline" className="h-auto min-h-14 w-full justify-start py-2 text-left text-base whitespace-normal" onClick={() => dispatch({ type: 'CAST_VOTE', choice: ch.id })}>
                         <GameIcon name="pergaminho" size={28} className="h-auto w-6" />
                         Votar: {ch.label}
                       </Button>

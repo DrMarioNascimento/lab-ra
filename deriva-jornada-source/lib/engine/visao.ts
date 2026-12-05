@@ -89,8 +89,15 @@ export function entradaVisivel(
 
 /** Texto corrido de cena: tira os números que a pessoa não enxerga, sem quebrar a frase. */
 export function textoVisivel(texto: string, state: Visto, meu?: CharId | null) {
-  if (verCasco(state, meu)) return texto
-  return texto
-    .replace(/O casco está em [\d.,]+, há [\d.,]+ de água a bordo e/g, 'Quem cuida do casco sabe como ele está, e')
-    .replace(/O casco está em [\d.,]+\./g, 'Quem cuida do casco sabe como ele está.')
+  let t = texto
+  if (!verCasco(state, meu)) {
+    t = t
+      .replace(/O casco está em [\d.,]+, há [\d.,]+ de água a bordo e/g, 'Quem cuida do casco sabe como ele está, e')
+      .replace(/O casco está em [\d.,]+\./g, 'Quem cuida do casco sabe como ele está.')
+  }
+  if (state.mode !== 'grupo') return t
+  // cada frase passa pelo mesmo filtro das linhas de informação: sai a que mostra número que a função não vê
+  const frases = t.split(/(?<=[.!?])\s+/)
+  const ficam = frases.filter((f) => linhaVisivel(f, state, meu))
+  return ficam.length === frases.length ? t : ficam.join(' ')
 }

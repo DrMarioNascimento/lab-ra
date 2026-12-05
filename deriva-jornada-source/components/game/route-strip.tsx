@@ -3,7 +3,8 @@
 import { ISLANDS, isFinalCrossing, pointsOf, stopOf } from '@/lib/engine/rules'
 import { GameIcon } from './game-icon'
 import type { IconName } from './game-icon'
-import { useGame } from './store'
+import { useGame, useMeuChar } from './store'
+import { verAvanco } from '@/lib/engine/visao'
 
 /** Faixa do trajeto inteiro: Recomeço, as ilhas do meio e o continente, com o barco onde a tripulação está. */
 export function RouteStrip() {
@@ -19,7 +20,8 @@ export function RouteStrip() {
   ]
   const c = state.crossing
   const andando = state.phase === 'crossing' && !!c
-  const frac = andando && c!.routeLength ? Math.min(1, c!.distance / c!.routeLength) : 0
+  const meu = useMeuChar()
+  const frac = andando && verAvanco(state, meu) && c!.routeLength ? Math.min(1, c!.distance / c!.routeLength) : 0
   const pos = ((stop - 1 + frac) / (n - 1)) * 100
   const aria = `Trajeto: ${pontos.map((p) => (p.nome === '?' ? 'ilha ainda desconhecida' : p.nome)).join(', ')}. ${andando ? `Em travessia${isFinalCrossing(state) ? ' final' : ''}.` : `Parada ${stop} de ${n}.`}`
 
@@ -33,7 +35,7 @@ export function RouteStrip() {
           </li>
         ))}
       </ol>
-      <div className="relative mx-4 mt-8 h-1">
+      <div className="relative mx-7 mt-8 h-1">
         <div className="bg-border absolute inset-x-0 top-0 h-1 rounded-full" />
         <div className="bg-primary absolute top-0 left-0 h-1 rounded-full transition-all duration-700" style={{ width: `${pos}%` }} />
         <div className="absolute -top-[26px] -translate-x-1/2 transition-all duration-700" style={{ left: `${pos}%` }}>

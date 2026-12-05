@@ -264,6 +264,11 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (a.type === 'GUIAR' && !['esq', 'dir', 'igual'].includes(x.lado as string)) return inv
   if (a.type === 'AVISAR' && x.para !== 'todos' && x.para !== 'capitao') return inv
   if (a.type === 'SET_QUOTA' && !(char(x.id) && (x.kind === 'water' || x.kind === 'food') && typeof x.on === 'boolean')) return inv
+  if (a.type === 'SET_LOAD' && !(typeof x.value === 'number' && Number.isFinite(x.value))) return inv
+  if (a.type === 'SET_REQUEST') {
+    const ld = x.load as Record<string, unknown> | undefined
+    if (!ld || typeof ld !== 'object' || !(['water', 'food', 'wood'] as const).every((k) => typeof ld[k] === 'number' && Number.isFinite(ld[k]))) return inv
+  }
   if (a.type === 'SEGURAR' && typeof x.ativo !== 'boolean') return inv
   if (a.type === 'SET_RHYTHM' && !(typeof x.rhythm === 'string' && Object.prototype.hasOwnProperty.call(RHYTHMS, x.rhythm))) return inv
   if ((a.type === 'ASSIGN' || a.type === 'CANCEL' || a.type === 'SET_POST') && !char(x.id)) return inv
@@ -286,7 +291,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   }
   let final: Action = a
   if (a.type === 'CAST_VOTE') final = { ...a, who: eu }
-  else if (a.type === 'OBJECT') final = { ...a, who: eu }
+  else if (a.type === 'OBJECT') final = { type: 'OBJECT', orderId: (a as { orderId: number }).orderId, who: eu } as unknown as Action
   else if (a.type === 'OPEN_MUTINY') {
     if (ehCapitao) return { ok: false, motivo: 'Quem comanda não abre votação sobre o próprio comando.' }
     final = { type: 'OPEN_MUTINY', who: eu }
