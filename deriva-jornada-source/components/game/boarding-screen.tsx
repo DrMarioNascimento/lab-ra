@@ -2,7 +2,7 @@
 
 import { Minus, Plus, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CAPACITY, cargoMultiplier, cargoWeight, clockLabel, tideAt } from '@/lib/engine/rules'
+import { CAPACITY, cargoMultiplier, cargoWeight, clockLabel, routeLengths, tideAt } from '@/lib/engine/rules'
 import { FUNCTION_LABEL, cargoRequests, medianLoad } from '@/lib/engine/sim'
 import { nameOf } from '@/lib/engine/sim'
 import type { Supplies } from '@/lib/engine/types'
@@ -48,6 +48,8 @@ export function BoardingScreen() {
   const tide = tideAt(state.hour, state.leg, state)
   const speed = (3 / (mult ?? 1.25)) * tide.factor
   const eta = (len: number) => Math.ceil(len / speed)
+  const rl = routeLengths(state)
+  const [rotA, lenA, rotB, lenB] = state.leg === 2 ? ['Canal', rl.canal, 'Rota aberta', rl.aberta] : ['Recifes', rl.recifes, 'Externa', rl.externa]
   const pct = Math.min(100, (weight / 40) * 100)
   const tone = weight <= 20 ? 'bg-primary' : weight <= 25 ? 'bg-accent' : 'bg-destructive'
 
@@ -194,15 +196,15 @@ export function BoardingScreen() {
           </p>
           <dl className="grid grid-cols-2 gap-2 text-sm">
             <div className="bg-secondary rounded-xl p-3">
-              <dt className="text-muted-foreground text-xs">Recifes (10 un.)</dt>
+              <dt className="text-muted-foreground text-xs">{rotA} ({lenA} un.)</dt>
               <dd className="font-heading text-lg font-semibold">
-                {eta(10) - 1} a {eta(10) + 1} h
+                {eta(lenA) - 1} a {eta(lenA) + 1} h
               </dd>
             </div>
             <div className="bg-secondary rounded-xl p-3">
-              <dt className="text-muted-foreground text-xs">Externa (12 un.)</dt>
+              <dt className="text-muted-foreground text-xs">{rotB} ({lenB} un.)</dt>
               <dd className="font-heading text-lg font-semibold">
-                {eta(12) - 1} a {eta(12) + 1} h
+                {eta(lenB) - 1} a {eta(lenB) + 1} h
               </dd>
             </div>
           </dl>
