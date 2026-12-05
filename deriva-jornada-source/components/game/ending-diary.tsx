@@ -77,10 +77,14 @@ export function EndingDiary() {
                               <span key={i}>{i}</span>
                             ))}
                             {decision.consulted && <span>{state.mode === 'grupo' ? 'O barco consultou antes de decidir.' : 'Você consultou antes de decidir.'}</span>}
-                            <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-                              Efeito observado
-                            </span>
-                            {ok(decision.effectText) && <span>{decision.effectText}</span>}
+                            {mask(decision.effectText ?? '').trim() && (
+                              <>
+                                <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                                  Efeito observado
+                                </span>
+                                <span>{mask(decision.effectText ?? '')}</span>
+                              </>
+                            )}
                           </span>
                         )}
                       </button>

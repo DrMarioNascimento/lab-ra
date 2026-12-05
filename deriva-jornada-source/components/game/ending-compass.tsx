@@ -6,7 +6,7 @@ import { LENSES, PRINCIPLES, type LensDef } from '@/lib/engine/data'
 import { episodesFor, readStages, type Reading } from '@/lib/engine/compass'
 import type { Axis, DecisionRecord, StageId } from '@/lib/engine/types'
 import { ENDING_STAGES, tituloDaEtapa, endingStageTitle } from './ending-stages'
-import { linhaVisivel } from '@/lib/engine/visao'
+import { linhaVisivel, textoVisivel } from '@/lib/engine/visao'
 import { OrdersPanel } from './orders-panel'
 import { Radar, type RadarSeries } from './radar'
 import { useGame, useMeuChar } from './store'
@@ -133,9 +133,9 @@ function LensList({
                               {e.decision.timedOut ? 'O tempo acabou e o jogo aplicou: ' : 'Decisão registrada: '}
                               {paraOGrupo(e.decision.optionLabel, state.mode === 'grupo')}
                             </p>
-                            {e.decision.effectText && ok(e.decision.effectText) && (
+                            {e.decision.effectText && textoVisivel(e.decision.effectText, state, meu).trim() && (
                               <p className="text-muted-foreground leading-snug">
-                                Efeito observado: {e.decision.effectText}
+                                Efeito observado: {textoVisivel(e.decision.effectText, state, meu)}
                               </p>
                             )}
                             {e.hasEvidence ? (
