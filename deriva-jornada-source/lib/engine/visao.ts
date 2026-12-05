@@ -52,7 +52,7 @@ const AVANCO_NUM = /avanço de \d/i
 const FISSURA_OCULTA = /fissura ainda não foi vista|a água não foi esgotada|abri(u|ram) uma infiltração|fissura|vedação|vedar|casco (veda|esgota|reforça)/i
 const DESVIO_NUM = /^Desvio de \d+ graus/i
 const CASCO_NUM = /(casco[^.\n]*\d|entraram[^.\n]*\d|entram\b[^.\n]*\d|retira até \d+ de água|esgot\w+ \d+ de água|\d[^.\n]*de água a bordo|água a bordo|água no barco)/i
-const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d|madeira para|\d[^.\n]*(rações?|porções)[^.\n]*estoque|\d[\d.,]*\s+de\s+ração|há \d+ porções|restam \d+ porções|^\s*Água(\s+potável)?:\s*\d)/i
+const ESTOQUE_NUM = /((estoque|reserva|madeira|rações|ração|carga)[^.\n]*\d|madeira para|\d[^.\n]*(rações?|porções)[^.\n]*estoque|\d[\d.,]*\s+de\s+ração|há \d+ porções|restam \d+ porções|Água potável\s*:\s*\d|^\s*Água:\s*\d)/i
 const DISTANCIA_NUM = /(distância restante|faltam cerca de [\d.,]+ unidades|\d[\d.,]*\s+(unidades?\s+)?de distância)/i
 const BARRAS_NUM = /((energia|tensão|condição|confian\w*|hidrata\w*|aliment\w*)[^.\n]*\d|\d[\d.,]*\s+(de\s+)?(energia|hidrata\w*|aliment\w*))/i
 
