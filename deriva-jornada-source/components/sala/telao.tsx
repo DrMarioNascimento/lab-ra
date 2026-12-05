@@ -74,7 +74,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Icone nome="ancora" tam={48} />
-          <h1 className="font-heading text-[5vmin] leading-none font-bold">DERIVA · modo tripulação</h1>
+          <h1 className="font-heading text-[5vmin] leading-none font-bold [text-shadow:0_0.5vmin_0_#070f1a,0_1vmin_1.6vmin_#0008]">DERIVA · modo tripulação</h1>
         </div>
         <nav className="flex items-center gap-2">
           {(['entrar', 'barcos', 'andamento'] as const).map((p) => (
@@ -82,13 +82,13 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
               key={p}
               onClick={() => setPagina(p)}
               aria-pressed={pagina === p}
-              className={`h-[7vmin] min-h-10 rounded-xl border px-[2.5vmin] text-[2.6vmin] font-semibold ${pagina === p ? 'bg-primary/30' : 'bg-white/5'}`}
+              className={`h-[7vmin] min-h-10 rounded-xl border border-white/25 px-[2.5vmin] text-[2.6vmin] font-semibold shadow-[inset_0_1px_0_#ffffff44,0_0.7vmin_0_#060e18,0_1.4vmin_2vmin_#0006] active:translate-y-[0.5vmin] active:shadow-[inset_0_1px_0_#ffffff44,0_0.2vmin_0_#060e18] transition-all ${pagina === p ? 'bg-[linear-gradient(180deg,#5b7fb3,#3d5f92)]' : 'bg-[linear-gradient(180deg,#415a77,#33475f)]'}`}
             >
               {p === 'entrar' ? 'Entrar' : p === 'barcos' ? 'Barcos' : 'Andamento'}
             </button>
           ))}
           {(
-            <button onClick={telaCheia} aria-label="Tela cheia" className="h-[7vmin] min-h-10 rounded-xl border bg-white/5 px-[2.5vmin] text-[2.6vmin] font-semibold">
+            <button onClick={telaCheia} aria-label="Tela cheia" className="h-[7vmin] min-h-10 rounded-xl border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] px-[2.5vmin] text-[2.6vmin] font-semibold shadow-[inset_0_1px_0_#ffffff44,0_0.7vmin_0_#060e18,0_1.4vmin_2vmin_#0006] active:translate-y-[0.5vmin] active:shadow-[inset_0_1px_0_#ffffff44,0_0.2vmin_0_#060e18] transition-all">
               Tela cheia
             </button>
           )}
@@ -99,10 +99,10 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
           <p className="text-center text-[5vmin] font-bold">A sala foi encerrada. Valeu por jogar.</p>
         ) : pagina === 'entrar' || !lobby?.barcos ? (
           <div className="flex h-full w-full items-center justify-center gap-[6vmin]">
-            <Qr texto={urlEntrada(codigo)} className="aspect-square h-[60vmin] max-h-full" />
+            <Qr texto={urlEntrada(codigo)} className="aspect-square h-[60vmin] max-h-full rounded-2xl shadow-[0_1.2vmin_0_#070f1a,0_2.4vmin_4vmin_#000a]" />
             <div className="flex flex-col gap-[2vmin]">
               <p className="text-muted-foreground text-[3vmin]">Entre pelo celular com o código</p>
-              <p className="font-mono text-[14vmin] leading-none font-bold tracking-[0.12em]" data-testid="telao-codigo">
+              <p className="font-mono text-[14vmin] leading-none font-bold tracking-[0.12em] [text-shadow:0_0.6vmin_0_#070f1a,0_1.4vmin_2vmin_#000a]" data-testid="telao-codigo">
                 {codigo}
               </p>
               <p className="text-[4vmin]">
@@ -128,9 +128,9 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                 const x = lobby.andamento?.find((a) => a.barco === b)
                 const fim = x?.fase === 'ending'
                 return (
-                  <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin]" style={{ borderColor: corDoBarco(b).hex }}>
+                  <li key={b} className="flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin] bg-[linear-gradient(180deg,#26364d,#182437)] shadow-[inset_0_0.3vmin_0_#ffffff30,0_1vmin_0_var(--card-edge,#070f1a),0_2vmin_3vmin_#0008]" style={{ borderColor: corDoBarco(b).hex }}>
                     <div className="flex items-center gap-[1.5vmin] text-[3vmin] font-bold">
-                      <span className="flex size-[6vmin] shrink-0 items-center justify-center rounded-full text-[3.6vmin] text-white" style={{ background: corDoBarco(b).hex }}>
+                      <span className="flex size-[6vmin] shrink-0 items-center justify-center rounded-full text-[3.6vmin] text-white" style={{ background: `radial-gradient(circle at 35% 30%, #ffffff88, ${corDoBarco(b).hex} 55%, #00000055 130%)`, boxShadow: '0 0.5vmin 0 #00000088, 0 1vmin 1.6vmin #0007, inset 0 0.2vmin 0 #ffffff66' }}>
                         {b}
                       </span>
                       Barco {b} · {corDoBarco(b).nome}
@@ -138,7 +138,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                     {x && (
                       <div className="flex items-center gap-[1vmin]" aria-label={fim ? 'Viagem terminada' : `Ponto ${x.ponto} de ${x.pontos}`}>
                         {Array.from({ length: x.pontos }, (_, i) => (
-                          <span key={i} className="size-[2.6vmin] rounded-full border" style={{ background: fim || i + 1 <= x.ponto ? corDoBarco(b).hex : 'transparent' }} />
+                          <span key={i} className="size-[2.6vmin] rounded-full border" style={{ background: fim || i + 1 <= x.ponto ? `radial-gradient(circle at 35% 30%, #fff9, ${corDoBarco(b).hex} 60%)` : 'transparent', boxShadow: fim || i + 1 <= x.ponto ? '0 0.35vmin 0 #00000088' : 'inset 0 0.2vmin 0.4vmin #0008' }} />
                         ))}
                       </div>
                     )}
@@ -151,9 +151,9 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
         ) : (
           <ul className={`grid h-full w-full content-center gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>
             {barcos.map((b) => (
-              <li key={b} className="bg-card flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin]" style={{ borderColor: corDoBarco(b).hex }}>
+              <li key={b} className="flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin] bg-[linear-gradient(180deg,#26364d,#182437)] shadow-[inset_0_0.3vmin_0_#ffffff30,0_1vmin_0_var(--card-edge,#070f1a),0_2vmin_3vmin_#0008]" style={{ borderColor: corDoBarco(b).hex }}>
                 <div className="flex items-center gap-[1.5vmin] text-[3.4vmin] font-bold">
-                  <span className="flex size-[7vmin] shrink-0 items-center justify-center rounded-full text-[4vmin] text-white" style={{ background: corDoBarco(b).hex }}>
+                  <span className="flex size-[7vmin] shrink-0 items-center justify-center rounded-full text-[4vmin] text-white" style={{ background: `radial-gradient(circle at 35% 30%, #ffffff88, ${corDoBarco(b).hex} 55%, #00000055 130%)`, boxShadow: '0 0.5vmin 0 #00000088, 0 1vmin 1.6vmin #0007, inset 0 0.2vmin 0 #ffffff66' }}>
                     {b}
                   </span>
                   <Icone nome="bote-carregado" tam={48} /> Barco {b} · {corDoBarco(b).nome}
