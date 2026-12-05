@@ -182,7 +182,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
     id: 'fish',
     label: 'Pescar',
     station: 'Linha e vara',
-    desc: 'Até 5 rações com a maré a favor (10h às 16h) e só 2 fora dela. Só há uma vara.',
+    desc: 'Até 5 rações com a maré a favor (por volta de 10h às 16h) e só 2 fora dela. Só há uma vara.',
     hours: 2,
     energy: -10,
     hydration: 1,
@@ -233,7 +233,7 @@ export const STORM_CLUE = `Nuvens carregadas a oeste. Nas duas rotas: ${STORM_FO
 
 export const CLUES = [
   'A luneta mostra ondas quebrando a leste: há recifes na rota curta.',
-  'A maré enche entre 10h e 16h. Fora desse intervalo a corrente é contrária.',
+  'A maré enche por volta das 10h e vai até por volta das 16h, com uma hora a mais ou a menos. Fora desse intervalo a corrente é contrária.',
   'Naira marcou na carta: a rota externa pega mar grosso na terceira hora de viagem.',
   'Do alto da ilha: o canal estreita na terceira hora e a corrente ajuda quem tem alguém na carta.',
   STORM_CLUE,
@@ -381,3 +381,7 @@ export function voiceLine(id: CharId, topic: VoiceTopic, value: number, ceiling 
   const band = value >= ceiling ? 0 : value >= floor ? 1 : 2
   return VOICE[id][topic][band]
 }
+
+import { stormClue as _stormClue } from './rules'
+/** Texto de pista como a carta mostra: a pista de tempestade segue a previsão real do jogo. */
+export const clueTexto = (s: { seed?: number }, c: string) => (c === STORM_CLUE ? _stormClue(s) : c)

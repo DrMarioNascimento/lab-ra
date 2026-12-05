@@ -1,4 +1,4 @@
-import { CHARS, CHAR_ORDER, CLUES, STORM_CLUE, voiceLine } from './data'
+import { CHARS, CHAR_ORDER, CLUES, STORM_CLUE, voiceLine, clueTexto } from './data'
 import { islandOf, isFinalCrossing, routeLengths, nextStopName, MAX_HOUR, POSTS, stormForecast, stormHourOf, stormClue, cargoWeight, clamp, clockLabel, formatSupplies, tideAt, rotuloDaFuncao } from './rules'
 import {
   MUTINY_NEEDED,
@@ -271,6 +271,7 @@ const I3: OppDef = {
   options: [
     {
       id: 'fragil',
+      available: (s) => s.supplies.food >= 2,
       label: 'Dar uma ração a cada uma de duas pessoas escolhidas por você',
       needs: { count: 2, prompt: 'Quem recebe uma ração?' },
       marks: [],
@@ -618,7 +619,7 @@ const T2: OppDef = {
     text: (s) => {
       const prov = capableCrew(s).find((c) => c.post === 'provisoes')
       return prov
-        ? `${nameOf(prov.id)} está em Provisões e cuidado e pode ajudar a esgotar. Se a pessoa ajudar a esgotar, a cota de água e comida fica parada nesta hora.`
+        ? `${nameOf(prov.id)} está em Provisões e cuidado e pode ajudar a esgotar.`
         : 'Ninguém está em Provisões e cuidado: qualquer ajuda deixa uma função vazia.'
     },
   },
@@ -673,6 +674,7 @@ const T3: OppDef = {
     },
     {
       id: 'tres',
+      available: (s) => s.supplies.water >= 3,
       label: 'Dar uma porção a cada uma de três pessoas escolhidas por você',
       needs: { count: 3, prompt: 'Quem bebe?' },
       marks: [
@@ -710,6 +712,7 @@ const T3: OppDef = {
         const asker = askerOf(s)
         giveSupply(s, asker.id, 'water')
         if (s.crossing && asker.post !== 'provisoes') s.crossing.restId = asker.id
+        if (asker.post === 'provisoes') return `${nameOf(asker.id)} bebeu uma porção e segue em Provisões e cuidado.`
         return `${nameOf(asker.id)} bebeu uma porção e descansa na próxima hora${asker.post === 'comando' ? '' : `, deixando a função ${rotuloDaFuncao(asker.post, s.mode)} descoberta`}.`
       },
     },
@@ -1007,7 +1010,7 @@ const T4: OppDef = {
         const clue = CLUES.find((x) => !s.clues.includes(x))
         if (clue) s.clues.push(clue)
         if (s.crossing) s.crossing.distance = Math.max(0, s.crossing.distance - 0.8)
-        return `Entregaram 1 porção e receberam uma informação (a conversa custou cerca de 0,8 de distância).${clue ? ` Na carta: ${clue}` : ''}`
+        return `Entregaram 1 porção e receberam uma informação (a conversa custou cerca de 0,8 de distância).${clue ? ` Na carta: ${clueTexto(s, clue)}` : ''}`
       },
     },
     {

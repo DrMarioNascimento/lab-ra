@@ -86,15 +86,15 @@ const PREVIEWS: Record<string, Preview> = {
   't2-fissura:remo-segue': (s) =>
     `O Remo mantém a pessoa no posto. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os ${Math.round(s.crossing?.water ?? 0)} de água a bordo ficam.`,
   't2-fissura:trocar': (s) =>
-    `Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua sem pausa nem adaptação. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os ${Math.round(s.crossing?.water ?? 0)} de água a bordo ficam.`,
+    `Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua, com meia hora de adaptação. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Os ${Math.round(s.crossing?.water ?? 0)} de água a bordo ficam.`,
   't2-fissura:reduzir': (s) =>
-    `O ritmo passa a tranquilo (avança 2 por hora em vez de 3) e a cota de água e comida fica parada nesta hora. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Provisões ajuda a esgotar agora (-4 de energia; até 10 de água a bordo saem).`,
+    `O ritmo passa a tranquilo (avança 2 por hora em vez de 3) nesta hora. A vedação usa 1 madeira (estoque ${wood(s)}) e a fissura fica fechada. Provisões ajuda a esgotar agora (-4 de energia; até 10 de água a bordo saem).`,
   't2-fissura:remo-segue-esgotar': () =>
-    'O Remo mantém a pessoa no posto. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora, ou 12 por hora na rota dos recifes.',
+    'O Remo mantém a pessoa no posto. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. Entram 6 de água por hora. Na rota dos recifes entram 12 por hora.',
   't2-fissura:trocar-esgotar': () =>
-    'Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua sem pausa nem adaptação. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora, ou 12 por hora na rota dos recifes.',
+    'Você escolhe quem assume o remo; a pessoa que remava sai do posto e o remo continua, com meia hora de adaptação. O Casco esgota água na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. Entram 6 de água por hora. Na rota dos recifes entram 12 por hora.',
   't2-fissura:reduzir-esgotar': () =>
-    'O ritmo passa a tranquilo (avança 2 por hora em vez de 3) e a cota de água e comida fica parada nesta hora. Provisões ajuda a esgotar agora (-4 de energia). O Casco esgota na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta: entram 6 de água por hora, ou 12 por hora na rota dos recifes.',
+    'O ritmo passa a tranquilo (avança 2 por hora em vez de 3) nesta hora. Provisões ajuda a esgotar agora (-4 de energia). O Casco esgota na próxima hora, sem usar madeira e retira até 15 de água por hora. A fissura segue aberta. Entram 6 de água por hora. Na rota dos recifes entram 12 por hora.',
 
   't3-agua:remador': (s) =>
     `Quem está no remo recebe 1 porção (+20 de hidratação). A reserva passa de ${water(s)} para ${Math.max(0, water(s) - 1)}.`,
@@ -102,7 +102,7 @@ const PREVIEWS: Record<string, Preview> = {
     `Você escolhe três pessoas. Cada uma recebe 1 porção (+20 de hidratação). A reserva passa de ${water(s)} para ${Math.max(0, water(s) - 3)}.`,
   't3-agua:guardar': (s) => `Ninguém bebe agora e ninguém recupera hidratação. A reserva segue em ${water(s)}.`,
   't3-agua:pausa': (s) =>
-    `Quem pediu a pausa recebe 1 porção (+20 de hidratação) e vai para o descanso, deixando o posto atual. A reserva passa de ${water(s)} para ${Math.max(0, water(s) - 1)}.`,
+    `Quem pediu a pausa recebe 1 porção (+20 de hidratação) e vai para o descanso, deixando o posto atual (quem está em Provisões e cuidado só bebe e segue no posto). A reserva passa de ${water(s)} para ${Math.max(0, water(s) - 1)}.`,
 
   't4-vela:uma': (s) =>
     `Entrega 1 porção (reserva de ${water(s)} para ${Math.max(0, water(s) - 1)}). O barco para e perde cerca de 0,3 de distância.`,

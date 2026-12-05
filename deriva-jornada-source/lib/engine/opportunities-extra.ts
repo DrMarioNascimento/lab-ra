@@ -1,5 +1,5 @@
-import { CHARS, CHAR_ORDER, CLUES, voiceLine } from './data'
-import { MAX_HOUR, clamp, islandOf } from './rules'
+import { CHARS, CHAR_ORDER, CLUES, voiceLine, clueTexto } from './data'
+import { MAX_HOUR, clamp, islandOf, isFinalCrossing, nextStopName } from './rules'
 import {
   addTension,
   adjust,
@@ -271,7 +271,7 @@ export const X_CARTA: OppDef = {
         addTension(s, -2)
         const clue = CLUES.find((x) => !s.clues.includes(x))
         if (clue) s.clues.push(clue)
-        return `${navName(s)} refez o traçado em 1 hora (tensão -2).${clue ? ` Na carta: ${clue}` : ''}`
+        return `${navName(s)} refez o traçado em 1 hora (tensão -2).${clue ? ` Na carta: ${clueTexto(s, clue)}` : ''}`
       },
     },
     {
@@ -847,7 +847,7 @@ export const X_PORCOES: OppDef = {
   trigger: (s) =>
     s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && rowHour(s.crossing) === 4 && s.supplies.water + s.supplies.food <= 8,
   scene: (s) =>
-    `O estoque tem ${s.supplies.water} águas e ${s.supplies.food} rações. Faltam cerca de ${Math.round(Math.max(0, cr(s).routeLength - cr(s).distance))} unidades até o continente.`,
+    `O estoque tem ${s.supplies.water} águas e ${s.supplies.food} rações. Faltam cerca de ${Math.round(Math.max(0, cr(s).routeLength - cr(s).distance))} unidades até ${isFinalCrossing(s) ? 'o continente' : nextStopName(s)}.`,
   info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, ...capableCrew(s).map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}, hidratação ${Math.round(c.hydration)}`)],
   options: [
     {
@@ -1008,7 +1008,7 @@ export const X_NASCENTE: OppDef = {
   consult: {
     label: 'Perguntar o que cada pessoa diz',
     text: (s) =>
-      `Torin diz: "As cinzas ainda estão mornas." Mirah diz: "São seis potes cheios, seis porções, e a nascente enche de novo em uma hora."`,
+      `Torin diz: "As cinzas ainda estão mornas." Mirah diz: "São seis potes cheios, com água para umas oito porções, e a nascente enche de novo em uma hora."`,
   },
   options: [
     {

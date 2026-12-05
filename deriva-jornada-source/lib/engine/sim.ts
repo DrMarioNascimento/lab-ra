@@ -1,4 +1,4 @@
-import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor } from './data'
+import { CHARS, CHAR_ORDER, CLUES, TASKS, skillFactor, clueTexto } from './data'
 import { fatorDaTarefa, lerCadencia, pessoasDeRemoECasco, ehHumano, limparConserto, resolverPedidosSemGuarda } from './funcoes'
 import { startOf, CAPACITY, MAX_HOUR, RHYTHMS, TASK_TOOL, cargoMultiplier, cargoWeight, clamp, clockLabel, formatSupplies, tensionBand, tideAt, yieldFor, CURRENT_FACTOR, CURRENT_LABEL, POSTS, rotuloDaFuncao, TECHNIQUES, currentAt, ISLANDS, drawRoute, DEFAULT_POINTS, isFinalCrossing, routeLengths, stopOf, pointsOf, islandOf, profileOf, PROFILES } from './rules'
 import type {
@@ -320,7 +320,7 @@ function completeTask(s: GameState, c: Crew) {
       const clue = CLUES.find((x) => !s.clues.includes(x))
       if (clue) {
         s.clues.push(clue)
-        diarioTarefa(s, c.id, `${who} marcou na carta: ${clue}`)
+        diarioTarefa(s, c.id, `${who} marcou na carta: ${clueTexto(s, clue)}`)
       }
       break
     }
