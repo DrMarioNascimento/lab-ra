@@ -26,6 +26,7 @@ if (!jaViu) { manual.showModal(); manual.scrollTop = 0; }
 function telaModos(aba = 'jogo') {
   placar.hidden = true; sub.textContent = 'Fisiologia da rotina';
   const abasHtml = `
+    <div class="aviso-didatico" style="background:#1e3a5f;color:#e8f1fb;padding:6px 10px;border-radius:8px;font-size:12px;margin-bottom:8px;text-align:center">Simulador didático — não substitui avaliação ou diagnóstico clínico.</div>
     <nav class="abas" role="tablist">
       <button class="aba ${aba==='jogo'?'on':''}" data-aba="jogo" role="tab"><img src="jogo/icones/aba-jogo.jpg" alt=""><span>Jogo</span></button>
       <button class="aba ${aba==='coracao'?'on':''}" data-aba="coracao" role="tab"><img src="jogo/icones/aba-coracao.jpg" alt=""><span>Coração</span></button>
@@ -38,7 +39,8 @@ function telaModos(aba = 'jogo') {
     conteudo = `
     <section class="card modo"><div class="rotulo">Modo Prognóstico</div><h2>O jogo dá a rotina, você estima</h2>
       <p class="muted">A cada hora sorteada, diga onde estão o cortisol e a glicemia. Vale ponto.</p>
-      <button class="btn ok block" id="m-prog">Jogar o Prognóstico</button></section>
+      <button class="btn ok block" id="m-prog">Jogar o Prognóstico</button>
+      <button class="btn sec block" id="m-comparar" style="margin-top:8px">Comparar duas rotinas</button></section>
     <section class="card modo"><div class="rotulo">Modo Diagnóstico</div><h2>Você monta a rotina, o jogo mostra</h2>
       <p class="muted">Escolha sono, refeições, trabalho, treino e noite. Veja o esperado, hora a hora.</p>
       <button class="btn block" id="m-diag">Abrir o Diagnóstico</button></section>`;
@@ -262,3 +264,9 @@ function telaFim() {
 }
 
 telaModos();
+
+document.addEventListener('click', (ev) => {
+  if (ev.target.id === 'm-comparar') {
+    alert('Modo comparação: escolha a rotina A no Diagnóstico, anote os valores, depois monte a rotina B e compare. (Versão visual lado a lado em desenvolvimento.)');
+  }
+});
