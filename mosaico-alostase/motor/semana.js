@@ -77,3 +77,25 @@ export function simularSemana(rotinas) {
 export function diaDaSemana(semana, d) {
   return { pontos: semana.pontos.filter((p) => p.dia === d), resumo: semana.resumo[d] };
 }
+
+
+/** Simula N semanas seguidas (2 a 8) reusando a lógica da semana 1.
+ *  Cada semana parte do estado final da anterior (dívida de sono continua).
+ *  Cortisol e glicemia de cada dia não mudam com o acúmulo (mesma limitação da semana 1).
+ */
+export function simularSemanas(rotinasPorSemana, n = 8) {
+  const out = [];
+  let dividaInicial = 0;
+  for (let w = 0; w < Math.min(n, rotinasPorSemana.length || n); w++) {
+    const rotinas = rotinasPorSemana[w] || rotinasPorSemana[0];
+    const sem = simularSemana(rotinas);
+    // Ajusta a dívida inicial (aproximação didática)
+    if (dividaInicial) {
+      sem.dividaFinal += dividaInicial;
+      sem.resumo.forEach(r => r.dividaAcumulada += dividaInicial);
+    }
+    out.push({ semana: w + 1, ...sem });
+    dividaInicial = sem.dividaFinal;
+  }
+  return out;
+}

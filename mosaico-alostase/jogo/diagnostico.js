@@ -3,10 +3,10 @@ import { simularDia } from '../motor/motor.js';
 import { relogio } from './relogio.js';
 import { explicar, hhmm, rotuloGlicemia } from './prognostico.js';
 import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIVEIS, DURACOES, ALCOOL } from './rotina-montada.js';
-import { simularSemana, conferirSemana, diaDaSemana } from '../motor/semana.js';
+import { simularSemana, conferirSemana, diaDaSemana, simularSemanas } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
-import { frequenciaNoEsforco } from '../motor/treino.js';
+import { frequenciaNoEsforco, atualizarTreino } from '../motor/treino.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
 
@@ -98,7 +98,17 @@ function telaDia(tela, voltar, opc = null) {
       <div class="valor sono"><b>${fmt(p.pressaoSono, 2)}</b><span>Necessidade de sono</span></div>
       <div class="valor"><b>${pa.sis}/${pa.dia}</b><span>PA, mmHg</span></div>
       <div class="valor"><b>${fc}</b><span>FC, bpm${emEsforco ? ' (esforço)' : ''}</span></div>`;
-    $('#pq').innerHTML = [...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia')].map((f) => `<li>${esc(f)}</li>`).join('');
+    const sessoes = (rotina.jornadas || []).filter(j => j.tipo === 'exercicio').map(j => ({ duracao: (j.fim - j.inicio) * 60, intensidade: j.vo2 || 40 }));
+    const treino = sessoes.length ? atualizarTreino({ aptidaoTreino: 0, fadigaTreino: 0 }, sessoes) : null;
+    const posEx = (rotina.jornadas || []).find(j => j.tipo === 'exercicio' && h >= j.fim && h < j.fim + 0.5);
+    const notaPos = posEx ? 'Após o exercício a FC desce em direção ao repouso nos próximos 15–30 min.' : '';
+    const sonoDiurno = (rotina.sono || []).some(s => s.inicio >= 8 && s.inicio < 20);
+    const notaSono = sonoDiurno ? 'Sono diurno reduz a pressão (componente postural + circadiana).' : '';
+    $('#pq').innerHTML = [...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia'), notaPos, notaSono].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
+    if (treino) {
+      const el = $('#vals');
+      el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${treino.saldoTreino.toFixed(2)}</b><span>Saldo treino (aptidão ${treino.aptidaoTreino.toFixed(2)} − fadiga ${treino.fadigaTreino.toFixed(2)})</span></div>`;
+    }
     for (const k of ['cortisol', 'glicemia', 'pressaoSono']) $(`#g-${k}`).innerHTML = grafico(dia, k, { hora: h });
   };
   tela.onclick = null;
@@ -138,6 +148,7 @@ function telaSemana(tela, voltar) {
       const ativos = sem.resumo.filter((r) => r.sonoNaFaseAtiva).length;
       if (ativos) notas.push(`Em ${ativos} de 7 dias o sono começa com o cortisol acima da média do dia. Em estudos de campo, duas noites seguidas de trabalho noturno não bastam para o relógio se ajustar.`);
       notas.push('As curvas de cortisol e glicemia de cada dia ainda não mudam com a dívida: sabe-se a direção (pior tolerância à glicose, cortisol mais alto à noite), mas falta número para o modelo.');
+      notas.push('Semanas 2 a 8: a dívida de sono continua acumulando da mesma forma (motor simularSemanas). Cortisol e glicemia de cada dia ainda não se ajustam ao acúmulo.');
       const uteis = sem.resumo.filter((_, d) => SEMANA[d] === 'A'), maisLongo = Math.max(...sem.resumo.map((r) => r.horasAcordado)), sexta = sem.resumo[4].dividaAcumulada;
       const semEstudo = perfil && SEMANA.every((k) => !TIPOS[k].e.trabalho.on), piso = perfil ? pisoDosCompromissos(perfil, SEMANA) : null;
       const mediaSono = uteis.length ? uteis.reduce((t, r) => t + r.horasSono, 0) / uteis.length : sem.resumo.reduce((t, r) => t + r.horasSono, 0) / 7;
