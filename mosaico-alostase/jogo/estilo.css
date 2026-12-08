@@ -214,19 +214,24 @@ body[data-fase="poente"] .ceu .f-poente, body[data-fase="noite"] .ceu .f-noite {
 /* Abas superiores (estilo Deriva) — estrutura vertical */
 .abas {
   position: sticky; top: 0; z-index: 4;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-  padding: 8px 12px; background: #0a182b;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  padding: 6px 8px; background: #0a182b;
   box-shadow: 0 2px 0 #050d18;
 }
 .aba {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 5px 2px; border-radius: 12px; border: 1px solid transparent;
-  background: #10223b; color: var(--tx2); font-size: 10px; font-weight: 700;
-  cursor: pointer; transition: all .2s; min-height: 58px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px 5px; border-radius: 12px; border: 1px solid transparent;
+  background: #10223b; color: var(--tx2); font-size: 9.5px; font-weight: 700;
+  cursor: pointer; transition: all .15s; min-height: 62px; letter-spacing: -0.01em;
 }
-.aba img { width: 28px; height: 28px; object-fit: cover; border-radius: 8px; }
+.aba img { width: 30px; height: 30px; object-fit: cover; border-radius: 9px; }
 .aba.on {
   background: #1d4ed8; color: #fff; border-color: #93c5fd;
-  box-shadow: 0 0 12px rgba(59,130,246,.4);
+  box-shadow: 0 0 10px rgba(59,130,246,.35);
 }
 .aba:active { transform: translateY(1px); }
+@media (max-width: 360px) {
+  .abas { gap: 3px; padding: 5px 6px; }
+  .aba { font-size: 9px; min-height: 58px; }
+  .aba img { width: 26px; height: 26px; }
+}
