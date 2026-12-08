@@ -7,6 +7,8 @@ import { $, fmt, esc, linhaDoTempo, listaDaRotina, grafico, cartaoCusto, CORV } 
 import { telaEntradaDiag } from './diagnostico.js';
 import { SEMANAS } from './semanas.js';
 import { jogarSemana } from './prog-semana.js';
+import { pressaoArterial } from '../motor/hemodinamica.js';
+import { frequenciaNoEsforco, fcMax } from '../motor/treino.js';
 
 const tela = $('#tela'), placar = $('#placar'), sub = $('#sub');
 ligarCeu(tela);
@@ -21,18 +23,48 @@ $('#fecha-refs').onclick = () => refs.close();
 let jaViu = false; try { jaViu = localStorage.getItem('ma-manual') === '1'; } catch (e) { /* segue */ }
 if (!jaViu) { manual.showModal(); manual.scrollTop = 0; }
 
-function telaModos() {
+function telaModos(aba = 'jogo') {
   placar.hidden = true; sub.textContent = 'Fisiologia da rotina';
-  tela.innerHTML = `
+  const abasHtml = `
+    <nav class="abas" role="tablist">
+      <button class="aba ${aba==='jogo'?'on':''}" data-aba="jogo" role="tab">☀️<span>Jogo</span></button>
+      <button class="aba ${aba==='coracao'?'on':''}" data-aba="coracao" role="tab">❤️<span>Coração</span></button>
+      <button class="aba ${aba==='bancadas'?'on':''}" data-aba="bancadas" role="tab">📊<span>Bancadas</span></button>
+      <button class="aba ${aba==='mais'?'on':''}" data-aba="mais" role="tab">📈<span>Mais</span></button>
+    </nav>`;
+  let conteudo = '';
+  if (aba === 'jogo') {
+    conteudo = `
     <section class="card modo"><div class="rotulo">Modo Prognóstico</div><h2>O jogo dá a rotina, você estima</h2>
       <p class="muted">A cada hora sorteada, diga onde estão o cortisol e a glicemia. Vale ponto.</p>
       <button class="btn ok block" id="m-prog">Jogar o Prognóstico</button></section>
     <section class="card modo"><div class="rotulo">Modo Diagnóstico</div><h2>Você monta a rotina, o jogo mostra</h2>
       <p class="muted">Escolha sono, refeições, trabalho, treino e noite. Veja o esperado, hora a hora.</p>
-      <button class="btn block" id="m-diag">Abrir o Diagnóstico</button></section>
-    <section class="card modo"><div class="rotulo">Sala de aula</div><h2>Com telão e a turma nos celulares</h2>
-      <p class="muted">O professor abre a sala; a turma estima no celular e o telão revela onde a turma acertou.</p>
-      <a class="btn sec block" href="sala/index.html" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Entrar na sala de aula</a></section>
+      <button class="btn block" id="m-diag">Abrir o Diagnóstico</button></section>`;
+  } else if (aba === 'coracao') {
+    conteudo = `
+    <section class="card"><div class="rotulo">Pressão arterial · 24 h</div>
+      <h2>Normotenso saudável</h2>
+      <p class="muted">Sono das 23 h às 7 h. Arraste para ver a pressão naquela hora.</p>
+      <div class="numero"><b id="pa-sis">—</b><span>mmHg sistólica</span></div>
+      <div class="numero" style="margin-top:4px"><b id="pa-dia">—</b><span>mmHg diastólica</span></div>
+      <input type="range" id="pa-hora" min="0" max="23" step="1" value="10">
+      <div class="limites"><span>0h</span><span>23h</span></div>
+    </section>
+    <section class="card"><div class="rotulo">Frequência no esforço</div>
+      <h2>Adulto saudável · 21 anos</h2>
+      <p class="muted">FCmáx de Tanaka. Escolha a intensidade.</p>
+      <div class="grade c2" id="int-btns">
+        <button class="btn sec" data-f="0.3">30%</button>
+        <button class="btn sec" data-f="0.5">50%</button>
+        <button class="btn sec" data-f="0.7">70%</button>
+        <button class="btn sec" data-f="0.85">85%</button>
+      </div>
+      <div class="numero" style="margin-top:14px"><b id="fc-val">—</b><span>bpm</span></div>
+      <p class="muted" id="fc-faixa"></p>
+    </section>`;
+  } else if (aba === 'bancadas') {
+    conteudo = `
     <section class="card modo"><div class="rotulo">Bancada cardiovascular</div><h2>Frequência cardíaca e pressão em 24 horas</h2>
       <p class="muted">Compare duas rotinas e confira os cálculos em cada horário.</p>
       <a class="btn sec block" href="cardiovascular/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir a bancada cardiovascular</a></section>
@@ -41,16 +73,45 @@ function telaModos() {
       <a class="btn sec block" href="hidratacao/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir hidratação e circulação</a></section>
     <section class="card modo"><div class="rotulo">Fisiologia renal</div><h2>Como o rim ajusta água e sódio?</h2>
       <p class="muted">Acompanhe pressão, vasopressina, renina, angiotensina II, aldosterona e o que muda na urina.</p>
-      <a class="btn sec block" href="hidratacao/?rim=1" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir rim e pressão arterial</a></section>
+      <a class="btn sec block" href="hidratacao/?rim=1" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir rim e pressão arterial</a></section>`;
+  } else if (aba === 'sala') {
+    conteudo = `
+    <section class="card modo"><div class="rotulo">Sala de aula</div><h2>Com telão e a turma nos celulares</h2>
+      <p class="muted">O professor abre a sala; a turma estima no celular e o telão revela onde a turma acertou.</p>
+      <a class="btn sec block" href="sala/index.html" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Entrar na sala de aula</a></section>`;
+  } else {
+    conteudo = `
     <section class="card modo"><div class="rotulo">Trajetórias fisiológicas</div><h2>O que a rotina muda ao longo do tempo?</h2>
       <p class="muted">Compare de 24 horas a 365 dias e abra a fisiologia de qualquer dia.</p>
       <a class="btn sec block" href="trajetoria/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir trajetórias fisiológicas</a></section>
     <section class="card modo"><div class="rotulo">Turno no calor</div><h2>O mesmo volume de água em horários diferentes</h2>
       <p class="muted">Compare calor, equilíbrio hídrico e circulação durante um turno diurno ou noturno.</p>
-      <a class="btn sec block" href="turno-calor/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Comparar água nas pausas e ao fim</a></section>
-    <p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p>`;
-  $('#m-prog').onclick = telaInicio;
-  $('#m-diag').onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
+      <a class="btn sec block" href="turno-calor/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Comparar água nas pausas e ao fim</a></section>`;
+  }
+  tela.innerHTML = abasHtml + conteudo + '<p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p>';
+  document.querySelectorAll('.aba').forEach(b => b.onclick = () => telaModos(b.dataset.aba));
+  const mp = $('#m-prog'); if (mp) mp.onclick = telaInicio;
+  const md = $('#m-diag'); if (md) md.onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
+  if (aba === 'coracao') {
+    const sono = [{ inicio: 23, fim: 7 }];
+    const paHora = $('#pa-hora');
+    const atualizaPA = () => {
+      const h = +paHora.value;
+      const pa = pressaoArterial(h, sono);
+      $('#pa-sis').textContent = pa.sis;
+      $('#pa-dia').textContent = pa.dia;
+    };
+    paHora.oninput = atualizaPA; atualizaPA();
+    const atualizaFC = (f) => {
+      const r = frequenciaNoEsforco({ idade: 21, grupo: 'ativo', fracReserva: f });
+      $('#fc-val').textContent = r.valor;
+      $('#fc-faixa').textContent = `Faixa ±1 DP: ${r.faixa[0]}–${r.faixa[1]} bpm · FCmáx ≈ ${r.fcMax}`;
+    };
+    document.querySelectorAll('#int-btns .btn').forEach(b => {
+      b.onclick = () => { document.querySelectorAll('#int-btns .btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); atualizaFC(+b.dataset.f); };
+    });
+    atualizaFC(0.5);
+  }
   scrollTo(0, 0);
 }
 
