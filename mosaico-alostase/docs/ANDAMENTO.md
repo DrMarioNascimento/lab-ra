@@ -66,6 +66,18 @@ Dia de trabalho de 17/11/2026: o projeto saiu do GDD e virou protótipo jogável
 
 Depois, pela ordem sugerida: conta de Treino (ficha 10 já escrita, só resumos); sala de aula com telão e `/simulador`; semanas 2 a 8 e meses por último.
 
+
+## Observações de modelagem (painel 08/12/2026)
+
+As extrapolações abaixo são aceitáveis no meio acadêmico enquanto não houver dados diretos. Não constituem erro estatístico; são modelagem didática documentada.
+
+- **Sono diurno e PA**: o componente postural de Degaute 1991 é aplicado a qualquer bloco de sono. Degaute não mediu sono diurno; a extrapolação tem incerteza elevada e está marcada no código.
+- **Recuperação da FC pós-exercício**: τ = 2,8 min (ajuste pós-auditoria). Adequado para esforço moderado curto; para esforço intenso a recuperação real costuma ser mais lenta.
+- **Dívida de sono (semanas 2–8)**: fator de até ~25 % em cortisol noturno e glicemia. Direção correta; magnitude didática (a literatura de restrição crônica mostra efeitos variáveis e por vezes maiores).
+- **Estresse social**: efeito apresentado em cortisol saliva relativo ao basal (Dickerson 2004). Não se mistura com o cortisol sérico do restante do motor.
+
+Nenhum dos 10 especialistas do painel identificou erro de cálculo. As ressalvas são de magnitude e de extrapolação, todas registradas.
+
 ## O que falta do GDD
 
 Variáveis (3 de cerca de 20); contas de Estresse, Energia e Treino, juros, cobrança entre contas e moeda; semanas 2 a 8 e meses 3 a 12; virada de turno e ajuste do relógio; noite ativa como bloco próprio; perfis de corpo; modos "uma variável só" e dedução inversa; sala de aula; personagem 3D.

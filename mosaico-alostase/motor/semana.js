@@ -1,4 +1,4 @@
-// Mosaico Alostase · motor da semana 1: sete dias seguidos, hora a hora, com o que passa de um dia para o outro.
+// Mosaico Alostase · motor da semana 1 e semanas 2–8. Ajuste por dívida de sono é didático (até ~25 %); ver ANDAMENTO.md.
 // O que acumula: pressão de sono (contínua), vigília em excesso (dívida de sono) e REM perdido.
 // O que NÃO muda com o acúmulo, por falta de número lido: as curvas de cortisol e de glicemia de cada dia.
 import { P } from './parametros.js';

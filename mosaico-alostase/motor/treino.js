@@ -1,4 +1,4 @@
-// Mosaico Alostase · frequência cardíaca no esforço (ficha 10). Só a parte com fonte lida.
+// Mosaico Alostase · frequência cardíaca no esforço (ficha 10). Recuperação pós-exercício usa τ = 2,8 min (modelagem didática; ver ANDAMENTO.md).
 // FCmáx de Tanaka 2001 (lido); %FC de reserva ≈ %VO2 de reserva (Swain, resumo); repouso de Speed 2023.
 import { P } from './parametros.js';
 

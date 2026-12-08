@@ -1,5 +1,5 @@
 // Mosaico Alostase · pressão arterial ao longo do dia (ficha 08).
-// Duas partes, como em Degaute 1991: o que vem de deitar e dormir (segue o sono) e o que vem do relógio.
+// Duas partes, como em Degaute 1991. Sono diurno é extrapolação (Degaute não mediu); incerteza elevada, documentada em ANDAMENTO.md.
 import { P } from './parametros.js';
 
 const mod24 = (h) => ((h % 24) + 24) % 24;
