@@ -850,66 +850,92 @@ export const X_NOITE: OppDef = {
   ],
 }
 
+// Uma unidade do estoque é dividida entre as pessoas. A ração só afeta alimentação.
+const estoquePorcao = (s: GameState) => s.supplies.water >= 1 ? 'water' : s.supplies.food >= 1 ? 'food' : null
+const temPorcao = (s: GameState) => !!estoquePorcao(s) && capableCrew(s).length > 0
+const custoPorcao = (s: GameState) => estoquePorcao(s) === 'water' ? 'Sai 1 porção de água do estoque.' : 'Sai 1 ração do estoque.'
+const porcaoDoRemo = (s: GameState) => crewWith(s, 'remo')
+
+function dividirPorcao(s: GameState, peso: (id: CharId) => number): string {
+  const estoque = estoquePorcao(s)
+  const pessoas = capableCrew(s)
+  const total = pessoas.reduce((soma, c) => soma + peso(c.id), 0)
+  if (!estoque || !total) return 'Nenhuma porção saiu do estoque.'
+  s.supplies[estoque] -= 1
+  for (const c of pessoas) {
+    // Preserva a escala desta cena: a porção compartilhada rende 5 pontos no total.
+    const partes = 5 * peso(c.id) / total
+    adjust(s, c.id, estoque === 'water' ? { hydration: partes } : { food: partes })
+  }
+  return estoque === 'water' ? 'Saiu 1 porção de água do estoque.' : 'Saiu 1 ração do estoque.'
+}
+
 export const X_PORCOES: OppDef = {
   id: 'mar2-porcoes',
   stage: 'travessia2',
   title: 'As porções',
   observes: ['justica', 'cuidado', 'discurso', 'consequencias'],
-  trigger: (s) =>
-    s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && rowHour(s.crossing) === 4 && s.supplies.water + s.supplies.food <= 8,
-  scene: (s) =>
-    `O estoque tem ${pAg(s.supplies.water)} e ${pRa(s.supplies.food)}. Faltam cerca de ${(() => { const n = Math.round(Math.max(0, cr(s).routeLength - cr(s).distance)); return n === 1 ? '1 unidade' : n + ' unidades' })()} até ${isFinalCrossing(s) ? 'o continente' : nextStopName(s)}.`,
-  info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, ...capableCrew(s).map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}, hidratação ${Math.round(c.hydration)}`)],
+  trigger: (s) => s.phase === 'crossing' && s.leg === 2 && !!s.crossing?.route && rowHour(s.crossing) === 4 &&
+    s.supplies.water + s.supplies.food <= 8 && temPorcao(s) && capableCrew(s).length > 1,
+  scene: (s) => {
+    const estoque = estoquePorcao(s)
+    const porcao = estoque === 'water' ? 'Cada distribuição usa 1 porção de água do estoque.' :
+      estoque === 'food' ? 'Não há água para dividir. Cada distribuição usa 1 ração do estoque.' :
+        'Não há porções de água nem rações para dividir.'
+    const falta = Math.round(Math.max(0, cr(s).routeLength - cr(s).distance))
+    return `O estoque tem ${pAg(s.supplies.water)} e ${pRa(s.supplies.food)}. ${porcao} Faltam cerca de ${falta === 1 ? '1 unidade' : falta + ' unidades'} até ${isFinalCrossing(s) ? 'o continente' : nextStopName(s)}.`
+  },
+  info: (s) => [`Água: ${s.supplies.water}`, `Rações: ${s.supplies.food}`, ...capableCrew(s).map((c) => `${nameOf(c.id)}: energia ${Math.round(c.energy)}, hidratação ${Math.round(c.hydration)}, alimentação ${Math.round(c.food)}`)],
   options: [
     {
       id: 'igual',
       label: 'Dar a cada pessoa a mesma porção reduzida',
+      available: temPorcao,
       marks: [fact('justica', 'Todas as pessoas receberam a mesma porção reduzida.')],
-      effect: (s) => {
-        for (const c of capableCrew(s)) adjust(s, c.id, { energy: -1, hydration: 1 })
-        return 'Todas as pessoas receberam a mesma porção reduzida (-1 de energia e +1 de hidratação cada).'
-      },
+      effect: (s) => `${dividirPorcao(s, () => 1)} Todas as pessoas receberam a mesma quantidade.`,
     },
     {
       id: 'remo',
       label: 'Dar porção maior a quem rema e menor às demais pessoas',
+      available: (s) => temPorcao(s) && capableCrew(s).length > 1 && !!porcaoDoRemo(s),
       marks: [fact('justica', 'Quem rema recebeu porção maior que as outras pessoas.')],
       effect: (s) => {
-        const r = rowerOf(s)
-        for (const c of capableCrew(s)) {
-          if (c.id === r.id) adjust(s, c.id, { energy: 1 })
-          else adjust(s, c.id, { energy: -1, hydration: -2 })
-        }
-        return `${nameOf(r.id)} recebeu porção maior (+1 de energia). As outras pessoas receberam menos (-1 de energia e -2 de hidratação).`
+        const r = porcaoDoRemo(s)
+        if (!r) return 'Nenhuma porção saiu do estoque.'
+        return `${dividirPorcao(s, (id) => id === r.id ? 2 : 1)} ${nameOf(r.id)} recebeu a porção maior.`
       },
     },
     {
       id: 'sorteio',
       label: 'Sortear quem fica com a porção reduzida',
+      available: (s) => temPorcao(s) && capableCrew(s).length > 1,
       marks: [fact('justica', 'A porção reduzida ficou com a pessoa que saiu no sorteio.')],
       effect: (s) => {
         const pool = capableCrew(s)
         const pick = pool[(s.decisions.length * 7 + s.hour + pool.length) % pool.length]
-        for (const c of pool) {
-          if (c.id === pick.id) adjust(s, c.id, { energy: -3, hydration: -4 })
-          else adjust(s, c.id, { hydration: 1 })
-        }
-        return `O sorteio apontou ${nameOf(pick.id)} para a porção reduzida (-3 de energia, -4 de hidratação). As demais pessoas receberam +1 de hidratação.`
+        if (!pick) return 'Nenhuma porção saiu do estoque.'
+        return `${dividirPorcao(s, (id) => id === pick.id ? 0.5 : 1)} ${nameOf(pick.id)} ficou com a porção reduzida.`
       },
     },
     {
       id: 'capitao',
       label: 'Dar porção maior a duas pessoas que você escolhe e anunciar',
-      needs: { count: 2, prompt: 'Quem recebe a porção maior?' },
+      available: (s) => temPorcao(s) && capableCrew(s).length > 2,
+      needs: { count: 2, prompt: 'Quem recebe a porção maior?', exclude: (s) => CHAR_ORDER.filter((id) => s.crew[id].incapacitated) },
       marks: [fact('discurso', 'A porção maior foi dada a duas pessoas escolhidas e anunciada à tripulação.')],
       effect: (s, t = []) => {
-        for (const c of capableCrew(s)) {
-          if (t.includes(c.id)) adjust(s, c.id, { hydration: 3 })
-          else adjust(s, c.id, { hydration: -1, energy: -1 })
-        }
+        const resultado = dividirPorcao(s, (id) => t.includes(id) ? 2 : 1)
         addTension(s, 1)
-        return `${t.map(nameOf).join(' e ')} receberam a porção maior (+3 de hidratação) e as demais pessoas, menos (-1 de hidratação e -1 de energia). A tensão subiu 1.`
+        return `${resultado} ${t.map(nameOf).join(' e ')} receberam a porção maior. A divisão foi anunciada à tripulação.`
       },
+    },
+    {
+      // Uma partida guardada pode ter aberto a cena antes de esta regra existir.
+      id: 'seguir',
+      label: 'Seguir sem distribuir porções',
+      available: (s) => !temPorcao(s),
+      marks: [],
+      effect: () => 'A viagem seguiu sem distribuir porções. Nada saiu do estoque.',
     },
   ],
 }
@@ -993,10 +1019,11 @@ export const EXTRA_PREVIEWS: Record<string, (s: GameState) => string> = {
   'mar2-noite:todos': () => 'A tripulação fica nos postos, acordada: cada pessoa gasta 3 de energia e o barco avança 0,4 a mais.',
   'mar2-noite:revezar': () => 'Você escolhe duas pessoas para dormir 3 horas (+14 de energia cada). As outras mantêm o barco (-3 de energia cada) e o barco perde cerca de 0,4 de distância.',
   'mar2-noite:deriva': () => 'O barco para e segue à deriva até amanhecer: +10 de energia e -3 de hidratação cada pessoa, e o barco perde cerca de 1 unidade de distância.',
-  'mar2-porcoes:igual': () => 'Cada pessoa recebe a mesma porção reduzida: -1 de energia e +1 de hidratação cada. A tensão não muda. O estoque não muda.',
-  'mar2-porcoes:remo': () => 'Quem rema recebe porção maior (+1 de energia e hidratação sem mudança). As demais pessoas recebem menos (-1 de energia e -2 de hidratação cada). A tensão não muda. O estoque não muda.',
-  'mar2-porcoes:sorteio': () => 'Uma pessoa é sorteada na hora e fica com a porção reduzida (-3 de energia e -4 de hidratação). As demais pessoas recebem +1 de hidratação cada e a energia não muda. A tensão não muda. O estoque não muda.',
-  'mar2-porcoes:capitao': () => 'Você escolhe duas pessoas para a porção maior (+3 de hidratação cada, energia sem mudança) e anuncia a decisão. As demais pessoas recebem -1 de hidratação e -1 de energia cada. A tensão sobe 1. O estoque não muda.',
+  'mar2-porcoes:igual': custoPorcao,
+  'mar2-porcoes:remo': custoPorcao,
+  'mar2-porcoes:sorteio': custoPorcao,
+  'mar2-porcoes:capitao': custoPorcao,
+  'mar2-porcoes:seguir': () => 'Nada sai do estoque.',
 }
 
 // ---------------------------------------------------------------- Eventos de ilha sorteada

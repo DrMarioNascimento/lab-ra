@@ -67,6 +67,56 @@ for (const count of [1, 2]) {
   ))
 }
 
+const porcoes = OPPORTUNITIES['mar2-porcoes']
+const porcoesState = (water: number, food: number, mode: GameState['mode']) => {
+  const estado = base(porcoes)
+  estado.mode = mode
+  estado.crossing!.hourIdx = 4
+  estado.supplies = { water, food, wood: 0 }
+  estado.opportunity = { id: porcoes.id, step: 'choose', consulted: false, vote: null, votingOptionId: null }
+  return estado
+}
+for (const mode of ['solo', 'grupo'] as const) {
+  const opcoes = ['igual', 'remo', 'sorteio', 'capitao']
+  for (const [water, food] of [[1, 6], [0, 6], [0, 1]]) {
+    const s0 = porcoesState(water, food, mode)
+    assert.ok(porcoes.trigger(s0))
+    assert.deepEqual(porcoes.options.filter((o) => o.available?.(s0)).map((o) => o.id), opcoes)
+    const metrica = water ? 'hydration' : 'food'
+    const inalterada = water ? 'food' : 'hydration'
+    for (const optionId of opcoes) {
+      const targets: CharId[] | undefined = optionId === 'capitao' ? ['kael', 'mirah'] : undefined
+      const depois = reducer(s0, { type: 'CHOOSE', optionId, targets })
+      assert.equal(depois.supplies.water, water ? water - 1 : 0)
+      assert.equal(depois.supplies.food, water ? food : food - 1)
+      assert.equal(depois.decisions.at(-1)?.opportunityId, porcoes.id)
+      const deltas = CHAR_ORDER.map((id) => depois.crew[id][metrica] - s0.crew[id][metrica])
+      assert.ok(Math.abs(deltas.reduce((x, y) => x + y, 0) - 5) < 1e-8)
+      CHAR_ORDER.forEach((id) => assert.equal(depois.crew[id][inalterada], s0.crew[id][inalterada]))
+      assert.match(previewFor(porcoes.id, optionId, s0)!, water ? /1 porção de água/ : /1 ração/)
+      if (optionId === 'igual') deltas.forEach((d) => assert.equal(d, 1))
+      if (targets) {
+        const [a, b] = targets.map((id) => deltas[CHAR_ORDER.indexOf(id)])
+        assert.equal(a, b)
+        assert.equal(deltas.filter((d) => d < a).length, 3)
+      }
+    }
+  }
+  const s0 = porcoesState(0, 0, mode)
+  assert.equal(porcoes.trigger(s0), false)
+  assert.deepEqual(porcoes.options.filter((o) => o.available?.(s0)).map((o) => o.id), ['seguir'])
+  for (const optionId of opcoes) {
+    const tentou = reducer(s0, { type: 'CHOOSE', optionId, targets: ['kael', 'mirah'] })
+    assert.equal(tentou.opportunity?.id, porcoes.id)
+    assert.deepEqual(tentou.supplies, s0.supplies)
+    assert.equal(tentou.decisions.length, s0.decisions.length)
+  }
+  const saiu = reducer(s0, { type: 'CHOOSE', optionId: 'seguir' })
+  assert.notEqual(saiu.opportunity?.id, porcoes.id)
+  assert.deepEqual(saiu.supplies, s0.supplies)
+  CHAR_ORDER.forEach((id) => assert.equal(saiu.crew[id].hydration, s0.crew[id].hydration))
+}
+
 for (const def of Object.values(OPPORTUNITIES)) {
   for (const opt of def.options) {
     const s0 = base(def)
