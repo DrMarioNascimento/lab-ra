@@ -124,13 +124,14 @@ dialog ol { padding-left: 20px; line-height: 1.5; font-size: 15px; } dialog li {
 .lin .seg { flex: 1; max-width: 220px; }
 .btn:disabled { filter: grayscale(.8) brightness(.7); cursor: not-allowed; }
 .leitura { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.leitura .valor:nth-child(4), .leitura .valor:nth-child(5) { grid-column: span 1; }
 #rel .relogio { margin-top: 8px; }
 .leitura .valor { padding: 8px; } .leitura .valor b { font-size: 18px; } .leitura .valor span { font-size: 11px; display: block; line-height: 1.2; }
 .hora-atual { display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 13px; background: #1d4ed8; box-shadow: 0 3px 0 #172f7a, inset 0 1px 0 rgba(255,255,255,.3); }
 .hora-atual b { font-size: 18px; } .hora-atual span { font-size: 11px; }
 .sono b { color: #c4b5fd; }
 .fixo { position: sticky; top: 56px; z-index: 3; }
-@media (max-width: 350px) { .leitura { grid-template-columns: 1fr 1fr; } .passo b { min-width: 54px; } .chave { min-width: 84px; } }
+@media (max-width: 350px) { .leitura { grid-template-columns: 1fr 1fr; } .leitura .valor:nth-child(5) { grid-column: 1 / -1; } .passo b { min-width: 54px; } .chave { min-width: 84px; } }
 
 /* semana */
 .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
