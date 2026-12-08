@@ -99,3 +99,16 @@ export function simularSemanas(rotinasPorSemana, n = 8) {
   }
   return out;
 }
+
+
+/** Ajuste modesto de cortisol e glicemia pela dívida acumulada (semanas 2–8).
+ *  Direção: dívida aumenta cortisol noturno e piora a tolerância à glicose.
+ *  Magnitude didática (não lida integralmente); marcada como modelagem. */
+export function ajustarComDivida(ponto, dividaH) {
+  const fator = Math.min(0.15, dividaH * 0.02); // até ~15 % com 7,5 h de dívida
+  return {
+    ...ponto,
+    cortisol: +(ponto.cortisol * (1 + fator * (ponto.hora >= 20 || ponto.hora < 4 ? 1 : 0.3))).toFixed(2),
+    glicemia: +(ponto.glicemia * (1 + fator * 0.4)).toFixed(1),
+  };
+}

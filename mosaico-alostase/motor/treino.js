@@ -38,3 +38,13 @@ export function atualizarTreino({ aptidaoTreino, fadigaTreino }, sessoes) {
   const fadiga = fadigaTreino * RETENCAO_FADIGA + 0.117 * carga;
   return { aptidaoTreino: aptidao, fadigaTreino: fadiga, saldoTreino: aptidao - fadiga };
 }
+
+
+/** Recuperação da FC após o esforço (modelagem didática).
+ *  Retorna em direção ao repouso com tau aproximado de 1,5–2 min no início e mais lento depois.
+ *  Não substitui dados de Degaute ou outros; é extrapolação para a leitura hora a hora. */
+export function fcPosExercicio({ fcPico, fcRepouso, minutosApos }) {
+  const tau = 1.8; // min
+  const f = Math.exp(-minutosApos / tau);
+  return +(fcRepouso + (fcPico - fcRepouso) * f).toFixed(1);
+}

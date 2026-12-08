@@ -57,7 +57,7 @@ Dia de trabalho de 17/11/2026: o projeto saiu do GDD e virou protótipo jogável
 
 ## Próximo passo
 
-**Frequência cardíaca e pressão arterial:** a ficha 08 (18/11/2026) está escrita só com resumos. Sustentado: forma bimodal de 24 h, amplitudes relativas e a divisão sono/postura versus ritmo endógeno. Médias de pressão em normotensos e efeito crônico do trabalho noturno (+2 a +3 mmHg) já têm resumo. Falta: Degaute inteiro, média por faixa de 18 a 30 anos, frequência pós-exercício e frequência/pressão no sono diurno. Entrou no motor só a pressão arterial de normotenso (18/11, sem tela); frequência cardíaca, pós-exercício e a interface ficam esperando. Perfil: só saudável (decidido em 18/11).
+**Frequência cardíaca e pressão arterial (aprofundado 08/12):** motor de PA com nota explícita de sono diurno (extrapolação Degaute); FC pós-exercício com recuperação exponencial (tau 1,8 min); cortisol e glicemia ajustados de forma didática pela dívida de sono nas semanas 2–8 (ajustarComDivida). Leitura integral de Degaute ainda pendente para números absolutos. Sustentado: forma bimodal de 24 h, amplitudes relativas e a divisão sono/postura versus ritmo endógeno. Médias de pressão em normotensos e efeito crônico do trabalho noturno (+2 a +3 mmHg) já têm resumo. Falta: Degaute inteiro, média por faixa de 18 a 30 anos, frequência pós-exercício e frequência/pressão no sono diurno. Entrou no motor só a pressão arterial de normotenso (18/11, sem tela); frequência cardíaca, pós-exercício e a interface ficam esperando. Perfil: só saudável (decidido em 18/11).
 
 Depois, pela ordem sugerida: conta de Treino (ficha 10 já escrita, só resumos); sala de aula com telão e `/simulador`; semanas 2 a 8 e meses por último.
 

@@ -3,10 +3,10 @@ import { simularDia } from '../motor/motor.js';
 import { relogio } from './relogio.js';
 import { explicar, hhmm, rotuloGlicemia } from './prognostico.js';
 import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIVEIS, DURACOES, ALCOOL } from './rotina-montada.js';
-import { simularSemana, conferirSemana, diaDaSemana, simularSemanas } from '../motor/semana.js';
+import { simularSemana, conferirSemana, diaDaSemana, simularSemanas, ajustarComDivida } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
-import { frequenciaNoEsforco, atualizarTreino } from '../motor/treino.js';
+import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio } from '../motor/treino.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
 
@@ -101,7 +101,14 @@ function telaDia(tela, voltar, opc = null) {
     const sessoes = (rotina.jornadas || []).filter(j => j.tipo === 'exercicio').map(j => ({ duracao: (j.fim - j.inicio) * 60, intensidade: j.vo2 || 40 }));
     const treino = sessoes.length ? atualizarTreino({ aptidaoTreino: 0, fadigaTreino: 0 }, sessoes) : null;
     const posEx = (rotina.jornadas || []).find(j => j.tipo === 'exercicio' && h >= j.fim && h < j.fim + 0.5);
-    const notaPos = posEx ? 'Após o exercício a FC desce em direção ao repouso nos próximos 15–30 min.' : '';
+    let notaPos = '';
+    if (posEx) {
+      const pd = P.treino.perfilPadrao;
+      const fe = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(posEx.vo2 / 100, pd.vo2max) });
+      const minApos = (h - posEx.fim) * 60;
+      const fcRec = fcPosExercicio({ fcPico: fe.valor, fcRepouso: pd.fcRepouso || 55, minutosApos: minApos });
+      notaPos = `Após o exercício a FC cai em direção ao repouso (cerca de ${fcRec.toFixed(0)} bpm agora, tau ~1,8 min).`;
+    }
     const sonoDiurno = (rotina.sono || []).some(s => s.inicio >= 8 && s.inicio < 20);
     const notaSono = sonoDiurno ? 'Sono diurno reduz a pressão (componente postural + circadiana).' : '';
     $('#pq').innerHTML = [...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia'), notaPos, notaSono].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
