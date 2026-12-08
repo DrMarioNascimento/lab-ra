@@ -1,4 +1,4 @@
-# Mosaico Lastro — vida em processo
+# Mosaico Homeodinâmico — a vida em processo ao longo do tempo
 
 Versão funcional 0.3.0, recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA.
 
