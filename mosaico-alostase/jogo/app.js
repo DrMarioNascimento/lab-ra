@@ -27,11 +27,11 @@ function telaModos(aba = 'jogo') {
   placar.hidden = true; sub.textContent = 'Fisiologia da rotina';
   const abasHtml = `
     <nav class="abas" role="tablist">
-      <button class="aba ${aba==='jogo'?'on':''}" data-aba="jogo" role="tab">☀️<span>Jogo</span></button>
-      <button class="aba ${aba==='coracao'?'on':''}" data-aba="coracao" role="tab">❤️<span>Coração</span></button>
-      <button class="aba ${aba==='bancadas'?'on':''}" data-aba="bancadas" role="tab">📊<span>Bancadas</span></button>
-      <button class="aba ${aba==='sala'?'on':''}" data-aba="sala" role="tab">🏫<span>Sala</span></button>
-      <button class="aba ${aba==='mais'?'on':''}" data-aba="mais" role="tab">📈<span>Mais</span></button>
+      <button class="aba ${aba==='jogo'?'on':''}" data-aba="jogo" role="tab"><img src="jogo/icones/aba-jogo.jpg" alt=""><span>Jogo</span></button>
+      <button class="aba ${aba==='coracao'?'on':''}" data-aba="coracao" role="tab"><img src="jogo/icones/aba-coracao.jpg" alt=""><span>Coração</span></button>
+      <button class="aba ${aba==='bancadas'?'on':''}" data-aba="bancadas" role="tab"><img src="jogo/icones/aba-bancadas.jpg" alt=""><span>Bancadas</span></button>
+      <button class="aba ${aba==='sala'?'on':''}" data-aba="sala" role="tab"><img src="jogo/icones/aba-sala.jpg" alt=""><span>Sala</span></button>
+      <button class="aba ${aba==='mais'?'on':''}" data-aba="mais" role="tab"><img src="jogo/icones/aba-mais.jpg" alt=""><span>Mais</span></button>
     </nav>`;
   let conteudo = '';
   if (aba === 'jogo') {
