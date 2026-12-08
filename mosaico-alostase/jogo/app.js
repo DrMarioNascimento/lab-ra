@@ -30,6 +30,7 @@ function telaModos(aba = 'jogo') {
       <button class="aba ${aba==='jogo'?'on':''}" data-aba="jogo" role="tab">☀️<span>Jogo</span></button>
       <button class="aba ${aba==='coracao'?'on':''}" data-aba="coracao" role="tab">❤️<span>Coração</span></button>
       <button class="aba ${aba==='bancadas'?'on':''}" data-aba="bancadas" role="tab">📊<span>Bancadas</span></button>
+      <button class="aba ${aba==='sala'?'on':''}" data-aba="sala" role="tab">🏫<span>Sala</span></button>
       <button class="aba ${aba==='mais'?'on':''}" data-aba="mais" role="tab">📈<span>Mais</span></button>
     </nav>`;
   let conteudo = '';
@@ -73,12 +74,21 @@ function telaModos(aba = 'jogo') {
       <a class="btn sec block" href="hidratacao/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir hidratação e circulação</a></section>
     <section class="card modo"><div class="rotulo">Fisiologia renal</div><h2>Como o rim ajusta água e sódio?</h2>
       <p class="muted">Acompanhe pressão, vasopressina, renina, angiotensina II, aldosterona e o que muda na urina.</p>
-      <a class="btn sec block" href="hidratacao/?rim=1" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir rim e pressão arterial</a></section>`;
+      <a class="btn sec block" href="hidratacao/?rim=1" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir rim e pressão arterial</a></section>
+    <section class="card modo"><div class="rotulo">Energia e substratos</div><h2>Glicogênio, glicose e esforço</h2>
+      <p class="muted">Veja como o estoque de carboidrato e a intensidade mudam o uso de combustível.</p>
+      <a class="btn sec block" href="energia/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir bancada de energia</a></section>`;
   } else if (aba === 'sala') {
     conteudo = `
     <section class="card modo"><div class="rotulo">Sala de aula</div><h2>Com telão e a turma nos celulares</h2>
       <p class="muted">O professor abre a sala; a turma estima no celular e o telão revela onde a turma acertou.</p>
-      <a class="btn sec block" href="sala/index.html" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Entrar na sala de aula</a></section>`;
+      <a class="btn sec block" href="sala/index.html" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Entrar na sala de aula</a></section>
+    <section class="card modo"><div class="rotulo">Modo professor</div><h2>Controle do telão</h2>
+      <p class="muted">Abra a sala, lance a pergunta e acompanhe as respostas em tempo real.</p>
+      <a class="btn sec block" href="professor/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir painel do professor</a></section>
+    <section class="card modo"><div class="rotulo">Modo aluno</div><h2>Responder no celular</h2>
+      <p class="muted">Entre com o código da sala e estime os valores na hora pedida.</p>
+      <a class="btn sec block" href="aluno/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Entrar como aluno</a></section>`;
   } else {
     conteudo = `
     <section class="card modo"><div class="rotulo">Trajetórias fisiológicas</div><h2>O que a rotina muda ao longo do tempo?</h2>
@@ -86,12 +96,19 @@ function telaModos(aba = 'jogo') {
       <a class="btn sec block" href="trajetoria/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir trajetórias fisiológicas</a></section>
     <section class="card modo"><div class="rotulo">Turno no calor</div><h2>O mesmo volume de água em horários diferentes</h2>
       <p class="muted">Compare calor, equilíbrio hídrico e circulação durante um turno diurno ou noturno.</p>
-      <a class="btn sec block" href="turno-calor/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Comparar água nas pausas e ao fim</a></section>`;
+      <a class="btn sec block" href="turno-calor/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Comparar água nas pausas e ao fim</a></section>
+    <section class="card modo"><div class="rotulo">Tabelas e conferências</div><h2>Referências fisiológicas</h2>
+      <p class="muted">Consultas rápidas de valores, curvas e fontes usadas no motor.</p>
+      <a class="btn sec block" href="conferencia/" style="text-align:center;text-decoration:none;display:block;padding-top:14px">Abrir tabelas fisiológicas</a></section>
+    <section class="card modo"><div class="rotulo">Localização do dia</div><h2>Relógio e fase circadiana</h2>
+      <p class="muted">A hora do dia define o ponto de partida de cortisol, glicemia, pressão e frequência. O relógio aparece em todas as leituras.</p>
+      <button class="btn sec block" id="m-diag-loc">Ver no Diagnóstico</button></section>`;
   }
   tela.innerHTML = abasHtml + conteudo + '<p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p>';
   document.querySelectorAll('.aba').forEach(b => b.onclick = () => telaModos(b.dataset.aba));
   const mp = $('#m-prog'); if (mp) mp.onclick = telaInicio;
   const md = $('#m-diag'); if (md) md.onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
+  const mdLoc = $('#m-diag-loc'); if (mdLoc) mdLoc.onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
   if (aba === 'coracao') {
     const sono = [{ inicio: 23, fim: 7 }];
     const paHora = $('#pa-hora');
