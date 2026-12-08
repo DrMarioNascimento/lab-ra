@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { GameIcon } from "./game-icon";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ManualSheet } from "./manual-sheet";
 import { useGame } from "./store";
@@ -12,6 +12,45 @@ export function IntroScreen() {
   const { dispatch, saved, clearSave } = useGame();
   const [manual, setManual] = useState(false);
   const [pontos, setPontos] = useState<4 | 5>(4);
+  const film = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [audible, setAudible] = useState(false);
+
+  useEffect(() => {
+    const video = film.current;
+    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    video.muted = true;
+    void video.play().catch(() => {});
+  }, []);
+
+  function stopOpening() {
+    const video = film.current;
+    if (video) {
+      video.pause();
+      video.muted = true;
+      video.currentTime = 0;
+    }
+    setPlaying(false);
+    setAudible(false);
+  }
+
+  function hearOpening() {
+    const video = film.current;
+    if (!video) return;
+    if (playing && audible) {
+      video.muted = true;
+      setAudible(false);
+      return;
+    }
+    if (video.ended) video.currentTime = 0;
+    video.muted = false;
+    setAudible(true);
+    void video.play().catch(() => {
+      video.muted = true;
+      setAudible(false);
+    });
+  }
+
   return (
     <main className="bg-background relative flex min-h-dvh justify-center overflow-hidden">
       <Image
@@ -32,6 +71,18 @@ export function IntroScreen() {
           className="object-cover object-[88%_0%]"
           sizes="(max-width: 1000px) 100vw, 640px"
         />
+        <video
+          ref={film}
+          src={asset('/videos/abertura-ilha-v1.mp4')}
+          preload="none"
+          playsInline
+          aria-hidden="true"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={stopOpening}
+          onError={stopOpening}
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-[88%_0%] ${playing ? 'opacity-100' : 'opacity-0'}`}
+        />
         <div
           className="from-background via-background/60 absolute inset-0 bg-gradient-to-t to-transparent to-45%"
           aria-hidden="true"
@@ -51,6 +102,16 @@ export function IntroScreen() {
             a Ilha do Recomeço, com suprimentos limitados. Repare o barco, reúna
             provisões, escolha quando zarpar e atravesse um mar que muda.
           </p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={hearOpening}>
+              {audible ? "Silenciar abertura" : "Ouvir abertura"}
+            </Button>
+            {playing && (
+              <Button size="sm" variant="outline" onClick={stopOpening}>
+                Parar vídeo
+              </Button>
+            )}
+          </div>
           <div className="flex flex-col gap-2">
             {saved && (
               <Button
