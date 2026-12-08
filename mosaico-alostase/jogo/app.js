@@ -107,7 +107,7 @@ function telaModos(aba = 'jogo') {
       <p class="muted">A hora do dia define o ponto de partida de cortisol, glicemia, pressão e frequência. O relógio aparece em todas as leituras.</p>
       <button class="btn sec block" id="m-diag-loc">Ver no Diagnóstico</button></section>`;
   }
-  tela.innerHTML = abasHtml + conteudo + '<p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p>';
+  tela.innerHTML = abasHtml + conteudo + '<p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p><p class="assinatura" style="text-align:center;font-size:12px;color:var(--tx2);margin-top:6px">Prof. Mário César Nascimento, PhD ©</p>';
   document.querySelectorAll('.aba').forEach(b => b.onclick = () => telaModos(b.dataset.aba));
   const mp = $('#m-prog'); if (mp) mp.onclick = telaInicio;
   const md = $('#m-diag'); if (md) md.onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
