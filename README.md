@@ -42,7 +42,7 @@ Direitos autorais e restrições: [LICENSE.md](LICENSE.md). As licenças de bibl
 
 A divergência de integridade foi reconciliada com o projeto de origem. Dez arquivos atualizados e dois arquivos novos foram comparados, byte a byte pelo identificador Git, com a revisão `b4087965d55256d0a73a852ddb179a0129be4ad7` de `fisiologia-interativa`. O manifesto registra os hashes correspondentes; `biblioteca/origens.json` preserva as referências anteriores e documenta esta atualização por arquivo.
 
-Também foram reconciliadas oito adaptações documentais de 19/10: notas de procedência, domínio atualizado e caminhos para a licença preservada. A reversão apenas dessas adaptações reproduz exatamente os textos da origem registrada. O manifesto inclui essas cópias adaptadas, identificadas em `origens.json`.
+Tambiém foram reconciliadas oito adaptações documentais de 19/10: notas de procedência, domínio atualizado e caminhos para a licença preservada. A reversão apenas dessas adaptações reproduz exatamente os textos da origem registrada. O manifesto inclui essas cópias adaptadas, identificadas em `origens.json`.
 
 O teste de integridade continua obrigatório e verifica os 588 arquivos registrados. Os resultados de cada revisão estão no [workflow de testes](https://github.com/DrMarioNascimento/lab-ra/actions). Testes automáticos não substituem inspeção visual, câmera/RA em aparelho compatível nem login Google real. Essas verificações interativas não foram repetidas nesta revisão porque a conexão do navegador estava indisponível.
 
@@ -61,6 +61,6 @@ A auditoria de 25/10/2026 corrigiu relevo em objetos com vários materiais e car
 
 A versão mais recente do Mosaico Lastro foi incorporada ao repositório em [mosaico-lastro/](mosaico-lastro/), com motor, interface, proposta e testes. [Abrir a experiência](https://lab-ra.dragongames.dev.br/mosaico-lastro/) · [Proposta completa](https://lab-ra.dragongames.dev.br/mosaico-lastro/proposta.html). O card da biblioteca passa a abrir esta cópia local. Origem e orientações em [mosaico-lastro/README.md](mosaico-lastro/README.md).
 
-## Alostase e Limiar Ético — acervo consolidado em 15/11/2026
+## Alostase — temporariamente congelado e Limiar Ético — acervo consolidado em 15/11/2026
 
-[Experiências, códigos e documentação](https://lab-ra.dragongames.dev.br/alostase-arquivos/). O pacote original completo da versão 0.5, com 231 arquivos, foi preservado; o GDD recuperado inclui as seções 0.4 e 0.5 ausentes no histórico anterior. As versões atuais de [Alostase](limiar-source/) e [Limiar Ético](limiar-etica/) seguem publicadas nos mesmos endereços. Detalhes e limites da conferência em [alostase-arquivos/README.md](alostase-arquivos/README.md).
+[Experiências, códigos e documentação](https://lab-ra.dragongames.dev.br/alostase-arquivos/). O pacote original completo da versão 0.5, com 231 arquivos, foi preservado; o GDD recuperado inclui as seções 0.4 e 0.5 ausentes no histórico anterior. As versões atuais de [Alostase — temporariamente congelado](limiar-source/) e [Limiar Ético](limiar-etica/) seguem publicadas nos mesmos endereços. Detalhes e limites da conferência em [alostase-arquivos/README.md](alostase-arquivos/README.md).
