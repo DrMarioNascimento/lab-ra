@@ -57,6 +57,8 @@ Dia de trabalho de 17/11/2026: o projeto saiu do GDD e virou protótipo jogável
 
 ## Próximo passo
 
+**Ajustes pós-auditoria (08/12):** τ de recuperação da FC ajustado para 2,8 min; nota de incerteza elevada no sono diurno (PA); fator de dívida de sono aumentado para até ~25 %; rótulo de estresse clarificado como saliva relativo ao basal.
+
 **Contas de Energia e Estresse (integradas 08/12):** glicose pós-refeição (Meek 2021) e efeito de estresse social no cortisol (Dickerson) aparecem na leitura hora a hora do Diagnóstico quando há refeições ou evento de estresse.
 
 

@@ -44,7 +44,7 @@ export function atualizarTreino({ aptidaoTreino, fadigaTreino }, sessoes) {
  *  Retorna em direção ao repouso com tau aproximado de 1,5–2 min no início e mais lento depois.
  *  Não substitui dados de Degaute ou outros; é extrapolação para a leitura hora a hora. */
 export function fcPosExercicio({ fcPico, fcRepouso, minutosApos }) {
-  const tau = 1.8; // min
+  const tau = 2.8; // min (ajuste: recuperação inicial mais realista para esforço moderado)
   const f = Math.exp(-minutosApos / tau);
   return +(fcRepouso + (fcPico - fcRepouso) * f).toFixed(1);
 }

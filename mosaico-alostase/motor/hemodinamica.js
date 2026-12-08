@@ -23,8 +23,9 @@ export function formaRelogio(hora) {
 }
 
 /** Peso do sono, de 0 (acordado) a 1 (dormindo), com rampa de descida e de subida.
- *  Vale para qualquer bloco (incluindo sono diurno). Degaute 1991 não estudou sono diurno;
- *  a extrapolação segue o componente postural e é marcada como modelagem. */
+ *  Vale para qualquer bloco (incluindo sono diurno). Degaute 1991 não estudou sono diurno.
+ *  Extrapolação com incerteza elevada: o componente postural é aplicado, mas um revisor
+ *  pediria fator de redução ou dado específico até haver medição direta. */
 export function pesoSono(hora, sono) {
   const r = P.pressaoArterial.rampaSonoH.valor;
   const h = mod24(hora);

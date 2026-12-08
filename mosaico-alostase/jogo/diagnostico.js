@@ -133,7 +133,7 @@ function telaDia(tela, voltar, opc = null) {
       const efeito = efeitoEstresseSocial([{ inicio: e.inicio * 60, duracao: 15 }], minAgora);
       if (efeito > 0) {
         const el = $('#vals');
-        el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>+${(efeito * 100).toFixed(0)}%</b><span>Efeito estresse social no cortisol (Dickerson)</span></div>`;
+        el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>+${(efeito * 100).toFixed(0)}%</b><span>Efeito estresse social no cortisol saliva (Dickerson, relativo ao basal)</span></div>`;
       }
     }
     for (const k of ['cortisol', 'glicemia', 'pressaoSono']) $(`#g-${k}`).innerHTML = grafico(dia, k, { hora: h });
