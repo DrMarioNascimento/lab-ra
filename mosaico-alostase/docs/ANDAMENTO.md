@@ -67,6 +67,13 @@ Dia de trabalho de 17/11/2026: o projeto saiu do GDD e virou protótipo jogável
 Depois, pela ordem sugerida: conta de Treino (ficha 10 já escrita, só resumos); sala de aula com telão e `/simulador`; semanas 2 a 8 e meses por último.
 
 
+
+## Finalidade pedagógica
+
+Este motor e as telas do Mosaico Alostase constituem um **simulador didático**. O objetivo é permitir que o aluno explore relações entre rotina, sono, cortisol, glicemia, pressão e outras variáveis fisiológicas em contexto de aprendizagem.
+
+Não se destina a representar a realidade clínica de um indivíduo, nem a substituir avaliação, diagnóstico ou conduta profissional. Os números e curvas são modelagens com base em literatura selecionada e extrapolações documentadas; servem ao ensino, não à prática clínica.
+
 ## Observações de modelagem (painel 08/12/2026)
 
 As extrapolações abaixo são aceitáveis no meio acadêmico enquanto não houver dados diretos. Não constituem erro estatístico; são modelagem didática documentada.
