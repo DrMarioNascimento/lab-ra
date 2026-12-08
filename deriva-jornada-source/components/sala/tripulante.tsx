@@ -25,6 +25,7 @@ import { Avatar, Meter } from '@/components/game/primitives'
 import { RecentLog } from '@/components/game/recent-log'
 import { RouteStrip } from '@/components/game/route-strip'
 import { GameContext, PapelContext, useGame } from '@/components/game/store'
+import { atualizarNomesRegistrados } from '@/lib/engine/nomes'
 import { enviarAcao, ouvirBarco } from '@/lib/sala/transporte'
 import type { Eleicao, VisaoBarco } from '@/lib/sala/partida'
 import { corDoBarco, porBarco } from '@/lib/sala/lobby'
@@ -50,7 +51,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
 
   useEffect(() => {
     let off: (() => void) | undefined
-    ouvirBarco<VisaoBarco>(codigo, barco, setVisao).then((f) => (off = f))
+    ouvirBarco<VisaoBarco>(codigo, barco, (v) => setVisao(v ? { ...v, estado: atualizarNomesRegistrados(v.estado) } : v)).then((f) => (off = f))
     return () => off?.()
   }, [codigo, barco])
 
@@ -235,7 +236,7 @@ function Historia({ meuChar, onEntendi }: { meuChar: CharId | null; onEntendi: (
   )
 }
 
-/** "Maria é Aru, João é Naira…": quem conduz cada personagem. Sem o mapa, só os nomes. */
+/** "Maria é Haru, João é Ayo…": quem conduz cada personagem. Sem o mapa, só os nomes. */
 function quemEQuem(visao: VisaoBarco, nomes: string[]) {
   const n = visao.nomes
   if (!n) return nomes.join(', ')

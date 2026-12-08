@@ -8,25 +8,36 @@ import { advanceHour, depart, resolved } from '../lib/engine/sim'
 import { base } from './states'
 import { OPPORTUNITIES } from '../lib/engine/opportunities'
 import { previewFor } from '../lib/engine/previews'
-import { CHAR_ORDER } from '../lib/engine/data'
+import { atualizarNomesRegistrados } from '../lib/engine/nomes'
+import { CHARS, CHAR_ORDER } from '../lib/engine/data'
 import type { CharId, GameState } from '../lib/engine/types'
 
 const failures: string[] = []
 const fail = (m: string) => failures.push(m)
 let runs = 0
 
+assert.deepEqual(CHAR_ORDER, ['aru','naira','kael','mirah','torin'])
+assert.deepEqual(CHAR_ORDER.map(id => CHARS[id].name), ['Haru','Ayo','Sasha','Noor','Torin'])
+const velho = base(OPPORTUNITIES['i1-combinado'])
+velho.diary.push({ id: 777, when: '07:30', stage: 'ilha1', kind: 'ordem', text: 'Aru pediu que Naira chamasse Kael e Mirah.', quem: 'aru' })
+velho.reflections['teste'] = 'Texto livre sobre Mirah.'
+const comNomes = atualizarNomesRegistrados(velho)
+assert.deepEqual(comNomes.diary.at(-1), { ...velho.diary.at(-1), text: 'Haru pediu que Ayo chamasse Sasha e Noor.' })
+assert.equal(comNomes.reflections['teste'], 'Texto livre sobre Mirah.')
+assert.deepEqual(Object.keys(comNomes.crew), Object.keys(velho.crew))
+
 const madeira = OPPORTUNITIES['i1-combinado']
 const cena = base(madeira)
 cena.crew.mirah.energy = 71.6
 cena.crew.aru.energy = 65.4
 cena.crew.mirah.hydration = 59.6
-assert.equal(madeira.info(cena)[2], 'Mirah: energia 72, hidratação 60')
-assert.equal(madeira.info(cena)[3], 'Aru: energia 65')
+assert.equal(madeira.info(cena)[2], 'Noor: energia 72, hidratação 60')
+assert.equal(madeira.info(cena)[3], 'Haru: energia 65')
 
 const deriva = OPPORTUNITIES['t4-vela']
 const travessia = base(deriva)
 travessia.crew.aru.hydration = 67.4
-assert.match(deriva.info(travessia)[2], /\bAru 67(?:, |$)/)
+assert.match(deriva.info(travessia)[2], /\bHaru 67(?:, |$)/)
 assert.equal(travessia.crew.aru.hydration, 67.4)
 
 const racoes = OPPORTUNITIES['i3-racoes']

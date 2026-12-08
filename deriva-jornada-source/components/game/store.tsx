@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { reducer, type Action } from '@/lib/engine/reducer'
 import { newGame } from '@/lib/engine/sim'
+import { atualizarNomesRegistrados } from '@/lib/engine/nomes'
 import type { CharId, GameState } from '@/lib/engine/types'
 
 const SAVE_KEY = 'deriva:partida:v2'
@@ -39,7 +40,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const raw = window.localStorage.getItem(SAVE_KEY)
       if (!raw) return
       const parsed = JSON.parse(raw) as GameState
-      if (parsed?.phase && parsed.phase !== 'intro') setSaved(parsed)
+      if (parsed?.phase && parsed.phase !== 'intro') setSaved(atualizarNomesRegistrados(parsed))
     } catch {
       window.localStorage.removeItem(SAVE_KEY)
     }

@@ -31,10 +31,10 @@ const vote =
 
 const PREVIEWS: Record<string, Preview> = {
   ...EXTRA_PREVIEWS,
-  'i1-combinado:manter': () => 'Kael e Aru cortam madeira ao mesmo tempo. Mirah faz a trilha depois, sem companhia.',
-  'i1-combinado:ajudar': () => 'Kael acompanha Mirah na trilha agora. Aru corta madeira sem ajuda.',
+  'i1-combinado:manter': () => 'Sasha e Haru cortam madeira ao mesmo tempo. Noor faz a trilha depois, sem companhia.',
+  'i1-combinado:ajudar': () => 'Sasha acompanha Noor na trilha agora. Haru corta madeira sem ajuda.',
   'i1-combinado:reunir': () =>
-    'Kael, Aru e Mirah conversam por 1 hora. O relógio da maré avança 1 hora. Depois seguem o plano refeito.',
+    'Sasha, Haru e Noor conversam por 1 hora. O relógio da maré avança 1 hora. Depois seguem o plano refeito.',
 
   'i2-pausa:repouso': (s) =>
     `${nameOf(worstEnergy(s).id)} para de trabalhar e descansa por 2 horas${
@@ -123,9 +123,9 @@ const PREVIEWS: Record<string, Preview> = {
   'f1-paiol:procurar': () => 'A tripulação procura pela ilha por 2 horas. O paiol continua fechado enquanto isso.',
   'f1-paiol:deixar': (s) => `O paiol continua fechado. O estoque segue em ${pl(water(s), 'água', 'águas')} e ${pl(food(s), 'ração', 'rações')}.`,
 
-  'f2-subida:voluntaria': () => 'Mirah sobe ao farol sem companhia e gasta 14 de energia.',
-  'f2-subida:disposta': () => 'Você escolhe quem sobe ao farol (-14 de energia para a pessoa escolhida). Mirah fica sem subir e recupera 3 de energia.',
-  'f2-subida:revezar': () => 'Mirah e a pessoa que você escolher sobem em turnos (-7 de energia cada). A subida leva 1 hora.',
+  'f2-subida:voluntaria': () => 'Noor sobe ao farol sem companhia e gasta 14 de energia.',
+  'f2-subida:disposta': () => 'Você escolhe quem sobe ao farol (-14 de energia para a pessoa escolhida). Noor fica sem subir e recupera 3 de energia.',
+  'f2-subida:revezar': () => 'Noor e a pessoa que você escolher sobem em turnos (-7 de energia cada). A subida leva 1 hora.',
 
   't5-rota:canal': (s) => `${routeLengths(s).canal} unidades. Corrente na hora 3 e sem espaço para virar. ${isFinalCrossing(s) ? stormForecast(s) : 'Céu firme neste trecho.'} Casco: ${s.hull}.`,
   't5-rota:aberta': (s) =>

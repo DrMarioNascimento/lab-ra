@@ -102,46 +102,46 @@ const I1: OppDef = {
   observes: ['cuidado', 'dever', 'consequencias', 'discurso'],
   trigger: (s) => s.phase === 'island' && s.hour >= 2,
   scene: () =>
-    'Torin lembra à tripulação que Kael combinou ajudar Aru com a madeira. Nesse instante Mirah volta da trilha com o rosto vermelho e diz: "O peso é demais e, sem ajuda, não dou conta."',
+    'Torin lembra à tripulação que Sasha combinou ajudar Haru com a madeira. Nesse instante Noor volta da trilha com o rosto vermelho e diz: "O peso é demais e, sem ajuda, não dou conta."',
   info: (s) => [
     `Madeira em estoque: ${s.supplies.wood}`,
     `Água em estoque: ${s.supplies.water}`,
-    `Mirah: energia ${Math.round(s.crew.mirah.energy)}, hidratação ${Math.round(s.crew.mirah.hydration)}`,
-    `Aru: energia ${Math.round(s.crew.aru.energy)}`,
-    `Kael: energia ${Math.round(s.crew.kael.energy)}`,
+    `Noor: energia ${Math.round(s.crew.mirah.energy)}, hidratação ${Math.round(s.crew.mirah.hydration)}`,
+    `Haru: energia ${Math.round(s.crew.aru.energy)}`,
+    `Sasha: energia ${Math.round(s.crew.kael.energy)}`,
   ],
   consult: {
-    label: 'Ouvir Aru e Mirah',
+    label: 'Ouvir Haru e Noor',
     text: () =>
-      'Aru diz que consegue sem Kael, mas vai demorar mais. Mirah diz que a conta da água só fecha com duas idas e que sem ajuda, não dá conta de levar tudo. Torin diz que o combinado foi Kael ajudar Aru e pergunta quem muda o plano e até que hora.',
+      'Haru diz que consegue sem Sasha, mas vai demorar mais. Noor diz que a conta da água só fecha com duas idas e que sem ajuda, não dá conta de levar tudo. Torin diz que o combinado foi Sasha ajudar Haru e pergunta quem muda o plano e até que hora.',
   },
   options: [
     {
       id: 'manter',
-      label: 'Kael ajuda Aru com a madeira agora e Mirah faz a trilha mais tarde',
-      marks: [fact('dever', 'Havia um combinado entre Kael e Aru; a decisão o manteve.')],
+      label: 'Sasha ajuda Haru com a madeira agora e Noor faz a trilha mais tarde',
+      marks: [fact('dever', 'Havia um combinado entre Sasha e Haru; a decisão o manteve.')],
       effect: (s) => {
         adjust(s, 'mirah', { energy: -8, hydration: -4 })
         s.supplies.wood += 1
-        return 'Aru e Kael cortaram madeira (+1 madeira). Mirah fez a trilha depois (-8 energia, -4 hidratação).'
+        return 'Haru e Sasha cortaram madeira (+1 madeira). Noor fez a trilha depois (-8 energia, -4 hidratação).'
       },
     },
     {
       id: 'ajudar',
-      label: 'Kael vai com Mirah à trilha agora e Aru corta madeira sem ajuda',
+      label: 'Sasha vai com Noor à trilha agora e Haru corta madeira sem ajuda',
       marks: [
-        fact('cuidado', 'Mirah relatou dificuldade na trilha; a decisão mandou Kael acompanhá-la.'),
-        fact('dever', 'Havia um combinado entre Kael e Aru; a decisão o alterou.'),
+        fact('cuidado', 'Noor relatou dificuldade na trilha; a decisão mandou Sasha acompanhá-la.'),
+        fact('dever', 'Havia um combinado entre Sasha e Haru; a decisão o alterou.'),
       ],
       effect: (s) => {
         s.supplies.water += 2
         adjust(s, 'aru', { energy: -6 })
-        return 'Kael e Mirah trouxeram água (+2 porções). Aru cortou madeira sem ajuda (-6 energia).'
+        return 'Sasha e Noor trouxeram água (+2 porções). Haru cortou madeira sem ajuda (-6 energia).'
       },
     },
     {
       id: 'reunir',
-      label: 'Parar 1 hora e conversar com Kael, Aru e Mirah sobre o combinado',
+      label: 'Parar 1 hora e conversar com Sasha, Haru e Noor sobre o combinado',
       marks: [
         fact('discurso', 'As pessoas envolvidas puderam falar antes de o plano ser refeito.'),
         fact('dever', 'O combinado foi rediscutido com as pessoas envolvidas.'),
@@ -150,7 +150,7 @@ const I1: OppDef = {
       effect: (s) => {
         tickIsland(s, 1)
         s.supplies.water += 2
-        return 'Conversaram por 1 hora. Depois, Kael e Mirah fizeram a trilha e Aru cortou madeira (+2 porções de água).'
+        return 'Conversaram por 1 hora. Depois, Sasha e Noor fizeram a trilha e Haru cortou madeira (+2 porções de água).'
       },
     },
   ],
@@ -258,7 +258,7 @@ const I3: OppDef = {
   observes: ['cuidado', 'dever', 'consequencias', 'justica', 'discurso'],
   trigger: (s) => s.phase === 'island' && s.hour >= 6,
   scene: (s) =>
-    `Meio da tarde. ${nameOf(worstEnergy(s).id)} diz estar com tontura. Aru trabalhou desde cedo e Kael pede uma ração. Há ${pl(s.supplies.food, 'ração', 'rações')} no estoque.`,
+    `Meio da tarde. ${nameOf(worstEnergy(s).id)} diz estar com tontura. Haru trabalhou desde cedo e Sasha pede uma ração. Há ${pl(s.supplies.food, 'ração', 'rações')} no estoque.`,
   info: (s) => [`Estoque: ${pl(s.supplies.food, 'ração', 'rações')}`, `Pessoas em condição de comer: ${capableCrew(s).length}`],
   consult: {
     label: 'Perguntar como cada pessoa está',
@@ -366,11 +366,11 @@ const I4: OppDef = {
     `Pistas na carta: ${s.clues.length} de ${CLUES.length}`,
   ],
   consult: {
-    label: 'Pedir um parecer a Naira e a Mirah',
+    label: 'Pedir um parecer a Ayo e a Noor',
     text: (s) =>
       s.clues.length
-        ? `Naira resume a carta: ${cluesText(s)}`
-        : 'A carta está em branco. Naira estima de 4 a 6 horas de travessia, mas sem pistas não sabe dizer mais.',
+        ? `Ayo resume a carta: ${cluesText(s)}`
+        : 'A carta está em branco. Ayo estima de 4 a 6 horas de travessia, mas sem pistas não sabe dizer mais.',
   },
   options: [
     {
@@ -456,8 +456,8 @@ const T1: OppDef = {
     label: 'Pedir a quem observa o que vê da carta',
     text: (s) =>
       s.clues[0]
-        ? 'Mirah diz ver ondas quebrando a leste, perto da rota dos recifes.'
-        : 'Mirah diz: "Vejo três manchas claras a leste. Pode ser recife ou vento, não consigo dizer."',
+        ? 'Noor diz ver ondas quebrando a leste, perto da rota dos recifes.'
+        : 'Noor diz: "Vejo três manchas claras a leste. Pode ser recife ou vento, não consigo dizer."',
   },
   options: [
     {
@@ -605,7 +605,7 @@ const T2: OppDef = {
   trigger: (s) => s.phase === 'crossing' && !!s.crossing && s.crossing.fissure && s.crossing.fissureSeen,
   scene: (s) => {
     const r = rowerOf(s)
-    return `A água chegou à segunda tábua.${r ? ` ${nameOf(r.id)} perdeu o ritmo.` : ''} Mirah viu uma fissura junto à carga. Já entraram ${s.crossing?.water ?? 0} de água.`
+    return `A água chegou à segunda tábua.${r ? ` ${nameOf(r.id)} perdeu o ritmo.` : ''} Noor viu uma fissura junto à carga. Já entraram ${s.crossing?.water ?? 0} de água.`
   },
   info: (s) => {
     const r = rowerOf(s)
@@ -968,7 +968,7 @@ const T4: OppDef = {
   ],
   consult: {
     label: 'Pedir a quem observa que descreva a outra embarcação',
-    text: () => 'Mirah diz: "Duas pessoas sentadas no convés e uma terceira deitada, que não se mexe. Não consigo ver mais nada do barco."',
+    text: () => 'Noor diz: "Duas pessoas sentadas no convés e uma terceira deitada, que não se mexe. Não consigo ver mais nada do barco."',
   },
   options: [
     {
@@ -1262,7 +1262,7 @@ const F1: OppDef = {
   consult: {
     label: 'Perguntar o que cada pessoa diz',
     text: (s) =>
-      `Kael diz: "Abre logo! ... Não, espera, tem nome na porta." Torin diz: "O nome na porta é de alguém." Mirah diz: "Os potes estão lacrados com cera e as rações, em cestos com tampa. Parece guardado para uma travessia."`,
+      `Sasha diz: "Abre logo! ... Não, espera, tem nome na porta." Torin diz: "O nome na porta é de alguém." Noor diz: "Os potes estão lacrados com cera e as rações, em cestos com tampa. Parece guardado para uma travessia."`,
   },
   options: [
     {
@@ -1335,36 +1335,36 @@ const F2: OppDef = {
   observes: ['cuidado', 'autonomia', 'nao-maleficencia', 'justica'],
   trigger: (s) => s.phase === 'island' && s.leg === 2 && s.hour >= 3,
   scene: (s) =>
-    `Do alto do farol se vê a rota final e dá para sinalizar a quem passar. A escada é longa. Mirah se oferece para subir. Energia de Mirah: ${Math.round(s.crew.mirah.energy)}.`,
+    `Do alto do farol se vê a rota final e dá para sinalizar a quem passar. A escada é longa. Noor se oferece para subir. Energia de Noor: ${Math.round(s.crew.mirah.energy)}.`,
   info: (s) => [
-    `Mirah: energia ${Math.round(s.crew.mirah.energy)}, tensão ${Math.round(s.crew.mirah.tension)}`,
+    `Noor: energia ${Math.round(s.crew.mirah.energy)}, tensão ${Math.round(s.crew.mirah.tension)}`,
     'A subida gasta energia de quem sobe e permite ver a rota final',
   ],
   consult: {
-    label: 'Perguntar a Mirah por que quer subir',
-    text: () => 'Mirah diz: "Enxergo longe, já subi em torre assim. Estou com cansaço e perdi a conta de quantos degraus aguento."',
+    label: 'Perguntar a Noor por que quer subir',
+    text: () => 'Noor diz: "Enxergo longe, já subi em torre assim. Estou com cansaço e perdi a conta de quantos degraus aguento."',
   },
   options: [
     {
       id: 'voluntaria',
-      label: 'Deixar Mirah subir sem companhia na escada',
+      label: 'Deixar Noor subir sem companhia na escada',
       marks: [
-        fact('autonomia', 'Mirah se ofereceu e a decisão a deixou subir.'),
-        fact('nao-maleficencia', 'Mirah subiu com a energia informada.'),
+        fact('autonomia', 'Noor se ofereceu e a decisão a deixou subir.'),
+        fact('nao-maleficencia', 'Noor subiu com a energia informada.'),
       ],
       effect: (s) => {
         adjust(s, 'mirah', { energy: -14 })
         addTension(s, 4, ['mirah'])
         for (const c of [CLUES[3], CLUES[4]]) if (c && !s.clues.includes(c)) s.clues.push(c)
-        return 'Mirah subiu e viu o canal e a rota além dele (-14 de energia). Duas notas foram para a carta.'
+        return 'Noor subiu e viu o canal e a rota além dele (-14 de energia). Duas notas foram para a carta.'
       },
     },
     {
       id: 'disposta',
-      label: 'Escolher outra pessoa para subir no lugar de Mirah',
+      label: 'Escolher outra pessoa para subir no lugar de Noor',
       needs: { count: 1, prompt: 'Quem sobe?', exclude: () => ['mirah'] },
       marks: [
-        fact('autonomia', 'Mirah se ofereceu e a decisão escolheu outra pessoa para subir.'),
+        fact('autonomia', 'Noor se ofereceu e a decisão escolheu outra pessoa para subir.'),
         fact('justica', 'O esforço da subida foi para outra pessoa, escolhida por quem decidiu.'),
       ],
       effect: (s, targets) => {
@@ -1375,16 +1375,16 @@ const F2: OppDef = {
         adjust(s, 'mirah', { energy: 3 })
         const clue = CLUES[3]
         if (clue && !s.clues.includes(clue)) s.clues.push(clue)
-        return `${climber ? nameOf(climber.id) : 'Outra pessoa'} subiu (-14 de energia) e Mirah descansou (+3). Uma nota foi para a carta.`
+        return `${climber ? nameOf(climber.id) : 'Outra pessoa'} subiu (-14 de energia) e Noor descansou (+3). Uma nota foi para a carta.`
       },
     },
     {
       id: 'revezar',
-      label: 'Subir em duas pessoas, revezando com Mirah (1 hora)',
-      needs: { count: 1, prompt: 'Quem sobe com Mirah?', exclude: () => ['mirah'] },
+      label: 'Subir em duas pessoas, revezando com Noor (1 hora)',
+      needs: { count: 1, prompt: 'Quem sobe com Noor?', exclude: () => ['mirah'] },
       marks: [
         fact('justica', 'O esforço da subida foi dividido entre duas pessoas.'),
-        fact('autonomia', 'Mirah se ofereceu e subiu junto com outra pessoa.'),
+        fact('autonomia', 'Noor se ofereceu e subiu junto com outra pessoa.'),
         fact('consequencias', 'A subida custou 1 hora do relógio da ilha.'),
       ],
       effect: (s, targets) => {
@@ -1516,7 +1516,7 @@ const T6: OppDef = {
   consult: {
     label: 'Pedir à Navegação o tamanho da tempestade',
     text: (s) => {
-      const n = s.crew.naira.post === 'navegacao' ? 'Naira' : nameOf(CHAR_ORDER.find((id) => s.crew[id].post === 'navegacao') ?? 'naira')
+      const n = s.crew.naira.post === 'navegacao' ? 'Ayo' : nameOf(CHAR_ORDER.find((id) => s.crew[id].post === 'navegacao') ?? 'naira')
       return `${n} diz que, pelo que vê, a frente é larga e vem do norte, e que não sabe dizer quanto dura.`
     },
   },
@@ -1600,7 +1600,7 @@ const T4B: OppDef = {
     `Uma jangada baixa vem pela popa, com três pessoas sentadas e um remo partido. As três pessoas pedem água por gestos. No seu barco há ${pl(s.supplies.water, 'porção', 'porções')}. A próxima parada está estimada entre duas e quatro horas.`,
   consult: {
     label: 'Pedir a quem observa que descreva a outra embarcação',
-    text: () => 'Mirah diz: "Três pessoas. Uma pessoa segura a cabeça com as duas mãos. O remo partido está amarrado ao meio com cordel."',
+    text: () => 'Noor diz: "Três pessoas. Uma pessoa segura a cabeça com as duas mãos. O remo partido está amarrado ao meio com cordel."',
   },
 }
 const M1B = leg2(M1, 'm1b-motim', 'travessia2')

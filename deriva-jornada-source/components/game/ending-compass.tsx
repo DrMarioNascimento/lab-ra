@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { LENSES, PRINCIPLES, type LensDef } from '@/lib/engine/data'
+import { CHARS, LENSES, PRINCIPLES, type LensDef } from '@/lib/engine/data'
 import { episodesFor, readStages, type Reading } from '@/lib/engine/compass'
 import type { Axis, DecisionRecord, StageId } from '@/lib/engine/types'
 import { ENDING_STAGES, tituloDaEtapa, endingStageTitle } from './ending-stages'
@@ -49,7 +49,7 @@ function VoteDetail({ decision }: { decision: DecisionRecord }) {
       <ul className="mt-1 flex flex-col gap-0.5">
         {v.ballots.map((b) => (
           <li key={b.who}>
-            {b.who.charAt(0).toUpperCase() + b.who.slice(1)}: {b.choice}{ok(b.reason) ? ` (${b.reason})` : ''}
+            {CHARS[b.who].name}: {b.choice}{ok(b.reason) ? ` (${b.reason})` : ''}
           </li>
         ))}
       </ul>

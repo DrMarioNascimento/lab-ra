@@ -72,7 +72,7 @@ Tensão se escreve com fatos: "a água está chegando à segunda tábua", "falta
 ## 5. Como usar `marks` e `observes` no código
 
 - `observes`: lentes ou princípios que a cena permite discutir (entra no denominador da cobertura).
-- `marks`: fatos observáveis da decisão que ligam a escolha a uma lente. O texto do `criterion` descreve o fato ("Havia um combinado entre Kael e Aru; a decisão o manteve."), nunca uma qualidade da pessoa ("Priorizou...", "Poupou...", "Respeitou...").
+- `marks`: fatos observáveis da decisão que ligam a escolha a uma lente. O texto do `criterion` descreve o fato ("Havia um combinado entre Sasha e Haru; a decisão o manteve."), nunca uma qualidade da pessoa ("Priorizou...", "Poupou...", "Respeitou...").
 - Se uma opção não tem fato relevante para uma lente observada, deixe sem mark. Isso não é erro nem acerto.
 - Cada cena nova precisa de pelo menos duas lentes em `observes`.
 
@@ -135,6 +135,6 @@ Ainda não feito (ordem sugerida pelo plano do GDD):
 - A pessoa mandada pode registrar uma objeção com um toque (ação `OBJECT`). No solo, a tripulação simulada registra quando a pessoa está esgotada e a ordem aumenta o esforço, ou quando a confiança é baixa. É só registro: aparece para o capitão e no diário, e no painel final como material de discussão com denominador (objeções em ordens dadas). Não muda pontos nem desgaste.
 - Objeções e votos nunca entram em classificação, pontuação, desgaste ou ranking de equipes.
 - Sem ordem, a pessoa da função decide pela condição: o Remo desacelera quando cansa, o Casco veda quando vê a fissura, a Navegação pega a luneta quando há risco, Provisões e cuidado entrega água e ração a quem está abaixo do limite. O diário registra a ordem e o que foi feito.
-- Uma função por pessoa nos padrões iniciais (Remo: Aru; Navegação: Naira; Casco: Kael; Provisões e cuidado: Mirah; Torin sem função até haver vaga) e na carga (um pedido por função).
+- Uma função por pessoa nos padrões iniciais (Remo: Haru; Navegação: Ayo; Casco: Sasha; Provisões e cuidado: Noor; Torin sem função até haver vaga) e na carga (um pedido por função).
 - Votação sobre o comando: qualquer pessoa, menos quem comanda, abre na ilha ou no mar (não no embarque nem no resumo), uma vez por pessoa em cada trecho. Precisa de 3 votos de 5. O relógio corre (no mar, o barco segue à deriva por 1 hora). Se passar, começa a escolha do novo capitão em dois turnos. O diário registra quem abriu, os votos e o resultado.
 - Viabilidade: `scripts/viability.ts` joga centenas de partidas com um perfil cuidadoso e um descuidado e informa as taxas por rota. Rodar depois de qualquer mudança de números do mar.

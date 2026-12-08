@@ -121,7 +121,7 @@ export const X_TRILHA: OppDef = {
   ],
   consult: {
     label: 'Ouvir a tripulação',
-    text: () => 'Kael já está calçando as sandálias e se oferece para ir primeiro. Mirah pede que a pessoa leve água e volte antes de escurecer. Aru diz: "Quem for sem companhia pisa devagar."',
+    text: () => 'Sasha já está calçando as sandálias e se oferece para ir primeiro. Noor pede que a pessoa leve água e volte antes de escurecer. Haru diz: "Quem for sem companhia pisa devagar."',
   },
   options: [
     {
@@ -179,7 +179,7 @@ export const X_BOLHAS: OppDef = {
   },
   consult: {
     label: 'Perguntar à pessoa o que pensa',
-    text: (s) => `${nameOf(rowerOf(s).id)} diz: "Consigo pisar." Mirah diz: "O braço esquerdo não fecha na corda do remo."`,
+    text: (s) => `${nameOf(rowerOf(s).id)} diz: "Consigo pisar." Noor diz: "O braço esquerdo não fecha na corda do remo."`,
   },
   options: [
     {
@@ -747,7 +747,7 @@ export const X_SINAIS: OppDef = {
   info: (s) => [`Madeira: ${s.supplies.wood}`, `Distância restante: ${comma(Math.max(0, cr(s).routeLength - cr(s).distance))}`],
   consult: {
     label: 'Perguntar à Navegação',
-    text: (s) => `${navSay(s, 'diz que a luz some e volta, como se algo passasse na frente dela, e que não sabe dizer o que é.', 'anotou que a luz some e volta e não sabe dizer o que passa na frente dela.')} Kael diz que quer ver de perto.`,
+    text: (s) => `${navSay(s, 'diz que a luz some e volta, como se algo passasse na frente dela, e que não sabe dizer o que é.', 'anotou que a luz some e volta e não sabe dizer o que passa na frente dela.')} Sasha diz que quer ver de perto.`,
   },
   options: [
     {
@@ -1046,7 +1046,7 @@ export const X_NASCENTE: OppDef = {
   consult: {
     label: 'Perguntar o que cada pessoa diz',
     text: (s) =>
-      `Torin diz: "As cinzas ainda estão mornas." Mirah diz: "São seis potes cheios, com água para umas oito porções, e a nascente enche de novo em uma hora."`,
+      `Torin diz: "As cinzas ainda estão mornas." Noor diz: "São seis potes cheios, com água para umas oito porções, e a nascente enche de novo em uma hora."`,
   },
   options: [
     {
@@ -1122,7 +1122,7 @@ export const X_NAUFRAGIO: OppDef = {
   ],
   consult: {
     label: 'Perguntar o que cada pessoa diz',
-    text: () => 'Kael diz: "A fumaça é de hoje! Vamos subir! ... Espera, e o casco?" Aru diz: "Os recifes cortam quem pisa mal." Mirah diz: "As caixas estão fechadas com corda nova."',
+    text: () => 'Sasha diz: "A fumaça é de hoje! Vamos subir! ... Espera, e o casco?" Haru diz: "Os recifes cortam quem pisa mal." Noor diz: "As caixas estão fechadas com corda nova."',
   },
   options: [
     {
@@ -1199,7 +1199,7 @@ export const X_SINO: OppDef = {
   ],
   consult: {
     label: 'Perguntar o que cada pessoa diz',
-    text: (s) => `${navSay(s, 'diz: "Acho que o som vem da esquerda da praia, mas na névoa não garanto."', 'diz: "O som parece vir da esquerda da praia, sem confirmação."')} Torin diz: "Pode ser um barco." Kael diz: "É boia, só pode ser boia! ... ou barco, não sei!"`,
+    text: (s) => `${navSay(s, 'diz: "Acho que o som vem da esquerda da praia, mas na névoa não garanto."', 'diz: "O som parece vir da esquerda da praia, sem confirmação."')} Torin diz: "Pode ser um barco." Sasha diz: "É boia, só pode ser boia! ... ou barco, não sei!"`,
   },
   options: [
     {
@@ -1277,7 +1277,7 @@ export const X_SOMBRA: OppDef = {
   ],
   consult: {
     label: 'Perguntar como cada pessoa está',
-    text: (s) => capableCrew(s).map((c) => `${nameOf(c.id)}: "${voiceLine(c.id, 'energia', c.energy)}"`).join(' ') + ' Mirah diz que a sombra gira e daqui a duas horas cobre menos da rocha.',
+    text: (s) => capableCrew(s).map((c) => `${nameOf(c.id)}: "${voiceLine(c.id, 'energia', c.energy)}"`).join(' ') + ' Noor diz que a sombra gira e daqui a duas horas cobre menos da rocha.',
   },
   options: [
     {
@@ -1358,7 +1358,7 @@ export const X_NINHOS: OppDef = {
   consult: {
     label: 'Perguntar o que cada pessoa diz',
     text: () =>
-      'Mirah diz: "São centenas de ninhos, e cada ave tem um ovo só." Torin diz: "Dá peixe no raso, junto das pedras. As aves nem olham."',
+      'Noor diz: "São centenas de ninhos, e cada ave tem um ovo só." Torin diz: "Dá peixe no raso, junto das pedras. As aves nem olham."',
   },
   options: [
     {
@@ -1428,7 +1428,7 @@ export const X_MACACOS: OppDef = {
   consult: {
     label: 'Perguntar o que cada pessoa diz',
     text: () =>
-      'Torin diz: "Eles aprendem rápido. Se ninguém olha, levam tudo." Mirah diz: "Quem vigia a noite toda não aguenta a travessia."',
+      'Torin diz: "Eles aprendem rápido. Se ninguém olha, levam tudo." Noor diz: "Quem vigia a noite toda não aguenta a travessia."',
   },
   options: [
     {

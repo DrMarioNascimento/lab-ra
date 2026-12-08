@@ -24,7 +24,7 @@ export interface BarcoJogo {
   achou: Record<string, true>
   /** Pessoas tiradas da partida pelo professor (podem voltar). O personagem delas reage pela simulação. */
   fora: string[]
-  /** id da pessoa → nome, para dizer "Maria é Aru" nos celulares. */
+  /** id da pessoa → nome, para dizer "Maria é Haru" nos celulares. */
   nomes?: Record<string, string>
   /** Contador que muda a cada ação aceita; o celular usa para saber que há novidade. */
   versao: number

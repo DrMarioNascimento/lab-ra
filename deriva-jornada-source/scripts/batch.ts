@@ -68,7 +68,7 @@ function strategy(name: string, route: string, plan: (s: S) => S, rotate: boolea
     cargoWeight(s.supplies),
     'estoque_ilha',
     JSON.stringify(supplies),
-    '| Aru',
+    '| Haru',
     aruOut,
     '->',
     s.crew.aru.energy,
@@ -93,7 +93,7 @@ const adv = (s: S, n = 1) => {
 
 for (const route of ['recifes', 'externa']) {
   strategy(
-    'A Aru faz tudo',
+    'A Haru faz tudo',
     route,
     (s) => {
       s = assign(s, 'aru', 'wood-near')

@@ -21,6 +21,7 @@ import {
 } from '@/lib/sala/lobby'
 import { BotaoProfessor, Cartao, Icone, Pagina, Qr, Topo, urlEntrada, urlTelao } from './comum'
 import { Resultados } from './resultados'
+import { atualizarNomesRegistrados } from '@/lib/engine/nomes'
 import { abrirEleicao, aplicarAcao, barcoDaPessoa, iniciarPartida, ler, repetirVotacao, sincronizar, visaoDe, type Partida } from '@/lib/sala/partida'
 
 const CH = 'deriva-prof-sala'
@@ -160,7 +161,11 @@ export function Professor() {
           s = await retomarSala(guardado, aoEntrar, aoAcao)
           try {
             const salva = localStorage.getItem('deriva-partida:' + guardado)
-            if (salva && lobbyRef.current?.fase === 'jogo') partida.current = JSON.parse(salva)
+            if (salva && lobbyRef.current?.fase === 'jogo') {
+              const p = JSON.parse(salva) as Partida
+              for (const b of Object.values(p.barcos)) b.estado = atualizarNomesRegistrados(b.estado)
+              partida.current = p
+            }
           } catch {}
         } catch {
           s = null

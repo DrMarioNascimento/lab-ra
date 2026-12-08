@@ -13,7 +13,7 @@ export interface CharDef {
 export const CHARS: Record<CharId, CharDef> = {
   aru: {
     id: 'aru',
-    name: 'Aru',
+    name: 'Haru',
     role: 'Força e braço',
     bio: 'Costuma ficar no remo.',
     initial: { energy: 92, hydration: 78, food: 72 },
@@ -21,7 +21,7 @@ export const CHARS: Record<CharId, CharDef> = {
   },
   naira: {
     id: 'naira',
-    name: 'Naira',
+    name: 'Ayo',
     role: 'Cartas e correntes',
     bio: 'Lê o mar como quem lê um rosto. Fala pouco, mas pede quando precisa.',
     initial: { energy: 82, hydration: 76, food: 74 },
@@ -29,7 +29,7 @@ export const CHARS: Record<CharId, CharDef> = {
   },
   kael: {
     id: 'kael',
-    name: 'Kael',
+    name: 'Sasha',
     role: 'Corda e baldes',
     bio: 'Tem a menor idade da tripulação. Cuida das cordas e dos baldes.',
     initial: { energy: 88, hydration: 72, food: 70 },
@@ -37,7 +37,7 @@ export const CHARS: Record<CharId, CharDef> = {
   },
   mirah: {
     id: 'mirah',
-    name: 'Mirah',
+    name: 'Noor',
     role: 'Mãos e olhos',
     bio: 'Observa o casco e conta o estoque.',
     initial: { energy: 78, hydration: 80, food: 76 },
