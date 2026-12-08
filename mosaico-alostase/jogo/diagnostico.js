@@ -5,6 +5,8 @@ import { explicar, hhmm, rotuloGlicemia } from './prognostico.js';
 import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIVEIS, DURACOES, ALCOOL } from './rotina-montada.js';
 import { simularSemana, conferirSemana, diaDaSemana } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
+import { pressaoArterial } from '../motor/hemodinamica.js';
+import { frequenciaNoEsforco } from '../motor/treino.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
 
@@ -86,9 +88,16 @@ function telaDia(tela, voltar, opc = null) {
     const p = dia.pontos.find((x) => Math.abs(x.hora - h) < 1e-6);
     $('#lt').innerHTML = linhaDoTempo(rotina, h);
     $('#rel').innerHTML = relogio(h, p.dormindo ? 'dormindo' : 'acordado');
+    const pa = pressaoArterial(h, rotina.sono || []);
+    const emEsforco = (rotina.jornadas || []).some(j => j.tipo === 'ex' && h >= j.inicio && h < j.fim);
+    const fc = emEsforco
+      ? frequenciaNoEsforco({ idade: 21, grupo: 'ativo', fracReserva: 0.6 }).valor
+      : 62; // repouso diurno aproximado (Speed)
     $('#vals').innerHTML = `      <div class="valor cort"><b>${fmt(p.cortisol, 1)}</b><span>Cortisol, µg/dL</span></div>
       <div class="valor glic"><b>${fmt(p.glicemia, 0)}</b><span>${rotuloGlicemia(rotina, h)}, mg/dL</span></div>
-      <div class="valor sono"><b>${fmt(p.pressaoSono, 2)}</b><span>Necessidade de sono</span></div>`;
+      <div class="valor sono"><b>${fmt(p.pressaoSono, 2)}</b><span>Necessidade de sono</span></div>
+      <div class="valor"><b>${pa.sis}/${pa.dia}</b><span>PA, mmHg</span></div>
+      <div class="valor"><b>${fc}</b><span>FC, bpm${emEsforco ? ' (esforço)' : ''}</span></div>`;
     $('#pq').innerHTML = [...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia')].map((f) => `<li>${esc(f)}</li>`).join('');
     for (const k of ['cortisol', 'glicemia', 'pressaoSono']) $(`#g-${k}`).innerHTML = grafico(dia, k, { hora: h });
   };
@@ -172,8 +181,7 @@ function telaSemana(tela, voltar) {
     if (t) { const y = scrollY; SEMANA[+t.dataset.troca] = SEMANA[+t.dataset.troca] === 'A' ? 'B' : 'A'; desenha(); scrollTo(0, y); }
     else if (d && tela._sem) {
       const i = +d.dataset.dia, { sem, rotinas } = tela._sem, r = sem.resumo[i], dia = diaDaSemana(sem, i);
-      const notas = [`Sono da noite anterior: ${fmt(r.horasSono, 1)} h. Tempo acordado neste dia: ${fmt(r.horasAcordado, 1)} h.`, `Dívida de sono acumulada até aqui: ${fmt(r.dividaAcumulada, 1)} h.`, `Necessidade de sono ao acordar: ${fmt(r.pressaoAoAcordar, 2)}.`];
-      if (r.remPerdidoMin) notas.push(`Álcool nesta noite: cerca de ${fmt(r.remPerdidoMin, 0)} minutos de sono REM a menos.`);
+      const notas = [`Sono da noite anterior: ${fmt(r.horasSono, 1)} h. Tempo acordado neste dia: ${fmt(r.horasAcordado, 1)} h.`, `Dívida de sono acumulada até aqui: ${fmt(r.dividaAcumulada, 1)} h.`];
       telaDia(tela, voltar, { rotina: rotinas[i], dia, notas, titulo: `${DIAS[i]} · ${rotinas[i].nome}` });
     }
   };
