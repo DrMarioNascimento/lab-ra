@@ -1,4 +1,6 @@
-# Alostase — fonte da experiência publicada
+# Alostase — temporariamente congelado
+
+> **Status:** projeto temporariamente congelado (dez/2026). O foco atual de evolução está no Mosaico Alostase. Esta versão permanece intacta e jogável.
 
 [Abrir Alostase](https://lab-ra.dragongames.dev.br/limiar/) · [Arquivos e documentação](https://lab-ra.dragongames.dev.br/alostase-arquivos/)
 
