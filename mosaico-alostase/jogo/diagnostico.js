@@ -113,7 +113,7 @@ function telaDia(tela, voltar, opc = null) {
     }
     const sonoDiurno = (rotina.sono || []).some(s => s.inicio >= 8 && s.inicio < 20);
     const notaSono = sonoDiurno ? 'Sono diurno reduz a pressão (componente postural + circadiana).' : '';
-    $('#pq').innerHTML = [...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia'), notaPos, notaSono].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
+    $('#pq').innerHTML = ['Leitura didática (não diagnóstica).', ...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia'), notaPos, notaSono].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
     if (treino) {
       const el = $('#vals');
       el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${treino.saldoTreino.toFixed(2)}</b><span>Saldo treino (aptidão ${treino.aptidaoTreino.toFixed(2)} − fadiga ${treino.fadigaTreino.toFixed(2)})</span></div>`;
