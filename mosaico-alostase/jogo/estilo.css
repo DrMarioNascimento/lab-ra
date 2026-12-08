@@ -214,15 +214,15 @@ body[data-fase="poente"] .ceu .f-poente, body[data-fase="noite"] .ceu .f-noite {
 /* Abas superiores (estilo Deriva) — estrutura vertical */
 .abas {
   position: sticky; top: 0; z-index: 4;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
   padding: 8px 12px; background: #0a182b;
   box-shadow: 0 2px 0 #050d18;
 }
 .aba {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 6px 4px; border-radius: 12px; border: 1px solid transparent;
-  background: #10223b; color: var(--tx2); font-size: 11px; font-weight: 700;
-  cursor: pointer; transition: all .2s; min-height: 64px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px 2px; border-radius: 12px; border: 1px solid transparent;
+  background: #10223b; color: var(--tx2); font-size: 10px; font-weight: 700;
+  cursor: pointer; transition: all .2s; min-height: 58px;
 }
 .aba img { width: 28px; height: 28px; object-fit: cover; border-radius: 8px; }
 .aba.on {
