@@ -274,12 +274,12 @@ document.addEventListener('click', (ev) => {
     const c2 = d2.pontos.find(p => Math.abs(p.hora-7)<0.1)?.cortisol?.toFixed(1) || '-';
     const g1 = Math.max(...d1.pontos.map(p=>p.glicemia)).toFixed(0);
     const g2 = Math.max(...d2.pontos.map(p=>p.glicemia)).toFixed(0);
-    const html = \`<section class="card"><h2>Comparação lado a lado</h2>
+    const html = `<section class="card"><h2>Comparação lado a lado</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
-        <div><b>\${r1.nome}</b><br>Cortisol 7h: \${c1}<br>Glicemia pico: \${g1}</div>
-        <div><b>\${r2.nome}</b><br>Cortisol 7h: \${c2}<br>Glicemia pico: \${g2}</div>
+        <div><b>${r1.nome}</b><br>Cortisol 7h: ${c1}<br>Glicemia pico: ${g1}</div>
+        <div><b>${r2.nome}</b><br>Cortisol 7h: ${c2}<br>Glicemia pico: ${g2}</div>
       </div>
-      <button class="btn sec" id="fecha-comp" style="margin-top:10px">Fechar</button></section>\`;
+      <button class="btn sec" id="fecha-comp" style="margin-top:10px">Fechar</button></section>`;
     const el = document.createElement('div');
     el.innerHTML = html;
     el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:12px';
