@@ -235,3 +235,8 @@ body[data-fase="poente"] .ceu .f-poente, body[data-fase="noite"] .ceu .f-noite {
   .aba { font-size: 9px; min-height: 58px; }
   .aba img { width: 26px; height: 26px; }
 }
+
+.acordeao { margin: 8px 0; }
+.acordeao summary { cursor: pointer; font-weight: 700; color: var(--tx); padding: 6px 0; }
+.acordeao summary:hover { color: #93c5fd; }
+.acordeao .refs { margin-top: 6px; }
