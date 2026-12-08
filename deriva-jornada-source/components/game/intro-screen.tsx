@@ -87,16 +87,16 @@ export function IntroScreen() {
           className="from-background via-background/60 absolute inset-0 bg-gradient-to-t to-transparent to-45%"
           aria-hidden="true"
         />
-        <div className="relative mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-40 pb-8">
-          <div className="flex flex-col gap-2">
-            <p className="text-accent flex items-center gap-2 text-xs font-medium tracking-[0.2em] uppercase">
-              <GameIcon name="ancora" size={24} className="h-5 w-auto" />
-              Jornada entre ilhas
-            </p>
-            <h1 className="font-heading text-6xl leading-none font-bold tracking-tight text-balance">
-              DERIVA
-            </h1>
-          </div>
+        <header className="absolute inset-x-0 top-4 z-10 mx-auto flex w-full max-w-md flex-col gap-1 px-5 [text-shadow:0_2px_6px_#071521cc]">
+          <p className="text-accent flex items-center gap-2 text-sm font-bold tracking-[0.14em] uppercase">
+            <GameIcon name="ancora" size={32} className="h-8 w-8 drop-shadow-[0_1px_3px_#050c13]" />
+            Jornada entre ilhas
+          </p>
+          <h1 className="font-heading text-6xl leading-none font-bold tracking-tight text-balance">
+            DERIVA
+          </h1>
+        </header>
+        <div className="relative mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-[clamp(15rem,38svh,19.5rem)] pb-8">
           <p className="text-foreground/90 text-base leading-relaxed text-pretty">
             Nesta atividade você comanda a tripulação do DERIVA. O último barco se partiu na costa e cinco pessoas chegam à
             a Ilha do Recomeço, com suprimentos limitados. Repare o barco, reúna
