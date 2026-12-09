@@ -6,8 +6,8 @@ import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIV
 import { simularSemana, conferirSemana, diaDaSemana, simularSemanas, ajustarComDivida } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
-import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio } from '../motor/treino.js';
-import { simularDiaEnergia, MEDIDAS_ENERGIA } from '../motor/energia.js';
+import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2 } from '../motor/treino.js';
+import { simularRefeicoesEnergia, PASSO_ENERGIA } from '../motor/energia.js';
 import { efeitoEstresseSocial } from '../motor/estresse.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
@@ -91,7 +91,7 @@ function telaDia(tela, voltar, opc = null) {
     $('#lt').innerHTML = linhaDoTempo(rotina, h);
     $('#rel').innerHTML = relogio(h, p.dormindo ? 'dormindo' : 'acordado');
     const pa = pressaoArterial(h, rotina.sono || []);
-    const emEsforco = (rotina.jornadas || []).some(j => j.tipo === 'ex' && h >= j.inicio && h < j.fim);
+    const emEsforco = (rotina.jornadas || []).some(j => j.tipo === 'exercicio' && h >= j.inicio && h < j.fim);
     const fc = emEsforco
       ? frequenciaNoEsforco({ idade: 21, grupo: 'ativo', fracReserva: 0.6 }).valor
       : 62; // repouso diurno aproximado (Speed)
@@ -119,12 +119,12 @@ function telaDia(tela, voltar, opc = null) {
       el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${treino.saldoTreino.toFixed(2)}</b><span>Saldo treino (aptidão ${treino.aptidaoTreino.toFixed(2)} − fadiga ${treino.fadigaTreino.toFixed(2)})</span></div>`;
     }
     const refeicoesMin = (rotina.refeicoes || []).map(r => Math.round(r.hora * 60));
-    const energia = refeicoesMin.length ? simularDiaEnergia({ refeicoes: refeicoesMin }, 'glicose') : null;
+    const energia = refeicoesMin.length ? simularRefeicoesEnergia(refeicoesMin, 'glicose') : null;
     const minAgora = Math.round(h * 60);
-    const pontoE = energia ? energia.pontos.find(p => Math.abs(p.min - minAgora) < 5) : null;
-    if (pontoE) {
+    const valorE = energia ? energia[Math.round(minAgora / PASSO_ENERGIA)] : null;
+    if (Number.isFinite(valorE)) {
       const el = $('#vals');
-      el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${pontoE.valor.toFixed(1)}</b><span>Glicose pós-refeição (Meek 2021, mmol/L)</span></div>`;
+      el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${valorE.toFixed(1)}</b><span>Glicose pós-refeição (Meek 2021, mmol/L)</span></div>`;
     }
     const eventosEstresse = (rotina.jornadas || []).filter(j => j.tipo === 'estresse' || (j.nome && j.nome.toLowerCase().includes('prova')));
     if (eventosEstresse.length) {

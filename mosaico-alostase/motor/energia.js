@@ -44,7 +44,12 @@ export function simularDiaEnergia(rotina, medida) {
   if (!Object.hasOwn(ROTINAS_ENERGIA, rotina) || !Object.hasOwn(MEDIDAS_ENERGIA, medida)) {
     throw new RangeError('Escolha uma rotina e uma medida disponíveis.');
   }
-  const refeicoes = ROTINAS_ENERGIA[rotina];
+  return simularRefeicoesEnergia(ROTINAS_ENERGIA[rotina], medida);
+}
+
+/** Mesma conta de simularDiaEnergia, para refeições em qualquer minuto do dia (usada na leitura hora a hora do Diagnóstico). */
+export function simularRefeicoesEnergia(refeicoes, medida) {
+  if (!Array.isArray(refeicoes) || !Object.hasOwn(MEDIDAS_ENERGIA, medida)) throw new RangeError('Escolha refeições e uma medida disponíveis.');
   const { mediana } = MEDIDAS_ENERGIA[medida];
   return Array.from({ length: FIM_DIA_ENERGIA / PASSO_ENERGIA + 1 }, (_, i) => {
     const min = i * PASSO_ENERGIA;
