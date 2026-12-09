@@ -614,7 +614,15 @@ function telaoFechamento(st) {
   return topo(st, "Fechamento") + `<div class="grid" style="grid-template-columns:1fr 1.25fr;flex:1;min-height:0">
     <div class="card col" style="min-height:0;gap:.7cqw;overflow:hidden"><h2 class="row" style="color:var(${st.vitoria ? "--ok" : "--warn"})">${ico(st.vitoria ? "trofeu" : "meta", "g")}${st.vitoria ? "O Mosaico Vila bateu a meta!" : "O Mosaico Vila não bateu a meta"}</h2>
       ${k === 3 ? `<div class="col" style="gap:.6cqw;align-items:flex-start">${st.cartas && carta(st.cartas.pequena).carimbo ? carimbo(`${carta(st.cartas.pequena).carimbo} e corrupção`, "pq longo", `q4-${st.seed}`) : `${carimbo("Corrupção", "pq", `q4-${st.seed}`)}<span class="big" style="margin:0">as duas propostas</span>`}</div>` : `<p class="big" style="margin:0;font-size:2.1cqw">${vz.txt}</p>`}
-      <div class="linha-media">${k === 3 ? barrasPropostas(st) : k === 4 ? guiouTurma(st) : linhaDoTempo(st.historico, { F: 30, alto: 240, so: k === 2 ? "mata" : "desig" })}</div><p class="rodape teoria">De onde vem: ${esc(teoria(st, k))}</p></div>
+      <div class="linha-media">${k === 3 ? barrasPropostas(st) : k === 4 ? guiouTurma(st) : linhaDoTempo(st.historico, { F: 30, alto: 240, so: k === 2 ? "mata" : "desig" })}</div><p class="rodape teoria">De onde vem: ${esc(teoria(st, k))}</p>
+      <div class="teoria-jogos" style="margin-top:8px;padding:8px;background:rgba(0,0,0,.25);border-radius:8px;font-size:11px;line-height:1.4">
+        <b>Teoria dos jogos nesta vila</b><br>
+        • <b>Tragédia dos comuns:</b> a mata regenera, mas a extração de madeira reduz o estoque comum.<br>
+        • <b>Free-rider:</b> famílias que contribuíram abaixo da média para o bem público.<br>
+        • <b>Votação como escolha de regra:</b> Monopólio (eficiência) vs. Prosperidade (equidade).<br>
+        • <b>Honestidade como jogo:</b> a carta pequena testa cooperação individual; a grande testa confiança.<br>
+        • <b>Equilíbrio contrafactual:</b> se todas tivessem contribuído a mediana, o bem público e a mata estariam em outro nível.
+      </div></div>
     <div class="col" style="min-height:0"><div class="card pergunta" style="flex:1;min-height:0;overflow:hidden"><div class="temas">${TEMAS.map((t, i) => `<span class="${i === k ? "agora" : i < k ? "feito" : ""}">${t}</span>`).join("")}</div>
       <p class="pergunta-txt ${tam > 250 ? "longa longa2" : longa ? "longa" : ""}">${esc(qs[k])}</p>${apoio ? `<p class="rodape apoio">${esc(apoio)}</p>` : ""}${k === 0 ? `<div class="crono-mini">${cronometro(st, "Dupla, depois da síntese", 60, 90)}</div>` : ""}</div>
       </div></div>`;
