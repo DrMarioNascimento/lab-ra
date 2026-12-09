@@ -243,6 +243,7 @@ interface Resolution {
 
 function finalize(s: GameState, def: OppDef, res: Resolution) {
   const consulted = s.opportunity?.consulted ?? false
+  const consultText = s.mode !== 'grupo' && consulted ? s.opportunity?.consultText : undefined
   const info = def.info(s)
   const when = whenLabel(s)
   const effectText = res.effect(s)
@@ -255,6 +256,7 @@ function finalize(s: GameState, def: OppDef, res: Resolution) {
     when,
     info,
     consulted,
+    ...(consultText ? { consultText } : {}),
     optionId: res.label,
     optionLabel: res.label,
     effectText,
@@ -515,6 +517,8 @@ function reducerBase(state: GameState, action: Action): GameState {
         s.opportunity.consulted = true
         addTension(s, -3)
         for (const id of CHAR_ORDER) s.crew[id].trust = clamp(s.crew[id].trust + 2)
+        const consultText = s.mode !== 'grupo' ? OPPORTUNITIES[s.opportunity.id]?.consult?.text(s).trim() : undefined
+        if (consultText) s.opportunity.consultText = consultText
       }
       break
 

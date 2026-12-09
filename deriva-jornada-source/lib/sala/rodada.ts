@@ -1,8 +1,8 @@
 import { CHARS, TASKS } from '../engine/data'
 import { CAPACITY, cargoWeight, clockLabel, currentAt, CURRENT_LABEL, islandOf, stormClue, startOf, stopOf, tideAt } from '../engine/rules'
-import { canAssign, addDiary } from '../engine/sim'
+import { canAssign, addDiary, stageOf, whenLabel } from '../engine/sim'
 import { verCasco, verEstoque, verRumo } from '../engine/visao'
-import type { CharId, GameState, Post, TaskId } from '../engine/types'
+import type { CharId, GameState, Post, StageId, TaskId } from '../engine/types'
 
 export type LeituraTurno = 0 | 1
 export interface NotaTurno {
@@ -15,11 +15,35 @@ export interface NotaTurno {
   opcao: LeituraTurno
   tarefa: TaskId | null
   retorno: string | null
+  lida?: boolean
+  querOutra?: boolean
+  primeira?: string
+}
+export interface RegistroComando {
+  capo: CharId
+  stop: number
+  etapa: StageId
+  hora: string
+  sinal: NotaTurno
+  resposta: string
+  ordem: boolean
+}
+export function registrosDoComando(s: GameState, eu: CharId, atual = false) {
+  if(s.mode!=='grupo'||(atual&&eu!==s.captain))return []
+  return (s.registrosComando ?? []).filter(r=>r.capo===eu && (!atual || r.stop===stopOf(s) && r.etapa===s.summaryStage))
+}
+function guardaComando(s: GameState, capo: CharId, sinal: NotaTurno, resposta: string, ordem=false) {
+  const etapa=stageOf(s), stop=stopOf(s)
+  const registros=s.registrosComando??[]
+  const antiga=registros.find(r=>r.stop===stop&&r.etapa===etapa&&r.capo===capo)
+  // Preserva uma ordem, se dada; uma leitura posterior não apaga a decisão executada.
+  if(antiga?.ordem&&!ordem)return
+  s.registrosComando=[...registros.filter(r=>r!==antiga),{capo,stop,etapa,hora:whenLabel(s),sinal,resposta,ordem}].slice(-24)
 }
 export type AcaoRodada = { type: 'SONDAR_RODADA'; janela: string; opcao: LeituraTurno } |
   { type: 'RECOLHER_RODADA'; janela: string } |
   { type: 'ACOLHER_TAREFA'; janela: string; autor: CharId } |
-  { type: 'CONSIDERAR_SINAL'; janela: string; autor: CharId }
+  { type: 'CONSIDERAR_SINAL' | 'PEDIR_OUTRA_LEITURA'; janela: string; autor: CharId }
 
 export interface PistaTurno { titulo: string; fato: string; tarefa: TaskId | null }
 const pista = (titulo: string, fato: string, tarefa: TaskId | null = null): PistaTurno => ({ titulo, fato, tarefa })
@@ -78,7 +102,8 @@ export function resolverRodada(state: GameState, eu: CharId, acao: AcaoRodada, a
     if(current?.janela===acao.janela&&current.retorno) return fail('O comando já usou esta proposta.')
     const p=q.pistas[acao.opcao]
     if(current?.janela===acao.janela&&current.opcao===acao.opcao) return {ok:true,estado:state}
-    s.notasRodada={...s.notasRodada,[eu]:{janela:q.janela,autor:eu,posto:s.crew[eu].post,local:q.local,titulo:p.titulo,fato:p.fato,opcao:acao.opcao,tarefa:p.tarefa,retorno:null}}
+    const primeira=current?.janela===q.janela&&current.querOutra?current.fato:undefined
+    s.notasRodada={...s.notasRodada,[eu]:{janela:q.janela,autor:eu,posto:s.crew[eu].post,local:q.local,titulo:p.titulo,fato:p.fato,opcao:acao.opcao,tarefa:p.tarefa,retorno:null,...(primeira?{primeira}: {})}}
     return {ok:true,estado:s}
   }
   if(acao.type==='RECOLHER_RODADA'){
@@ -87,11 +112,19 @@ export function resolverRodada(state: GameState, eu: CharId, acao: AcaoRodada, a
     s.notasRodada={...s.notasRodada,[eu]:{...current,janela:'recolhida:'+current.janela}}
     return {ok:true,estado:s}
   }
-  if(acao.type==='CONSIDERAR_SINAL'){
+  if(acao.type==='CONSIDERAR_SINAL'||acao.type==='PEDIR_OUTRA_LEITURA'){
     const n=s.notasRodada?.[acao.autor]
     if(eu!==s.captain||!n||!s.humans?.includes(n.autor)||n.janela!==acao.janela||n.retorno)
       return fail('Este sinal não está aberto.')
-    s.notasRodada={...s.notasRodada,[n.autor]:{...n,retorno:'O comando registrou este sinal. Nenhuma ordem foi dada.'}}
+    if(acao.type==='PEDIR_OUTRA_LEITURA'){
+      if(n.querOutra||n.primeira||!quadroRodada(s,n.autor))return fail('Uma outra leitura já foi pedida para este sinal.')
+      s.notasRodada={...s.notasRodada,[n.autor]:{...n,querOutra:true}}
+      return {ok:true,estado:s}
+    }
+    if(n.lida)return fail('A leitura já foi registrada.')
+    const resposta=n.primeira?'O comando registrou a segunda leitura, sem dar ordem neste momento.':'O comando registrou a leitura, sem dar ordem neste momento.'
+    s.notasRodada={...s.notasRodada,[n.autor]:{...n,lida:true}}
+    guardaComando(s,eu,n,resposta)
     return {ok:true,estado:s}
   }
   if(acao.type==='ACOLHER_TAREFA'){
@@ -102,6 +135,7 @@ export function resolverRodada(state: GameState, eu: CharId, acao: AcaoRodada, a
     if(result.crew[n.autor].task?.taskId!==n.tarefa) return fail('Esta tarefa não foi iniciada.')
     const retorno=`${CHARS[n.autor].name} começou: ${TASKS[n.tarefa].label}.`
     result.notasRodada={...result.notasRodada,[n.autor]:{...n,retorno}}
+    guardaComando(result,eu,n,retorno,true)
     addDiary(result,'ordem',retorno,undefined,undefined,{quem:eu,leitores:[eu,n.autor]})
     return {ok:true,estado:result}
   }

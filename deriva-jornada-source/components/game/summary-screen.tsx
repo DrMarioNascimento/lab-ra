@@ -1,6 +1,8 @@
 'use client'
 
 import Image from 'next/image'
+import { RetomadaSolo } from './retomada-solo'
+import { RetornoDoComando } from '@/components/sala/rodada-painel'
 import { Button } from '@/components/ui/button'
 import { islandOf, startOf, isFinalCrossing, stopOf } from '@/lib/engine/rules'
 import { CHARS, CHAR_ORDER, MOODS, STAGE_LABEL } from '@/lib/engine/data'
@@ -35,6 +37,8 @@ export function SummaryScreen() {
         <p className="text-foreground/90 leading-relaxed text-pretty">{state.outcome.text}</p>
       )}
 
+      <RetornoDoComando etapa />
+      <RetomadaSolo etapa />
       <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Estado da expedição">
         <h2 className="font-heading text-lg font-semibold">Como o grupo está</h2>
         <dl className="grid grid-cols-2 gap-2 text-sm">

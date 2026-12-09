@@ -1,6 +1,6 @@
 'use client'
 
-import { SuaContribuicao } from "@/components/sala/rodada-painel"
+import { SuaContribuicao, RetornoDoComando } from "@/components/sala/rodada-painel"
 
 import Image from 'next/image'
 import { RotateCcw } from 'lucide-react'
@@ -10,6 +10,7 @@ import { CHARS, CHAR_ORDER } from '@/lib/engine/data'
 import { EndingCompass } from './ending-compass'
 import { EndingDiary } from './ending-diary'
 import { EndingReflection } from './ending-reflection'
+import { RetomadaSolo } from './retomada-solo'
 import { RouteMap } from './route-map'
 import { Meter } from './primitives'
 import { useGame, useMeuChar } from './store'
@@ -56,6 +57,8 @@ export function EndingScreen() {
           {outcome && <p className="leading-relaxed text-pretty">{textoVisivel(outcome.text, state, meu)}</p>}
           <RouteMap />
           <SuaContribuicao />
+          <RetornoDoComando />
+          <RetomadaSolo />
           <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-labelledby="ending-crew-title">
             <h2 id="ending-crew-title" className="font-heading text-lg font-semibold">Condição da tripulação</h2>
             <ul className="flex flex-col gap-3">

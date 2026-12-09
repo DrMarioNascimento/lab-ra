@@ -112,13 +112,15 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
       const mandar = (a: Action) => void enviarAcao(codigo, a as unknown as Record<string, any>)
       if (me && s.mode === 'grupo') {
         const q = quadroRodada(s, me)
-        if (q && q.janela !== ultimoEnvio) {
+        const pendente=q&&notasDaRodada(s).find(n=>n.autor===me&&n.querOutra&&!n.retorno)
+        if(q&&pendente) mandar({type:'SONDAR_RODADA',janela:q.janela,opcao:pendente.opcao===0?1:0})
+        else if (q && q.janela !== ultimoEnvio) {
           ultimoEnvio = q.janela
           mandar({ type: 'SONDAR_RODADA', janela: q.janela, opcao: Math.random() < .5 ? 0 : 1 })
         } else if (me === s.captain) {
-          const notas = notasDaRodada(s).filter(n => !n.retorno)
+          const notas = notasDaRodada(s).filter(n => !n.retorno && !n.lida && !n.querOutra)
           const n = notas.find(n => n.tarefa && s.phase === 'island' && !op && canAssign(s,n.autor,n.tarefa).ok) ?? notas[0]
-          if (n) mandar({ type: n.tarefa && s.phase === 'island' && !op && canAssign(s,n.autor,n.tarefa).ok ? 'ACOLHER_TAREFA' : 'CONSIDERAR_SINAL', janela: n.janela, autor: n.autor })
+          if (n) mandar({ type: n.tarefa && s.phase === 'island' && !op && canAssign(s,n.autor,n.tarefa).ok ? 'ACOLHER_TAREFA' : !n.primeira && Math.random()<.35 ? 'PEDIR_OUTRA_LEITURA' : 'CONSIDERAR_SINAL', janela: n.janela, autor: n.autor })
         }
       }
       if (op && op.vote && !op.vote.winner) {
@@ -374,11 +376,10 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
           {meuChar ? <Avatar id={meuChar} /> : <Icone nome="bote-carregado" tam={40} />}
           <div className="min-w-0 flex-1">
             <h1 className="font-heading truncate text-lg leading-tight font-semibold">{meuChar ? CHARS[meuChar].name : 'Você acompanha'}</h1>
-            <p className="text-muted-foreground truncate text-xs">
-              {faseTexto(s)}
-              {meuChar ? ` · ${post === 'comando' ? 'sem função agora' : rotuloDaFuncao(post, s.mode)}` : ''}
-              {s.captain ? ` · capitão: ${CHARS[s.captain].name}` : ''}
-            </p>
+            <div className="text-muted-foreground text-xs leading-snug">
+              {meuChar && <p className="font-medium">{post === 'comando' ? 'Sem função agora' : rotuloDaFuncao(post, s.mode)}</p>}
+              <p className="flex flex-wrap gap-x-2"><span>{faseTexto(s)}</span>{s.captain && <span>Capitão: {CHARS[s.captain].name}</span>}</p>
+            </div>
           </div>
           <button
             type="button"
@@ -412,7 +413,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       {s.phase === 'island' && !eu?.task && <p className="bg-secondary rounded-2xl p-3 text-sm">Você está sem tarefa por enquanto. Use a hora para conversar com a tripulação e acompanhar as decisões.</p>}
       {s.phase === 'boarding' && <p className="bg-secondary rounded-2xl p-3 text-sm">O capitão está decidindo o que levar no barco.</p>}
       {s.phase === 'boarding' && meuChar && <PedidoDeCarga meuChar={meuChar} />}
-      {(s.phase === 'island' || s.phase === 'crossing') && meuChar && <AbrirVotacaoDoComando meuChar={meuChar} />}
+      {s.phase === 'island' && meuChar && <AbrirVotacaoDoComando meuChar={meuChar} />}
 
       {s.phase === 'crossing' && c && (
         <>
@@ -435,6 +436,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
             </section>
           )}
           {meuChar && <PedirAProvisoes meu={meuChar} />}
+          {meuChar && <AbrirVotacaoDoComando meuChar={meuChar} />}
           {c.report && (
             <section className="bg-secondary rounded-2xl p-4" aria-live="polite">
               <h2 className="font-heading mb-2 text-base font-semibold">
@@ -641,8 +643,9 @@ function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
   const jaUsou = (s.mutinyOpened ?? []).includes(`${stageOf(s)}:${stopOf(s)}:${meuChar}`)
   if (s.captain === meuChar || s.opportunity || s.captainVotePending || !s.humans?.includes(meuChar) || s.crew[meuChar].incapacitated) return null
   return (
-    <section className="bg-card flex flex-col gap-2 rounded-2xl border p-3" aria-label="Votação sobre o comando">
-      <h2 className="font-heading text-base font-semibold">Votação sobre o comando</h2>
+    <details className="bg-card rounded-2xl border p-3" aria-label="Votação sobre o comando">
+      <summary className="font-heading min-h-11 cursor-pointer py-2 text-base font-semibold">Votação sobre o comando</summary>
+      <div className="flex flex-col gap-2">
       <p className="text-muted-foreground text-xs leading-snug text-pretty">
         Qualquer pessoa, menos quem comanda, pode abrir, uma vez por trecho. Todo mundo vota, inclusive o capitão, e vence a maioria. A votação leva 1 hora do relógio{s.phase === 'crossing' ? ': o barco segue à deriva' : ''}. Se a troca vencer, a tripulação escolhe por voto quem assume.
       </p>
@@ -662,7 +665,8 @@ function AbrirVotacaoDoComando({ meuChar }: { meuChar: CharId }) {
           Abrir votação sobre o comando
         </Button>
       )}
-    </section>
+      </div>
+    </details>
   )
 }
 

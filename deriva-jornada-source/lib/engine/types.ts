@@ -89,6 +89,8 @@ export interface DecisionRecord {
   when: string
   info: string[]
   consulted: boolean
+  /** Conteúdo revelado nesta cena do Solo, sem recalcular no desfecho. */
+  consultText?: string
   optionId: string
   optionLabel: string
   effectText: string
@@ -147,6 +149,7 @@ export interface ActiveOpportunity {
   id: string
   step: 'choose' | 'vote'
   consulted: boolean
+  consultText?: string
   vote: VoteState | null
   votingOptionId: string | null
   /** Quem abriu a votação sobre o comando pelo celular (fora da chegada à ilha). */
@@ -235,6 +238,7 @@ export type IslandId = 'farol' | 'oasis' | 'albatroz' | 'primatas' | 'enseada' |
 
 export interface GameState {
   /** Leituras de função no modo Tripulação; ausente no Solo. */
+  registrosComando?: import("../sala/rodada").RegistroComando[]
   notasRodada?: Partial<Record<CharId, import("../sala/rodada").NotaTurno>>
   /** Perfil de parâmetros: o solo é mais rígido; o grupo usa o perfil leve. */
   mode?: GameMode

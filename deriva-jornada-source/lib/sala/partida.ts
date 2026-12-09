@@ -254,7 +254,7 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (!a || typeof a.type !== 'string' || PROIBIDAS.has(a.type)) return { ok: false, motivo: 'Ação não permitida.' }
   const s = b.estado
   if (!eu) return { ok: false, motivo: 'Você acompanha sem personagem.' }
-  if (a.type === 'SONDAR_RODADA' || a.type === 'RECOLHER_RODADA' || a.type === 'ACOLHER_TAREFA' || a.type === 'CONSIDERAR_SINAL') {
+  if (a.type === 'SONDAR_RODADA' || a.type === 'RECOLHER_RODADA' || a.type === 'ACOLHER_TAREFA' || a.type === 'CONSIDERAR_SINAL' || a.type === 'PEDIR_OUTRA_LEITURA') {
     const r = resolverRodada(s, eu, a as AcaoRodada, (antes, id, task) => reducer(antes, { type: 'ASSIGN', id, task }))
     if (r.ok && r.estado !== s) { b.estado = r.estado; b.versao++ }
     return { ok: r.ok, motivo: r.motivo }

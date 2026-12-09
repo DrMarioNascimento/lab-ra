@@ -76,7 +76,7 @@ export function EndingDiary() {
                             {decision.info.filter(ok).map((i) => (
                               <span key={i}>{i}</span>
                             ))}
-                            {decision.consulted && <span>{state.mode === 'grupo' ? 'O barco consultou antes de decidir.' : 'Você consultou antes de decidir.'}</span>}
+                            {decision.consulted && <span>{state.mode === 'grupo' ? 'O barco consultou antes de decidir.' : decision.consultText || 'Você consultou antes de decidir.'}</span>}
                             {mask(decision.effectText ?? '').trim() && (
                               <>
                                 <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">

@@ -59,7 +59,7 @@ export function OpportunitySheet() {
                   </ul>
                   {op.consulted && def.consult && (
                     <p className="border-primary/40 mt-3 border-t pt-3 text-sm text-pretty">
-                      {def.consult.text(state)}
+                      {op.consultText ?? def.consult.text(state)}
                     </p>
                   )}
                 </div>

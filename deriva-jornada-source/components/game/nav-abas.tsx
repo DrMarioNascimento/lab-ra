@@ -62,7 +62,7 @@ export function NavAbas() {
     { id: 'diario', nome: 'Diário', icone: 'pergaminho' },
   ]
   return (
-    <nav aria-label="Seções do jogo" className="grid grid-cols-5 gap-1.5 px-3 pt-1 pb-2.5">
+    <nav aria-label="Seções do jogo" className={cn("grid grid-cols-5 pt-1 pb-2.5", state.mode === 'grupo' ? "gap-1 px-2 sm:gap-1.5 sm:px-3" : "gap-1.5 px-3")}>
       {botoes.map((b) => {
         const ativo = aba === b.id
         return (
@@ -74,13 +74,14 @@ export function NavAbas() {
             aria-label={alertas[b.id] ? `${b.nome}, atenção` : b.nome}
             className={cn(
               'relative flex h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border text-[12px] leading-none font-medium transition-all active:translate-y-[2px]',
+              state.mode === 'grupo' && 'text-[clamp(10px,3.2vw,12px)]',
               ativo
                 ? 'border-[#fff8]/60 bg-[linear-gradient(180deg,#d8c79b,#bba878)] text-[#2a2418] shadow-[inset_0_1px_0_#ffffff88,0_3px_0_#6e5f3c,0_5px_8px_#0006]'
                 : 'border-white/50 bg-[linear-gradient(180deg,#f3ead2,#ddd0ac)] text-[#2a2418] shadow-[inset_0_1px_0_#ffffffcc,0_3px_0_#8a7a52,0_5px_8px_#0005]',
             )}
           >
             <GameIcon name={b.icone} size={28} className="h-7 w-7" />
-            <span className="max-w-full truncate px-0.5">{b.nome}</span>
+            <span className={state.mode === 'grupo' ? "max-w-full whitespace-nowrap" : "max-w-full truncate px-0.5"}>{b.nome}</span>
             {alertas[b.id] && !ativo && (
               <span aria-hidden="true" className="bg-destructive absolute top-1 right-1 size-2.5 rounded-full ring-2 ring-[#ddd0ac]" />
             )}

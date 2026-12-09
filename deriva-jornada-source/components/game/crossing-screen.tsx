@@ -83,7 +83,7 @@ export function CrossingScreen() {
           </div>
         </section>
 
-        {stopOf(state) === 1 && c.route && <RouteMap />}
+        {state.mode !== 'grupo' && stopOf(state) === 1 && c.route && <RouteMap />}
 
         {c.fissure && c.fissureSeen && (
           <div
@@ -99,6 +99,12 @@ export function CrossingScreen() {
         )}
 
         <FunctionCards />
+        {state.mode === 'grupo' && stopOf(state) === 1 && c.route && (
+          <details className="bg-card rounded-2xl border px-3 pb-1">
+            <summary className="font-heading min-h-11 cursor-pointer py-3 text-sm font-semibold">Mapa da travessia</summary>
+            <RouteMap />
+          </details>
+        )}
 
         <RecentLog count={2} title="Últimas decisões e eventos" />
 

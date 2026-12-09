@@ -9,12 +9,14 @@ export const nomeAtualNoTexto = (t: string) => typeof t === 'string'
 export function atualizarNomesRegistrados(s: GameState): GameState {
   const f = nomeAtualNoTexto
   const v = s.opportunity?.vote, r = s.crossing?.report
+  const op = s.opportunity?.consultText && s.mode !== 'grupo' ? { ...s.opportunity, consultText: f(s.opportunity.consultText) } : s.opportunity
   return {
     ...s,
     diary: (s.diary ?? []).map(d => ({ ...d, text: f(d.text) })),
     orders: s.orders?.map(o => ({ ...o, text: f(o.text) })),
     decisions: (s.decisions ?? []).map(d => ({
       ...d, title: f(d.title), info: (d.info ?? []).map(f), optionLabel: f(d.optionLabel), effectText: f(d.effectText),
+      ...(d.consultText ? { consultText: f(d.consultText) } : {}),
       marks: (d.marks ?? []).map(m => ({ ...m, criterion: f(m.criterion) })),
       vote: d.vote ? { ...d.vote, question: f(d.vote.question), rule: f(d.vote.rule),
         ballots: (d.vote.ballots ?? []).map(b => ({ ...b, choice: f(b.choice), reason: f(b.reason) })),
@@ -22,10 +24,10 @@ export function atualizarNomesRegistrados(s: GameState): GameState {
     })),
     outcome: s.outcome ? { ...s.outcome, title: f(s.outcome.title), text: f(s.outcome.text) } : s.outcome,
     clues: (s.clues ?? []).map(f),
-    opportunity: v && s.opportunity ? { ...s.opportunity, vote: {
+    opportunity: v && op ? { ...op, vote: {
       ...v, question: f(v.question), choices: (v.choices ?? []).map(c => ({ ...c, label: f(c.label) })),
       lines: (v.lines ?? []).map(l => ({ ...l, reason: f(l.reason) })),
-    }} : s.opportunity,
+    }} : op,
     crossing: r && s.crossing ? { ...s.crossing, report: { ...r, lines: (r.lines ?? []).map(f) } } : s.crossing,
   }
 }

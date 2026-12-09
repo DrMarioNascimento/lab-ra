@@ -534,6 +534,21 @@ export function ProvisionsCard() {
 export function FunctionCards() {
   const { state } = useGame()
   if (!state.crossing) return null
+  if (state.mode === 'grupo') return (
+    <section aria-label="Funções da tripulação" className="space-y-2">
+      <h2 className="font-heading text-lg font-semibold">Funções</h2>
+      <ul><CommandCard /></ul>
+      <details className="bg-card rounded-2xl border px-3 pb-1">
+        <summary className="font-heading min-h-11 cursor-pointer py-3 text-sm font-semibold">Controles dos outros postos</summary>
+        <ul className="mb-2 flex flex-col gap-3">
+          <RemoCard />
+          <NavCard />
+          <CascoCard />
+          <ProvisionsCard />
+        </ul>
+      </details>
+    </section>
+  )
   return (
     <section aria-label="Funções da tripulação">
       <h2 className="font-heading mb-2 text-lg font-semibold">Funções</h2>

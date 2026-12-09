@@ -22,6 +22,12 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
   const [lobby, setLobby] = useState<Lobby | null>(null)
   const [pagina, setPagina] = useState<'entrar' | 'barcos' | 'andamento'>('entrar')
   const raiz = useRef<HTMLDivElement>(null)
+  const [emTelaCheia, setEmTelaCheia] = useState(false)
+  useEffect(() => {
+    const change = () => setEmTelaCheia(document.fullscreenElement === raiz.current)
+    document.addEventListener('fullscreenchange', change)
+    return () => document.removeEventListener('fullscreenchange', change)
+  }, [])
 
   useEffect(() => {
     if (codigo.length !== 5) return
@@ -69,6 +75,11 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
   }
 
   const barcos = lobby ? Array.from({ length: lobby.barcos }, (_, i) => i + 1) : []
+  const gradeBarcos = barcos.length === 1
+    ? 'mx-auto max-w-[76vmin] grid-cols-1'
+    : barcos.length === 2
+      ? 'mx-auto max-w-[144vmin] grid-cols-2'
+      : barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'
   return (
     <div ref={raiz} className={`bg-background flex flex-col overflow-hidden p-[2vmin] [&:fullscreen]:fixed [&:fullscreen]:inset-0 [&:fullscreen]:h-screen [&:fullscreen]:w-screen ${embutido ? 'absolute inset-0 h-full w-full [&>main]:origin-center [&>main]:scale-[0.7] [&:fullscreen>main]:scale-100' : 'fixed inset-0 h-dvh w-screen'}`}>
       {/* papel de parede: a mesma ilha da abertura do jogo, desfocada ao fundo e nítida à direita */}
@@ -104,8 +115,8 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
             </button>
           ))}
           {(
-            <button onClick={telaCheia} aria-label="Tela cheia" className="h-[7vmin] min-h-10 rounded-xl border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] px-[2.5vmin] text-[2.6vmin] font-semibold shadow-[inset_0_1px_0_#ffffff44,0_0.7vmin_0_#060e18,0_1.4vmin_2vmin_#0006] active:translate-y-[0.5vmin] active:shadow-[inset_0_1px_0_#ffffff44,0_0.2vmin_0_#060e18] transition-all">
-              Tela cheia
+            <button onClick={telaCheia} aria-label={emTelaCheia ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={emTelaCheia} className="h-[7vmin] min-h-10 rounded-xl border border-white/25 bg-[linear-gradient(180deg,#415a77,#33475f)] px-[2.5vmin] text-[2.6vmin] font-semibold shadow-[inset_0_1px_0_#ffffff44,0_0.7vmin_0_#060e18,0_1.4vmin_2vmin_#0006] active:translate-y-[0.5vmin] active:shadow-[inset_0_1px_0_#ffffff44,0_0.2vmin_0_#060e18] transition-all">
+              {emTelaCheia ? "Sair da tela cheia" : "Tela cheia"}
             </button>
           )}
         </nav>
@@ -167,14 +178,14 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
                 ? (() => { const f = lobby.andamento.filter((x) => x.fase === 'ending').length; const n = lobby.andamento.length; return n === 1 ? (f ? 'O barco terminou a viagem' : 'O barco segue em viagem') : `${f} de ${n} barcos terminaram a viagem` })()
                 : 'A viagem ainda não começou.'}
             </p>
-            <ul className={`grid w-full gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+            <ul className={`grid w-full gap-[2vmin] ${gradeBarcos}`}>
               {barcos.map((b) => {
                 const x = lobby.andamento?.find((a) => a.barco === b)
                 const fim = x?.fase === 'ending'
                 const chegou = fim && /chegada/i.test(x?.desfecho ?? '')
                 return (
                   <li key={b} className="flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin] bg-[linear-gradient(180deg,#26364d,#182437)] shadow-[inset_0_0.3vmin_0_#ffffff30,0_1vmin_0_var(--card-edge,#070f1a),0_2vmin_3vmin_#0008]" style={{ borderColor: corDoBarco(b).hex }}>
-                    <div className="relative -mx-[2vmin] -mt-[2vmin] mb-[0.5vmin] overflow-hidden rounded-t-xl" style={{ height: barcos.length > 6 ? '6vmin' : '10vmin' }}>
+                    <div className="relative -mx-[2vmin] -mt-[2vmin] mb-[0.5vmin] overflow-hidden rounded-t-xl" style={{ height: barcos.length > 6 ? '6vmin' : barcos.length <= 2 ? '17vmin' : '10vmin' }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={asset('/images/ilha-recomeco.webp')} alt="" className="absolute inset-0 h-full w-full origin-[90%_50%] scale-[1.7] object-cover object-[80%_50%]" />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#182437] to-transparent" aria-hidden="true" />
@@ -203,7 +214,7 @@ export function Telao({ codigoInicial, embutido = false }: { codigoInicial: stri
             </ul>
           </div>
         ) : (
-          <ul className={`grid h-full w-full content-center gap-[2vmin] ${barcos.length > 9 ? 'grid-cols-5' : barcos.length > 6 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+          <ul className={`grid h-full w-full content-center gap-[2vmin] ${gradeBarcos}`}>
             {barcos.map((b) => (
               <li key={b} className="flex flex-col gap-[1vmin] rounded-2xl border-[0.6vmin] p-[2vmin] bg-[linear-gradient(180deg,#26364d,#182437)] shadow-[inset_0_0.3vmin_0_#ffffff30,0_1vmin_0_var(--card-edge,#070f1a),0_2vmin_3vmin_#0008]" style={{ borderColor: corDoBarco(b).hex }}>
                 <div className="flex items-center gap-[1.5vmin] text-[3.4vmin] font-bold">
