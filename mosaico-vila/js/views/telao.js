@@ -622,6 +622,14 @@ function telaoFechamento(st) {
         • <b>Votação como escolha de regra:</b> Monopólio (eficiência) vs. Prosperidade (equidade).<br>
         • <b>Honestidade como jogo:</b> a carta pequena testa cooperação individual; a grande testa confiança.<br>
         • <b>Equilíbrio contrafactual:</b> se todas tivessem contribuído a mediana, o bem público e a mata estariam em outro nível.
+      </div>
+      <div class="dinamica-grupos" style="margin-top:6px;padding:8px;background:rgba(0,0,0,.2);border-radius:8px;font-size:11px;line-height:1.4">
+        <b>Dinâmica de grupos nesta vila</b><br>
+        • <b>Identidade:</b> cada família decide por mediana (ninguém manda sozinho).<br>
+        • <b>Norma social:</b> a expectativa de contribuir e não ser free-rider.<br>
+        • <b>Comparação intergrupal:</b> as famílias veem o resultado da vila e ajustam.<br>
+        • <b>Sanção coletiva:</b> o colapso da mata prejudica a todos.<br>
+        • <b>Reputação:</b> ao longo dos 5 anos o grupo constrói (ou perde) confiança.
       </div></div>
     <div class="col" style="min-height:0"><div class="card pergunta" style="flex:1;min-height:0;overflow:hidden"><div class="temas">${TEMAS.map((t, i) => `<span class="${i === k ? "agora" : i < k ? "feito" : ""}">${t}</span>`).join("")}</div>
       <p class="pergunta-txt ${tam > 250 ? "longa longa2" : longa ? "longa" : ""}">${esc(qs[k])}</p>${apoio ? `<p class="rodape apoio">${esc(apoio)}</p>` : ""}${k === 0 ? `<div class="crono-mini">${cronometro(st, "Dupla, depois da síntese", 60, 90)}</div>` : ""}</div>
