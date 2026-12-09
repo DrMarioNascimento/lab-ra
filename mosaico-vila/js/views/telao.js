@@ -630,6 +630,10 @@ function telaoFechamento(st) {
         • <b>Comparação intergrupal:</b> as famílias veem o resultado da vila e ajustam.<br>
         • <b>Sanção coletiva:</b> o colapso da mata prejudica a todos.<br>
         • <b>Reputação:</b> ao longo dos 5 anos o grupo constrói (ou perde) confiança.
+      </div>
+      <div class="gini-box" style="margin-top:6px;padding:8px;background:rgba(0,0,0,.15);border-radius:8px;font-size:12px">
+        <b>Gini do patrimônio:</b> ${st.historico?.length ? st.historico[st.historico.length-1].gini?.toFixed(2) : "—"}<br>
+        <span style="font-size:11px;color:#a9bfd6">0 = igualdade total · 1 = desigualdade máxima. Número do modelo da vila.</span>
       </div></div>
     <div class="col" style="min-height:0"><div class="card pergunta" style="flex:1;min-height:0;overflow:hidden"><div class="temas">${TEMAS.map((t, i) => `<span class="${i === k ? "agora" : i < k ? "feito" : ""}">${t}</span>`).join("")}</div>
       <p class="pergunta-txt ${tam > 250 ? "longa longa2" : longa ? "longa" : ""}">${esc(qs[k])}</p>${apoio ? `<p class="rodape apoio">${esc(apoio)}</p>` : ""}${k === 0 ? `<div class="crono-mini">${cronometro(st, "Dupla, depois da síntese", 60, 90)}</div>` : ""}</div>
