@@ -52,6 +52,17 @@ export function atualizarTreino({ aptidaoTreino, fadigaTreino }, sessoes) {
  *  Imai e colegas, 1994, JACC 24:1529). Um exponencial só, até o repouso, é simplificação didática. */
 export const TAU_RECUPERACAO_FC_MIN = 2.8;
 
+/** Pontos da recuperação ao parar o exercício (recuperação passiva: a pessoa para e fica parada).
+ *  A rotina não distingue recuperação ativa de passiva. Com pedalada leve depois do esforço, a queda da FC nos
+ *  primeiros minutos foi quase igual à da recuperação parada (Takahashi e Miyamoto, 1998, Eur J Appl Physiol
+ *  77:305; 5 homens, 68% do VO2máx), por isso o motor não muda a curva. HRR1 = queda no 1º minuto; ≤ 12 bpm é
+ *  recuperação lenta (Cole e colegas, 1999). */
+export function recuperacaoFC({ fcPico, fcRepouso, minutos = [0, 1, 2, 5] }) {
+  const pontos = minutos.map((min) => ({ min, fc: fcPosExercicio({ fcPico, fcRepouso, minutosApos: min }) }));
+  const hrr1 = +(fcPico - fcPosExercicio({ fcPico, fcRepouso, minutosApos: 1 })).toFixed(1);
+  return { pontos, hrr1, lenta: hrr1 <= 12, tipo: 'passiva' };
+}
+
 /** Recuperação da FC após o esforço (modelagem didática, τ = TAU_RECUPERACAO_FC_MIN). */
 export function fcPosExercicio({ fcPico, fcRepouso, minutosApos }) {
   const tau = TAU_RECUPERACAO_FC_MIN;

@@ -28,6 +28,7 @@ export function escolhasPadrao() {
     trabalho: { on: true, inicio: 8, fim: 17 },
     exercicio: { nivel: 'nenhum', hora: 18, dur: 30 },
     alcool: 'nao',
+    estresse: { on: false, hora: 14 },          // prova ou apresentação diante de outras pessoas (ficha 06)
   };
 }
 
@@ -46,6 +47,7 @@ export function conferir(e) {
     const ini = e.exercicio.hora, fim = ini + e.exercicio.dur / 60;
     if (dorme(ini) || dorme(fim - 0.01)) erros.push('O exercício está em hora de sono.');
   }
+  if (e.estresse?.on && (dorme(e.estresse.hora) || dorme(e.estresse.hora + 0.49))) erros.push('A prova ou apresentação está em hora de sono.');
   const fixos = e.fixos || [], flex = (e.rotuloFlex || 'O trabalho ou estudo');
   const emFixo = (h) => fixos.find((f) => dentro(mod24(h), mod24(f.inicio), mod24(f.fim)));
   for (const f of fixos) for (let h = f.inicio, k = 0; k < dur(f.inicio, f.fim) * 2; k++, h += 0.5) if (dorme(h)) { erros.push(`O sono está em cima de um compromisso (${f.nome.toLowerCase()}).`); break; }
@@ -72,6 +74,7 @@ export function montarRotina(e) {
   }
   const nv = NIVEIS.find((n) => n.id === e.exercicio.nivel);
   if (nv.vo2) jornadas.push({ tipo: 'exercicio', nome: `Exercício ${nv.nome.toLowerCase()}`, inicio: e.exercicio.hora, fim: mod24(e.exercicio.hora + e.exercicio.dur / 60), vo2: nv.vo2 });
+  if (e.estresse?.on) jornadas.push({ tipo: 'prova', nome: 'Prova ou apresentação', inicio: mod24(e.estresse.hora), fim: mod24(e.estresse.hora + 0.5) });
   return { id: 'montada', nome: 'Minha rotina', sono: [{ inicio: e.dormir, fim: e.acordar }], refeicoes, jornadas, alcoolGkg: ALCOOL.find((a) => a.id === e.alcool).gkg };
 }
 
@@ -113,6 +116,7 @@ export function leitura(rotina, dia = simularDia(rotina)) {
     notas.push(`Durante o exercício a frequência cardíaca de um adulto de ${pd.idade} anos fica por volta de ${a5(fe.valor)} bpm${fe.faixa[1] - fe.faixa[0] >= 10 ? ` (entre ${a5(fe.faixa[0])} e ${a5(fe.faixa[1])})` : ''}; a frequência máxima varia cerca de 10 bpm de pessoa para pessoa.`);
     notas.push(pct > 0 ? `Ao fim do exercício o cortisol fica ${pct}% acima do esperado para o horário (${f(p.cortisol)} contra ${f(p.cortisolBase)} µg/dL).` : 'O exercício leve não tira o cortisol da curva do horário.');
   }
+  if (rotina.jornadas.some((j) => j.tipo === 'exercicio')) notas.push('Treino regular e cortisol: em quem treina muito para provas longas, o cortisol de repouso não cai; fica igual ou mais alto (Luger 1987; Skoluda 2012). O que o treino reduz é a subida do cortisol para a mesma carga de exercício (Luger 1987) e, em atletas de elite, a subida diante de estresse psicossocial (Rimmele 2007; 2009). O modelo ainda não tem número para esses efeitos.');
   const picoG = Math.max(...dia.pontos.map((p) => p.glicemia));
   notas.push(rotina.refeicoes.length ? `A glicemia pós-prandial sobe e volta em cerca de 3 horas; o maior pico do dia chega a ${f(picoG, 0)} mg/dL. Passar de 140 logo depois de comer é esperado em pessoa saudável: o que conta é voltar à base.` : 'Sem refeições, a glicemia fica na base o dia todo: o modelo não derruba a glicemia de pessoa saudável por horas sem comer.');
   if (rotina.jornadas.some((j) => j.tipo === 'trabalho-noturno')) notas.push('Nas primeiras noites de trabalho noturno a curva do cortisol não acompanha a rotina nova.');

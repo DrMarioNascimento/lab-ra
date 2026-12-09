@@ -24,6 +24,8 @@ Consequência: a frequência no esforço é **uma faixa**, não um valor; o jogo
 
 Limite: os valores dependem do protocolo (máximo ou submáximo, ativo ou parado) e são clínicos; não usar como curva geral sem escolher o protocolo.
 
+Ativa ou parada (lido em 09/12/2026): 5 homens não treinados, 10 min a 68% do VO2máx; com pedalada leve (20 ou 40 W) depois do esforço, a queda da FC nos primeiros minutos foi quase igual à da recuperação parada; depois, ao parar, a FC caiu mais (7,5 e 10,0 contra 1,4 bpm). **[resumo]** Takahashi e Miyamoto, 1998, Eur J Appl Physiol 77:305. O jogo usa recuperação parada (passiva), com τ = 2,8 min (`motor/treino.js`).
+
 ## 3. Consumo de oxigênio depois do exercício
 
 Revisão sistemática de 22 estudos: o consumo extra depois do exercício (EPOC) é maior após exercício intervalado de alta intensidade (cerca de 136 kJ em até 3 h) do que após contínuo moderado (cerca de 101 kJ); em avaliações com mais de 3 h, 289 contra 159 kJ. Para sprint intervalado, 241 contra 151 kJ. Faltam métodos padronizados para o tempo efetivo de EPOC **[resumo]** Panissa e colegas, 2021. Em geral, a intensidade pesa mais que a duração (fonte secundária, sem número).

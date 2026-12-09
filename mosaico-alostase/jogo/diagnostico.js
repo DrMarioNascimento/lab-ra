@@ -6,8 +6,7 @@ import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIV
 import { simularSemana, conferirSemana, diaDaSemana, simularSemanas, ajustarComDivida } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
-import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2, TAU_RECUPERACAO_FC_MIN } from '../motor/treino.js';
-import { simularRefeicoesEnergia, PASSO_ENERGIA, MG_DL_POR_MMOL_L_GLICOSE } from '../motor/energia.js';
+import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2, recuperacaoFC, TAU_RECUPERACAO_FC_MIN } from '../motor/treino.js';
 import { cortisolSalivarEstresse } from '../motor/estresse.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
@@ -40,7 +39,7 @@ const seg = (caminho, lista, rotulo) => `<div class="seg" role="group" aria-labe
 const refeicao = (rot, k) => `<div class="lin"><span>${liga(rot, `${k}.on`)}</span>${E[k].on ? `<span class="passo"><button class="btn sec sm" data-h="${k}.hora" data-d="-1" aria-label="${rot}: antes">−</button><b class="mono">${hhmm(E[k].hora)}</b><button class="btn sec sm" data-h="${k}.hora" data-d="1" aria-label="${rot}: depois">+</button></span>` : '<span class="muted">fora</span>'}</div>`;
 
 export function telaMontar(tela, voltar, qual = 'A', depois = null) {
-  alvo = qual; E = TIPOS[alvo].e;
+  alvo = qual; E = TIPOS[alvo].e; E.estresse ??= { on: false, hora: 14 };
   const desenha = () => {
     const erros = conferir(E), horasSono = ((E.acordar - E.dormir) % 24 + 24) % 24 || 24;
     const previa = erros.length ? null : montarRotina(E);
@@ -52,6 +51,7 @@ export function telaMontar(tela, voltar, qual = 'A', depois = null) {
       <section class="card"><div class="rotulo">${perfil ? 'Estudo · conta para a meta' : 'Trabalho ou estudo'}</div><div class="lin"><span>${liga(perfil ? 'Tem estudo' : 'Tem jornada', 'trabalho.on')}</span><span class="muted">${E.trabalho.on ? '' : (perfil ? 'sem estudo' : 'dia livre')}</span></div>${E.trabalho.on ? hora('Começa', 'trabalho.inicio') + hora('Termina', 'trabalho.fim') : ''}</section>
       <section class="card"><div class="rotulo">Exercício</div>${seg('exercicio.nivel', NIVEIS, 'Intensidade do exercício')}
         ${E.exercicio.nivel !== 'nenhum' ? hora('Começa', 'exercicio.hora') + `<div class="lin"><span>Duração</span>${seg('exercicio.dur', DURACOES.map((d) => ({ id: d, nome: `${d} min` })), 'Duração do exercício')}</div>` : ''}</section>
+      <section class="card"><div class="rotulo">Prova ou apresentação · avaliação diante de outras pessoas</div><div class="lin"><span>${liga('Tem prova', 'estresse.on')}</span><span class="muted">${E.estresse.on ? '30 min' : 'sem estresse social'}</span></div>${E.estresse.on ? hora('Começa', 'estresse.hora') : ''}</section>
       <section class="card"><div class="rotulo">Álcool antes de dormir</div>${seg('alcool', ALCOOL, 'Álcool antes de dormir')}</section>
       ${erros.length ? `<div class="aviso">${erros.map(esc).join('<br>')}</div>` : ''}
       <button class="btn ok block" id="ver" ${erros.length ? 'disabled' : ''}>${depois ? 'Voltar à semana' : 'Ver o dia'}</button>
@@ -72,6 +72,53 @@ export function telaMontar(tela, voltar, qual = 'A', depois = null) {
   desenha(); scrollTo(0, 0);
 }
 
+/** Fase da curva do cortisol no relógio (mesmos marcos de Debono 2009 usados em explicar). */
+function faseCortisol(h) {
+  const c = P.cortisol, hr = ((h % 24) + 24) % 24;
+  if (hr >= c.repousoFim.hora && hr < c.pico.hora) return 'subida da manhã';
+  if (hr >= c.pico.hora && hr < 12) return 'logo depois do pico';
+  if (hr >= 12 && hr < c.repousoIni.hora) return 'queda da tarde';
+  if (((hr - c.nadir.hora) % 24 + 24) % 24 < ((c.repousoFim.hora - c.nadir.hora) % 24 + 24) % 24) return 'madrugada, voltando a subir';
+  return 'repouso, rumo ao mais baixo';
+}
+const eventosDeEstresse = (rotina) => (rotina.jornadas || []).filter((j) => j.tipo === 'estresse' || j.tipo === 'prova').map((j) => ({ inicio: Math.round(j.inicio * 60), duracao: 15 }));
+const CARTAO_ESTRESSE = (rotina) => (eventosDeEstresse(rotina).length ? '<section class="card"><h3 style="color:#f87171">Estresse social: cortisol na saliva (nmol/L acima do de antes)</h3><div id="g-estresse"></div><p class="muted">Cortisol livre na saliva (Liu 2021, estresse social em laboratório; ficha 06). É outra medida, em outra unidade: não se soma à curva do soro acima. Em atletas de elite a subida diante desse tipo de estresse é menor; em amadores, igual (Rimmele 2007; 2009). O modelo mostra a resposta média de quem não treina.</p></section>' : '');
+const NOTAS_GRAFICO = {
+  cortisol: (r) => `<p class="muted">Curva de 24 h em adultos saudáveis (Debono 2009): pico perto das 8h30, queda ao longo do dia e ponto mais baixo perto da meia-noite.${eventosDeEstresse(r).length ? ' A prova não entra nesta curva: o efeito do estresse só tem número em saliva (ficha 06).' : ''}</p>`,
+  glicemia: () => '<p class="muted">Monitor contínuo (líquido intersticial, valores ajustados a plasma capilar), refeições mistas de 50 g, adultos jovens sem diabetes (Freckmann 2022).</p>',
+  pressaoSono: () => NOTA_SONO,
+};
+
+/** Curva do dia do cortisol salivar acima do basal pelo estresse social (nmol/L). */
+function graficoEstresse(eventos, h) {
+  const W = 340, H = 120, L = 34, R = 8, T = 8, B = 22, pts = [];
+  for (let m = 0; m <= 1440; m += 5) pts.push([m, cortisolSalivarEstresse(eventos, m).deltaNmolL]);
+  const max = Math.max(1, ...pts.map((x) => x[1])) * 1.15, X = (m) => L + (m / 1440) * (W - L - R), Y = (v) => T + (1 - v / max) * (H - T - B);
+  const linha = pts.map(([m, v], i) => `${i ? 'L' : 'M'}${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  const ticks = [0, max / 2, max].map((t) => `<text x="${L - 5}" y="${Y(t) + 4}" text-anchor="end" font-size="10" fill="#a9bfd6" font-family="JetBrains Mono, monospace">${fmt(t, 1)}</text><line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#23415f"/>`).join('');
+  const hx = [0, 6, 12, 18, 24].map((x) => `<text x="${X(x * 60)}" y="${H - 6}" text-anchor="${x === 0 ? 'start' : x === 24 ? 'end' : 'middle'}" font-size="10" fill="#a9bfd6" font-family="JetBrains Mono, monospace">${x}h</text>`).join('');
+  const m = Math.round(h * 60 / 5) * 5, v = cortisolSalivarEstresse(eventos, m).deltaNmolL;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cortisol na saliva acima do basal pelo estresse social ao longo do dia">${ticks}${hx}<path d="${linha}" fill="none" stroke="#f87171" stroke-width="2.5"/><line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="${X(m)}" cy="${Y(v)}" r="5" fill="#f87171" stroke="#fff" stroke-width="2"/></svg>`;
+}
+
+/** Cartão da recuperação da FC ao parar cada exercício, independente da hora escolhida no controle. */
+function cartaoRecuperacao(rotina) {
+  const pd = P.treino.perfilPadrao, rep = pd.fcRepouso || 55;
+  return (rotina.jornadas || []).filter((j) => j.tipo === 'exercicio').map((j) => {
+    const pico = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(j.vo2 / 100, pd.vo2max) }).valor;
+    const r = recuperacaoFC({ fcPico: pico, fcRepouso: rep }), curva = recuperacaoFC({ fcPico: pico, fcRepouso: rep, minutos: Array.from({ length: 41 }, (_, i) => i / 4) }).pontos;
+    const W = 340, H = 110, L = 34, R = 8, T = 8, B = 22, X = (m) => L + (m / 10) * (W - L - R), Y = (v) => T + (1 - (v - rep + 5) / (pico - rep + 10)) * (H - T - B);
+    const linha = curva.map((q, i) => `${i ? 'L' : 'M'}${X(q.min).toFixed(1)},${Y(q.fc).toFixed(1)}`).join('');
+    const hx = [0, 1, 2, 5, 10].map((m) => `<text x="${X(m)}" y="${H - 6}" text-anchor="${m === 0 ? 'start' : m === 10 ? 'end' : 'middle'}" font-size="10" fill="#a9bfd6" font-family="JetBrains Mono, monospace">${m} min</text>`).join('');
+    const ticks = [rep, Math.round(pico)].map((t) => `<text x="${L - 5}" y="${Y(t) + 4}" text-anchor="end" font-size="10" fill="#a9bfd6" font-family="JetBrains Mono, monospace">${Math.round(t)}</text><line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#23415f"/>`).join('');
+    const bolas = r.pontos.map((q) => `<circle cx="${X(q.min)}" cy="${Y(q.fc)}" r="4" fill="#fb923c" stroke="#fff" stroke-width="1.5"/>`).join('');
+    return `<section class="card"><div class="rotulo">Recuperação da FC ao parar · ${esc(j.nome.toLowerCase())}, termina às ${hhmm(j.fim)}</div>
+      <div class="leitura">${r.pontos.map((q) => `<div class="valor"><b>${Math.round(q.fc)}</b><span>${q.min ? `${q.min} min depois` : 'no fim do esforço'}, bpm</span></div>`).join('')}</div>
+      <svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Queda da frequência cardíaca nos 10 minutos depois do exercício">${ticks}${hx}<path d="${linha}" fill="none" stroke="#fb923c" stroke-width="2.5"/>${bolas}</svg>
+      <p class="muted">Queda no 1º minuto (HRR1): <b>${fmt(r.hrr1, 0)} bpm</b>. Acima de 12 bpm é recuperação normal; 12 ou menos é recuperação lenta (Cole 1999). Recuperação passiva: a pessoa para e fica parada. Com pedalada leve depois do esforço, a queda nos primeiros minutos foi quase igual (Takahashi 1998). Modelo de um só exponencial, τ = ${fmt(TAU_RECUPERACAO_FC_MIN, 1)} min; a recuperação real tem uma fase rápida e outra lenta (Imai 1994).</p></section>`;
+  }).join('');
+}
+
 function telaDia(tela, voltar, opc = null) {
   const rotina = opc ? opc.rotina : montarRotina(E), dia = opc ? opc.dia : simularDia(rotina), notas = opc ? opc.notas : leitura(rotina, dia);
   let h = rotina.sono[0].fim;
@@ -82,7 +129,8 @@ function telaDia(tela, voltar, opc = null) {
       <input type="range" id="hr" min="0" max="23.5" step="0.5" value="${h}" aria-label="Hora do dia">
       <div id="rel"></div><div class="leitura" id="vals"></div></section>
     <section class="card"><div class="rotulo">Por quê, nesta hora</div><ul class="porque" id="pq"></ul></section>
-    ${['cortisol', 'glicemia', 'pressaoSono'].map((k) => `<section class="card"><h3 style="color:${CORV[k]}">${k === 'glicemia' ? 'Glicemia de jejum e pós-prandial' : VARS[k].nome} (${VARS[k].unidade})</h3><div id="g-${k}"></div>${k === 'pressaoSono' ? NOTA_SONO : ''}</section>`).join('')}
+    ${cartaoRecuperacao(rotina)}
+    ${['cortisol', 'glicemia', 'pressaoSono'].map((k) => `<section class="card"><h3 style="color:${CORV[k]}">${k === 'glicemia' ? 'Glicemia de jejum e pós-prandial' : k === 'cortisol' ? 'Cortisol total no soro' : VARS[k].nome} (${VARS[k].unidade})</h3><div id="g-${k}"></div>${NOTAS_GRAFICO[k](rotina)}</section>${k === 'cortisol' ? CARTAO_ESTRESSE(rotina) : ''}`).join('')}
     <section class="card"><div class="rotulo">O que esta rotina mostra</div><ul class="porque">${notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
     ${opc ? '<button class="btn ok block" id="semana">Voltar à semana</button>' : '<button class="btn ok block" id="semana">Ver a semana inteira</button><button class="btn sec block" id="ajusta">Ajustar a rotina</button>'}
     <button class="link" id="sai">Trocar de modo</button>`;
@@ -92,10 +140,12 @@ function telaDia(tela, voltar, opc = null) {
     $('#rel').innerHTML = relogio(h, p.dormindo ? 'dormindo' : 'acordado');
     const pa = pressaoArterial(h, rotina.sono || []);
     const emEsforco = (rotina.jornadas || []).some(j => j.tipo === 'exercicio' && h >= j.inicio && h < j.fim);
+    const exAgora = (rotina.jornadas || []).find(j => j.tipo === 'exercicio' && h >= j.inicio && h < j.fim);
+    const pdEx = P.treino.perfilPadrao;
     const fc = emEsforco
-      ? frequenciaNoEsforco({ idade: 21, grupo: 'ativo', fracReserva: 0.6 }).valor
+      ? Math.round(frequenciaNoEsforco({ idade: pdEx.idade, grupo: pdEx.grupo, fracReserva: fracaoReservaVO2(exAgora.vo2 / 100, pdEx.vo2max) }).valor)   // mesma intensidade da recuperação
       : 62; // repouso diurno aproximado (Speed)
-    $('#vals').innerHTML = `      <div class="valor cort"><b>${fmt(p.cortisol, 1)}</b><span>Cortisol, µg/dL</span></div>
+    $('#vals').innerHTML = `      <div class="valor cort"><b>${fmt(p.cortisol, 1)}</b><span>Cortisol no soro, µg/dL · ${faseCortisol(h)}</span></div>
       <div class="valor glic"><b>${fmt(p.glicemia, 0)}</b><span>${rotuloGlicemia(rotina, h)}, mg/dL</span></div>
       <div class="valor sono"><b>${fmt(p.pressaoSono, 2)}</b><span>Necessidade de sono</span></div>
       <div class="valor"><b>${pa.sis}/${pa.dia}</b><span>PA, mmHg</span></div>
@@ -109,33 +159,28 @@ function telaDia(tela, voltar, opc = null) {
       const fe = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(posEx.vo2 / 100, pd.vo2max) });
       const minApos = (h - posEx.fim) * 60;
       const fcRec = fcPosExercicio({ fcPico: fe.valor, fcRepouso: pd.fcRepouso || 55, minutosApos: minApos });
-      notaPos = `Após o exercício a FC cai em direção ao repouso: cerca de ${fcRec.toFixed(0)} bpm agora. No modelo, a distância até o repouso cai a cerca de um terço a cada ${fmt(TAU_RECUPERACAO_FC_MIN, 1)} min.`;
+      notaPos = `Após o exercício a FC cai em direção ao repouso: cerca de ${fcRec.toFixed(0)} bpm agora. No modelo, a distância até o repouso cai a cerca de um terço a cada ${fmt(TAU_RECUPERACAO_FC_MIN, 1)} min (veja a recuperação minuto a minuto abaixo).`;
     }
+    const acordar = rotina.sono[rotina.sono.length - 1].fim, desdeAcordar = ((h - acordar) % 24 + 24) % 24;
+    const notaCAR = desdeAcordar < 0.75 ? 'Nos primeiros 30 a 45 minutos depois de acordar há uma subida extra, a resposta do cortisol ao despertar: na saliva, de 50% a 160% (Clow 2004). A curva do soro deste modelo segue o relógio (Debono 2009) e não soma essa subida.' : '';
     const sonoDiurno = (rotina.sono || []).some(s => s.inicio >= 8 && s.inicio < 20);
     const notaSono = sonoDiurno ? 'Sono diurno reduz a pressão (componente postural + circadiana).' : '';
-    $('#pq').innerHTML = ['Leitura didática (não diagnóstica).', ...explicar(rotina, h, 'cortisol'), ...explicar(rotina, h, 'glicemia'), notaPos, notaSono].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
+    $('#pq').innerHTML = ['Leitura didática (não diagnóstica).', ...explicar(rotina, h, 'cortisol'), notaCAR, ...explicar(rotina, h, 'glicemia'), notaPos, notaSono].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
     if (treino) {
       const el = $('#vals');
       el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${treino.saldoTreino.toFixed(2)}</b><span>Saldo treino (aptidão ${treino.aptidaoTreino.toFixed(2)} − fadiga ${treino.fadigaTreino.toFixed(2)})</span></div>`;
     }
-    const refeicoesMin = (rotina.refeicoes || []).map(r => Math.round(r.hora * 60));
-    const energia = refeicoesMin.length ? simularRefeicoesEnergia(refeicoesMin, 'glicose') : null;
     const minAgora = Math.round(h * 60);
-    const valorE = energia ? energia[Math.round(minAgora / PASSO_ENERGIA)] : null;
-    if (Number.isFinite(valorE)) {
-      const el = $('#vals');
-      el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${fmt(valorE * MG_DL_POR_MMOL_L_GLICOSE, 0)} mg/dL</b><span>Glicose com refeição líquida padrão de 50 g nos mesmos horários (Meek 2021, mediana; ${fmt(valorE, 1)} mmol/L)</span></div>`;
-    }
-    const eventosEstresse = (rotina.jornadas || []).filter(j => j.tipo === 'estresse' || (j.nome && j.nome.toLowerCase().includes('prova')));
+    const eventosEstresse = eventosDeEstresse(rotina);
     if (eventosEstresse.length) {
-      const e = eventosEstresse[0];
-      const c = cortisolSalivarEstresse([{ inicio: e.inicio * 60, duracao: 15 }], minAgora);
+      const c = cortisolSalivarEstresse(eventosEstresse, minAgora);
       if (c.deltaNmolL >= 0.05) {
         const el = $('#vals');
         el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>+${fmt(c.deltaNmolL, 1)} nmol/L</b><span>Cortisol na saliva acima do de antes do evento (estresse social; Liu 2021). Saliva, não soro: ≈ +${fmt(c.deltaUgDl, 2)} µg/dL, ${fmt(c.pctDoBasal, 0)}% acima do basal salivar.</span></div>`;
       }
     }
     for (const k of ['cortisol', 'glicemia', 'pressaoSono']) $(`#g-${k}`).innerHTML = grafico(dia, k, { hora: h });
+    if (eventosEstresse.length) $('#g-estresse').innerHTML = graficoEstresse(eventosEstresse, h);
   };
   tela.onclick = null;
   $('#hr').oninput = (ev) => { h = +ev.target.value; pinta(); };

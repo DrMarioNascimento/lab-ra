@@ -91,3 +91,16 @@ Cortisol como **estimável** em pessoa saudável com rotina diurna: a curva de 2
 - Scheer e colegas, 2009. Adverse metabolic and cardiovascular consequences of circadian misalignment. PNAS. https://pubmed.ncbi.nlm.nih.gov/19255424/
 - The optimal exercise modality and dose for cortisol reduction in psychological distress: systematic review and network meta-analysis, 2025. Sports. doi 10.3390/sports13120415
 - Clow e colegas, 2004; Dickerson e Kemeny, 2004; Sanada e colegas, 2016: ver `00-triagem-lote-1.md`.
+
+
+## Treino regular e cortisol (lido em 09/12/2026, só resumos)
+
+| Ponto | O que a fonte diz | Leitura |
+|---|---|---|
+| Repouso | Corredores muito treinados têm ACTH e cortisol de fim de tarde **mais altos** que sedentários e que corredores moderados. | [resumo] Luger e colegas, 1987, NEJM 316:1309 |
+| Exposição de meses | Cortisol no cabelo **mais alto** em 304 atletas amadores de endurance que em 70 controles, e maior quanto maior o volume de treino. | [resumo] Skoluda e colegas, 2012, Psychoneuroendocrinology 37:611 |
+| Exercício agudo | Resposta proporcional à intensidade relativa, igual nos três grupos; **menor para a mesma carga absoluta** em treinados. | [resumo] Luger e colegas, 1987 |
+| Estresse psicossocial | 22 atletas de elite contra 22 não treinados no TSST: basal igual, subida do cortisol salivar **menor** nos atletas. Com 18 de elite, 50 amadores e 24 não treinados: elite menor; amadores **iguais** aos não treinados no cortisol. | [resumo] Rimmele e colegas, 2007 (32:627) e 2009 (34:190) |
+| Resposta ao despertar | Em 15 corredores recreativos, a resposta ao despertar foi menor nos dias de carga de treino maior. | [resumo] Anderson, Lane e Hackney, 2018, IJSPP 13:1158 |
+
+Leitura para o jogo: o treino **não** baixa o cortisol de repouso; o que diminui é a subida para a mesma carga e, em atletas de elite, a subida diante de estresse psicossocial. Os resumos não trazem número usável; o jogo mostra só a direção, como texto.

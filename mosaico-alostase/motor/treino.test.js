@@ -42,3 +42,13 @@ test('recuperação da FC: queda no 1º minuto dentro de 29 ± 5 bpm (ficha 10) 
   assert.ok(hrr1 >= 24 && hrr1 <= 34, `HRR1 = ${hrr1}`);
   assert.ok(hrr1 > 12, 'acima do limite clínico de recuperação lenta (Cole 1999)');
 });
+
+import { recuperacaoFC } from './treino.js';
+test('recuperação da FC: pontos 0, 1, 2 e 5 min caem para o repouso e HRR1 é a queda do 1º minuto (passiva)', () => {
+  const r = recuperacaoFC({ fcPico: 162.4, fcRepouso: 55 });
+  assert.deepEqual(r.pontos.map((p) => p.min), [0, 1, 2, 5]);
+  assert.equal(r.pontos[0].fc, 162.4);
+  for (let i = 1; i < r.pontos.length; i++) assert.ok(r.pontos[i].fc < r.pontos[i - 1].fc && r.pontos[i].fc > 55);
+  assert.equal(r.hrr1, +(162.4 - r.pontos[1].fc).toFixed(1));
+  assert.equal(r.lenta, false); assert.equal(r.tipo, 'passiva');
+});

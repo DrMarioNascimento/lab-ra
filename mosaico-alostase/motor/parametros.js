@@ -102,6 +102,7 @@ export const PENDENCIAS = [
   'Refeição sobre o cortisol: aumento observado depois do almoço, não quantificado.',
   'Exercício sobre a glicemia.',
   'Exercício com mais de 30 min ou acima de 80% do VO2máx sobre o cortisol.',
+  'Treino regular sobre o cortisol: direção lida em resumos (repouso igual ou mais alto em corredores muito treinados, Luger 1987 e Skoluda 2012; subida menor para a mesma carga absoluta, Luger 1987; subida menor ao estresse psicossocial só em atletas de elite, Rimmele 2007 e 2009; resposta ao despertar menor em dias de carga alta, Anderson 2018), sem número para o motor.',
   'Jornada noturna sobre a glicemia: entra só a média (+6% com o relógio 6 h fora de fase, Scheer 2009, n = 8, dias de 28 h); a subida pós-prandial maior (café 99,9 → 132 mg/dL em 2 h) ainda não entra.',
   'Sono curto sobre a sensibilidade à insulina no dia seguinte.',
   'Deslocamento do relógio depois de várias noites seguidas.',
