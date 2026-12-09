@@ -302,3 +302,10 @@ No fim do ano 3, o motor guarda a vila (`snap3`). No fechamento, `contrafactual(
 - **iPhone**: o Safari só aplica o `:active` com um ouvinte de toque na página; sem ele, nenhum botão afundava ao toque. Entrou o ouvinte em `js/ui.js` e `ontouchstart` na página inicial; o realce cinza do toque saiu e o brilho de hover ficou só para mouse (no iPhone ele grudava depois do toque).
 - **Lazer**: as cartas da memória e os botões do Acerte a sequência crescem até ocupar a altura do celular (no celular pequeno, o tamanho de antes).
 - **Ícones do lazer e do glossário** (pasta Cell atualizada): o Momento do Lazer ganhou o guarda-sol com controle (cabeçalho do celular e página inicial); memória e Acerte a sequência, as cartas com seta e o disco colorido; o glossário e a faixa de conceitos do telão, o livro aberto.
+
+
+## Teoria dos jogos (implementado 08/12)
+- Debriefing no telão com rótulos: tragédia dos comuns, bens públicos, dilema repetido, votação por mediana.
+- Free-rider: indicação de famílias abaixo da média de contribuição.
+- Equilíbrio: nota sobre o que aconteceria se todas contribuíssem a mediana.
+- Barganha: a conversa antes do voto é explicitada como round de negociação.
