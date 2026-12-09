@@ -25,3 +25,13 @@ test('segunda refeição soma seu desvio sem apagar o resíduo da primeira', () 
   // Depois de 240 min, o desvio é reduzido à metade na hora seguinte.
   assert.equal(uma[(480 + 300) / PASSO_ENERGIA], 46.5 + (24 - 46.5) / 2);
 });
+
+import { simularRefeicoesEnergia, MG_DL_POR_MMOL_L_GLICOSE } from './energia.js';
+test('refeições em qualquer minuto: igual aos presets nos mesmos horários e conversão 18,0 mg/dL por mmol/L', () => {
+  assert.deepEqual(simularRefeicoesEnergia(ROTINAS_ENERGIA.tres, 'glicose'), simularDiaEnergia('tres', 'glicose'));
+  const s = simularRefeicoesEnergia([600], 'glicose');
+  assert.equal(s[0], MEDIDAS_ENERGIA.glicose.mediana[0]);
+  assert.equal(s[(600 + 30) / PASSO_ENERGIA], MEDIDAS_ENERGIA.glicose.mediana[2]);
+  assert.equal(Math.round(MG_DL_POR_MMOL_L_GLICOSE * 10) / 10, 18.0);
+  assert.equal(Math.round(5.3 * MG_DL_POR_MMOL_L_GLICOSE), 95);
+});

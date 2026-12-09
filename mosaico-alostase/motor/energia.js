@@ -26,6 +26,8 @@ export const ROTINAS_ENERGIA = {
   tres: [480, 780, 1140],
 };
 export const PASSO_ENERGIA = 5;
+// Glicose: 1 mmol/L = 18,0 mg/dL (massa molar 180,16 g/mol ÷ 10).
+export const MG_DL_POR_MMOL_L_GLICOSE = 18.0156;
 export const FIM_DIA_ENERGIA = 1440;
 const FIM_REFEICAO = TEMPOS_REFEICAO.at(-1);
 const MEIA_VIDA_RESIDUO_MIN = 60;

@@ -1,4 +1,4 @@
-// Mosaico Alostase · frequência cardíaca no esforço (ficha 10). Recuperação pós-exercício usa τ = 2,8 min (modelagem didática; ver ANDAMENTO.md).
+// Mosaico Alostase · frequência cardíaca no esforço (ficha 10). Recuperação pós-exercício usa τ = 2,8 min (modelagem didática; ver fcPosExercicio e ANDAMENTO.md).
 // FCmáx de Tanaka 2001 (lido); %FC de reserva ≈ %VO2 de reserva (Swain, resumo); repouso de Speed 2023.
 import { P } from './parametros.js';
 
@@ -40,11 +40,21 @@ export function atualizarTreino({ aptidaoTreino, fadigaTreino }, sessoes) {
 }
 
 
-/** Recuperação da FC após o esforço (modelagem didática).
- *  Retorna em direção ao repouso com tau aproximado de 1,5–2 min no início e mais lento depois.
- *  Não substitui dados de Degaute ou outros; é extrapolação para a leitura hora a hora. */
+/** Constante de tempo (min) da recuperação da FC no modelo de um só exponencial até a FC de repouso.
+ *  Grandeza: queda da frequência cardíaca depois do esforço (recuperação da FC), não meia-vida de hormônio.
+ *  O valor 1,8 min de Keenan e colegas (2019, PMC6620575) é a meia-vida rápida de eliminação de glicose,
+ *  insulina e glucagon no sangue: outra grandeza, por isso não foi usado aqui.
+ *  Calibração (extrapolação declarada): a queda no 1º minuto (HRR1) é o número clínico lido na ficha 10,
+ *  29 ± 5 bpm em pessoas com recuperação normal (≤ 12 bpm é anormal; Cole e colegas, 1999, NEJM 341:1351).
+ *  Com o perfil padrão (21 anos, ativo, FC de repouso 55) depois de esforço a 80% do VO2máx (pico ≈ 162 bpm),
+ *  τ = 2,8 min dá HRR1 ≈ 32 bpm, dentro da faixa; τ = 1,8 min daria ≈ 46 bpm, fora dela.
+ *  Limite: a recuperação real é bifásica (fase vagal rápida nos primeiros 30 s e fase lenta simpática;
+ *  Imai e colegas, 1994, JACC 24:1529). Um exponencial só, até o repouso, é simplificação didática. */
+export const TAU_RECUPERACAO_FC_MIN = 2.8;
+
+/** Recuperação da FC após o esforço (modelagem didática, τ = TAU_RECUPERACAO_FC_MIN). */
 export function fcPosExercicio({ fcPico, fcRepouso, minutosApos }) {
-  const tau = 2.8; // min (ajuste: recuperação inicial mais realista para esforço moderado)
+  const tau = TAU_RECUPERACAO_FC_MIN;
   const f = Math.exp(-minutosApos / tau);
   return +(fcRepouso + (fcPico - fcRepouso) * f).toFixed(1);
 }

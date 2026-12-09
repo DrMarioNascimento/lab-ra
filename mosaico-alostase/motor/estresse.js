@@ -5,6 +5,8 @@ export const JANELA_ESTRESSE = 90;
 export const JANELA_ESTRESSE_PRE_SONO = 180;
 const curvaSaliva = curvaResposta('estresse');
 const basalSaliva = curvaSaliva[0].valor;
+/** Cortisol salivar antes do estressor (nmol/L; Liu e colegas, 2021, Figura 2). */
+export const BASAL_SALIVA_ESTRESSE_NMOL_L = basalSaliva;
 
 // Helminen e Scheer (2023), Tabela 2. O pico reúne os máximos durante fala/cálculo.
 export const CARDIO_ESTRESSE = [
@@ -93,4 +95,13 @@ export function resumirEstressores(eventos) {
       somaNoMarco: residualNoMarco + eventoNoMarco,
     }];
   });
+}
+
+/** Cortisol na saliva acima do valor de antes do estressor, num minuto do dia.
+ *  Unidade principal: nmol/L de cortisol salivar (unidade da fonte, Liu e colegas, 2021; ficha 06).
+ *  Também em µg/dL (1 µg/dL = 27,59 nmol/L, ficha 01) e em % do basal salivar, como leitura secundária.
+ *  É cortisol livre na saliva: não se soma nem se compara ao cortisol total do soro do resto do motor. */
+export function cortisolSalivarEstresse(eventos, min) {
+  const deltaNmolL = efeitoEstresseSocial(eventos, min).saliva;
+  return { deltaNmolL, deltaUgDl: deltaNmolL / 27.59, pctDoBasal: 100 * deltaNmolL / BASAL_SALIVA_ESTRESSE_NMOL_L, basalNmolL: BASAL_SALIVA_ESTRESSE_NMOL_L };
 }

@@ -2,7 +2,7 @@
 // Refeições sempre com 50 g de carboidrato: é a única dose com dado lido (ficha 03).
 export const ROTINAS = [
   { id: 'plantao-noturno-sono-diurno', nome: 'Plantão noturno + sono diurno',
-    sono: [{ inicio: 8, fim: 14 }], jornadas: [{ tipo: 'trabalho-noturno', inicio: 20, fim: 4, nome: 'Plantão' }], refeicoes: [{ hora: 21, carboG: 50, nome: 'Jantar' }, { hora: 1, carboG: 50, nome: 'Lanche da madrugada' }] },
+    sono: [{ inicio: 8, fim: 14 }], jornadas: [{ tipo: 'trabalho-noturno', inicio: 20, fim: 4, nome: 'Plantão' }], refeicoes: [{ hora: 21, carboG: 50, nome: 'Jantar' }, { hora: 1, carboG: 50, nome: 'Refeição da madrugada' }] },
   { id: 'plantao-noturno-curto', nome: 'Plantão noturno (sono curto)',
     sono: [{ inicio: 9, fim: 13 }], jornadas: [{ tipo: 'trabalho-noturno', inicio: 19, fim: 5, nome: 'Plantão' }], refeicoes: [{ hora: 20, carboG: 50, nome: 'Jantar' }] },
   {

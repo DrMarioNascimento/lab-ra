@@ -6,9 +6,9 @@ import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIV
 import { simularSemana, conferirSemana, diaDaSemana, simularSemanas, ajustarComDivida } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
-import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2 } from '../motor/treino.js';
-import { simularRefeicoesEnergia, PASSO_ENERGIA } from '../motor/energia.js';
-import { efeitoEstresseSocial } from '../motor/estresse.js';
+import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2, TAU_RECUPERACAO_FC_MIN } from '../motor/treino.js';
+import { simularRefeicoesEnergia, PASSO_ENERGIA, MG_DL_POR_MMOL_L_GLICOSE } from '../motor/energia.js';
+import { cortisolSalivarEstresse } from '../motor/estresse.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
 
@@ -109,7 +109,7 @@ function telaDia(tela, voltar, opc = null) {
       const fe = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(posEx.vo2 / 100, pd.vo2max) });
       const minApos = (h - posEx.fim) * 60;
       const fcRec = fcPosExercicio({ fcPico: fe.valor, fcRepouso: pd.fcRepouso || 55, minutosApos: minApos });
-      notaPos = `Após o exercício a FC cai em direção ao repouso (cerca de ${fcRec.toFixed(0)} bpm agora, tau ~1,8 min).`;
+      notaPos = `Após o exercício a FC cai em direção ao repouso: cerca de ${fcRec.toFixed(0)} bpm agora. No modelo, a distância até o repouso cai a cerca de um terço a cada ${fmt(TAU_RECUPERACAO_FC_MIN, 1)} min.`;
     }
     const sonoDiurno = (rotina.sono || []).some(s => s.inicio >= 8 && s.inicio < 20);
     const notaSono = sonoDiurno ? 'Sono diurno reduz a pressão (componente postural + circadiana).' : '';
@@ -124,16 +124,15 @@ function telaDia(tela, voltar, opc = null) {
     const valorE = energia ? energia[Math.round(minAgora / PASSO_ENERGIA)] : null;
     if (Number.isFinite(valorE)) {
       const el = $('#vals');
-      el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${valorE.toFixed(1)}</b><span>Glicose pós-refeição (Meek 2021, mmol/L)</span></div>`;
+      el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>${fmt(valorE * MG_DL_POR_MMOL_L_GLICOSE, 0)} mg/dL</b><span>Glicose com refeição líquida padrão de 50 g nos mesmos horários (Meek 2021, mediana; ${fmt(valorE, 1)} mmol/L)</span></div>`;
     }
     const eventosEstresse = (rotina.jornadas || []).filter(j => j.tipo === 'estresse' || (j.nome && j.nome.toLowerCase().includes('prova')));
     if (eventosEstresse.length) {
       const e = eventosEstresse[0];
-      const minDesde = (h - e.inicio) * 60;
-      const efeito = efeitoEstresseSocial([{ inicio: e.inicio * 60, duracao: 15 }], minAgora);
-      if (efeito > 0) {
+      const c = cortisolSalivarEstresse([{ inicio: e.inicio * 60, duracao: 15 }], minAgora);
+      if (c.deltaNmolL >= 0.05) {
         const el = $('#vals');
-        el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>+${(efeito * 100).toFixed(0)}%</b><span>Efeito estresse social no cortisol saliva (Dickerson, relativo ao basal)</span></div>`;
+        el.innerHTML += `<div class="valor" style="grid-column:1/-1"><b>+${fmt(c.deltaNmolL, 1)} nmol/L</b><span>Cortisol na saliva acima do de antes do evento (estresse social; Liu 2021). Saliva, não soro: ≈ +${fmt(c.deltaUgDl, 2)} µg/dL, ${fmt(c.pctDoBasal, 0)}% acima do basal salivar.</span></div>`;
       }
     }
     for (const k of ['cortisol', 'glicemia', 'pressaoSono']) $(`#g-${k}`).innerHTML = grafico(dia, k, { hora: h });
@@ -175,7 +174,7 @@ function telaSemana(tela, voltar) {
       const ativos = sem.resumo.filter((r) => r.sonoNaFaseAtiva).length;
       if (ativos) notas.push(`Em ${ativos} de 7 dias o sono começa com o cortisol acima da média do dia. Em estudos de campo, duas noites seguidas de trabalho noturno não bastam para o relógio se ajustar.`);
       notas.push('As curvas de cortisol e glicemia de cada dia ainda não mudam com a dívida: sabe-se a direção (pior tolerância à glicose, cortisol mais alto à noite), mas falta número para o modelo.');
-      notas.push('Semanas 2 a 8: a dívida de sono continua acumulando da mesma forma (motor simularSemanas). Cortisol e glicemia de cada dia ainda não se ajustam ao acúmulo.');
+      notas.push('Se a rotina se repetir nas semanas seguintes, a dívida de sono continua se acumulando do mesmo jeito.');
       const uteis = sem.resumo.filter((_, d) => SEMANA[d] === 'A'), maisLongo = Math.max(...sem.resumo.map((r) => r.horasAcordado)), sexta = sem.resumo[4].dividaAcumulada;
       const semEstudo = perfil && SEMANA.every((k) => !TIPOS[k].e.trabalho.on), piso = perfil ? pisoDosCompromissos(perfil, SEMANA) : null;
       const mediaSono = uteis.length ? uteis.reduce((t, r) => t + r.horasSono, 0) / uteis.length : sem.resumo.reduce((t, r) => t + r.horasSono, 0) / 7;

@@ -62,7 +62,7 @@ Dia de trabalho de 17/11/2026: o projeto saiu do GDD e virou protótipo jogável
 **Contas de Energia e Estresse (integradas 08/12):** glicose pós-refeição (Meek 2021) e efeito de estresse social no cortisol (Dickerson) aparecem na leitura hora a hora do Diagnóstico quando há refeições ou evento de estresse.
 
 
-**Frequência cardíaca e pressão arterial (aprofundado 08/12):** motor de PA com nota explícita de sono diurno (extrapolação Degaute); FC pós-exercício com recuperação exponencial (tau 1,8 min); cortisol e glicemia ajustados de forma didática pela dívida de sono nas semanas 2–8 (ajustarComDivida). Leitura integral de Degaute ainda pendente para números absolutos. Sustentado: forma bimodal de 24 h, amplitudes relativas e a divisão sono/postura versus ritmo endógeno. Médias de pressão em normotensos e efeito crônico do trabalho noturno (+2 a +3 mmHg) já têm resumo. Falta: Degaute inteiro, média por faixa de 18 a 30 anos, frequência pós-exercício e frequência/pressão no sono diurno. Entrou no motor só a pressão arterial de normotenso (18/11, sem tela); frequência cardíaca, pós-exercício e a interface ficam esperando. Perfil: só saudável (decidido em 18/11).
+**Frequência cardíaca e pressão arterial (aprofundado 08/12):** motor de PA com nota explícita de sono diurno (extrapolação Degaute); FC pós-exercício com recuperação exponencial (τ = 2,8 min; ver ajuste pós-auditoria e decisão de 09/12); cortisol e glicemia ajustados de forma didática pela dívida de sono nas semanas 2–8 (ajustarComDivida). Leitura integral de Degaute ainda pendente para números absolutos. Sustentado: forma bimodal de 24 h, amplitudes relativas e a divisão sono/postura versus ritmo endógeno. Médias de pressão em normotensos e efeito crônico do trabalho noturno (+2 a +3 mmHg) já têm resumo. Falta: Degaute inteiro, média por faixa de 18 a 30 anos, frequência pós-exercício e frequência/pressão no sono diurno. Entrou no motor só a pressão arterial de normotenso (18/11, sem tela); frequência cardíaca, pós-exercício e a interface ficam esperando. Perfil: só saudável (decidido em 18/11).
 
 Depois, pela ordem sugerida: conta de Treino (ficha 10 já escrita, só resumos); sala de aula com telão e `/simulador`; semanas 2 a 8 e meses por último.
 
@@ -79,9 +79,9 @@ Não se destina a representar a realidade clínica de um indivíduo, nem a subst
 As extrapolações abaixo são aceitáveis no meio acadêmico enquanto não houver dados diretos. Não constituem erro estatístico; são modelagem didática documentada.
 
 - **Sono diurno e PA**: o componente postural de Degaute 1991 é aplicado a qualquer bloco de sono. Degaute não mediu sono diurno; a extrapolação tem incerteza elevada e está marcada no código.
-- **Recuperação da FC pós-exercício**: τ = 2,8 min (ajuste pós-auditoria). Adequado para esforço moderado curto; para esforço intenso a recuperação real costuma ser mais lenta.
+- **Recuperação da FC pós-exercício**: τ = 2,8 min (ajuste pós-auditoria, confirmado em 09/12). Grandeza: recuperação da FC, não meia-vida hormonal; o 1,8 min de Keenan 2019 (PMC6620575) é meia-vida de glicose/insulina/glucagon e não se aplica. Calibrado para a queda no 1º minuto ficar em 29 ± 5 bpm (ficha 10; Cole 1999): ≈ 32 bpm após esforço a 80% do VO2máx. Um exponencial só é simplificação da recuperação bifásica (Imai 1994). Para esforço intenso a recuperação real costuma ser mais lenta.
 - **Dívida de sono (semanas 2–8)**: fator de até ~25 % em cortisol noturno e glicemia. Direção correta; magnitude didática (a literatura de restrição crônica mostra efeitos variáveis e por vezes maiores).
-- **Estresse social**: efeito apresentado em cortisol saliva relativo ao basal (Dickerson 2004). Não se mistura com o cortisol sérico do restante do motor.
+- **Estresse social**: efeito apresentado como cortisol salivar acima do basal, em nmol/L (unidade da fonte, Liu 2021; ficha 06), com µg/dL (÷ 27,59) e % do basal salivar como leitura secundária (decisão de 09/12). Não se mistura com o cortisol sérico do restante do motor.
 
 Nenhum dos 10 especialistas do painel identificou erro de cálculo. As ressalvas são de magnitude e de extrapolação, todas registradas.
 

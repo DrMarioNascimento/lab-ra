@@ -31,3 +31,14 @@ test('frequência sobe com a intensidade e cai com a idade na mesma fração', (
   assert.ok(b > a);
   assert.ok(frequenciaNoEsforco({ idade: 50, fracReserva: 0.7 }).valor < b);
 });
+
+import { fcPosExercicio, TAU_RECUPERACAO_FC_MIN } from './treino.js';
+import { P } from './parametros.js';
+test('recuperação da FC: queda no 1º minuto dentro de 29 ± 5 bpm (ficha 10) após esforço a 80% do VO2máx', () => {
+  const pd = P.treino.perfilPadrao;
+  const pico = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(0.8, pd.vo2max) }).valor;
+  const hrr1 = pico - fcPosExercicio({ fcPico: pico, fcRepouso: 55, minutosApos: 1 });
+  assert.equal(TAU_RECUPERACAO_FC_MIN, 2.8);
+  assert.ok(hrr1 >= 24 && hrr1 <= 34, `HRR1 = ${hrr1}`);
+  assert.ok(hrr1 > 12, 'acima do limite clínico de recuperação lenta (Cole 1999)');
+});

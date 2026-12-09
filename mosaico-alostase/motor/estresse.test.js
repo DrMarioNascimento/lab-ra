@@ -105,3 +105,14 @@ test('o resumo do sono inclui apresentação na véspera e respeita o fim de uma
   assert.equal(arredondar(aoDeitar.saliva), 2.33);
   assert.ok(aoDeitar.areaSalivar > 0 && aoDeitar.areaSalivar < 85.81);
 });
+
+import { cortisolSalivarEstresse, BASAL_SALIVA_ESTRESSE_NMOL_L } from './estresse.js';
+test('estresse social: cortisol salivar em nmol/L acima do basal, com µg/dL e % coerentes', () => {
+  const ev = [{ inicio: 600, duracao: 15 }];
+  const pico = cortisolSalivarEstresse(ev, 635);
+  assert.ok(Math.abs(pico.deltaNmolL - (6.9 - 4.1)) < 1e-9, `delta ${pico.deltaNmolL}`);
+  assert.ok(Math.abs(pico.deltaUgDl - pico.deltaNmolL / 27.59) < 1e-12);
+  assert.ok(Math.abs(pico.pctDoBasal - 100 * pico.deltaNmolL / BASAL_SALIVA_ESTRESSE_NMOL_L) < 1e-9);
+  assert.equal(cortisolSalivarEstresse(ev, 590).deltaNmolL, 0);
+  assert.equal(cortisolSalivarEstresse(ev, 700).deltaNmolL, 0);
+});
