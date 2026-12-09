@@ -13,7 +13,7 @@ body { background: transparent; }
 .ent-cod { font-family: var(--mono); font-weight: 700; font-size: 28px; letter-spacing: .3em; text-align: center; text-transform: uppercase; }
 .ent-erro { color: var(--bad); min-height: 1.2em; margin: 0; font-size: 14px; }
 .ent-aviso, .ent-link { color: var(--tx2); font-size: 13px; margin: 0; }
-.ent-link { text-decoration: underline; text-align: center; padding: 8px; }
+.ent-link { text-decoration: underline; text-align: center; padding: 8px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
 .btn.professor { --c: #7c3aed; --c2: #4c1d95; padding: 10px 16px; }
 .btn.contorno { --c: #1e3a5f; --c2: #0c1a2c; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 .btn.warn { --c: #d97706; --c2: #92400e; }

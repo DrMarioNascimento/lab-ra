@@ -37,12 +37,12 @@ main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 12px 12p
 .btn.sec { --c: #2a4a6e; --c2: #162c45; }
 .btn.ok { --c: #10b981; --c2: #047857; color: #04261b; text-shadow: 0 1px 0 rgba(255,255,255,.28); }
 .btn.on.sec { --c: #1d4ed8; --c2: #172f7a; outline: 2px solid #93c5fd; outline-offset: 1px; }
-.btn.sm { min-height: 40px; padding: 6px 12px; font-size: 14px; border-radius: 12px; box-shadow: 0 3px 0 var(--c2), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn.sm { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 14px; border-radius: 12px; box-shadow: 0 3px 0 var(--c2), inset 0 1px 0 rgba(255,255,255,.3); }
 .btn.sm:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--c2); }
-.btn.redondo { width: 40px; padding: 0; border-radius: 50%; font-family: var(--mono); }
+.btn.redondo { width: 44px; padding: 0; border-radius: 50%; font-family: var(--mono); }
 .btn.block { width: 100%; }
 .btn:focus-visible, .link:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
-.link { background: none; border: 0; color: #93c5fd; font: inherit; font-size: 14px; text-decoration: underline; padding: 12px; cursor: pointer; display: block; margin: 4px auto 0; }
+.link { min-height: 44px; background: none; border: 0; color: #93c5fd; font: inherit; font-size: 14px; text-decoration: underline; padding: 12px; cursor: pointer; display: block; margin: 4px auto 0; }
 
 .card { background: linear-gradient(180deg, var(--card2), var(--card)); border-radius: 16px; padding: 14px;
   box-shadow: 0 6px 0 #081526, 0 12px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.04); }
@@ -117,7 +117,7 @@ dialog ol { padding-left: 20px; line-height: 1.5; font-size: 15px; } dialog li {
 .lin + .lin { border-top: 1px solid rgba(255,255,255,.06); }
 .passo { display: flex; align-items: center; gap: 8px; }
 .passo b { min-width: 62px; text-align: center; font-size: 17px; }
-.passo .btn { width: 44px; min-height: 40px; padding: 0; font-size: 20px; }
+.passo .btn { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
 .chave { min-width: 96px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .seg .btn { padding: 6px 4px; }
@@ -137,6 +137,7 @@ dialog ol { padding-left: 20px; line-height: 1.5; font-size: 15px; } dialog li {
 .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .dias .btn { padding: 4px 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 13px; }
 .dias .btn small { font-size: 11px; font-weight: 600; opacity: .9; }
+@media (max-width: 440px) { .dias:not(.so-leitura) { grid-template-columns: repeat(4, 1fr); } }   /* 7 dias não cabem com 44 px em celular */
 .dias .btn.livre { --c: #7c3aed; --c2: #4c1d95; }
 .tabela { display: grid; gap: 6px; }
 .tabela .cab, .lin-dia { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr; align-items: center; gap: 6px; text-align: right; }
@@ -237,6 +238,9 @@ body[data-fase="poente"] .ceu .f-poente, body[data-fase="noite"] .ceu .f-noite {
 }
 
 .acordeao { margin: 8px 0; }
-.acordeao summary { cursor: pointer; font-weight: 700; color: var(--tx); padding: 6px 0; }
+.acordeao summary { cursor: pointer; font-weight: 700; color: var(--tx); padding: 6px 0; min-height: 44px; display: flex; align-items: center; }
 .acordeao summary:hover { color: #93c5fd; }
 .acordeao .refs { margin-top: 6px; }
+
+/* alvos de toque de pelo menos 44 px (avaliação C2, 09/12/2026) */
+details > summary.rotulo { min-height: 44px; display: flex; align-items: center; }
