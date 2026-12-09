@@ -1,5 +1,7 @@
 'use client'
 
+import { LeiturasDoBarco } from "@/components/sala/rodada-painel"
+
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -38,6 +40,7 @@ export function OpportunitySheet() {
               </SheetDescription>
             </SheetHeader>
 
+            <LeiturasDoBarco />
             {op.step === 'choose' && (
               <>
                 <Button variant="ghost" className="h-11 justify-start border border-white/15" aria-expanded={espiar} onClick={() => setEspiar((v) => !v)}>

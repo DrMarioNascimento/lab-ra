@@ -156,6 +156,7 @@ function applyOrders(s: GameState, patch: OrderPatch, own = false) {
 }
 
 export type Action =
+  | import('../sala/rodada').AcaoRodada
   | { type: 'NEW_GAME'; mode?: GameMode; points?: 3 | 4 | 5; seed?: number }
   | { type: 'START' }
   | { type: 'PICK_CAPTAIN'; id: CharId }

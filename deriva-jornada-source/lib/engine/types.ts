@@ -234,6 +234,8 @@ export type GameMode = 'solo' | 'grupo'
 export type IslandId = 'farol' | 'oasis' | 'albatroz' | 'primatas' | 'enseada' | 'cais' | 'dunas' | 'recifes' | 'nevoa' | 'deserta'
 
 export interface GameState {
+  /** Leituras de função no modo Tripulação; ausente no Solo. */
+  notasRodada?: Partial<Record<CharId, import("../sala/rodada").NotaTurno>>
   /** Perfil de parâmetros: o solo é mais rígido; o grupo usa o perfil leve. */
   mode?: GameMode
   /** Semente do sorteio da ilha da segunda etapa. */

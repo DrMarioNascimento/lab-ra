@@ -1,5 +1,7 @@
 'use client'
 
+import { LeiturasDoBarco } from '@/components/sala/rodada-painel'
+
 import { Minus, Plus, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CAPACITY, cargoMultiplier, cargoWeight, clockLabel, routeLengths, tideAt } from '@/lib/engine/rules'
@@ -96,6 +98,7 @@ export function BoardingScreen() {
           </p>
         </section>
 
+        <LeiturasDoBarco />
         <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-label="Pedidos da tripulação">
           <h2 className="font-heading flex items-center gap-3 text-lg font-semibold">
             <GameIcon name="pergaminho" size={44} />

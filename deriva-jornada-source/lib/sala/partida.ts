@@ -1,3 +1,4 @@
+import { resolverRodada, type AcaoRodada } from './rodada'
 // Partida do modo tripulação (pura, sem rede). O aparelho do professor é o "cérebro": guarda um jogo por barco,
 // aplica as ações que chegam dos celulares e publica a visão de cada barco.
 import { CHARS, CHAR_ORDER, MOODS } from '@/lib/engine/data'
@@ -253,6 +254,11 @@ export function aplicarAcao(p: Partida, barco: number, pessoa: string, acao: Rec
   if (!a || typeof a.type !== 'string' || PROIBIDAS.has(a.type)) return { ok: false, motivo: 'Ação não permitida.' }
   const s = b.estado
   if (!eu) return { ok: false, motivo: 'Você acompanha sem personagem.' }
+  if (a.type === 'SONDAR_RODADA' || a.type === 'RECOLHER_RODADA' || a.type === 'ACOLHER_TAREFA' || a.type === 'CONSIDERAR_SINAL') {
+    const r = resolverRodada(s, eu, a as AcaoRodada, (antes, id, task) => reducer(antes, { type: 'ASSIGN', id, task }))
+    if (r.ok && r.estado !== s) { b.estado = r.estado; b.versao++ }
+    return { ok: r.ok, motivo: r.motivo }
+  }
   const ehCapitao = s.captain === eu
 
   if (!ehCapitao && s.crew[eu].incapacitated && ['SET_RHYTHM', 'SET_QUOTA', 'SET_FN', 'OPEN_MUTINY', 'ATENDER', 'DAR_MAR', 'AVISAR', 'GUIAR', 'SEGURAR'].includes(a.type)) return { ok: false, motivo: 'Você está sem condição de atuar agora.' }

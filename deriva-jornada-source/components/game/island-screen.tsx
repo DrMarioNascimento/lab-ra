@@ -1,5 +1,7 @@
 'use client'
 
+import { LeiturasDoBarco } from "@/components/sala/rodada-painel"
+
 import type { IconName } from './game-icon'
 import { islandOf, startOf, stopOf, pointsOf, coordsDoPonto } from '@/lib/engine/rules'
 import { useState } from 'react'
@@ -87,6 +89,7 @@ export function IslandScreen() {
             </li>
           </ul>
         </section>
+        <LeiturasDoBarco />
         <RecentLog />
           </>
         )}

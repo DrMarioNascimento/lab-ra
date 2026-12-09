@@ -1,5 +1,7 @@
 'use client'
 
+import { LeiturasDoBarco } from "@/components/sala/rodada-painel"
+
 import { Flag, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CHAR_ORDER } from '@/lib/engine/data'
@@ -51,6 +53,7 @@ export function CrossingScreen() {
         ) : (
           <>
         <RouteStrip />
+        <LeiturasDoBarco />
         <section className="overflow-hidden rounded-2xl border" aria-label="Progresso da rota">
           <div className="bg-card flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between text-sm">

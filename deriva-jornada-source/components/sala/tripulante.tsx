@@ -1,5 +1,8 @@
 'use client'
 
+import { LeituraDaRodada } from "./rodada-painel"
+import { quadroRodada, notasDaRodada } from "@/lib/sala/rodada"
+
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +13,7 @@ import { previewFor } from '@/lib/engine/previews'
 import { CHARS, TASKS } from '@/lib/engine/data'
 import { OPPORTUNITIES, voteRule } from '@/lib/engine/opportunities'
 import { CAPACITY, POSTS, cargoWeight, isFinalCrossing, stopOf, rotuloDaFuncao } from '@/lib/engine/rules'
-import { cargoRequests, BASE_REQUEST, FUNCTION_LABEL, stageOf } from '@/lib/engine/sim'
+import { cargoRequests, BASE_REQUEST, FUNCTION_LABEL, stageOf, canAssign } from '@/lib/engine/sim'
 import type { Action } from '@/lib/engine/reducer'
 import type { CharId, GameState, Post } from '@/lib/engine/types'
 import { BoatChart } from '@/components/game/boat-chart'
@@ -85,6 +88,7 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
   // Celular simulado (simulador de aula): toca sozinho, para a partida andar sem gente de verdade.
   useEffect(() => {
     if (!bot) return
+    let ultimoEnvio = ''
     const id = setInterval(() => {
       const v = visaoRef.current
       if (!v) return
@@ -106,6 +110,17 @@ export function Tripulante({ codigo, barco, eu, nomes, bot = false }: { codigo: 
       setJaBriefou(true)
       const op = s.opportunity
       const mandar = (a: Action) => void enviarAcao(codigo, a as unknown as Record<string, any>)
+      if (me && s.mode === 'grupo') {
+        const q = quadroRodada(s, me)
+        if (q && q.janela !== ultimoEnvio) {
+          ultimoEnvio = q.janela
+          mandar({ type: 'SONDAR_RODADA', janela: q.janela, opcao: Math.random() < .5 ? 0 : 1 })
+        } else if (me === s.captain) {
+          const notas = notasDaRodada(s).filter(n => !n.retorno)
+          const n = notas.find(n => n.tarefa && s.phase === 'island' && !op && canAssign(s,n.autor,n.tarefa).ok) ?? notas[0]
+          if (n) mandar({ type: n.tarefa && s.phase === 'island' && !op && canAssign(s,n.autor,n.tarefa).ok ? 'ACOLHER_TAREFA' : 'CONSIDERAR_SINAL', janela: n.janela, autor: n.autor })
+        }
+      }
       if (op && op.vote && !op.vote.winner) {
         if (me && !(op.vote.ballots && me in op.vote.ballots)) mandar({ type: 'CAST_VOTE', choice: op.vote.choices[Math.floor(Math.random() * op.vote.choices.length)].id })
         return
@@ -389,6 +404,7 @@ function TelaDaFuncaoAbas({ meuChar, onPapel, visao }: { meuChar: CharId | null;
       <RouteStrip />
 
       <DecisaoRemota meuChar={meuChar} />
+      {meuChar&&<LeituraDaRodada eu={meuChar}/>}
 
       {s.phase === 'island' && eu?.task && (
         <p className="bg-secondary rounded-2xl p-3 text-sm">Quem comanda te passou: {TASKS[eu.task.taskId].label}. Termina daqui a {eu.task.remaining} {eu.task.remaining === 1 ? 'hora' : 'horas'}. Na ilha, a tarefa também se conversa.</p>

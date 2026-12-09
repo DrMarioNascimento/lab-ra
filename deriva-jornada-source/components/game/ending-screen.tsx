@@ -1,5 +1,7 @@
 'use client'
 
+import { SuaContribuicao } from "@/components/sala/rodada-painel"
+
 import Image from 'next/image'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -53,6 +55,7 @@ export function EndingScreen() {
           </div>
           {outcome && <p className="leading-relaxed text-pretty">{textoVisivel(outcome.text, state, meu)}</p>}
           <RouteMap />
+          <SuaContribuicao />
           <section className="bg-card flex flex-col gap-3 rounded-2xl border p-4" aria-labelledby="ending-crew-title">
             <h2 id="ending-crew-title" className="font-heading text-lg font-semibold">Condição da tripulação</h2>
             <ul className="flex flex-col gap-3">
