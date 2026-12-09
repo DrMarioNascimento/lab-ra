@@ -6,8 +6,8 @@ import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIV
 import { simularSemana, conferirSemana, diaDaSemana, simularSemanas, ajustarComDivida } from '../motor/semana.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
-import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2, recuperacaoFC, TAU_RECUPERACAO_FC_MIN } from '../motor/treino.js';
-import { cortisolSalivarEstresse } from '../motor/estresse.js';
+import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2, recuperacaoFC, TAU_RAPIDO_FC_MIN, TAU_LENTO_FC_MIN, FRACAO_FASE_RAPIDA_FC } from '../motor/treino.js';
+import { cortisolSalivarEstresse, FATOR_ATLETA_ESTRESSE } from '../motor/estresse.js';
 import { PERFIS, iniciar, metas, pisoDosCompromissos } from './perfis.js';
 import { $, fmt, esc, linhaDoTempo, grafico, cartaoCusto, NOTA_SONO, VARS, CORV } from './ui.js';
 
@@ -39,7 +39,7 @@ const seg = (caminho, lista, rotulo) => `<div class="seg" role="group" aria-labe
 const refeicao = (rot, k) => `<div class="lin"><span>${liga(rot, `${k}.on`)}</span>${E[k].on ? `<span class="passo"><button class="btn sec sm" data-h="${k}.hora" data-d="-1" aria-label="${rot}: antes">−</button><b class="mono">${hhmm(E[k].hora)}</b><button class="btn sec sm" data-h="${k}.hora" data-d="1" aria-label="${rot}: depois">+</button></span>` : '<span class="muted">fora</span>'}</div>`;
 
 export function telaMontar(tela, voltar, qual = 'A', depois = null) {
-  alvo = qual; E = TIPOS[alvo].e; E.estresse ??= { on: false, hora: 14 };
+  alvo = qual; E = TIPOS[alvo].e; E.estresse ??= { on: false, hora: 14, perfil: 'padrao' }; E.estresse.perfil ??= 'padrao';
   const desenha = () => {
     const erros = conferir(E), horasSono = ((E.acordar - E.dormir) % 24 + 24) % 24 || 24;
     const previa = erros.length ? null : montarRotina(E);
@@ -51,7 +51,7 @@ export function telaMontar(tela, voltar, qual = 'A', depois = null) {
       <section class="card"><div class="rotulo">${perfil ? 'Estudo · conta para a meta' : 'Trabalho ou estudo'}</div><div class="lin"><span>${liga(perfil ? 'Tem estudo' : 'Tem jornada', 'trabalho.on')}</span><span class="muted">${E.trabalho.on ? '' : (perfil ? 'sem estudo' : 'dia livre')}</span></div>${E.trabalho.on ? hora('Começa', 'trabalho.inicio') + hora('Termina', 'trabalho.fim') : ''}</section>
       <section class="card"><div class="rotulo">Exercício</div>${seg('exercicio.nivel', NIVEIS, 'Intensidade do exercício')}
         ${E.exercicio.nivel !== 'nenhum' ? hora('Começa', 'exercicio.hora') + `<div class="lin"><span>Duração</span>${seg('exercicio.dur', DURACOES.map((d) => ({ id: d, nome: `${d} min` })), 'Duração do exercício')}</div>` : ''}</section>
-      <section class="card"><div class="rotulo">Prova ou apresentação · avaliação diante de outras pessoas</div><div class="lin"><span>${liga('Tem prova', 'estresse.on')}</span><span class="muted">${E.estresse.on ? '30 min' : 'sem estresse social'}</span></div>${E.estresse.on ? hora('Começa', 'estresse.hora') : ''}</section>
+      <section class="card"><div class="rotulo">Prova ou apresentação · avaliação diante de outras pessoas</div><div class="lin"><span>${liga('Tem prova', 'estresse.on')}</span><span class="muted">${E.estresse.on ? '30 min' : 'sem estresse social'}</span></div>${E.estresse.on ? hora('Começa', 'estresse.hora') + `<div class="lin"><span>Perfil</span>${seg('estresse.perfil', [{ id: 'padrao', nome: 'Padrão' }, { id: 'atleta', nome: 'Atleta de elite' }], 'Perfil de treino diante do estresse')}</div><p class="muted">Atleta de elite: a subida do cortisol na saliva é ${Math.round((1 - FATOR_ATLETA_ESTRESSE) * 100)}% menor (Rimmele 2009: 9,08 contra 15,69 nmol/L; extrapolação didática). Quem treina sem ser de elite não difere no cortisol.</p>` : ''}</section>
       <section class="card"><div class="rotulo">Álcool antes de dormir</div>${seg('alcool', ALCOOL, 'Álcool antes de dormir')}</section>
       ${erros.length ? `<div class="aviso">${erros.map(esc).join('<br>')}</div>` : ''}
       <button class="btn ok block" id="ver" ${erros.length ? 'disabled' : ''}>${depois ? 'Voltar à semana' : 'Ver o dia'}</button>
@@ -81,10 +81,10 @@ function faseCortisol(h) {
   if (((hr - c.nadir.hora) % 24 + 24) % 24 < ((c.repousoFim.hora - c.nadir.hora) % 24 + 24) % 24) return 'madrugada, voltando a subir';
   return 'repouso, rumo ao mais baixo';
 }
-const eventosDeEstresse = (rotina) => (rotina.jornadas || []).filter((j) => j.tipo === 'estresse' || j.tipo === 'prova').map((j) => ({ inicio: Math.round(j.inicio * 60), duracao: 15 }));
-const CARTAO_ESTRESSE = (rotina) => (eventosDeEstresse(rotina).length ? '<section class="card"><h3 style="color:#f87171">Estresse social: cortisol na saliva (nmol/L acima do de antes)</h3><div id="g-estresse"></div><p class="muted">Cortisol livre na saliva (Liu 2021, estresse social em laboratório; ficha 06). É outra medida, em outra unidade: não se soma à curva do soro acima. Em atletas de elite a subida diante desse tipo de estresse é menor; em amadores, igual (Rimmele 2007; 2009). O modelo mostra a resposta média de quem não treina.</p></section>' : '');
+const eventosDeEstresse = (rotina) => (rotina.jornadas || []).filter((j) => j.tipo === 'estresse' || j.tipo === 'prova').map((j) => ({ inicio: Math.round(j.inicio * 60), duracao: 15, fator: j.perfil === 'atleta' ? FATOR_ATLETA_ESTRESSE : 1 }));
+const CARTAO_ESTRESSE = (rotina) => (eventosDeEstresse(rotina).length ? `<section class="card"><h3 style="color:#f87171">Estresse social: cortisol na saliva (nmol/L acima do de antes)</h3><div id="g-estresse"></div><p class="muted">Cortisol livre na saliva (Liu 2021, estresse social em laboratório; ficha 06). É outra medida, em outra unidade: não se soma à curva do soro acima. Em atletas de elite a subida diante desse tipo de estresse é menor; em amadores, igual no cortisol (Rimmele 2007; 2009). O gráfico mostra a resposta do perfil escolhido na rotina: padrão (não treinado ou amador) ou atleta de elite, com a subida ${Math.round((1 - FATOR_ATLETA_ESTRESSE) * 100)}% menor (extrapolação didática).</p></section>` : '');
 const NOTAS_GRAFICO = {
-  cortisol: (r) => `<p class="muted">Curva de 24 h em adultos saudáveis (Debono 2009): pico perto das 8h30, queda ao longo do dia e ponto mais baixo perto da meia-noite.${eventosDeEstresse(r).length ? ' A prova não entra nesta curva: o efeito do estresse só tem número em saliva (ficha 06).' : ''}</p>`,
+  cortisol: (r) => `<p class="muted">Curva de 24 h em adultos saudáveis (Debono 2009): pico perto das 8h30, queda ao longo do dia e ponto mais baixo perto da meia-noite.${(r.jornadas || []).some((j) => j.tipo === 'exercicio' && j.vo2 >= 40) ? ' Linha tracejada: a curva do dia sem exercício. Exercício a partir de 60% do VO2máx e com mais de 20 min eleva o cortisol do soro: a subida começa depois de uns 20 min, chega ao pico no fim da sessão e volta em cerca de 2 a 4 h (Hill 2008; VanBruggen 2011; início e queda são modelagem).' : ''}${eventosDeEstresse(r).length ? ' A prova não entra nesta curva: o efeito do estresse só tem número em saliva (ficha 06).' : ''}</p>`,
   glicemia: () => '<p class="muted">Monitor contínuo (líquido intersticial, valores ajustados a plasma capilar), refeições mistas de 50 g, adultos jovens sem diabetes (Freckmann 2022).</p>',
   pressaoSono: () => NOTA_SONO,
 };
@@ -103,7 +103,7 @@ function graficoEstresse(eventos, h) {
 
 /** Cartão da recuperação da FC ao parar cada exercício, independente da hora escolhida no controle. */
 function cartaoRecuperacao(rotina) {
-  const pd = P.treino.perfilPadrao, rep = pd.fcRepouso || 55;
+  const pd = P.treino.perfilPadrao, rep = P.treino.repousoDiurno.valor;
   return (rotina.jornadas || []).filter((j) => j.tipo === 'exercicio').map((j) => {
     const pico = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(j.vo2 / 100, pd.vo2max) }).valor;
     const r = recuperacaoFC({ fcPico: pico, fcRepouso: rep }), curva = recuperacaoFC({ fcPico: pico, fcRepouso: rep, minutos: Array.from({ length: 41 }, (_, i) => i / 4) }).pontos;
@@ -115,7 +115,7 @@ function cartaoRecuperacao(rotina) {
     return `<section class="card"><div class="rotulo">Recuperação da FC ao parar · ${esc(j.nome.toLowerCase())}, termina às ${hhmm(j.fim)}</div>
       <div class="leitura">${r.pontos.map((q) => `<div class="valor"><b>${Math.round(q.fc)}</b><span>${q.min ? `${q.min} min depois` : 'no fim do esforço'}, bpm</span></div>`).join('')}</div>
       <svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Queda da frequência cardíaca nos 10 minutos depois do exercício">${ticks}${hx}<path d="${linha}" fill="none" stroke="#fb923c" stroke-width="2.5"/>${bolas}</svg>
-      <p class="muted">Queda no 1º minuto (HRR1): <b>${fmt(r.hrr1, 0)} bpm</b>. Acima de 12 bpm é recuperação normal; 12 ou menos é recuperação lenta (Cole 1999). Recuperação passiva: a pessoa para e fica parada. Com pedalada leve depois do esforço, a queda nos primeiros minutos foi quase igual (Takahashi 1998). Modelo de um só exponencial, τ = ${fmt(TAU_RECUPERACAO_FC_MIN, 1)} min; a recuperação real tem uma fase rápida e outra lenta (Imai 1994).</p></section>`;
+      <p class="muted">Queda no 1º minuto (HRR1): <b>${fmt(r.hrr1, 0)} bpm</b>. Acima de 12 bpm é recuperação normal; 12 ou menos é recuperação lenta (Cole 1999). Recuperação passiva: a pessoa para e fica parada. Com pedalada leve depois do esforço, a queda nos primeiros minutos foi quase igual (Takahashi 1998). Modelo em duas fases (Imai 1994): fase rápida com τ = ${fmt(TAU_RAPIDO_FC_MIN, 2)} min (${fmt(FRACAO_FASE_RAPIDA_FC * 100, 0)}% da queda) e fase lenta com τ = ${fmt(TAU_LENTO_FC_MIN, 0)} min; constantes ajustadas para HRR1 ≈ 32 bpm e queda de ≈ 55 bpm aos 5 min (extrapolação didática).</p></section>`;
   }).join('');
 }
 
@@ -144,8 +144,8 @@ function telaDia(tela, voltar, opc = null) {
     const pdEx = P.treino.perfilPadrao;
     const fc = emEsforco
       ? Math.round(frequenciaNoEsforco({ idade: pdEx.idade, grupo: pdEx.grupo, fracReserva: fracaoReservaVO2(exAgora.vo2 / 100, pdEx.vo2max) }).valor)   // mesma intensidade da recuperação
-      : 62; // repouso diurno aproximado (Speed)
-    $('#vals').innerHTML = `      <div class="valor cort"><b>${fmt(p.cortisol, 1)}</b><span>Cortisol no soro, µg/dL · ${faseCortisol(h)}</span></div>
+      : Math.round((p.dormindo ? P.treino.repousoNoturno : P.treino.repousoDiurno).valor);   // o mesmo repouso do motor (Speed 2023: 54,5 de dia, 50,5 à noite)
+    $('#vals').innerHTML = `      <div class="valor cort"><b>${fmt(p.cortisol, 1)}</b><span>Cortisol no soro, µg/dL · ${faseCortisol(h)}${p.cortisol - p.cortisolBase >= 0.05 ? `. Inclui +${fmt(p.cortisol - p.cortisolBase, 1)} do exercício (curva do dia: ${fmt(p.cortisolBase, 1)})` : ''}</span></div>
       <div class="valor glic"><b>${fmt(p.glicemia, 0)}</b><span>${rotuloGlicemia(rotina, h)}, mg/dL</span></div>
       <div class="valor sono"><b>${fmt(p.pressaoSono, 2)}</b><span>Necessidade de sono</span></div>
       <div class="valor"><b>${pa.sis}/${pa.dia}</b><span>PA, mmHg</span></div>
@@ -158,8 +158,8 @@ function telaDia(tela, voltar, opc = null) {
       const pd = P.treino.perfilPadrao;
       const fe = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(posEx.vo2 / 100, pd.vo2max) });
       const minApos = (h - posEx.fim) * 60;
-      const fcRec = fcPosExercicio({ fcPico: fe.valor, fcRepouso: pd.fcRepouso || 55, minutosApos: minApos });
-      notaPos = `Após o exercício a FC cai em direção ao repouso: cerca de ${fcRec.toFixed(0)} bpm agora. No modelo, a distância até o repouso cai a cerca de um terço a cada ${fmt(TAU_RECUPERACAO_FC_MIN, 1)} min (veja a recuperação minuto a minuto abaixo).`;
+      const fcRec = fcPosExercicio({ fcPico: fe.valor, fcRepouso: P.treino.repousoDiurno.valor, minutosApos: minApos });
+      notaPos = `Após o exercício a FC cai em direção ao repouso: cerca de ${fcRec.toFixed(0)} bpm agora. No modelo a queda tem duas fases: rápida no primeiro minuto (τ ${fmt(TAU_RAPIDO_FC_MIN, 2)} min) e lenta depois (τ ${fmt(TAU_LENTO_FC_MIN, 0)} min) (veja a recuperação minuto a minuto abaixo).`;
     }
     const acordar = rotina.sono[rotina.sono.length - 1].fim, desdeAcordar = ((h - acordar) % 24 + 24) % 24;
     const notaCAR = desdeAcordar < 0.75 ? 'Nos primeiros 30 a 45 minutos depois de acordar há uma subida extra, a resposta do cortisol ao despertar: na saliva, de 50% a 160% (Clow 2004). A curva do soro deste modelo segue o relógio (Debono 2009) e não soma essa subida.' : '';

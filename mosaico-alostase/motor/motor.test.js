@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { P } from './parametros.js';
-import { cortisolBase, fatorExercicio, simularDia, faixaCortisol, PASSO_MIN } from './motor.js';
+import { cortisolBase, fatorExercicio, efeitoExercicioCortisol, simularDia, faixaCortisol, PASSO_MIN } from './motor.js';
 import { ROTINAS } from './rotinas-exemplo.js';
 
 const perto = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} deveria estar a ${tol} de ${b}`);
@@ -35,20 +35,37 @@ test('cortisol: área de 24 h e média dentro do intervalo de Debono', () => {
   assert.ok(media >= 5.9 && media <= 7.5, `média ${media.toFixed(2)}`);
 });
 
-test('exercício: sem efeito a 40%, efeito crescente até 80%, nada abaixo de 10 min', () => {
+test('exercício: sem efeito a 40%, efeito crescente até 80%, nada abaixo da latência de 20 min', () => {
   assert.equal(fatorExercicio(40, 30), 1);
   assert.equal(fatorExercicio(80, 5), 1);
+  assert.equal(fatorExercicio(80, 15), 1);            // 15 min: antes da latência
+  assert.equal(fatorExercicio(80, 20), 1);
+  assert.ok(fatorExercicio(80, 25) > 1 && fatorExercicio(80, 25) < fatorExercicio(80, 30));
   assert.ok(fatorExercicio(60, 30) > 1 && fatorExercicio(60, 30) < fatorExercicio(80, 30));
-  perto(fatorExercicio(80, 30), 1.75, 1e-9);
-  perto(fatorExercicio(80, 90), 1.75, 1e-9);          // acima de 30 min não cresce: sem dado lido
+  perto(fatorExercicio(80, 30), 1.62, 1e-9);          // ponto médio de Hill 2008 (+83,1%) e VanBruggen 2011 (+40,4%)
+  perto(fatorExercicio(80, 90), 1.62, 1e-9);          // acima de 30 min não cresce: sem dado lido
+});
+
+test('exercício: latência de 20 min, subida até o pico no fim da sessão e decaimento exponencial depois', () => {
+  const j = { inicio: 18, fim: 18.5, vo2: 80 };
+  const ef = (min) => efeitoExercicioCortisol(j, min);
+  assert.equal(ef(-5), 0); assert.equal(ef(0), 0); assert.equal(ef(20), 0);        // latência
+  assert.ok(ef(25) > 0 && ef(25) < ef(28) && ef(28) < ef(30));                      // subida
+  const pico = ef(30);
+  perto(pico, cortisolBase(18.5) * (1.62 - 1), 1e-9);                                // pico = alvo, no fim
+  perto(ef(50), pico, 1e-9);                                                         // platô de 30 min a 80% (VanBruggen 2011)
+  perto(ef(30 + 30 + 60), pico / 2, 1e-9);                                           // meia-vida de 60 min
+  assert.ok(ef(30 + 30 + 240) < pico * 0.07);                                        // volta quase toda em 4 h
+  assert.equal(efeitoExercicioCortisol({ ...j, vo2: 40 }, 30), 0);                  // 40%: nada
+  assert.equal(efeitoExercicioCortisol({ ...j, fim: 18.25 }, 15), 0);               // 15 min: nada
 });
 
 test('exercício: o mesmo treino parte de bases diferentes de manhã e à noite', () => {
   const dia = (ini) => simularDia({ sono: [{ inicio: 23, fim: 7 }], jornadas: [{ tipo: 'exercicio', inicio: ini, fim: ini + 0.5, vo2: 80 }] });
   const em = (r, h) => r.pontos.find((p) => Math.abs(p.hora - h) < 1e-6);
   const manha = em(dia(8), 8.5), noite = em(dia(19), 19.5);
-  perto(manha.cortisol / manha.cortisolBase, 1.75, 0.01);
-  perto(noite.cortisol / noite.cortisolBase, 1.75, 0.01);
+  perto(manha.cortisol / manha.cortisolBase, 1.62, 0.01);
+  perto(noite.cortisol / noite.cortisolBase, 1.62, 0.01);
   assert.ok(manha.cortisol - manha.cortisolBase > 2 * (noite.cortisol - noite.cortisolBase));
   // a 80% o valor se mantém 30 min depois do fim (VanBruggen)
   perto(em(dia(19), 20).cortisol - em(dia(19), 20).cortisolBase, noite.cortisol - noite.cortisolBase, 0.3);
@@ -122,4 +139,20 @@ test('glicemia: relógio 6 h fora de fase sobe 6%, 3 h ou menos não muda (Schee
   assert.ok(Math.abs(pico(6) / p0 - 1.06) < 0.002);
   assert.ok(Math.abs(pico(-12) / p0 - 1.06) < 0.002, 'simétrico e satura');
   assert.ok(pico(4.5) > p0 && pico(4.5) < pico(6));
+});
+
+test('cortisol do exercício: soma no soro, nada antes dos 20 min, pico no fim e volta; 45 min não passa do pico de 30', () => {
+  const dia = (dur, vo2 = 80) => simularDia({ sono: [{ inicio: 23, fim: 7 }], jornadas: [{ tipo: 'exercicio', inicio: 17, fim: 17 + dur / 60, vo2 }] });
+  const em = (r, h) => r.pontos.reduce((a, b) => (Math.abs(b.hora - h) < Math.abs(a.hora - h) ? b : a));   // passo de 10 min
+  const r30 = dia(30), r45 = dia(45);
+  assert.ok(Math.abs(em(r30, 17 + 15 / 60).cortisolExercicio) < 1e-9);                      // 15 min: antes da latência
+  assert.ok(em(r30, 17.5).cortisolExercicio > 0.5);                                      // fim: pico
+  assert.ok(em(r30, 17.5).cortisolExercicio > em(r30, 17 + 25 / 60).cortisolExercicio);
+  assert.ok(em(r30, 19).cortisolExercicio < em(r30, 17.5).cortisolExercicio / 1.5);     // já caindo
+  assert.ok(em(r30, 21.5).cortisolExercicio < em(r30, 17.5).cortisolExercicio / 3);
+  const fim45 = em(r45, 17 + 50 / 60);   // 5 min depois do fim, ainda no platô
+  perto(fim45.cortisol - fim45.cortisolBase, fim45.cortisolExercicio, 0.011);          // soma no mesmo soro
+  perto(fim45.cortisolExercicio, cortisolBase(17.75) * 0.62, 0.02);                     // fator capado em 30 min: 1,62 também aos 45
+  assert.ok(dia(30, 40).pontos.every((p) => p.cortisolExercicio === 0));                // 40%: nada
+  assert.ok(dia(15).pontos.every((p) => p.cortisolExercicio === 0));                    // 15 min: nada
 });

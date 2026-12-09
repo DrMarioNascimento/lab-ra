@@ -17,7 +17,7 @@
 
 | Variável | Situação | Onde está |
 |---|---|---|
-| Cortisol | No motor: sem efeito a 40%, fator 1,28 a 60% e 1,75 a 80%; platô de 30 min depois de sessão intensa | Ficha 01 |
+| Cortisol | No motor: sem efeito a 40% nem antes de 20 min; fator 1,28 a 60% e 1,62 a 80% (pico no fim da sessão, platô de 30 min depois de sessão intensa, volta com meia-vida de 60 min) | Ficha 01 |
 | Glicemia | Fora do motor | Sem fonte lida |
 | Pressão de sono e qualidade do sono | Fora do motor | Sem fonte lida |
 | Frequência cardíaca, lactato, glicogênio | Fora do motor | Variáveis de lotes seguintes |
