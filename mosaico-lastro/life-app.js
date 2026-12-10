@@ -10,6 +10,7 @@ import {
   EVENTS,
   SECTOR_LINKS,
   REVISION_REASONS,
+  GOAL,
 } from "./life-content.js";
 import {
   initial,
@@ -24,6 +25,14 @@ import {
   restoreSave,
   replay,
 } from "./life-engine.js";
+import {
+  closingReason,
+  closingResult,
+  closingEvidence,
+  coordination,
+  contributions,
+  strategyName,
+} from "./life-closing.js";
 const $ = (s) => document.querySelector(s),
   KEY = "lastro-life-03",
   DRAFT = KEY + "-draft";
@@ -179,7 +188,12 @@ function go(next) {
   screen = next;
   render();
   window.scrollTo({ top: 0, behavior: "instant" });
-  $("#main").focus({ preventScroll: true });
+  // O foco vai ao título da nova tela (teclado e leitores de tela), sem rolar.
+  const t = $("#main h1, #main h2");
+  if (t) {
+    if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: true });
+  } else $("#main").focus({ preventScroll: true });
 }
 const button = (action, label, kind = "secondary", disabled = false) =>
   '<button class="' +
@@ -672,6 +686,12 @@ function chart(other = null) {
     '" y="' +
     (H - 4) +
     '" fill="#adbcaf" font-size="10">Dia 0</text><text x="' +
+    W / 2 +
+    '" y="' +
+    (H - 4) +
+    '" fill="#adbcaf" font-size="10" text-anchor="middle">dia da campanha</text><text x="' +
+    pad +
+    '" y="12" fill="#adbcaf" font-size="10">índice do modelo (0–100)</text><text x="' +
     (W - pad - 45) +
     '" y="' +
     (H - 4) +
@@ -681,11 +701,16 @@ function chart(other = null) {
     series
       .map(
         ([, label, color]) =>
-          '<span style="--series:' + color + '">' + label + "</span>",
+          '<span style="--series:' +
+          color +
+          '">' +
+          label +
+          (other ? " (executado)" : "") +
+          "</span>",
       )
       .join("") +
     (other
-      ? '<span style="--series:#f2e3b4">Desgaste na alternativa</span>'
+      ? '<span class="dashed" style="--series:#f2e3b4">Desgaste: simulado na alternativa (tracejado)</span>'
       : "") +
     "</div></div>"
   );
@@ -736,7 +761,7 @@ function deltas(from) {
 }
 function dailyTable(start = 0) {
   return (
-    '<div class="table-scroll"><table><thead><tr><th>Dia</th><th>Acontecimento</th><th>Realização / demanda</th><th>Disponibilidade</th><th>Desgaste</th><th>Agenda</th></tr></thead><tbody>' +
+    '<div class="table-scroll"><table><thead><tr><th>Dia</th><th>Acontecimento</th><th>Realização / demanda</th><th>Disponibilidade</th><th>Desgaste</th><th>Capacidade aeróbia</th><th>Agenda</th></tr></thead><tbody>' +
     run.history
       .slice(start)
       .map(
@@ -754,6 +779,8 @@ function dailyTable(start = 0) {
           (h.limited ? " · atividade limitada" : "") +
           "</td><td>" +
           num(h.state.wear) +
+          "</td><td>" +
+          num(h.state.fitness) +
           "</td><td>" +
           (h.cuts.length
             ? h.cuts
@@ -946,14 +973,220 @@ function feedback() {
     "</div></section>"
   );
 }
+// Fechamento (guia de finalização v1.1): A resultado imediato · B evidências da sessão · C reflexão e próxima ação · D extensões.
+function closingHTML() {
+  const reason = closingReason(run),
+    res = closingResult(run),
+    ev = closingEvidence(run),
+    group = run.config.mode === "teams",
+    unit = (k) => (k === "water" ? "desvio da faixa, −4 a 4" : "índice do modelo, 0–100");
+  const reasonText =
+    reason.kind === "concluida"
+      ? "Campanha concluída: o horizonte de " +
+        reason.days +
+        " dias foi atingido no dia " +
+        reason.day +
+        ", depois de " +
+        reason.turns +
+        " etapa(s) de decisão."
+      : reason.kind === "parcial"
+        ? "Balanço parcial: a campanha está pausada no dia " +
+          reason.day +
+          " de " +
+          reason.days +
+          ", depois de " +
+          reason.turns +
+          " etapa(s). Nada foi perdido; é possível continuar."
+        : "A campanha ainda não começou: nenhuma etapa foi executada.";
+  const resultText =
+    "Compromissos realizados: " +
+    num(res.achievement) +
+    "% (" +
+    num(res.output) +
+    " de " +
+    num(res.target) +
+    " pontos de demanda acumulada; meta: pelo menos 85%) · Dias com atividade limitada: " +
+    res.limited +
+    " de " +
+    res.days +
+    " (meta: menos de " +
+    num(res.limitedMax) +
+    ").";
+  const evidence = ev.length
+    ? ev
+        .map(
+          (e) =>
+            '<article class="card closing-evidence"><h3>' +
+            esc(e.label) +
+            '</h3><p class="closing-reading"><b>Dia 0: ' +
+            num(e.from) +
+            " → dia " +
+            e.toDay +
+            ": " +
+            num(e.to) +
+            "</b> (" +
+            signed(e.delta) +
+            '; <span class="micro">' +
+            unit(e.key) +
+            '</span>)</p><dl class="closing-fields"><dt>Ação executada</dt><dd>' +
+            (e.actions.length
+              ? e.actions
+                  .map(
+                    (a) =>
+                      esc(a.label) +
+                      ": " +
+                      a.changes
+                        .map(
+                          (c) =>
+                            esc(fieldValue(a.field, c.from)) +
+                            " → " +
+                            esc(fieldValue(a.field, c.to)) +
+                            " (dia " +
+                            c.day +
+                            ")",
+                        )
+                        .join("; "),
+                  )
+                  .join("<br>")
+              : "Nenhuma decisão ligada a este indicador mudou em relação ao plano inicial do cenário.") +
+            (e.hotDays
+              ? "<br>Contexto registrado (não é decisão): " +
+                e.hotDays.n +
+                " de " +
+                e.hotDays.of +
+                " dias acima de 24 °C no cenário."
+              : "") +
+            "</dd><dt>Resultado observado</dt><dd>" +
+            esc(e.label) +
+            " passou de " +
+            num(e.from) +
+            " para " +
+            num(e.to) +
+            " no modelo. O registro mostra a sequência, não prova a causa.</dd><dt>Interpretação possível</dt><dd><b>Estrutura:</b> " +
+            esc(e.mechanism.estrutura) +
+            "<br><b>Mecanismo:</b> " +
+            esc(e.mechanism.mecanismo) +
+            "<br><b>Significado para a prática:</b> " +
+            esc(e.mechanism.pratica) +
+            "</dd></dl></article>",
+        )
+        .join("")
+    : '<p class="micro">Nenhum indicador com mecanismo descrito mudou pelo menos 2% da sua faixa' +
+      (run.day ? "" : " (nenhuma etapa executada)") +
+      ". Os valores completos estão em Todos os indicadores.</p>";
+  const first = ev[0];
+  const question = first
+    ? "Entre o dia 0 e o dia " +
+      first.toDay +
+      ", " +
+      esc(first.label.toLowerCase()) +
+      " foi de " +
+      num(first.from) +
+      " para " +
+      num(first.to) +
+      ". Que decisões ou acontecimentos do Diário ajudam a explicar essa mudança, e qual registro sustenta sua explicação? Numa rotina semelhante, o que você verificaria antes de mudá-la?"
+    : "Que decisão você mudaria primeiro numa nova campanha, e qual indicador acompanharia para saber se funcionou?";
+  let coop = "";
+  if (group) {
+    const co = coordination(run),
+      eps = co.filter((t) => t.revisions.length);
+    coop =
+      '<section class="card section-space"><h3>Meta comum e coordenação</h3><p class="micro">Todos os grupos cuidaram do mesmo organismo e da mesma meta. Cada etapa só foi executada com a confirmação de todos os setores (' +
+      co.filter((t) => t.confirmedAll).length +
+      " de " +
+      co.length +
+      " etapas). Não há ranking de atividade.</p>" +
+      (eps.length
+        ? '<ul class="events-list">' +
+          eps
+            .map(
+              (t) =>
+                "<li><b>Dias " +
+                t.start +
+                "–" +
+                t.end +
+                "</b> · Pedido: a integração pediu revisão a " +
+                t.revisions
+                  .map((r) => esc(r.name) + " (" + esc(r.reason) + ")")
+                  .join("; ") +
+                ". Resposta: o setor revisou e confirmou de novo. Efeito registrado: disponibilidade " +
+                (t.projected === null
+                  ? "sem projeção registrada"
+                  : "projetada " + num(t.projected)) +
+                " × observada " +
+                num(t.observed) +
+                ".</li>",
+            )
+            .join("") +
+          "</ul>"
+        : '<p class="micro">Nenhum pedido de revisão foi registrado nesta campanha.</p>') +
+      '<details><summary>O que cada setor aplicou</summary><div class="sector-grid section-space">' +
+      contributions(run)
+        .map(
+          (p) =>
+            '<article class="card sector-feedback"><div class="eyebrow">' +
+            esc(p.name) +
+            '</div><p class="micro">' +
+            (p.applied.length
+              ? p.applied
+                  .map(
+                    (a) =>
+                      esc(a.label) +
+                      ": " +
+                      esc(fieldValue(a.field, a.start)) +
+                      " → " +
+                      esc(fieldValue(a.field, a.final)),
+                  )
+                  .join("; ")
+              : p.sectors.includes("fisiologia")
+                ? "Estratégias: " +
+                  co
+                    .map((t) => esc(strategyName(t.response)))
+                    .join(" · ")
+                : "Manteve o plano inicial do cenário.") +
+            "</p>" +
+            p.linked
+              .slice(0, 3)
+              .map(
+                (l) =>
+                  '<div class="delta-row"><span>' +
+                  esc(l.label) +
+                  "</span><b>" +
+                  num(l.from) +
+                  " → " +
+                  num(l.to) +
+                  "</b></div>",
+              )
+              .join("") +
+            "</article>",
+        )
+        .join("") +
+      "</div></details></section>";
+  }
+  return (
+    '<section class="closing"><div class="grid2 section-space"><article class="card"><h3>Meta</h3><p>' +
+    esc(GOAL.text) +
+    '</p></article><article class="card"><h3>Resultado</h3><p>' +
+    resultText +
+    '</p><p class="micro"><b>Encerramento registrado:</b> ' +
+    reasonText +
+    '</p></article></div><h2 class="section-space">O que os dados mostram</h2><p class="micro">Indicadores que mais mudaram (em fração da faixa de cada um), com duas leituras comparáveis do mesmo organismo simulado. Ação executada, resultado observado e interpretação aparecem separados.</p><div class="sector-grid section-space">' +
+    evidence +
+    '</div><article class="card section-space closing-question"><h3>Para pensar</h3><p>' +
+    question +
+    '</p><p class="micro">Os registros estão no Diário (histórico diário e registro de decisões, abaixo). Leve a pergunta para a turma ou responda para si; ela não bloqueia a saída.</p></article>' +
+    coop +
+    "</section>"
+  );
+}
 function report() {
   const m = summary(run);
   return (
-    '<section><div class="eyebrow">' +
+    '<section><div class="eyebrow">Balanço da atividade · ' +
     (run.ended ? "Campanha concluída" : "Balanço parcial") +
     " · " +
     run.day +
-    ' dias · longitudinal</div><h1 class="report-title">' +
+    ' dias · longitudinal</div><h1 class="report-title" tabindex="-1">' +
     m.outcome +
     '</h1><p class="subtle section-space">' +
     esc(PROFILES[run.config.profile].name) +
@@ -961,20 +1194,29 @@ function report() {
     (run.config.mode === "solo"
       ? "individual"
       : run.config.teamCount + " grupos por setores") +
-    '</p><p class="micro">Simulador didático. O resultado descreve o modelo, não um diagnóstico. Par agudo: <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase</a>.</p><div class="section-space">' +
+    " · semente " +
+    run.config.seed +
+    '</p><p class="micro">Simulador didático. Todos os valores são do modelo, não medidas do corpo de alguém nem diagnóstico. Par agudo: <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase</a>.</p>' +
+    closingHTML() +
+    '<div class="button-row no-print section-space">' +
+    (!run.ended ? button("continue", "Continuar campanha", "primary") : "") +
+    button("repeat", "Repetir o mesmo cenário", run.ended ? "primary" : "secondary") +
+    button("diary", "Ver Diário") +
+    '<a class="text-button" href="../bancadas.html#lastro">Sair para o Lab-RA</a></div><div class="section-space">' +
     stats() +
     '</div><div class="grid2 section-space"><article class="card"><h3>O mesmo desafio, outro estado</h3><p class="micro">Teste funcional calculado pelo modelo, sem esforço real do jogador.</p><div class="grid3 section-space">' +
-    metricCard("Início", num(benchmark(run.baseline)), "índice padronizado") +
-    metricCard("Agora", num(m.benchmark), "mesmo cálculo") +
+    metricCard("Início (dia 0)", num(benchmark(run.baseline)), "índice padronizado") +
+    metricCard("Agora (dia " + run.day + ")", num(m.benchmark), "mesmo cálculo") +
     metricCard("Mudança", signed(m.gain), "na capacidade disponível") +
     '</div><p class="micro section-space">' +
     m.limited +
+    " de " +
+    run.day +
     " dias com limitação funcional de tarefa. " +
     m.points +
     ' pontos de realização, sem conversão em saúde ou nota acadêmica.</p></article><article class="card"><h3>O percurso do organismo</h3><div class="section-space">' +
     chart() +
-    '</div></article></div><div class="report-controls no-print">' +
-    (!run.ended ? button("continue", "Continuar campanha", "primary") : "") +
+    '</div><p class="micro">Valores diários de cada linha no Histórico diário completo.</p></article></div><div class="report-controls no-print">' +
     button("save", "Salvar campanha") +
     button("csv", "Exportar dados CSV") +
     button("html", "Baixar relatório") +
@@ -982,9 +1224,9 @@ function report() {
     button("instruments", "Todos os indicadores") +
     "</div>" +
     decisionLog() +
-    '<details class="section-space"><summary>Histórico diário completo</summary>' +
+    '<details class="section-space" id="diary"><summary>Histórico diário completo</summary>' +
     dailyTable() +
-    '</details><section class="card section-space no-print"><h3>E se uma estratégia tivesse sido diferente?</h3><p class="micro">Altere a resposta de uma etapa. Os acontecimentos externos e os demais planos permanecem iguais; as consequências são recalculadas.</p>' +
+    '</details><section class="card section-space no-print"><h3>E se uma estratégia tivesse sido diferente?</h3><p class="micro">Hipótese do modelo, não previsão de comportamento: muda só a estratégia da etapa escolhida. Ficam fixos o cenário, a semente, os acontecimentos externos, os planos de todos os setores e as estratégias das outras etapas; as consequências são recalculadas pelo mesmo motor.</p>' +
     (run.turns.length
       ? '<div class="field-row"><label>Etapa<select id="cf-turn">' +
         run.turns
@@ -1197,6 +1439,8 @@ document.addEventListener("click", (e) => {
         plan = { ...run.plan };
         response = "maintain";
         approvals = [];
+        revisions = [];
+        projection = null;
         active = 0;
         persist();
         go("campaign");
@@ -1208,6 +1452,8 @@ document.addEventListener("click", (e) => {
       plan = { ...run.plan };
       response = "maintain";
       approvals = [];
+      revisions = [];
+      projection = null;
       active = 0;
       settings = { ...run.config };
       $("#modal").close();
@@ -1274,6 +1520,27 @@ document.addEventListener("click", (e) => {
       go(run.ended ? "report" : "campaign");
     }
     if (a === "report") go("report");
+    if (a === "diary") {
+      const d = $("#diary");
+      if (d) {
+        d.open = true;
+        d.scrollIntoView({ block: "start" });
+        d.querySelector("summary")?.focus();
+      }
+    }
+    if (a === "repeat" && run) {
+      // Mesmo cenário, duração, ritmo, semente e grupos; recomeça do dia 0.
+      pendingImport = initial({ ...run.config });
+      modal(
+        "Repetir o mesmo cenário?",
+        "<p>Começa de novo no dia 0 com o mesmo cenário, a mesma semente (os mesmos acontecimentos) e a mesma configuração. O progresso atual deste navegador será substituído; salve-o antes se quiser comparar.</p>" +
+          button("save", "Salvar campanha atual") +
+          " " +
+          button("confirm-new", "Repetir o cenário", "primary") +
+          " " +
+          button("close", "Cancelar"),
+      );
+    }
     if (a === "close") $("#modal").close();
     if (a === "save" && run) {
       download(
