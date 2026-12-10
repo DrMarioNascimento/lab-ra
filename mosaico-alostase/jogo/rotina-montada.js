@@ -90,8 +90,16 @@ export function custoDoDia(rotina, dia = simularDia(rotina)) {
   const sono = dia.sonoQualidade.horas, acordado = 24 - sono, saldo = acordado - 15.84, f = (v, c = 1) => v.toFixed(c).replace('.', ',');
   const frase = saldo < 0.25 ? `Com ${f(acordado)} horas acordado, este dia cabe no limite de 15,84 horas: repetido a semana toda, não deixa dívida de sono.`
     : `São ${f(acordado)} horas acordado e ${f(sono)} de sono. Este dia sozinho deixa ${f(saldo)} horas de dívida; cinco dias iguais somam ${f(saldo * 5)} horas.`;
-  return { sono, acordado, saldo, frase,
-    numeros: [{ valor: `${f(acordado)} h`, rotulo: 'acordado' }, { valor: `${f(sono)} h`, rotulo: 'de sono' }, { valor: `${saldo > 0 ? '+' : ''}${f(Math.max(0, saldo))} h`, rotulo: 'de dívida neste dia', deve: saldo >= 0.25 }] };
+  // Compromisso de trabalho ou estudo: conta de horas, não fisiologia. Mostra quanto do dia acordado ele toma.
+  const trab = rotina.jornadas.filter((j) => j.tipo === 'trabalho' || j.tipo === 'trabalho-noturno').reduce((t, j) => t + (mod24(j.fim - j.inicio) || 24), 0);
+  const fraseTrab = trab > 0 ? ` ${f(trab)} h desse tempo são de ${(rotina.jornadas.find((j) => j.tipo.startsWith('trabalho'))?.nome || 'trabalho ou estudo').toLowerCase()}: sobram ${f(Math.max(0, acordado - trab))} h acordado para o resto.` : '';
+  // Álcool antes de dormir: o motor já calcula o REM perdido; antes só aparecia numa nota escondida.
+  const rem = dia.sonoQualidade.remPerdidoMin || 0, hm = (h) => { const t = Math.round(mod24(h) * 60), mm = t % 60; return `${Math.floor(t / 60) % 24}h${mm ? String(mm).padStart(2, '0') : ''}`; };
+  const fraseRem = rem > 0 ? ` O álcool antes de dormir tirou cerca de ${f(rem, 0)} min de sono REM.` : '';
+  // Exercício: a hora em que termina importa para a curva do cortisol do horário (valor de base do modelo, sem somar efeito do exercício).
+  const fraseEx = rotina.jornadas.filter((x) => x.tipo === 'exercicio').map((j) => { const pos = mod24(j.fim) * 60 / PASSO_MIN, a0 = dia.pontos[Math.floor(pos)], d0 = dia.pontos[Math.ceil(pos) % dia.pontos.length], base = a0.cortisolBase + (d0.cortisolBase - a0.cortisolBase) * (pos - Math.floor(pos)); return ` O ${j.nome.toLowerCase()} termina às ${hm(j.fim)}, quando a curva do cortisol do horário está em ${f(base)} µg/dL.`; }).join('');
+  return { sono, acordado, saldo, trab, rem, frase: frase + fraseTrab + fraseRem + fraseEx,
+    numeros: [{ valor: `${f(acordado)} h`, rotulo: 'acordado' }, { valor: `${f(sono)} h`, rotulo: 'de sono' }, { valor: `${saldo > 0 ? '+' : ''}${f(Math.max(0, saldo))} h`, rotulo: 'de dívida neste dia', deve: saldo >= 0.25 }, ...(trab > 0 ? [{ valor: `${f(trab)} h`, rotulo: 'de trabalho ou estudo' }] : []), ...(rem > 0 ? [{ valor: `−${f(rem, 0)} min`, rotulo: 'de sono REM (álcool)', deve: true }] : [])] };
 }
 
 /** O que a rotina mostra: só fatos que saem do motor. */

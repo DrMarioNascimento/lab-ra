@@ -10,9 +10,32 @@ import { SEMANAS } from './semanas.js';
 import { jogarSemana } from './prog-semana.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
 import { frequenciaNoEsforco, fcMax } from '../motor/treino.js';
+import { balanco, tabela, focarTitulo, duasLeituras, virgula } from './fechamento.js';
 
 const tela = $('#tela'), placar = $('#placar'), sub = $('#sub');
 ligarCeu(tela);
+
+// Guarda do duplo toque: o segundo toque de um duplo toque cairia no botão que surge, na tela seguinte, sob o dedo
+// (Confirmar→Próxima, Próxima→Confirmar sem palpite, Ver a semana→abrir um dia). Um toque de navegação a menos
+// de 400 ms do anterior é ignorado; quem lê e toca de novo leva mais que isso.
+const NAV = '#ok,#prox,#vai,#ver,#ajusta,#semana,#ed-a,#ed-b,.lin-dia,#m-prog,#m-diag,#livre,[data-p],#de-novo,#repetir,#encerrar,#fechar-diag,#voltar-semana,#nova-diag,#modos,#sai';
+let ultimoNav = -1e9, versaoTela = 0, versaoNav = -1;
+new MutationObserver(() => {
+  versaoTela++;
+  const falta = 400 - (performance.now() - ultimoNav);
+  if (falta > 0) { tela.classList.add('respiro'); setTimeout(() => tela.classList.remove('respiro'), falta); }   // o 2º toque do duplo toque cairia no controle da tela nova (até no controle deslizante, que muda no pressionar)
+}).observe(tela, { childList: true });
+/* Guarda do duplo toque: um toque que muda de tela e outro, menos de 0,4 s depois, que cairia no controle da tela nova (confirmar sem querer,
+   mexer num horário) não são do jogador: o segundo é ignorado. Toques repetidos no mesmo controle de ajuste (+, −) continuam valendo. */
+document.addEventListener('click', (e) => {
+  const alvo = e.target.closest ? e.target : null; if (!alvo) return;
+  const t = performance.now();
+  if (alvo.closest(NAV)) {
+    if (t - ultimoNav < 400) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    ultimoNav = t; versaoNav = versaoTela; return;
+  }
+  if (t - ultimoNav < 400 && versaoTela !== versaoNav && tela.contains(alvo) && alvo.closest('button,[role=button],input,summary,a')) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
 const E = { tempo: 1, rotina: 'sorteio', escala: 'dia', semana: 'sorteio', partida: null, i: 0, respostas: [] };
 
 // manual: abre na entrada, fica no "i"
@@ -109,17 +132,17 @@ function telaModos(aba = 'jogo') {
   }
   tela.innerHTML = abasHtml + conteudo + '<p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p><p class="assinatura" style="text-align:center;font-size:12px;color:var(--tx2);margin-top:6px">Prof. Mário César Nascimento, PhD ©</p>';
   document.querySelectorAll('.aba').forEach(b => b.onclick = () => telaModos(b.dataset.aba));
-  const mp = $('#m-prog'); if (mp) mp.onclick = telaInicio;
-  const md = $('#m-diag'); if (md) md.onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
-  const mdLoc = $('#m-diag-loc'); if (mdLoc) mdLoc.onclick = () => { sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
+  const mp = $('#m-prog'); if (mp) mp.onclick = () => { entrouNoJogo(); telaInicio(); };
+  const md = $('#m-diag'); if (md) md.onclick = () => { entrouNoJogo(); sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
+  const mdLoc = $('#m-diag-loc'); if (mdLoc) mdLoc.onclick = () => { entrouNoJogo(); sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
   if (aba === 'coracao') {
     const sono = [{ inicio: 23, fim: 7 }];
     const paHora = $('#pa-hora');
     const atualizaPA = () => {
       const h = +paHora.value;
       const pa = pressaoArterial(h, sono);
-      $('#pa-sis').textContent = pa.sis;
-      $('#pa-dia').textContent = pa.dia;
+      $('#pa-sis').textContent = Math.round(pa.sis);
+      $('#pa-dia').textContent = Math.round(pa.dia);
     };
     paHora.oninput = atualizaPA; atualizaPA();
     const atualizaFC = (f) => {
@@ -211,7 +234,9 @@ function telaPergunta() {
       <div class="ajuste"><button class="btn sec sm" id="menos">− ${fmt(v.passo, v.casas)}</button><button class="btn sec sm" id="mais">+ ${fmt(v.passo, v.casas)}</button></div>
       <button class="btn ok block" id="ok">Confirmar</button>
     </section>
-    <details class="card"><summary class="rotulo" style="cursor:pointer;margin:0">Rever a rotina</summary>${listaDaRotina(p.rotina)}</details>`;
+    <details class="card"><summary class="rotulo" style="cursor:pointer;margin:0">Rever a rotina</summary>${listaDaRotina(p.rotina)}</details>
+    <button class="link" id="encerrar">Encerrar aqui e ver o balanço</button>`;
+  $('#encerrar').onclick = () => telaFim(true);
   const sl = $('#sl'), num = $('#num');
   const mostra = () => { num.textContent = fmt(+sl.value, v.casas); };
   sl.oninput = mostra;
@@ -247,23 +272,74 @@ function telaRevelacao() {
   scrollTo(0, 0);
 }
 
-function telaFim() {
-  const p = E.partida, total = somaPontos(), maximo = p.perguntas.length * 100, naFaixa = E.respostas.filter((x) => x.pontos === 100).length;
+function telaFim(retirada = false) {
+  const p = E.partida, R = E.respostas, k = R.length, N = p.perguntas.length, total = somaPontos(), maximo = k * 100, naFaixa = R.filter((x) => x.pontos === 100).length;
   const notas = leitura(p.rotina, p.dia);
   if (p.rotina.jornadas.some((j) => j.tipo === 'prova')) notas.push('Em volta da prova o jogo não pediu o cortisol: avaliação diante de outras pessoas costuma elevá-lo, com pico de 20 a 40 minutos depois do início, mas o tamanho varia muito de pessoa para pessoa.');
   placar.hidden = true;
+  const nomeQ = (x) => (x.variavel === 'glicemia' ? rotuloGlicemia(p.rotina, x.hora) : VARIAVEIS[x.variavel].nome);
+  const lc = duasLeituras(R, 'cortisol', hhmm), lg = duasLeituras(R, 'glicemia', hhmm);
+  const dados = [lc ? lc.texto(VARIAVEIS.cortisol) : 'Cortisol: menos de duas estimativas respondidas, sem duas leituras para comparar.', lg ? lg.texto(VARIAVEIS.glicemia) : 'Glicemia: menos de duas estimativas respondidas, sem duas leituras para comparar.'];
+  const dist = (x) => Math.abs(x.palpite - x.valor) / Math.max(1e-9, x.faixa[1] - x.faixa[0]);
+  const maior = k ? R.reduce((m, x) => (dist(x) > dist(m) ? x : m), R[0]) : null;
+  if (maior) dados.push(maior.pontos === 100 && dist(maior) <= 0.5 ? 'Todas as estimativas ficaram perto do centro da faixa do esperado.' : `Maior distância ao esperado: ${nomeQ(maior)} às ${hhmm(maior.hora)}, você ${virgula(maior.palpite, VARIAVEIS[maior.variavel].casas)} e esperado ${virgula(maior.valor, VARIAVEIS[maior.variavel].casas)} ${VARIAVEIS[maior.variavel].unidade} (faixa ${virgula(maior.faixa[0], VARIAVEIS[maior.variavel].casas)} a ${virgula(maior.faixa[1], VARIAVEIS[maior.variavel].casas)}).`);
+  dados.push(`Base da conta: ${k} de ${N} estimativas respondidas.`);
+  const par = lc || lg, vp = par ? VARIAVEIS[par.a.variavel] : null;
+  const pergunta = par
+    ? `O que mudou no ${vp.nome.toLowerCase()} entre ${hhmm(par.a.hora)} e ${hhmm(par.b.hora)} (${virgula(par.a.valor, vp.casas)} → ${virgula(par.b.valor, vp.casas)} ${vp.unidade})? Qual registro desta tela sustenta a sua explicação, que mecanismo fisiológico produz essa mudança e o que ela significaria na prática, por exemplo para escolher o horário de uma coleta ou de um treino?`
+    : 'Você respondeu poucas estimativas para comparar duas leituras. Qual estimativa repetiria numa próxima rodada, que registro desta tela a motivaria e que mecanismo fisiológico você quer testar?';
+  const linhas = R.map((x, i) => [`${i + 1}`, `${nomeQ(x)} às ${hhmm(x.hora)}`, virgula(x.palpite, VARIAVEIS[x.variavel].casas), virgula(x.valor, VARIAVEIS[x.variavel].casas), `${virgula(x.faixa[0], VARIAVEIS[x.variavel].casas)} a ${virgula(x.faixa[1], VARIAVEIS[x.variavel].casas)}`, `${x.pontos}`]);
+  const detalhes = (k ? `<div class="tbl-rolagem">${tabela('Suas estimativas e o esperado pelo modelo (valores nas unidades de cada variável)', ['#', 'Quando', 'Você', 'Esperado', 'Faixa', 'Pontos'], linhas)}</div>` : '<p>Nenhuma estimativa respondida: não há registro para mostrar.</p>') + (k < N ? `<p class="muted">Sem dado (não respondidas, não valem zero): ${N - k} de ${N}.</p>` : '');
   tela.innerHTML = `
-    <section class="card total"><div class="rotulo">Fim do dia</div><b>${total}</b><span class="muted">de ${maximo} pontos · ${naFaixa} de ${p.perguntas.length} dentro da faixa</span></section>
+    <section class="card total"><div class="rotulo">${retirada && k < N ? 'Encerrado antes do fim' : 'Fim do dia'}</div><b>${total}</b><span class="muted">de ${maximo} pontos · ${naFaixa} de ${k} dentro da faixa</span></section>
+    ${balanco({
+      meta: `Estimar o cortisol e a glicemia ao longo de «${p.rotina.nome}» (${N} estimativas) e compará-los com o que o modelo espera.`,
+      resultado: k ? `${total} de ${maximo} pontos nas ${k} estimativas respondidas; ${naFaixa} de ${k} dentro da faixa.` : 'Nenhuma estimativa respondida: não há pontos nem comparação.',
+      encerramento: retirada && k < N ? `Retirada escolhida por você após ${k} de ${N} estimativas. As ${N - k} restantes não entram na conta e não valem zero.` : `Concluída: as ${N} estimativas foram respondidas.`,
+      dados,
+      acao: k ? `Você respondeu ${k} estimativas (${R.filter((x) => x.variavel === 'cortisol').length} de cortisol e ${R.filter((x) => x.variavel === 'glicemia').length} de glicemia).` : 'Nenhuma estimativa foi respondida.',
+      observado: k ? `${naFaixa} dentro da faixa, ${R.filter((x) => x.pontos > 0 && x.pontos < 100).length} parcialmente e ${R.filter((x) => x.pontos === 0).length} sem pontos.` : 'Sem registro para observar.',
+      interpretacao: `${notas.slice(0, 2).join(' ') || 'O modelo não traz leitura para este recorte.'} É a leitura de um modelo médio de adulto saudável, não do seu corpo.`,
+      pergunta, detalhes })}
     ${(() => { const c = custoDoDia(p.rotina, p.dia); return cartaoCusto('O que este dia custa', c.numeros, c.frase); })()}
-    ${['cortisol', 'glicemia'].map((k) => `<section class="card"><h3 class="cor-${k}">${k === 'glicemia' ? 'Glicemia de jejum e pós-prandial' : VARIAVEIS[k].nome} (${VARIAVEIS[k].unidade})</h3>${grafico(p.dia, k, { palpites: E.respostas.filter((x) => x.variavel === k) })}
-      <div class="legenda"><span><i style="background:${CORV[k]}"></i>Esperado</span><span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>Seus palpites</span></div></section>`).join('')}
+    ${['cortisol', 'glicemia'].map((v) => `<section class="card"><h3 class="cor-${v}">${v === 'glicemia' ? 'Glicemia de jejum e pós-prandial' : VARIAVEIS[v].nome} (${VARIAVEIS[v].unidade})</h3>${grafico(p.dia, v, { palpites: R.filter((x) => x.variavel === v) })}
+      <div class="legenda"><span><i style="background:${CORV[v]}"></i>Esperado (modelo)</span><span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>Seus palpites</span></div></section>`).join('')}
     ${notas.length ? `<section class="card"><div class="rotulo">O que este dia mostra</div><ul class="porque">${notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>` : ''}
     <p class="aviso">Modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico.</p>
-    <button class="btn ok block" id="de-novo">Jogar outra rotina</button>
+    <button class="btn ok block" id="repetir">Repetir esta rotina</button>
+    <button class="btn sec block" id="de-novo">Jogar outra rotina</button>
     <button class="link" id="modos">Trocar de modo</button>`;
-  $('#de-novo').onclick = telaInicio; $('#modos').onclick = telaModos; scrollTo(0, 0);
+  $('#repetir').onclick = () => { E.partida = novaPartida(p.rotina, N, (Date.now() % 100000) + 1); E.i = 0; E.respostas = []; telaRotina(); };
+  $('#de-novo').onclick = telaInicio; $('#modos').onclick = telaModos; scrollTo(0, 0); focarTitulo(tela);
 }
 
+/* Foco do teclado: a tela é redesenhada a cada toque; sem isto o foco cai no <body> e quem usa o teclado recomeça a tabular do topo.
+   Se o mesmo controle existe depois do redesenho, o foco volta para ele; se a tela mudou, o foco vai ao título da tela nova. */
+{
+  let chave = null;
+  const chaveDe = (el) => { if (!el || !tela.contains(el) || el === tela) return null; if (el.id) return '#' + el.id; for (const a of ['data-h', 'data-l', 'data-s', 'data-troca', 'data-dia', 'data-p', 'data-r', 'data-w', 'data-k', 'data-e']) if (el.hasAttribute?.(a)) return `[${a}="${el.getAttribute(a)}"]` + (a === 'data-h' ? `[data-d="${el.dataset.d}"]` : a === 'data-s' ? `[data-v="${el.dataset.v}"]` : ''); return null; };
+  tela.addEventListener('focusin', (e) => { chave = chaveDe(e.target); });
+  let marcado = false, interagiu = false;
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { interagiu = true; }, true);
+  new MutationObserver(() => {
+    if (marcado) return; marcado = true;
+    queueMicrotask(() => {
+      marcado = false; if (!interagiu) return;                                  // na abertura da página o foco fica onde o navegador o pôs
+      const ativo = document.activeElement;
+      if (ativo && ativo !== document.body && tela.contains(ativo)) return;     // o foco já está numa tela viva
+      if (ativo && ativo !== document.body && !tela.contains(ativo)) return;    // foco fora da tela (manual, abas): não mexer
+      let alvo = null;
+      if (chave) { try { alvo = tela.querySelector(chave); } catch { alvo = null; } }
+      if (!alvo) { alvo = tela.querySelector('#balanco-t, h1, h2, h3, .rotulo') || tela; if (alvo && !alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1'); chave = null; }
+      alvo?.focus({ preventScroll: true });
+    });
+  }).observe(tela, { childList: true });
+}
+
+/* Botão voltar do navegador: dentro de um jogo solo leva à tela de modos (e não sai do site, o que apagaria a partida sem aviso). */
+function entrouNoJogo() { if (!history.state?.jogo) history.pushState({ jogo: 1 }, ''); }
+addEventListener('popstate', () => { if (!history.state?.jogo) telaModos(); });
+if (history.state?.jogo) history.replaceState(null, '');
 telaModos();
 
 document.addEventListener('click', (ev) => {

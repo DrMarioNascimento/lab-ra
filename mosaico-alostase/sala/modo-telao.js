@@ -39,7 +39,7 @@ async function ligar() {
   let qr = ''; try { qr = window.MosaicoQR ? window.MosaicoQR.svg(link, { rotulo: 'Código QR para entrar na sala ' + codigo }) : ''; } catch {}
   let ultimo = null;
   ouvirEstado(codigo, (st) => {
-    ultimo = { ...st, codigo }; tin.innerHTML = renderTelao(ultimo);
+    const tinha = !!tin.querySelector('#balanco-t'); ultimo = { ...st, codigo }; const html = renderTelao(ultimo); if (html !== tin._html) { tin._html = html; tin.innerHTML = html; } const bt = tin.querySelector('#balanco-t'); if (bt && !tinha) bt.focus({ preventScroll: true });
     document.getElementById('qrbox').innerHTML = st.fase === 'entrada' && qr ? `<div class="pro-qr tl-qr">${qr}</div>` : '';
   }, () => pedirCodigo('Não consegui abrir o telão desta sala.'));
   window.__telao = { get st() { return ultimo; } };

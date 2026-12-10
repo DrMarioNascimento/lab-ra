@@ -170,6 +170,7 @@ dialog ol { padding-left: 20px; line-height: 1.5; font-size: 15px; } dialog li {
 .tres .valor { padding: 10px 8px; text-align: center; }
 .tres .valor b { font-size: 20px; color: var(--tx); } .tres .valor span { display: block; font-size: 11px; line-height: 1.25; margin-top: 2px; }
 .tres .valor.deve b { color: #fda4af; }
+.tres:has(.valor:nth-child(4)) { grid-template-columns: repeat(2, 1fr); }
 .frase { font-size: 16px; line-height: 1.45; font-weight: 600; margin: 12px 0 0; }
 .btn.perfil { display: flex; flex-direction: column; gap: 3px; align-items: center; padding: 10px 12px; }
 .btn.perfil small { font-size: 12px; font-weight: 500; opacity: .9; }
@@ -244,3 +245,22 @@ body[data-fase="poente"] .ceu .f-poente, body[data-fase="noite"] .ceu .f-noite {
 
 /* alvos de toque de pelo menos 44 px (avaliação C2, 09/12/2026) */
 details > summary.rotulo { min-height: 44px; display: flex; align-items: center; }
+
+/* fechamento: Balanço da atividade (guia de finalização v1.1) */
+.balanco h2 { margin: 0 0 8px; font-size: 20px; }
+.balanco h2:focus-visible, #tela [tabindex="-1"]:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; border-radius: 4px; }
+.balanco h3 { margin: 14px 0 6px; font-size: 15px; }
+.balanco p { margin: 6px 0; line-height: 1.45; }
+.balanco .pensar { font-weight: 600; }
+.balanco dl.tri { display: grid; gap: 2px; margin: 10px 0 0; }
+.balanco dl.tri dt { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; margin-top: 8px; }
+.balanco dl.tri dd { margin: 0; line-height: 1.45; }
+.balanco details.detalhes { margin-top: 12px; }
+.balanco details.detalhes > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: #93c5fd; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.tbl caption { text-align: left; font-size: 12px; color: #94a3b8; padding-bottom: 4px; }
+.tbl th, .tbl td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(148,163,184,.25); vertical-align: top; }
+.tbl thead th { font-size: 11px; text-transform: uppercase; color: #94a3b8; }
+.tbl-rolagem { overflow-x: auto; }
+
+#tela.respiro { pointer-events: none; }
