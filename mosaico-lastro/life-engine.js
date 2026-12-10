@@ -6,7 +6,11 @@ const rounded=v=>Math.round(v*1000)/1000;
 // MEDSLEEP: práticas meditativas melhoram a qualidade do sono, com efeito pequeno (Rusch 2019, PMID 30575050).
 // WIND: desaceleração antes de dormir na folga (rotina de relaxamento) melhora a continuidade do sono (ajuste pedagógico declarado).
 // WCOST / PENDING_K: na folga, usar o tempo livre para adiantar pendências reduz pendências, mas mantém ativação cognitiva.
-export const CONTEXT = {VENT:3, MEDSLEEP:3, WIND:4, WCOST:4, PENDING_K:1};
+// v0.6 — SPILL: na folga, a carga planejada para os dias de atividade (horas × intensidade) invade o tempo livre
+// como ruminação relacionada ao trabalho e reduz a continuidade do sono (Sonnentag e Bayer 2005, PMID 16248688;
+// Querstret e Cropley 2012, PMID 22746369; Syrek e Antoni 2017, PMID 27101340). SPILL_AUT: usar a autonomia disponível
+// (reorganizar e negociar) amortece metade dessa invasão (ajuste pedagógico declarado).
+export const CONTEXT = {VENT:3, MEDSLEEP:3, WIND:4, WCOST:4, PENDING_K:1, SPILL:0.3, SPILL_AUT:0.5};
 export const defaultPlan=()=>Object.fromEntries(FIELDS.map(f=>[f.key,f.default]));
 export function validatePlan(p) {
  for(const f of FIELDS){const v=p[f.key];if(f.options){if(!f.options.some(o=>o[0]===v))throw Error('Valor inválido: '+f.label);}else if(typeof v!=='number'||!Number.isFinite(v)||v<f.min||v>f.max)throw Error('Fora da faixa: '+f.label);}
@@ -67,6 +71,8 @@ export function stepDay(run,plan,response='maintain'){
  // v0.5 — ventilação do quarto (Fan 2023, PMID 37142023), meditação (Rusch 2019, PMID 30575050) e desaceleração na folga.
  const closedRoom=p.shade?0:CONTEXT.VENT;
  s.sleepQuality=clamp(s.sleepQuality-closedRoom+CONTEXT.MEDSLEEP*(1-Math.exp(-p.meditation/15))+(offRecover?CONTEXT.WIND:0),30,100);
+ const spill=active?0:CONTEXT.SPILL*plan.work*plan.demand*(1-CONTEXT.SPILL_AUT*plan.autonomy);
+ s.sleepQuality=clamp(s.sleepQuality-spill,30,100);
  // Cafeína no fim do dia: ~30 pontos de continuidade ≈ 35–40 min a menos de sono efetivo em 8 h (Drake 2013, PMID 24235903: 400 mg 6 h antes de deitar reduziram o sono total).
  const effectiveSleep=p.sleep*(.72+.28*s.sleepQuality/100);
  s.sleepDebt=clamp(before.sleepDebt+(7.6-effectiveSleep)*.65,0,32);
@@ -120,7 +126,7 @@ export function stepDay(run,plan,response='maintain'){
  s.backlog=clamp(before.backlog*.94+(target-output)*1.5-(offNeg?Math.min(before.backlog,CONTEXT.PENDING_K):0));
  for(const key in s)s[key]=rounded(s[key]);
  const delta=Object.fromEntries(METRICS.map(([k])=>[k,rounded(s[k]-before[k])]));
- const entry={day,event:e.id,response,plan:{...plan},effective:p,state:s,delta,output:rounded(output),target:rounded(target),limited,rest:rounded(rest),cuts,mechanisms:{offRecover,offNeg,effectiveSleep:rounded(effectiveSleep),recovery:rounded(recovery),physicalLoad:rounded(physicalLoad),pressure:rounded(pressure),overload:rounded(overload)}};
+ const entry={day,event:e.id,response,plan:{...plan},effective:p,state:s,delta,output:rounded(output),target:rounded(target),limited,rest:rounded(rest),cuts,mechanisms:{offRecover,offNeg,spill:rounded(spill),effectiveSleep:rounded(effectiveSleep),recovery:rounded(recovery),physicalLoad:rounded(physicalLoad),pressure:rounded(pressure),overload:rounded(overload)}};
  const totals={target:run.totals.target+target,output:run.totals.output+output,limited:run.totals.limited+(limited?1:0),points:run.totals.points+Math.min(output,target)*10};
  return {...run,day,state:s,plan:{...plan},history:[...run.history,entry],totals,ended:day>=run.config.days};
 }

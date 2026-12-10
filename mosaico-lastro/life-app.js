@@ -622,7 +622,10 @@ function campaign() {
     "</div>" +
     (isIntegration
       ? integration
-      : '<div class="sector-fields">' +
+      : (a.sectors.includes("rotina")
+          ? '<p class="micro rotina-folga">Nos dias de folga, as horas de trabalho e estudo não são executadas, mas a carga planejada para os dias de atividade invade a folga como preocupação com o trabalho e reduz a continuidade do sono. Planejar menos carga, ou usar a autonomia para reorganizar e negociar, protege o sono da folga.</p>'
+          : "") +
+        '<div class="sector-fields">' +
         fieldsHTML(a.sectors) +
         '</div><div class="button-row">' +
         button(

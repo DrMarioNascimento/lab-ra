@@ -1,6 +1,6 @@
 # Mosaico Homeodinâmico — a vida em processo ao longo do tempo
 
-Versão funcional 0.5.0 (a 0.3.0 foi recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA).
+Versão funcional 0.6.0 (a 0.3.0 foi recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA).
 
 - [Abrir jogo](https://lab-ra.dragongames.dev.br/mosaico-lastro/)
 - [Proposta completa](https://lab-ra.dragongames.dev.br/mosaico-lastro/proposta.html)
@@ -33,6 +33,13 @@ npm test
 Origem verificada: commit `5802a8fcbcb9e7916ffdbd2befc8fc1dd9e4f68f` da publicação 4 do projeto original. Os 16 arquivos de execução recuperados corresponderam integralmente ao código dessa publicação antes das adaptações de navegação.
 
 As equações e os coeficientes foram preservados. O modelo é didático e experimental; testes de software não constituem validação fisiológica. Autoria: Prof. Mário César Nascimento. Aplicam-se as condições de [LICENSE.md](../LICENSE.md).
+
+## Versão 0.6.0 (09/12/2026), escolhas da Rotina na folga
+
+- **Rotina na folga.** As horas de trabalho e estudo continuam sendo executadas só nos dias de atividade. Mas a carga planejada para esses dias (horas × intensidade da tarefa) invade a folga como preocupação com o trabalho (ruminação relacionada ao trabalho) e reduz a continuidade do sono da folga: −0,3 ponto por hora-intensidade (Sonnentag e Bayer 2005, PMID 16248688; Querstret e Cropley 2012, PMID 22746369; Syrek e Antoni 2017, PMID 27101340).
+- **Autonomia na folga.** "Reorganizar e negociar" amortece metade dessa invasão. É um ajuste pedagógico declarado.
+- **Tela.** O painel da Rotina explica esse efeito, e a continuidade do sono entrou nos indicadores ligados à Rotina, na previsão e na devolutiva do setor.
+- **Versões exibidas.** O rodapé de `proposta.html` passou de 0.4 para 0.6. O cabeçalho "Proposta ampliada · versão 0.3 · 13 de novembro de 2026" foi mantido porque data o documento de proposta. As páginas `legacy*.html` são a versão histórica 0.2.
 
 ## Versão 0.5.0 (09/12/2026), estratégia da integração em todos os contextos
 
