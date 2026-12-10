@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { escolhasPadrao, conferir, montarRotina, passo, leitura, residuoSono } from './rotina-montada.js';
+import { escolhasPadrao, conferir, montarRotina, passo, leitura, residuoSono, custoDoDia } from './rotina-montada.js';
 import { simularDia } from '../motor/motor.js';
 
 const com = (m) => { const e = escolhasPadrao(); m(e); return e; };
@@ -63,4 +63,13 @@ test('a leitura aceita sessão de 15 min terminando entre amostras do motor', ()
   e.exercicio = { hora: 18, nivel: 'intenso', dur: 15 };
   assert.deepEqual(conferir(e), []);
   assert.ok(leitura(montarRotina(e)).some((texto) => texto.includes('frequência cardíaca')));
+});
+
+test('ligar ou desligar o trabalho ou estudo muda o custo do dia (conta de horas, sem inventar fisiologia)', () => {
+  const com8 = montarRotina(com((e) => { e.trabalho = { on: true, inicio: 8, fim: 16 }; })), sem = montarRotina(com((e) => { e.trabalho = { on: false, inicio: 8, fim: 16 }; }));
+  const a = custoDoDia(com8), b = custoDoDia(sem);
+  assert.equal(a.trab, 8); assert.equal(b.trab, 0);
+  assert.equal(a.numeros.length, b.numeros.length + 1); assert.ok(a.numeros.some((n) => n.rotulo === 'de trabalho ou estudo' && n.valor === '8,0 h'));
+  assert.match(a.frase, /8,0 h desse tempo são de/); assert.ok(!/desse tempo são de/.test(b.frase));
+  assert.equal(a.sono, b.sono);   // as horas de sono e a dívida não mudam: o trabalho só aparece como horas ocupadas
 });

@@ -303,6 +303,29 @@ function telaFim(retirada = false) {
   $('#de-novo').onclick = telaInicio; $('#modos').onclick = telaModos; scrollTo(0, 0); focarTitulo(tela);
 }
 
+/* Foco do teclado: a tela é redesenhada a cada toque; sem isto o foco cai no <body> e quem usa o teclado recomeça a tabular do topo.
+   Se o mesmo controle existe depois do redesenho, o foco volta para ele; se a tela mudou, o foco vai ao título da tela nova. */
+{
+  let chave = null;
+  const chaveDe = (el) => { if (!el || !tela.contains(el) || el === tela) return null; if (el.id) return '#' + el.id; for (const a of ['data-h', 'data-l', 'data-s', 'data-troca', 'data-dia', 'data-p', 'data-r', 'data-w', 'data-k', 'data-e']) if (el.hasAttribute?.(a)) return `[${a}="${el.getAttribute(a)}"]` + (a === 'data-h' ? `[data-d="${el.dataset.d}"]` : a === 'data-s' ? `[data-v="${el.dataset.v}"]` : ''); return null; };
+  tela.addEventListener('focusin', (e) => { chave = chaveDe(e.target); });
+  let marcado = false, interagiu = false;
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { interagiu = true; }, true);
+  new MutationObserver(() => {
+    if (marcado) return; marcado = true;
+    queueMicrotask(() => {
+      marcado = false; if (!interagiu) return;                                  // na abertura da página o foco fica onde o navegador o pôs
+      const ativo = document.activeElement;
+      if (ativo && ativo !== document.body && tela.contains(ativo)) return;     // o foco já está numa tela viva
+      if (ativo && ativo !== document.body && !tela.contains(ativo)) return;    // foco fora da tela (manual, abas): não mexer
+      let alvo = null;
+      if (chave) { try { alvo = tela.querySelector(chave); } catch { alvo = null; } }
+      if (!alvo) { alvo = tela.querySelector('#balanco-t, h1, h2, h3, .rotulo') || tela; if (alvo && !alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1'); chave = null; }
+      alvo?.focus({ preventScroll: true });
+    });
+  }).observe(tela, { childList: true });
+}
+
 /* Botão voltar do navegador: dentro de um jogo solo leva à tela de modos (e não sai do site, o que apagaria a partida sem aviso). */
 function entrouNoJogo() { if (!history.state?.jogo) history.pushState({ jogo: 1 }, ''); }
 addEventListener('popstate', () => { if (!history.state?.jogo) telaModos(); });

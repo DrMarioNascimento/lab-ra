@@ -90,8 +90,11 @@ export function custoDoDia(rotina, dia = simularDia(rotina)) {
   const sono = dia.sonoQualidade.horas, acordado = 24 - sono, saldo = acordado - 15.84, f = (v, c = 1) => v.toFixed(c).replace('.', ',');
   const frase = saldo < 0.25 ? `Com ${f(acordado)} horas acordado, este dia cabe no limite de 15,84 horas: repetido a semana toda, não deixa dívida de sono.`
     : `São ${f(acordado)} horas acordado e ${f(sono)} de sono. Este dia sozinho deixa ${f(saldo)} horas de dívida; cinco dias iguais somam ${f(saldo * 5)} horas.`;
-  return { sono, acordado, saldo, frase,
-    numeros: [{ valor: `${f(acordado)} h`, rotulo: 'acordado' }, { valor: `${f(sono)} h`, rotulo: 'de sono' }, { valor: `${saldo > 0 ? '+' : ''}${f(Math.max(0, saldo))} h`, rotulo: 'de dívida neste dia', deve: saldo >= 0.25 }] };
+  // Compromisso de trabalho ou estudo: conta de horas, não fisiologia. Mostra quanto do dia acordado ele toma.
+  const trab = rotina.jornadas.filter((j) => j.tipo === 'trabalho' || j.tipo === 'trabalho-noturno').reduce((t, j) => t + (mod24(j.fim - j.inicio) || 24), 0);
+  const fraseTrab = trab > 0 ? ` ${f(trab)} h desse tempo são de ${(rotina.jornadas.find((j) => j.tipo.startsWith('trabalho'))?.nome || 'trabalho ou estudo').toLowerCase()}: sobram ${f(Math.max(0, acordado - trab))} h acordado para o resto.` : '';
+  return { sono, acordado, saldo, trab, frase: frase + fraseTrab,
+    numeros: [{ valor: `${f(acordado)} h`, rotulo: 'acordado' }, { valor: `${f(sono)} h`, rotulo: 'de sono' }, { valor: `${saldo > 0 ? '+' : ''}${f(Math.max(0, saldo))} h`, rotulo: 'de dívida neste dia', deve: saldo >= 0.25 }, ...(trab > 0 ? [{ valor: `${f(trab)} h`, rotulo: 'de trabalho ou estudo' }] : [])] };
 }
 
 /** O que a rotina mostra: só fatos que saem do motor. */

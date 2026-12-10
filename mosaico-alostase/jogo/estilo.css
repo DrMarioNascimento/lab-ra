@@ -170,6 +170,7 @@ dialog ol { padding-left: 20px; line-height: 1.5; font-size: 15px; } dialog li {
 .tres .valor { padding: 10px 8px; text-align: center; }
 .tres .valor b { font-size: 20px; color: var(--tx); } .tres .valor span { display: block; font-size: 11px; line-height: 1.25; margin-top: 2px; }
 .tres .valor.deve b { color: #fda4af; }
+.tres:has(.valor:nth-child(4)) { grid-template-columns: repeat(2, 1fr); }
 .frase { font-size: 16px; line-height: 1.45; font-weight: 600; margin: 12px 0 0; }
 .btn.perfil { display: flex; flex-direction: column; gap: 3px; align-items: center; padding: 10px 12px; }
 .btn.perfil small { font-size: 12px; font-weight: 500; opacity: .9; }
@@ -247,7 +248,7 @@ details > summary.rotulo { min-height: 44px; display: flex; align-items: center;
 
 /* fechamento: Balanço da atividade (guia de finalização v1.1) */
 .balanco h2 { margin: 0 0 8px; font-size: 20px; }
-.balanco h2:focus { outline: 3px solid #93c5fd; outline-offset: 3px; border-radius: 4px; }
+.balanco h2:focus-visible, #tela [tabindex="-1"]:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; border-radius: 4px; }
 .balanco h3 { margin: 14px 0 6px; font-size: 15px; }
 .balanco p { margin: 6px 0; line-height: 1.45; }
 .balanco .pensar { font-weight: 600; }
