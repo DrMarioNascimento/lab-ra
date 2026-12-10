@@ -1266,7 +1266,8 @@ document.addEventListener("click", (e) => {
       revisions = [];
       projection = null;
       persist();
-      go(run.ended ? "report" : "feedback");
+      // A última etapa também mostra a devolutiva por setor; o balanço final abre a partir dela.
+      go("feedback");
     }
     if (a === "continue") {
       active = 0;
