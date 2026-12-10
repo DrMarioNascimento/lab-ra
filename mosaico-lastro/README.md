@@ -1,6 +1,6 @@
 # Mosaico Homeodinâmico — a vida em processo ao longo do tempo
 
-Versão funcional 0.3.0, recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA.
+Versão funcional 0.4.0 (a 0.3.0 foi recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA).
 
 - [Abrir jogo](https://lab-ra.dragongames.dev.br/mosaico-lastro/)
 - [Proposta completa](https://lab-ra.dragongames.dev.br/mosaico-lastro/proposta.html)
@@ -33,3 +33,27 @@ npm test
 Origem verificada: commit `5802a8fcbcb9e7916ffdbd2befc8fc1dd9e4f68f` da publicação 4 do projeto original. Os 16 arquivos de execução recuperados corresponderam integralmente ao código dessa publicação antes das adaptações de navegação.
 
 As equações e os coeficientes foram preservados. O modelo é didático e experimental; testes de software não constituem validação fisiológica. Autoria: Prof. Mário César Nascimento. Aplicam-se as condições de [LICENSE.md](../LICENSE.md).
+
+## Versão 0.4.0 (09/12/2026), avaliação pelas réguas C1/C2
+
+Mudanças de interface:
+- Previsão por setor.
+- Pedido de revisão com motivo; substitui o antigo veto, que dava erro.
+- Estratégia decidida pela integração.
+- Confirmações, revisões e projeção preservadas ao recarregar.
+- Uma mudança desfaz só a confirmação do setor alterado e a da integração.
+- Devolutiva por setor, com a projeção aprovada comparada ao observado.
+- Registro de decisões no balanço.
+- Controles com pelo menos 44 px.
+- Favicon e marca Homeodinâmico em todas as páginas.
+
+Mudanças de conteúdo, com referências em `life-engine.js` e em `SOURCES`:
+- Água assimétrica: Sawka 2007 (PMID 17277604) e Hew-Butler 2015 (PMID 26102445).
+- Treino aeróbio calibrado: Murias 2010 (PMC2853203).
+- Destreino calibrado: Coyle 1984 (PMID 6511559).
+- Força: ACSM 2009 (PMID 19204579).
+- Aclimatação ao calor e sua perda: Périard 2015 (PMID 25943654); Daanen 2018 (PMID 29129022).
+- Cafeína tardia: Drake 2013 (PMID 24235903).
+- Ruído fragmenta o sono: Basner 2014 (PMID 24183105).
+
+Campanhas salvas na 0.3 reabrem, e suas decisões são recalculadas com o modelo atual.

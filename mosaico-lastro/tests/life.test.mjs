@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {initial,advance,stepDay,summary,defaultPlan,hours,validatePlan,restoreSave,exportSave,replay,eventFor} from '../life-engine.js';
-import {PROFILES,METRICS,FIELDS,EVENTS,teams} from '../life-content.js';
+import {PROFILES,METRICS,FIELDS,EVENTS,teams,SECTORS,SECTOR_LINKS,REVISION_REASONS,VERSION,COMPATIBLE_VERSIONS} from '../life-content.js';
 let campaigns=0,days=0,restores=0;
 function finish(config,change={},response='maintain'){
  let r=initial(config);const plan={...r.plan,...change};validatePlan(plan);
@@ -70,6 +70,11 @@ const ids=new Set(Array.from({length:40},(_,i)=>eventFor(i+1).id));assert.equal(
 const busy={...defaultPlan(),work:11,sleep:8,commute:2,exercise:0,meditation:0,contact:0,leisure:70,breaks:20};
 validatePlan(busy);let cutRun=initial({days:28});while(!cutRun.ended)cutRun=advance(cutRun,busy);
 assert.ok(cutRun.history.some(h=>h.cuts.length));assert.ok(cutRun.history.every(h=>hours(h.effective)<=24.000001));
+// v0.4 — vínculos setor→indicador usados na previsão e na devolutiva por setor
+for(const s of Object.keys(SECTORS)){assert.ok(SECTOR_LINKS[s]?.length>=3,s);for(const k of SECTOR_LINKS[s])assert.ok(METRICS.some(m=>m[0]===k),k);}
+assert.ok(REVISION_REASONS.length>=3);assert.ok(COMPATIBLE_VERSIONS.includes(VERSION)&&COMPATIBLE_VERSIONS.includes('0.3.0'));
+// o controle principal de Ambiente (proteção) tem efeito mesmo a 24 °C: ruído sem proteção fragmenta o sono
+{const run=(p)=>{let r=initial({days:28});for(let i=0;i<7;i++)r=stepDay(r,{...defaultPlan(),...p});return r.state;};assert.ok(run({shade:0}).sleepQuality<run({shade:1}).sleepQuality);}
 // v0.4 — calibração contra a literatura (ver comentários em life-engine.js)
 {const run=(p,n,r0=initial({days:365}))=>{let r=r0;for(let i=0;i<n;i++)r=advance(r,p,'maintain',1);return r;};
  const base=initial({days:365}),P={...base.plan,exercise:50,exerciseType:'aerobic',exerciseDays:3,intensity:1},f0=base.state.fitness;

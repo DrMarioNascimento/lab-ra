@@ -12,7 +12,7 @@ export const METRICS = [
  ['water','Equilíbrio hídrico','recursos',-4,4,'Faixa próxima de zero','Desvio abstrato da faixa de equilíbrio; não representa litros. O déficit acumula quando a reposição fica abaixo das perdas. O excesso é eliminado pelos rins em poucas horas e só se acumula com ingestão acima das perdas em exercício prolongado (risco de hiponatremia).'],
  ['fuel','Reserva de combustível','recursos',0,100,'Disponibilidade','Índice de substrato disponível para tarefas; não equivale a glicemia, ATP ou gordura corporal.'],
  ['sleepDebt','Recuperação de sono pendente','sono',0,32,'Menor é favorável','Unidades didáticas de recuperação pendente. Não são horas de sono a repor em proporção de um para um.'],
- ['sleepQuality','Continuidade do sono','sono',0,100,'Continuidade','Índice que responde a interrupções, ativação, cafeína tardia e alinhamento de horário.'],
+ ['sleepQuality','Continuidade do sono','sono',0,100,'Continuidade','Índice que responde a interrupções, ruído do ambiente, ativação, cafeína tardia e alinhamento de horário.'],
  ['circadian','Desalinhamento de horário','sono',0,100,'Menor é favorável','Mudanças de horário acumulam desalinhamento; rotina consistente favorece redução gradual.'],
  ['mental','Fadiga cognitiva','carga',0,100,'Menor é favorável','Demanda recente, sono e ativação contribuem para a disponibilidade cognitiva.'],
  ['physical','Fadiga física','carga',0,100,'Menor é favorável','Saldo entre demanda física e recuperação. Fadiga não significa lesão.'],
@@ -66,6 +66,17 @@ export const SECTORS = {
  ambiente:{name:'Ambiente',brief:'Calor, ruído, sombra e conforto visual.',color:'#8cb8ce'},
  fisiologia:{name:'Fisiologia e integração',brief:'Projetar a etapa, decidir a estratégia, pedir revisão a um setor e executar.',color:'#dba5ad'}
 };
+// Indicadores ligados às decisões de cada setor pelas equações de life-engine.js (usados na previsão e na devolutiva por setor).
+export const SECTOR_LINKS = {
+ rotina:['mental','backlog','arousal','readiness'],
+ movimento:['fitness','strength','physical','tissue','heatAdapt'],
+ cuidados:['sleepDebt','attention','circadian','fuel','water','comfort'],
+ regulacao:['regulation','arousal','mental','support','caffeine','sleepQuality'],
+ ambiente:['heat','sleepQuality','arousal','glare','heatAdapt','water'],
+ fisiologia:['readiness','wear','attention','physical','sleepDebt']
+};
+// Motivos oferecidos à integração para pedir revisão a um setor (modo por grupos).
+export const REVISION_REASONS = ['A agenda não cabe em 24 horas','Risco para o sono e a recuperação','Carga física ou desgaste alto','Calor, ruído ou ambiente sem proteção','Combustível ou água fora da faixa','Outro ajuste combinado pela integração'];
 export function teams(count=5,students=35,rotation=0) {
  const groups=count===4?[['rotina'],['movimento','ambiente'],['cuidados','regulacao'],['fisiologia']]:count===5?[['rotina'],['movimento','ambiente'],['cuidados'],['regulacao'],['fisiologia']]:[['rotina'],['movimento'],['cuidados'],['regulacao'],['ambiente'],['fisiologia']];
  return groups.map((sectors,i)=>({id:i,sectors,name:sectors.map(s=>SECTORS[s].name).join(' + '),team:((i+rotation)%count)+1,size:Math.floor(students/count)+(i<students%count?1:0)}));

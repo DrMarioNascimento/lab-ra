@@ -8,6 +8,8 @@ import {
   SOURCES,
   teams,
   EVENTS,
+  SECTOR_LINKS,
+  REVISION_REASONS,
 } from "./life-content.js";
 import {
   initial,
@@ -39,11 +41,42 @@ const num = (v, d = 1) =>
     minimumFractionDigits: 0,
   });
 const signed = (v) => (v > 0 ? "+" : "") + num(v);
+const metricLabel = (k) =>
+  k === "achievement"
+    ? "Compromissos realizados (%)"
+    : METRICS.find((m) => m[0] === k)?.[1] || k;
+const fieldValue = (f, v) =>
+  f.options
+    ? f.options.find((o) => o[0] === v)?.[1] ?? String(v)
+    : num(v) + " " + f.unit;
+const linkedKeys = (sectors) => [
+  ...new Set(sectors.flatMap((x) => SECTOR_LINKS[x] || [])),
+];
+const stepLength = () => Math.min(run.config.step, run.config.days - run.day);
+function project(p, r = response) {
+  validatePlan(p);
+  return advance(
+    { ...run, config: { ...run.config, mode: "solo" } },
+    p,
+    r,
+    stepLength(),
+  );
+}
+// Uma mudança no setor S desfaz apenas a confirmação de quem cuida de S e a da integração (que confere o conjunto).
+function invalidate(sector) {
+  const ps = panels();
+  approvals = approvals.filter((id) => {
+    const t = ps.find((x) => x.id === id);
+    return t && !t.sectors.includes(sector) && !t.sectors.includes("fisiologia");
+  });
+  projection = null;
+}
 let run = null,
   plan = defaultPlan(),
   response = "maintain",
   approvals = [],
-  vetos = {},
+  revisions = [],
+  projection = null,
   active = 0,
   screen = "home",
   feedbackStart = 0,
@@ -80,6 +113,12 @@ try {
       active = Number.isInteger(d.active)
         ? Math.max(0, Math.min(d.active, 5))
         : 0;
+      // Confirmações, pedidos de revisão e projeção da etapa em preparo sobrevivem a recarregar a página.
+      if (valid && Array.isArray(d.approvals))
+        approvals = d.approvals.filter((x) => Number.isInteger(x));
+      if (Array.isArray(d.revisions)) revisions = d.revisions.slice(0, 30);
+      if (valid && d.projection && typeof d.projection === "object")
+        projection = d.projection;
     }
   }
 } catch {
@@ -108,7 +147,15 @@ function persist() {
     if (run) localStorage.setItem(KEY, exportSave(run));
     localStorage.setItem(
       DRAFT,
-      JSON.stringify({ day: run?.day, plan, response, active }),
+      JSON.stringify({
+        day: run?.day,
+        plan,
+        response,
+        active,
+        approvals,
+        revisions,
+        projection,
+      }),
     );
     storageOK = true;
   } catch {
@@ -159,7 +206,7 @@ const options = (values, selected) =>
     .join("");
 function home() {
   return (
-    '<div class="aviso-didatico" style="background:#1e3a5f;color:#e8f1fb;padding:8px 12px;border-radius:8px;font-size:13px;margin:8px 12px;text-align:center">Simulador didático longitudinal — não substitui avaliação ou diagnóstico clínico.</div><nav class="abas" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;background:#0a182b"><button class="aba on" style="padding:8px;border-radius:10px;background:#1d4ed8;color:#fff;border:0;font-weight:700">Jogo</button><button class="aba" data-action="setup-teams" style="padding:8px;border-radius:10px;background:#10223b;color:#a9bfd6;border:0;font-weight:700">Setores</button><button class="aba" data-action="help" style="padding:8px;border-radius:10px;background:#10223b;color:#a9bfd6;border:0;font-weight:700">Sobre</button></nav><section class="hero"><div><div class="eyebrow">Mosaico Homeodinâmico · longitudinal</div><h1>A vida acontece.<br>O corpo <em>registra.</em></h1><p class="intro">Trabalhar. Dormir. Cuidar. Treinar. Cada dia muda as condições do próximo. Construa uma rotina e acompanhe o que ela deixa no organismo ao longo do tempo.</p><div class="button-row">' +
+    '<div class="aviso-didatico" style="background:#1e3a5f;color:#e8f1fb;padding:8px 12px;border-radius:8px;font-size:13px;margin:8px 12px;text-align:center">Simulador didático longitudinal — não substitui avaliação ou diagnóstico clínico.</div><nav class="abas" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;background:#0a182b"><button class="aba on" data-action="setup-solo" style="min-height:44px;padding:8px;border-radius:10px;background:#1d4ed8;color:#fff;border:0;font-weight:700">Jogo</button><button class="aba" data-action="setup-teams" style="min-height:44px;padding:8px;border-radius:10px;background:#10223b;color:#a9bfd6;border:0;font-weight:700">Setores</button><button class="aba" data-action="help" style="min-height:44px;padding:8px;border-radius:10px;background:#10223b;color:#a9bfd6;border:0;font-weight:700">Sobre</button></nav><section class="hero"><div><div class="eyebrow">Mosaico Homeodinâmico · longitudinal</div><h1>A vida acontece.<br>O corpo <em>registra.</em></h1><p class="intro">Trabalhar. Dormir. Cuidar. Treinar. Cada dia muda as condições do próximo. Construa uma rotina e acompanhe o que ela deixa no organismo ao longo do tempo.</p><div class="button-row">' +
     button("setup-solo", "Jogar sozinho", "primary") +
     button("setup-teams", "Jogar por setores (sala)") +
     "</div>" +
@@ -403,13 +450,70 @@ function campaign() {
     .join("");
   const e = eventFor(run.day + 1, run.config.seed),
     others = ps.filter((t) => !t.sectors.includes("fisiologia"));
+  const strategyButtons = RESPONSES.map(
+    (r) =>
+      '<button class="response ' +
+      (response === r.id ? "selected" : "") +
+      '" data-response="' +
+      r.id +
+      '" aria-pressed="' +
+      (response === r.id) +
+      '">' +
+      esc(r.name) +
+      "<small>" +
+      esc(r.text) +
+      "</small></button>",
+  ).join("");
   const integration =
     '<p class="subtle">Informação assimétrica: cada setor vê bem o seu painel e um resumo dos demais. Confira as escolhas antes de executar.</p><div class="section-space">' +
     chart() +
     '</div><div class="button-row">' +
     button("instruments", "Ver os 23 indicadores", "secondary mini") +
     button("forecast", "Projetar esta etapa", "secondary mini") +
-    '</div><div class="checklist">' +
+    "</div>" +
+    (projection
+      ? '<p class="micro">Projeção registrada para esta etapa: disponibilidade ' +
+        num(run.state.readiness) +
+        " → " +
+        num(projection.values.readiness) +
+        ", desgaste " +
+        num(run.state.wear) +
+        " → " +
+        num(projection.values.wear) +
+        ".</p>"
+      : "") +
+    (group
+      ? '<h3 class="section-space">Estratégia da etapa</h3><p class="micro">Decisão da integração. Vale para todos os dias desta etapa.</p><div class="responses section-space">' +
+        strategyButtons +
+        '</div><div class="section-space"><h3>Pedir revisão a um setor</h3><p class="micro">Desfaz a confirmação do setor escolhido e registra o motivo no histórico da etapa. Passe o controle ao grupo.</p><div class="field-row"><label>Setor<select id="rev-panel">' +
+        options(
+          others.map((t) => [t.id, t.name]),
+          others[0]?.id,
+        ) +
+        '</select></label><label>Motivo<select id="rev-reason">' +
+        options(
+          REVISION_REASONS.map((r, i) => [i, r]),
+          0,
+        ) +
+        "</select></label></div>" +
+        button("request-revision", "Pedir revisão", "secondary") +
+        (revisions.length
+          ? '<ul class="events-list">' +
+            revisions
+              .map(
+                (r) =>
+                  "<li><b>Revisão pedida · " +
+                  esc(r.name) +
+                  "</b><br>" +
+                  esc(r.reason) +
+                  "</li>",
+              )
+              .join("") +
+            "</ul>"
+          : "") +
+        "</div>"
+      : "") +
+    '<div class="checklist section-space">' +
     ps
       .map(
         (t) =>
@@ -437,7 +541,15 @@ function campaign() {
     "</div>" +
     (isIntegration
       ? integration
-      : '<div class="sector-fields">' + fieldsHTML(a.sectors) + "</div>") +
+      : '<div class="sector-fields">' +
+        fieldsHTML(a.sectors) +
+        '</div><div class="button-row">' +
+        button(
+          "sector-forecast",
+          "Prever o efeito deste setor",
+          "secondary mini",
+        ) +
+        "</div>") +
     '<div id="budget">' +
     budgetHTML() +
     '</div><div class="confirm-line">' +
@@ -451,9 +563,7 @@ function campaign() {
           isIntegration && !others.every((t) => approvals.includes(t.id)),
         )
       : "") +
-    (group && !vetos[a.id]
-      ? '<button class="btn sec mini" data-action="veto" style="margin-left:6px">Veto (1x)</button>'
-      : "") +
+
     button(
       "advance",
       "Viver os próximos " +
@@ -464,7 +574,7 @@ function campaign() {
     ) +
     '</div><p class="status-message" id="status">' +
     (group
-      ? "Qualquer mudança no plano solicita nova confirmação dos setores."
+      ? "Uma mudança em um setor pede nova confirmação desse setor e da integração."
       : "A rotina é calculada dia a dia, incluindo os intervalos entre decisões.") +
     '</p></div></section><aside><article class="card event"><div class="eyebrow">Primeiro dia da etapa · ' +
     e.family +
@@ -472,22 +582,13 @@ function campaign() {
     esc(e.title) +
     "</h3><p>" +
     esc(e.body) +
-    '</p><label>Estratégia durante esta etapa</label><div class="responses section-space">' +
-    RESPONSES.map(
-      (r) =>
-        '<button class="response ' +
-        (response === r.id ? "selected" : "") +
-        '" data-response="' +
-        r.id +
-        '" aria-pressed="' +
-        (response === r.id) +
-        '">' +
-        esc(r.name) +
-        "<small>" +
-        esc(r.text) +
-        "</small></button>",
-    ).join("") +
-    '</div><details><summary>Acontecimentos dos próximos dias</summary><ul class="events-list">' +
+    '</p><label>Estratégia durante esta etapa</label>' +
+    (group
+      ? '<p class="state-badge section-space">Definida pela integração: ' +
+        esc(RESPONSES.find((r) => r.id === response)?.name) +
+        "</p>"
+      : '<div class="responses section-space">' + strategyButtons + "</div>") +
+    '<details><summary>Acontecimentos dos próximos dias</summary><ul class="events-list">' +
     Array.from(
       { length: Math.min(run.config.step, run.config.days - run.day) },
       (_, i) => {
@@ -671,6 +772,153 @@ function dailyTable(start = 0) {
     "</tbody></table></div>"
   );
 }
+// Devolutiva individual: para cada painel, o que mudou nas decisões e como responderam os indicadores ligados a ele.
+function sectorFeedback() {
+  const t = run.turns[run.turns.length - 1];
+  if (!t) return "";
+  const i = run.turns.length - 1,
+    prevPlan = i > 0 ? run.turns[i - 1].plan : initial(run.config).plan,
+    before = t.start === 1 ? run.baseline : run.history[t.start - 2].state,
+    after = run.state;
+  const rows = (keys) =>
+    keys
+      .map(
+        (k) =>
+          '<div class="delta-row"><span>' +
+          esc(metricLabel(k)) +
+          "</span><b>" +
+          num(before[k]) +
+          " → " +
+          num(after[k]) +
+          " (" +
+          signed(after[k] - before[k]) +
+          ")</b></div>",
+      )
+      .join("");
+  const cards = panels().map((p) => {
+    if (p.sectors.includes("fisiologia")) {
+      const alt = t.response === "maintain" ? "recover" : "maintain";
+      let other = null;
+      try {
+        other = replay(run, { turn: i, response: alt });
+      } catch {
+        other = null;
+      }
+      const pr = t.meta?.projection,
+        revs = t.meta?.revisions || [];
+      return (
+        '<article class="card sector-feedback"><div class="eyebrow">' +
+        esc(p.name) +
+        "</div><h3>Estratégia: " +
+        esc(RESPONSES.find((r) => r.id === t.response)?.name) +
+        "</h3>" +
+        (other
+          ? '<p class="micro">Mesma etapa com “' +
+            esc(RESPONSES.find((r) => r.id === alt).name) +
+            "”: disponibilidade " +
+            num(other.state.readiness) +
+            " (agora " +
+            num(after.readiness) +
+            "), desgaste " +
+            num(other.state.wear) +
+            " (agora " +
+            num(after.wear) +
+            "), compromissos " +
+            num(summary(other).achievement) +
+            "% (agora " +
+            num(summary(run).achievement) +
+            "%).</p>"
+          : "") +
+        (pr
+          ? '<p class="micro">Projeção aprovada × observado: disponibilidade ' +
+            num(pr.values.readiness) +
+            " × " +
+            num(after.readiness) +
+            ", desgaste " +
+            num(pr.values.wear) +
+            " × " +
+            num(after.wear) +
+            ", atenção " +
+            num(pr.values.attention) +
+            " × " +
+            num(after.attention) +
+            "." +
+            (Math.abs(pr.values.readiness - after.readiness) > 0.5
+              ? " O plano mudou depois da projeção."
+              : " O resultado confirmou a projeção.") +
+            "</p>"
+          : '<p class="micro">Nenhuma projeção foi registrada antes de executar esta etapa.</p>') +
+        (revs.length
+          ? '<p class="micro">Revisões pedidas: ' +
+            revs.map((r) => esc(r.name) + " (" + esc(r.reason) + ")").join("; ") +
+            ".</p>"
+          : "") +
+        rows(SECTOR_LINKS.fisiologia) +
+        "</article>"
+      );
+    }
+    const fs = FIELDS.filter((f) => p.sectors.includes(f.sector)),
+      changed = fs.filter((f) => t.plan[f.key] !== prevPlan[f.key]);
+    return (
+      '<article class="card sector-feedback"><div class="eyebrow">' +
+      esc(p.name) +
+      "</div><h3>" +
+      (changed.length
+        ? "Suas mudanças nesta etapa"
+        : "Plano mantido da etapa anterior") +
+      '</h3><p class="micro">' +
+      (changed.length
+        ? changed
+            .map(
+              (f) =>
+                esc(f.label) +
+                ": " +
+                esc(fieldValue(f, prevPlan[f.key])) +
+                " → " +
+                esc(fieldValue(f, t.plan[f.key])),
+            )
+            .join("; ")
+        : "Nenhuma decisão deste setor mudou; os indicadores mostram o efeito da continuidade.") +
+      "</p>" +
+      rows(linkedKeys(p.sectors)) +
+      "</article>"
+    );
+  });
+  return (
+    '<section class="section-space"><h3>O que cada setor decidiu e o que respondeu</h3><p class="micro">Indicadores ligados a cada painel pelas equações do modelo, do início ao fim desta etapa.</p><div class="grid3 section-space">' +
+    cards.join("") +
+    "</div></section>"
+  );
+}
+function decisionLog() {
+  if (!run.turns.length) return "";
+  return (
+    '<details class="section-space"><summary>Registro de decisões por etapa</summary><div class="table-scroll"><table><thead><tr><th>Dias</th><th>Estratégia</th><th>Revisões pedidas</th><th>Disponibilidade projetada × observada</th></tr></thead><tbody>' +
+    run.turns
+      .map(
+        (t) =>
+          "<tr><td>" +
+          t.start +
+          "–" +
+          t.end +
+          "</td><td>" +
+          esc(RESPONSES.find((r) => r.id === t.response)?.name) +
+          "</td><td>" +
+          ((t.meta?.revisions || [])
+            .map((r) => esc(r.name) + " · " + esc(r.reason))
+            .join("<br>") || "—") +
+          "</td><td>" +
+          (t.meta?.projection
+            ? num(t.meta.projection.values.readiness) +
+              " × " +
+              num(run.history[t.end - 1].state.readiness)
+            : "sem projeção") +
+          "</td></tr>",
+      )
+      .join("") +
+    "</tbody></table></div></details>"
+  );
+}
 function feedback() {
   const dias = feedbackStart + 1 + " a " + run.day;
   const ponte =
@@ -686,7 +934,9 @@ function feedback() {
     chart() +
     '</div><p class="micro section-space">O desgaste muda mais lentamente do que as respostas diárias. Os ganhos de adaptação são específicos e dependem da recuperação.</p></article></div><details class="section-space"><summary>Ver cada dia e ajustes da agenda</summary>' +
     dailyTable(feedbackStart) +
-    '</details><div class="button-row">' +
+    "</details>" +
+    sectorFeedback() +
+    '<div class="button-row">' +
     button(
       run.ended ? "report" : "continue",
       run.ended ? "Abrir resultado final" : "Planejar a próxima etapa",
@@ -730,7 +980,9 @@ function report() {
     button("html", "Baixar relatório") +
     button("print", "Imprimir") +
     button("instruments", "Todos os indicadores") +
-    '</div><details class="section-space"><summary>Histórico diário completo</summary>' +
+    "</div>" +
+    decisionLog() +
+    '<details class="section-space"><summary>Histórico diário completo</summary>' +
     dailyTable() +
     '</details><section class="card section-space no-print"><h3>E se uma estratégia tivesse sido diferente?</h3><p class="micro">Altere a resposta de uma etapa. Os acontecimentos externos e os demais planos permanecem iguais; as consequências são recalculadas.</p>' +
     (run.turns.length
@@ -770,25 +1022,52 @@ function render() {
     { home, setup, campaign, feedback, report }[screen] || home
   )();
 }
-function markChanged() {
-  approvals = [];
+function markChanged(sector) {
+  invalidate(sector);
   persist();
+  if (!run) return;
+  const ps = panels(),
+    teamsMode = run.config.mode === "teams";
   $("#budget") && ($("#budget").innerHTML = budgetHTML());
   const b = $('[data-action="advance"]');
-  if (b) b.disabled = hours(plan) > 24 || run?.config.mode === "teams";
+  if (b)
+    b.disabled =
+      hours(plan) > 24 || (teamsMode && approvals.length !== ps.length);
   document.querySelectorAll(".sector-tab").forEach((t) => {
-    t.classList.remove("approved");
+    const p = ps[Number(t.dataset.tab)],
+      ok = p && approvals.includes(p.id);
+    t.classList.toggle("approved", !!ok);
     const sub = t.querySelector(".tab-sub");
-    if (sub) sub.textContent = sub.textContent.replace(" · confirmado", "");
+    if (sub)
+      sub.textContent =
+        sub.textContent.replace(" · confirmado", "") +
+        (ok ? " · confirmado" : "");
   });
   const s = $("#status");
   if (s)
-    s.textContent =
-      run?.config.mode === "teams"
-        ? "Plano alterado: todos os setores precisam confirmar novamente."
-        : "Plano atualizado.";
+    s.textContent = teamsMode
+      ? "Plano alterado em " +
+        (SECTORS[sector]?.name || "um setor") +
+        ": esse setor e a integração precisam confirmar novamente."
+      : "Plano atualizado.";
   const ap = $('[data-action="approve"]');
-  if (ap) ap.textContent = "Confirmar este setor";
+  if (ap)
+    ap.textContent = approvals.includes(ps[active]?.id)
+      ? "Setor confirmado"
+      : "Confirmar este setor";
+}
+function storeProjection(next = project(plan)) {
+  projection = {
+    day: run.day,
+    response,
+    values: Object.fromEntries(
+      ["readiness", "wear", "attention", "fitness", "sleepDebt", "physical"].map(
+        (k) => [k, next.state[k]],
+      ),
+    ),
+    achievement: summary(next).achievement,
+  };
+  return projection;
 }
 function download(name, body, type) {
   const u = URL.createObjectURL(new Blob([body], { type }));
@@ -800,11 +1079,11 @@ function download(name, body, type) {
 }
 function reportFile() {
   return (
-    '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaico Lastro · Relatório</title><style>body{font:15px/1.6 Arial;color:#21362a;max-width:1100px;margin:30px auto;padding:20px}h1,h2{font-family:Georgia}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px;text-align:left;border-bottom:1px solid #ccc}.no-print,button,details{display:none}.grid4,.grid3,.grid2{display:flex;gap:20px;flex-wrap:wrap}.stat,.card{border:1px solid #ccc;padding:18px;margin:15px 0;flex:1}.stat b{display:block;font-size:28px}.stat small,.stat label{display:block}.chart{width:100%;min-width:250px;background:#17251e}.chart-legend{display:none}.caution{border-left:3px solid #b47650;padding:15px}.micro{font-size:12px}</style>' +
+    '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaico Homeodinâmico · Relatório</title><style>body{font:15px/1.6 Arial;color:#21362a;max-width:1100px;margin:30px auto;padding:20px}h1,h2{font-family:Georgia}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px;text-align:left;border-bottom:1px solid #ccc}.no-print,button,details{display:none}.grid4,.grid3,.grid2{display:flex;gap:20px;flex-wrap:wrap}.stat,.card{border:1px solid #ccc;padding:18px;margin:15px 0;flex:1}.stat b{display:block;font-size:28px}.stat small,.stat label{display:block}.chart{width:100%;min-width:250px;background:#17251e}.chart-legend{display:none}.caution{border-left:3px solid #b47650;padding:15px}.micro{font-size:12px}</style>' +
     report() +
     "<h2>Registro diário</h2>" +
     dailyTable() +
-    "<p>Prof. Mário César Nascimento · Mosaico Lastro " +
+    "<p>Prof. Mário César Nascimento · Mosaico Homeodinâmico " +
     VERSION +
     " · modelo didático experimental.</p></html>"
   );
@@ -819,7 +1098,7 @@ document.addEventListener("input", (e) => {
       : Number(e.target.value);
   const v = $("#v-" + key);
   if (v) v.textContent = num(plan[key]) + " " + f.unit;
-  markChanged();
+  markChanged(f.sector);
 });
 document.addEventListener("change", (e) => {
   const id = e.target.id;
@@ -875,7 +1154,7 @@ document.addEventListener("click", (e) => {
   }
   if (el.dataset.response) {
     response = el.dataset.response;
-    markChanged();
+    markChanged("fisiologia");
     render();
     return;
   }
@@ -949,25 +1228,43 @@ document.addEventListener("click", (e) => {
           "A integração ocorre depois da confirmação dos outros setores.",
         );
       if (!approvals.includes(p.id)) approvals.push(p.id);
+      if (p.sectors.includes("fisiologia") && !projection) storeProjection();
       active = Math.min(active + 1, ps.length - 1);
       persist();
       render();
     }
-    if (a === "veto" && group && !vetos[ps[active].id]) {
-      vetos[ps[active].id] = true;
-      alert(
-        "Veto registrado para " +
-          ps[active].name +
-          ". Use com moderação (1 por campanha).",
+    if (a === "request-revision") {
+      const ps = panels(),
+        id = Number($("#rev-panel").value),
+        t = ps.find((x) => x.id === id && !x.sectors.includes("fisiologia"));
+      if (!t) throw Error("Escolha o setor que deve revisar.");
+      const reason =
+        REVISION_REASONS[Number($("#rev-reason").value)] ||
+        REVISION_REASONS[REVISION_REASONS.length - 1];
+      approvals = approvals.filter(
+        (x) =>
+          x !== id &&
+          !ps.find((q) => q.id === x)?.sectors.includes("fisiologia"),
       );
+      revisions.push({ panel: id, name: t.name, reason, day: run.day });
+      projection = null;
+      active = ps.indexOf(t);
+      persist();
       render();
-      return;
+      toast("Revisão pedida a " + t.name + ": " + reason + ".");
     }
     if (a === "advance") {
       validatePlan(plan);
       feedbackStart = run.day;
-      run = advance(run, plan, response, run.config.step, approvals);
+      const meta = {
+        strategyBy: run.config.mode === "teams" ? "integracao" : "jogador",
+        revisions,
+        projection,
+      };
+      run = advance(run, plan, response, run.config.step, approvals, meta);
       approvals = [];
+      revisions = [];
+      projection = null;
       persist();
       go(run.ended ? "report" : "feedback");
     }
@@ -979,7 +1276,7 @@ document.addEventListener("click", (e) => {
     if (a === "close") $("#modal").close();
     if (a === "save" && run) {
       download(
-        "Mosaico_Lastro_Campanha_Dia_" + run.day + ".json",
+        "Mosaico_Homeodinamico_Campanha_Dia_" + run.day + ".json",
         exportSave(run),
         "application/json",
       );
@@ -989,14 +1286,66 @@ document.addEventListener("click", (e) => {
     if (a === "history")
       modal("Uma história, dia após dia", chart() + dailyTable());
     if (a === "instruments") modal("Os saldos do organismo", instruments());
-    if (a === "forecast") {
-      validatePlan(plan);
-      const next = advance(
-        { ...run, config: { ...run.config, mode: "solo" } },
-        plan,
-        response,
-        run.config.step,
+    if (a === "sector-forecast") {
+      const p = panels()[active],
+        keys = linkedKeys(p.sectors),
+        fs = FIELDS.filter((f) => p.sectors.includes(f.sector)),
+        changed = fs.filter((f) => plan[f.key] !== run.plan[f.key]),
+        next = project(plan);
+      let without = null;
+      if (changed.length) {
+        const q = { ...plan };
+        changed.forEach((f) => (q[f.key] = run.plan[f.key]));
+        try {
+          without = project(q);
+        } catch {
+          without = null;
+        }
+      }
+      modal(
+        "Previsão do setor · " + p.name,
+        '<p class="micro">Cálculo do próprio modelo para os próximos ' +
+          stepLength() +
+          " dias, com o plano de todos os setores como está agora. A campanha não avançou.</p>" +
+          '<p class="micro">' +
+          (changed.length
+            ? "Mudanças deste setor em relação à etapa anterior: " +
+              changed
+                .map(
+                  (f) =>
+                    esc(f.label) +
+                    " " +
+                    esc(fieldValue(f, run.plan[f.key])) +
+                    " → " +
+                    esc(fieldValue(f, plan[f.key])),
+                )
+                .join("; ")
+            : "Este setor ainda não mudou nada em relação à etapa anterior.") +
+          '</p><div class="table-scroll"><table><thead><tr><th>Indicador ligado ao setor</th><th>Agora</th><th>Fim da etapa (plano atual)</th>' +
+          (without ? "<th>Sem as mudanças deste setor</th>" : "") +
+          "</tr></thead><tbody>" +
+          keys
+            .map(
+              (k) =>
+                "<tr><td>" +
+                esc(metricLabel(k)) +
+                "</td><td>" +
+                num(run.state[k]) +
+                "</td><td><b>" +
+                num(next.state[k]) +
+                "</b> (" +
+                signed(next.state[k] - run.state[k]) +
+                ")</td>" +
+                (without ? "<td>" + num(without.state[k]) + "</td>" : "") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table></div>",
       );
+    }
+    if (a === "forecast") {
+      const next = project(plan);
+      storeProjection(next);
       modal(
         "Projeção desta etapa",
         '<p class="micro">Cálculo do próprio modelo, não uma previsão clínica. A campanha ainda não avançou.</p>' +
@@ -1014,8 +1363,9 @@ document.addEventListener("click", (e) => {
             .join("") +
           '<p class="micro">Compromissos acumulados: ' +
           num(summary(next).achievement) +
-          "%. A projeção usa os acontecimentos apresentados para a etapa.</p>",
+          "%. A projeção usa os acontecimentos apresentados para a etapa e fica registrada para comparar com o resultado.</p>",
       );
+      persist();
     }
     if (a === "counterfactual") {
       const i = Number($("#cf-turn").value),
@@ -1068,14 +1418,14 @@ document.addEventListener("click", (e) => {
         ),
       ];
       download(
-        "Mosaico_Lastro_Dados_" + run.day + "_dias.csv",
+        "Mosaico_Homeodinamico_Dados_" + run.day + "_dias.csv",
         "\uFEFF" + rows.join("\r\n"),
         "text/csv;charset=utf-8",
       );
     }
     if (a === "html")
       download(
-        "Mosaico_Lastro_Relatorio_" + run.day + "_dias.html",
+        "Mosaico_Homeodinamico_Relatorio_" + run.day + "_dias.html",
         reportFile(),
         "text/html;charset=utf-8",
       );
@@ -1084,7 +1434,7 @@ document.addEventListener("click", (e) => {
     if (a === "model")
       modal(
         "Um modelo que pode ser investigado",
-        '<p>23 indicadores, 23 entradas de rotina, 40 acontecimentos e cinco cenários. O cálculo ocorre diariamente, mesmo quando você avança uma semana.</p><p>Os coeficientes são hipóteses didáticas. Não estimam cortisol, doença, lesão, expectativa de vida ou limites seguros de uma pessoa real. Adaptação, fadiga e recuperação têm ritmos diferentes. Trabalho e meditação não são classificados como ruins ou bons por princípio.</p><p>A cafeína é uma exposição abstrata. Água em excesso não produz crédito ilimitado. Meditação não quita déficits de sono ou combustível. Perfis representam condições de vida fictícias, não grupos clínicos.</p><p>O modelo começa com condições padronizadas; mudanças em meses são extrapolações experimentais, não previsões validadas.</p><h3>Referências conceituais</h3><ul class="muted-list">' +
+        '<p>23 indicadores, 23 entradas de rotina, 40 acontecimentos e cinco cenários. O cálculo ocorre diariamente, mesmo quando você avança uma semana.</p><p>Os coeficientes são hipóteses didáticas. Não estimam cortisol, doença, lesão, expectativa de vida ou limites seguros de uma pessoa real. Adaptação, fadiga e recuperação têm ritmos diferentes. Trabalho e meditação não são classificados como ruins ou bons por princípio.</p><p>A cafeína é uma exposição abstrata; no fim do dia, reduz a continuidade do sono. Beber acima das perdas não acumula crédito: o excesso é eliminado, exceto em exercício prolongado, quando pode se acumular (risco de hiponatremia). Ruído sem proteção fragmenta o sono e aumenta a ativação. Meditação não quita déficits de sono ou combustível. Perfis representam condições de vida fictícias, não grupos clínicos.</p><p>O modelo começa com condições padronizadas; mudanças em meses são extrapolações experimentais, não previsões validadas.</p><h3>Referências conceituais</h3><ul class="muted-list">' +
           SOURCES.map(
             ([name, url, detail]) =>
               '<li><a target="_blank" rel="noreferrer" href="' +
@@ -1100,7 +1450,7 @@ document.addEventListener("click", (e) => {
     if (a === "help")
       modal(
         "Como atravessar a campanha",
-        "<p><b>1.</b> Escolha o cenário, a duração e o ritmo de avanço.</p><p><b>2.</b> Ajuste as atividades nos painéis. A agenda máxima deve caber em 24 horas.</p><p><b>3.</b> Escolha uma estratégia para a etapa. Ela vale durante o intervalo selecionado.</p><p><b>4.</b> No modo por grupos, cada setor confirma sua parte. Fisiologia e integração confirma por último. Qualquer alteração pede novas confirmações.</p><p><b>5.</b> Avance, acompanhe os saldos e reorganize a rotina. Ao fim do horizonte, a campanha se encerra automaticamente.</p><p><b>Grupos:</b> uma tela compartilhada, com passagem de controle presencial. Os setores não são contas protegidas nem salas em celulares separados.</p><p><b>Continuidade:</b> salvar campanha baixa um arquivo; importar permite continuar em outro dispositivo com acesso à página. O arquivo guarda decisões, e o motor reconstrói a trajetória.</p><p>O debate e as justificativas ficam para depois da partida. Nenhum texto é obrigatório para avançar.</p>",
+        "<p><b>1.</b> Escolha o cenário, a duração e o ritmo de avanço.</p><p><b>2.</b> Ajuste as atividades nos painéis. A agenda máxima deve caber em 24 horas.</p><p><b>3.</b> Use <b>Prever o efeito deste setor</b> para ver, antes de executar, como os indicadores ligados ao painel devem mudar. Escolha uma estratégia para a etapa; ela vale durante o intervalo selecionado.</p><p><b>4.</b> No modo por grupos, cada setor confirma sua parte. Fisiologia e integração projeta a etapa, escolhe a estratégia, pode <b>pedir revisão</b> a um setor (com motivo registrado) e confirma por último. Uma mudança em um setor pede nova confirmação desse setor e da integração.</p><p><b>5.</b> Depois de cada etapa, a devolutiva mostra, para cada setor, o que ele mudou e como os indicadores ligados a ele responderam; para a integração, a projeção aprovada diante do observado e o efeito da estratégia.</p><p><b>6.</b> Avance, acompanhe os saldos e reorganize a rotina. Ao fim do horizonte, a campanha se encerra automaticamente.</p><p><b>Grupos:</b> uma tela compartilhada, com passagem de controle presencial. Os setores não são contas protegidas nem salas em celulares separados.</p><p><b>Continuidade:</b> salvar campanha baixa um arquivo; importar permite continuar em outro dispositivo com acesso à página. O arquivo guarda decisões, e o motor reconstrói a trajetória.</p><p>O debate e as justificativas ficam para depois da partida. Nenhum texto é obrigatório para avançar.</p>",
       );
   } catch (err) {
     const target = $("#setup-error") || $("#status");
