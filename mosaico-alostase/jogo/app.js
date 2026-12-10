@@ -13,6 +13,18 @@ import { frequenciaNoEsforco, fcMax } from '../motor/treino.js';
 
 const tela = $('#tela'), placar = $('#placar'), sub = $('#sub');
 ligarCeu(tela);
+
+// Guarda do duplo toque: o segundo toque de um duplo toque cairia no botão que surge, na tela seguinte, sob o dedo
+// (Confirmar→Próxima, Próxima→Confirmar sem palpite, Ver a semana→abrir um dia). Um toque de navegação a menos
+// de 400 ms do anterior é ignorado; quem lê e toca de novo leva mais que isso.
+const NAV = '#ok,#prox,#vai,#ver,#ajusta,#semana,#ed-a,#ed-b,.lin-dia,#m-prog,#m-diag,#livre,[data-p],#de-novo,#modos,#sai';
+let ultimoNav = -1e9;
+document.addEventListener('click', (e) => {
+  if (!(e.target.closest && e.target.closest(NAV))) return;
+  const t = performance.now();
+  if (t - ultimoNav < 400) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  ultimoNav = t;
+}, true);
 const E = { tempo: 1, rotina: 'sorteio', escala: 'dia', semana: 'sorteio', partida: null, i: 0, respostas: [] };
 
 // manual: abre na entrada, fica no "i"
@@ -118,8 +130,8 @@ function telaModos(aba = 'jogo') {
     const atualizaPA = () => {
       const h = +paHora.value;
       const pa = pressaoArterial(h, sono);
-      $('#pa-sis').textContent = pa.sis;
-      $('#pa-dia').textContent = pa.dia;
+      $('#pa-sis').textContent = Math.round(pa.sis);
+      $('#pa-dia').textContent = Math.round(pa.dia);
     };
     paHora.oninput = atualizaPA; atualizaPA();
     const atualizaFC = (f) => {

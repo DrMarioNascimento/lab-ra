@@ -148,7 +148,7 @@ function telaDia(tela, voltar, opc = null) {
     $('#vals').innerHTML = `      <div class="valor cort"><b>${fmt(p.cortisol, 1)}</b><span>Cortisol no soro, µg/dL · ${faseCortisol(h)}${p.cortisol - p.cortisolBase >= 0.05 ? `. Inclui +${fmt(p.cortisol - p.cortisolBase, 1)} do exercício (curva do dia: ${fmt(p.cortisolBase, 1)})` : ''}</span></div>
       <div class="valor glic"><b>${fmt(p.glicemia, 0)}</b><span>${rotuloGlicemia(rotina, h)}, mg/dL</span></div>
       <div class="valor sono"><b>${fmt(p.pressaoSono, 2)}</b><span>Necessidade de sono</span></div>
-      <div class="valor"><b>${pa.sis}/${pa.dia}</b><span>PA, mmHg</span></div>
+      <div class="valor"><b>${Math.round(pa.sis)}/${Math.round(pa.dia)}</b><span>PA, mmHg</span></div>
       <div class="valor"><b>${fc}</b><span>FC, bpm${emEsforco ? ' (esforço)' : ''}</span></div>`;
     const sessoes = (rotina.jornadas || []).filter(j => j.tipo === 'exercicio').map(j => ({ duracao: (j.fim - j.inicio) * 60, intensidade: j.vo2 || 40 }));
     const treino = sessoes.length ? atualizarTreino({ aptidaoTreino: 0, fadigaTreino: 0 }, sessoes) : null;

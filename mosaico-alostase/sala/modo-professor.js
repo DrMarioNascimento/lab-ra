@@ -48,7 +48,7 @@ async function abrir(u) {
     let s = null;
     if (guardado) { try { s = await retomarSala(guardado, aoEntrar, aoAcao); const sv = localStorage.getItem(CHAVE + ':' + guardado); if (sv) st = JSON.parse(sv); } catch { s = null; } }
     if (!s) { s = await abrirSala(JOGO, aoEntrar, aoAcao); st = estadoInicial(); }
-    sala = s; localStorage.setItem(CHAVE, s.codigo); st.codigo = s.codigo;
+    sala = s; localStorage.setItem(CHAVE, s.codigo); try { sessionStorage.setItem(CHAVE, s.codigo); } catch { /* sem armazenamento da aba */ } st.codigo = s.codigo;   // a aba lembra a própria sala: abrir outra sala em outra aba não troca a desta ao recarregar
     painel();
   } catch (e) { app.innerHTML = topo() + `<div class="ent-wrap"><p class="ent-erro">${esc(e.message || 'Não consegui abrir a sala.')}</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`; }
 }
