@@ -19,12 +19,18 @@ ligarCeu(tela);
 // (Confirmar→Próxima, Próxima→Confirmar sem palpite, Ver a semana→abrir um dia). Um toque de navegação a menos
 // de 400 ms do anterior é ignorado; quem lê e toca de novo leva mais que isso.
 const NAV = '#ok,#prox,#vai,#ver,#ajusta,#semana,#ed-a,#ed-b,.lin-dia,#m-prog,#m-diag,#livre,[data-p],#de-novo,#repetir,#encerrar,#fechar-diag,#voltar-semana,#nova-diag,#modos,#sai';
-let ultimoNav = -1e9;
+let ultimoNav = -1e9, versaoTela = 0, versaoNav = -1;
+new MutationObserver(() => { versaoTela++; }).observe(tela, { childList: true });
+/* Guarda do duplo toque: um toque que muda de tela e outro, menos de 0,4 s depois, que cairia no controle da tela nova (confirmar sem querer,
+   mexer num horário) não são do jogador: o segundo é ignorado. Toques repetidos no mesmo controle de ajuste (+, −) continuam valendo. */
 document.addEventListener('click', (e) => {
-  if (!(e.target.closest && e.target.closest(NAV))) return;
+  const alvo = e.target.closest ? e.target : null; if (!alvo) return;
   const t = performance.now();
-  if (t - ultimoNav < 400) { e.stopImmediatePropagation(); e.preventDefault(); return; }
-  ultimoNav = t;
+  if (alvo.closest(NAV)) {
+    if (t - ultimoNav < 400) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    ultimoNav = t; versaoNav = versaoTela; return;
+  }
+  if (t - ultimoNav < 400 && versaoTela !== versaoNav && tela.contains(alvo) && alvo.closest('button,[role=button],input,summary,a')) { e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);
 const E = { tempo: 1, rotina: 'sorteio', escala: 'dia', semana: 'sorteio', partida: null, i: 0, respostas: [] };
 

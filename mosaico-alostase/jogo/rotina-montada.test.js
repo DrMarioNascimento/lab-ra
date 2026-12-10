@@ -73,3 +73,11 @@ test('ligar ou desligar o trabalho ou estudo muda o custo do dia (conta de horas
   assert.match(a.frase, /8,0 h desse tempo são de/); assert.ok(!/desse tempo são de/.test(b.frase));
   assert.equal(a.sono, b.sono);   // as horas de sono e a dívida não mudam: o trabalho só aparece como horas ocupadas
 });
+
+test('o custo do dia mostra o álcool (REM perdido) e a hora em que o exercício termina', () => {
+  const sem = custoDoDia(montarRotina(com((e) => { e.alcool = 'nao'; }))), pouco = custoDoDia(montarRotina(com((e) => { e.alcool = 'pouco'; })));
+  assert.equal(sem.rem, 0); assert.ok(pouco.rem > 0); assert.match(pouco.frase, /O álcool antes de dormir tirou cerca de \d+ min de sono REM/); assert.ok(pouco.numeros.some((n) => /REM/.test(n.rotulo)));
+  assert.ok(!sem.numeros.some((n) => /REM/.test(n.rotulo)));
+  const cedo = custoDoDia(montarRotina(com((e) => { e.trabalho = { on: false, inicio: 8, fim: 9 }; e.exercicio = { nivel: 'leve', hora: 7, dur: 30 }; }))), tarde = custoDoDia(montarRotina(com((e) => { e.trabalho = { on: false, inicio: 8, fim: 9 }; e.exercicio = { nivel: 'leve', hora: 18, dur: 30 }; })));
+  assert.match(cedo.frase, /termina às 7h30, quando a curva do cortisol do horário está em/); assert.match(tarde.frase, /termina às 18h30/); assert.notEqual(cedo.frase, tarde.frase);
+});

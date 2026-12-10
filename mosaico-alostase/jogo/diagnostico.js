@@ -231,7 +231,7 @@ function telaSemana(tela, voltar) {
         : `Com até ${fmt(maisLongo, 1)} horas acordado por dia, a sexta chega com ${fmt(sexta, 1)} horas de dívida de sono${semEstudo ? ', antes de estudar um minuto' : ''}.`;
       if (piso && piso.pisoNaSexta >= 0.5) frase += ` Só os compromissos já deixam ${fmt(piso.horasDePeUtil, 1)} horas de pé por dia útil: mesmo dormindo no minuto em que o último acaba, ${fmt(piso.pisoNaSexta, 1)} horas dessa dívida são inevitáveis.`;
       else if (piso && sexta >= 0.5) frase += ' Os compromissos sozinhos caberiam no dia: esta dívida vem das escolhas de horário.';
-      const destaque = cartaoCusto('O que esta semana custa', [{ valor: `${fmt(maisLongo, 1)} h`, rotulo: 'acordado no dia mais longo' }, { valor: `${fmt(mediaSono, 1)} h`, rotulo: 'de sono por noite útil' }, { valor: `${fmt(sexta, 1)} h`, rotulo: 'de dívida na sexta', deve: sexta >= 0.5 }], frase);
+      const destaque = cartaoCusto('O que esta semana custa', [{ valor: `${fmt(maisLongo, 1)} h`, rotulo: 'acordado no dia mais longo' }, { valor: `${fmt(mediaSono, 1)} h`, rotulo: 'de sono por noite útil' }, { valor: `${fmt(sexta, 1)} h`, rotulo: 'de dívida na sexta', deve: sexta >= 0.5 }, ...(u.remAcumuladoMin ? [{ valor: `−${fmt(u.remAcumuladoMin, 0)} min`, rotulo: 'de sono REM na semana (álcool)', deve: true }] : [])], frase);
       corpo = `${destaque}
         <section class="card"><div class="rotulo">Dia a dia · toque para ver hora a hora</div>
           <div class="tabela"><div class="cab"><span>Dia</span><span>Sono</span><span>Acordado</span><span>Dívida</span></div>
