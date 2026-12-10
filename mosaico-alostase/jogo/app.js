@@ -20,7 +20,11 @@ ligarCeu(tela);
 // de 400 ms do anterior é ignorado; quem lê e toca de novo leva mais que isso.
 const NAV = '#ok,#prox,#vai,#ver,#ajusta,#semana,#ed-a,#ed-b,.lin-dia,#m-prog,#m-diag,#livre,[data-p],#de-novo,#repetir,#encerrar,#fechar-diag,#voltar-semana,#nova-diag,#modos,#sai';
 let ultimoNav = -1e9, versaoTela = 0, versaoNav = -1;
-new MutationObserver(() => { versaoTela++; }).observe(tela, { childList: true });
+new MutationObserver(() => {
+  versaoTela++;
+  const falta = 400 - (performance.now() - ultimoNav);
+  if (falta > 0) { tela.classList.add('respiro'); setTimeout(() => tela.classList.remove('respiro'), falta); }   // o 2º toque do duplo toque cairia no controle da tela nova (até no controle deslizante, que muda no pressionar)
+}).observe(tela, { childList: true });
 /* Guarda do duplo toque: um toque que muda de tela e outro, menos de 0,4 s depois, que cairia no controle da tela nova (confirmar sem querer,
    mexer num horário) não são do jogador: o segundo é ignorado. Toques repetidos no mesmo controle de ajuste (+, −) continuam valendo. */
 document.addEventListener('click', (e) => {

@@ -262,3 +262,5 @@ details > summary.rotulo { min-height: 44px; display: flex; align-items: center;
 .tbl th, .tbl td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(148,163,184,.25); vertical-align: top; }
 .tbl thead th { font-size: 11px; text-transform: uppercase; color: #94a3b8; }
 .tbl-rolagem { overflow-x: auto; }
+
+#tela.respiro { pointer-events: none; }
