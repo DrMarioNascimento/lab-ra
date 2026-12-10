@@ -885,7 +885,7 @@ function sectorFeedback() {
     );
   });
   return (
-    '<section class="section-space"><h3>O que cada setor decidiu e o que respondeu</h3><p class="micro">Indicadores ligados a cada painel pelas equações do modelo, do início ao fim desta etapa.</p><div class="grid3 section-space">' +
+    '<section class="section-space"><h3>O que cada setor decidiu e o que respondeu</h3><p class="micro">Indicadores ligados a cada painel pelas equações do modelo, do início ao fim desta etapa.</p><div class="sector-grid section-space">' +
     cards.join("") +
     "</div></section>"
   );

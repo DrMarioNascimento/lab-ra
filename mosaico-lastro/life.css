@@ -5,4 +5,5 @@
 @media print{.life header,.life footer,.life button,.life .report-controls,.life .no-print,.life .sector-tabs,.life dialog,.life .skip{display:none!important}.life .print-only{display:block}.life main{padding:0}.life,.life .card,.life .stat,.life .box,.life .chart-wrap{background:white!important;color:#17281e!important;box-shadow:none!important}.life .subtle,.life .micro,.life .stat label,.life .stat small{color:#405548!important}.life .grid2,.life .grid4{break-inside:avoid}.life .table-scroll{max-height:none;overflow:visible}.life .table-scroll th{position:static;background:white}.life .chart-legend{color:#283a2e}}
 
 .life .brand-name{display:grid;gap:3px;line-height:1;text-align:left}.life .brand-name small{font-size:8px;letter-spacing:2px;color:var(--accent)}.life .brand-mark{font-size:17px;letter-spacing:-1px}
-.life .sector-feedback h3{margin-top:6px}.life .sector-feedback .delta-row b{white-space:nowrap}.life .revision select{min-height:44px}
+.life .sector-feedback{min-width:0;overflow-wrap:anywhere}.life .sector-feedback h3{margin-top:6px}.life .sector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.life .revision select{min-height:44px}
+@media (max-width:480px){.life header{flex-wrap:wrap;row-gap:8px}.life nav{gap:12px;flex-wrap:wrap}.life .edition{white-space:normal}}
