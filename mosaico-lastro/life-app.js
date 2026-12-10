@@ -24,6 +24,8 @@ import {
   exportSave,
   restoreSave,
   replay,
+  workday,
+  stepDay,
 } from "./life-engine.js";
 import {
   closingReason,
@@ -427,6 +429,69 @@ function fieldsHTML(sectors) {
     )
     .join("");
 }
+// v0.5 — consequência da estratégia por contexto: projeta a etapa com cada estratégia e separa
+// os dias de atividade dos dias de folga, para mostrar que o custo muda conforme o contexto (MDA).
+const CTX_KEYS = [
+  ["sleepQuality", "continuidade do sono"],
+  ["sleepDebt", "sono pendente"],
+  ["arousal", "ativação"],
+  ["backlog", "pendências"],
+];
+function strategyContextHTML() {
+  if (!run || run.ended) return "";
+  const n = stepLength();
+  const solo = { ...run, config: { ...run.config, mode: "solo" } };
+  const runs = {};
+  for (const r of RESPONSES) {
+    let x = solo;
+    try {
+      for (let i = 0; i < n; i++) x = stepDay(x, plan, r.id);
+    } catch {
+      return "";
+    }
+    runs[r.id] = x;
+  }
+  const days = runs.maintain.history.slice(run.day);
+  const kinds = [
+    ["atividade", (h) => workday(h.day, run.config.profile) && h.effective.work > 0],
+    ["folga", (h) => !workday(h.day, run.config.profile) || h.plan.work === 0],
+  ];
+  const rows = [];
+  for (const [kind, test] of kinds) {
+    const idx = days.map((h, i) => (test(h) ? i : -1)).filter((i) => i >= 0);
+    if (!idx.length) continue;
+    const cells = RESPONSES.map((r) => {
+      const hs = runs[r.id].history.slice(run.day);
+      const parts = CTX_KEYS.map(([k, label]) => {
+        const avg = idx.reduce((t, i) => t + hs[i].state[k], 0) / idx.length;
+        return label + " " + num(avg);
+      });
+      return (
+        "<td" + (r.id === response ? ' class="chosen"' : "") + ">" + parts.join("<br>") + "</td>"
+      );
+    }).join("");
+    rows.push(
+      "<tr><th scope=\"row\">" +
+        (kind === "atividade" ? "Dias de atividade" : "Dias de folga ou sem trabalho") +
+        " (" + idx.length + ")</th>" +
+        cells +
+        "</tr>",
+    );
+  }
+  const ach = RESPONSES.map(
+    (r) => "<td" + (r.id === response ? ' class="chosen"' : "") + ">" + num(summary(runs[r.id]).achievement) + "%</td>",
+  ).join("");
+  return (
+    '<details class="section-space strategy-context" open><summary>Consequência de cada estratégia nesta etapa, por contexto</summary>' +
+    '<div class="table-scroll"><table><thead><tr><th>Contexto</th>' +
+    RESPONSES.map((r) => "<th>" + esc(r.name) + (r.id === response ? " (escolhida)" : "") + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    rows.join("") +
+    '<tr><th scope="row">Compromissos ao fim da etapa</th>' + ach + "</tr></tbody></table></div>" +
+    '<p class="micro">Projeção com o plano atual, se a mesma estratégia valer para toda a etapa. Médias dos dias de cada contexto. Nos dias de atividade, negociar reduz pressão e produção; na folga, negociar adianta pendências e mantém ativação, e recuperar protege o sono.</p></details>'
+  );
+}
+
 function budgetHTML() {
   const h = hours(plan);
   return (
@@ -499,7 +564,9 @@ function campaign() {
     (group
       ? '<h3 class="section-space">Estratégia da etapa</h3><p class="micro">Decisão da integração. Vale para todos os dias desta etapa.</p><div class="responses section-space">' +
         strategyButtons +
-        '</div><div class="section-space"><h3>Pedir revisão a um setor</h3><p class="micro">Desfaz a confirmação do setor escolhido e registra o motivo no histórico da etapa. Passe o controle ao grupo.</p><div class="field-row"><label>Setor<select id="rev-panel">' +
+        "</div>" +
+        strategyContextHTML() +
+        '<div class="section-space"><h3>Pedir revisão a um setor</h3><p class="micro">Desfaz a confirmação do setor escolhido e registra o motivo no histórico da etapa. Passe o controle ao grupo.</p><div class="field-row"><label>Setor<select id="rev-panel">' +
         options(
           others.map((t) => [t.id, t.name]),
           others[0]?.id,
@@ -601,7 +668,7 @@ function campaign() {
       ? '<p class="state-badge section-space">Definida pela integração: ' +
         esc(RESPONSES.find((r) => r.id === response)?.name) +
         "</p>"
-      : '<div class="responses section-space">' + strategyButtons + "</div>") +
+      : '<div class="responses section-space">' + strategyButtons + "</div>" + strategyContextHTML()) +
     '<details><summary>Acontecimentos dos próximos dias</summary><ul class="events-list">' +
     Array.from(
       { length: Math.min(run.config.step, run.config.days - run.day) },
@@ -824,24 +891,19 @@ function sectorFeedback() {
       .join("");
   const cards = panels().map((p) => {
     if (p.sectors.includes("fisiologia")) {
-      const alt = t.response === "maintain" ? "recover" : "maintain";
-      let other = null;
-      try {
-        other = replay(run, { turn: i, response: alt });
-      } catch {
-        other = null;
-      }
-      const pr = t.meta?.projection,
-        revs = t.meta?.revisions || [];
-      return (
-        '<article class="card sector-feedback"><div class="eyebrow">' +
-        esc(p.name) +
-        "</div><h3>Estratégia: " +
-        esc(RESPONSES.find((r) => r.id === t.response)?.name) +
-        "</h3>" +
-        (other
+      // v0.5: compara com as duas estratégias não escolhidas e mostra também os indicadores de contexto
+      // (continuidade do sono, ativação, pendências), que são onde a estratégia age na folga.
+      const others2 = RESPONSES.filter((r) => r.id !== t.response).map((r) => {
+        try {
+          return { r, other: replay(run, { turn: i, response: r.id }) };
+        } catch {
+          return { r, other: null };
+        }
+      });
+      const ctxLine = ({ r, other }) =>
+        other
           ? '<p class="micro">Mesma etapa com “' +
-            esc(RESPONSES.find((r) => r.id === alt).name) +
+            esc(r.name) +
             "”: disponibilidade " +
             num(other.state.readiness) +
             " (agora " +
@@ -854,8 +916,38 @@ function sectorFeedback() {
             num(summary(other).achievement) +
             "% (agora " +
             num(summary(run).achievement) +
-            "%).</p>"
-          : "") +
+            "%); continuidade do sono " +
+            num(other.state.sleepQuality) +
+            " (agora " +
+            num(after.sleepQuality) +
+            "), ativação " +
+            num(other.state.arousal) +
+            " (agora " +
+            num(after.arousal) +
+            "), pendências " +
+            num(other.state.backlog) +
+            " (agora " +
+            num(after.backlog) +
+            ").</p>"
+          : "";
+      const stageDays = run.history.filter((h) => h.day >= t.start && h.day <= t.end);
+      const offDays = stageDays.filter((h) => !workday(h.day, run.config.profile) || h.plan.work === 0).length;
+      const ctxNote =
+        '<p class="micro">Contexto da etapa: ' +
+        (stageDays.length - offDays) +
+        " dia(s) de atividade e " +
+        offDays +
+        " dia(s) de folga ou sem trabalho planejado.</p>";
+      const pr = t.meta?.projection,
+        revs = t.meta?.revisions || [];
+      return (
+        '<article class="card sector-feedback"><div class="eyebrow">' +
+        esc(p.name) +
+        "</div><h3>Estratégia: " +
+        esc(RESPONSES.find((r) => r.id === t.response)?.name) +
+        "</h3>" +
+        ctxNote +
+        others2.map(ctxLine).join("") +
         (pr
           ? '<p class="micro">Projeção aprovada × observado: disponibilidade ' +
             num(pr.values.readiness) +

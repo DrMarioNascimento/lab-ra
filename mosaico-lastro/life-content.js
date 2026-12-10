@@ -1,6 +1,6 @@
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 // Campanhas salvas na v0.3 reabrem: as decisões guardadas são recalculadas com o modelo atual.
-export const COMPATIBLE_VERSIONS = ['0.3.0', '0.4.0'];
+export const COMPATIBLE_VERSIONS = ['0.3.0', '0.4.0', '0.5.0'];
 export const PROFILES = {
  escritorio:{name:'Trabalho e vida urbana',brief:'Prazos, deslocamento e tempo para cuidar de si.',physical:.15,cognitive:1,control:55,shift:false,fitness:40,strength:35,support:55,commute:1},
  estudo:{name:'Estudo e trabalho',brief:'Estudo, entregas e uma rotina com pouco tempo disponível.',physical:.2,cognitive:1.2,control:45,shift:false,fitness:38,strength:32,support:55,commute:1.5},
@@ -133,9 +133,9 @@ const families = [
 ];
 export const EVENTS = families.flatMap(([family,effects,items])=>items.map(([title,body])=>({family,title,body,...effects})));
 export const RESPONSES=[
- {id:'maintain',name:'Manter a rotina',text:'Executar o plano e usar a folga para absorver imprevistos.'},
- {id:'negotiate',name:'Negociar a demanda',text:'Nos dias de trabalho: reduzir 1 h de atividade e parte da pressão; a meta diminui apenas até o limite da autonomia disponível.'},
- {id:'recover',name:'Reservar recuperação',text:'Nos dias de trabalho: converter 1 h de atividade em 30 min de oportunidade de sono e 15 min de pausa; menos produção disponível.'}
+ {id:'maintain',name:'Manter a rotina',text:'Executar o plano. Nos dias de atividade, manter a produção; na folga, deixar o tempo livre sem tarefa.'},
+ {id:'negotiate',name:'Negociar a demanda',text:'Nos dias de atividade: reduzir 1 h de trabalho e parte da pressão; a meta diminui apenas até o limite da autonomia. Na folga (ou sem trabalho planejado): usar parte do tempo livre para adiantar pendências, ao custo de manter a ativação cognitiva.'},
+ {id:'recover',name:'Reservar recuperação',text:'Nos dias de atividade: converter 1 h de trabalho em 30 min de oportunidade de sono e 15 min de pausa; menos produção. Na folga (ou sem trabalho planejado): proteger e ampliar o sono (até +1 h) com desaceleração antes de dormir.'}
 ];
 export const SOURCES=[
  ['Sono e desempenho','https://pubmed.ncbi.nlm.nih.gov/12683469/','Van Dongen et al., 2003. Restrição repetida de sono e desempenho.'],
@@ -150,7 +150,9 @@ export const SOURCES=[
  ['Perda da aclimatação','https://pubmed.ncbi.nlm.nih.gov/29129022/','Daanen, Racinais e Périard, 2018. ~2,5% da adaptação ao calor se perde por dia sem exposição.'],
  ['Reposição de água','https://pubmed.ncbi.nlm.nih.gov/17277604/','ACSM (Sawka et al.), 2007. Déficit acima de ~2% da massa corporal prejudica o desempenho.'],
  ['Excesso de água no exercício','https://pubmed.ncbi.nlm.nih.gov/26102445/','Hew-Butler et al., 2015. Consenso sobre hiponatremia associada ao exercício.'],
- ['Cafeína e sono','https://pubmed.ncbi.nlm.nih.gov/24235903/','Drake et al., 2013. Cafeína até 6 h antes de deitar reduz o sono.']
+ ['Cafeína e sono','https://pubmed.ncbi.nlm.nih.gov/24235903/','Drake et al., 2013. Cafeína até 6 h antes de deitar reduz o sono.'],
+ ['Ventilação do quarto e sono','https://pubmed.ncbi.nlm.nih.gov/37142023/','Fan et al., 2023. Ventilação do quarto, CO₂ e qualidade do sono em adultos jovens.'],
+ ['Meditação e sono','https://pubmed.ncbi.nlm.nih.gov/30575050/','Rusch et al., 2019. Intervenções baseadas em mindfulness e qualidade do sono: efeito pequeno a moderado.']
 ];
 // Fechamento (guia de finalização v1.1): trajeto estrutura → mecanismo fisiológico → significado para a prática,
 // usado para interpretar as evidências da própria campanha. É interpretação do modelo, não prova de causalidade.

@@ -1,6 +1,6 @@
 # Mosaico Homeodinâmico — a vida em processo ao longo do tempo
 
-Versão funcional 0.4.0 (a 0.3.0 foi recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA).
+Versão funcional 0.5.0 (a 0.3.0 foi recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA).
 
 - [Abrir jogo](https://lab-ra.dragongames.dev.br/mosaico-lastro/)
 - [Proposta completa](https://lab-ra.dragongames.dev.br/mosaico-lastro/proposta.html)
@@ -33,6 +33,15 @@ npm test
 Origem verificada: commit `5802a8fcbcb9e7916ffdbd2befc8fc1dd9e4f68f` da publicação 4 do projeto original. Os 16 arquivos de execução recuperados corresponderam integralmente ao código dessa publicação antes das adaptações de navegação.
 
 As equações e os coeficientes foram preservados. O modelo é didático e experimental; testes de software não constituem validação fisiológica. Autoria: Prof. Mário César Nascimento. Aplicam-se as condições de [LICENSE.md](../LICENSE.md).
+
+## Versão 0.5.0 (09/12/2026), estratégia da integração em todos os contextos
+
+- **Estratégia na folga.** Antes, as três estratégias da integração só agiam nos dias de atividade; nos dias de folga (ou sem trabalho planejado) davam o mesmo resultado. Agora, na folga, **Reservar recuperação** protege e amplia o sono (até +1 h de oportunidade, teto de 10 h) e acrescenta uma desaceleração antes de dormir (+4 pontos de continuidade do sono). **Negociar a demanda** usa parte do tempo livre para adiantar pendências (até −1 ponto de pendências por dia), ao custo de manter a ativação cognitiva (+4 pontos de ativação).
+- **Custos diferentes conforme o contexto (MDA).** No dia de atividade, negociar reduz a pressão e a produção; na folga, negociar mantém a ativação. A tela de planejamento mostra a tabela "Consequência de cada estratégia nesta etapa, por contexto", e a devolutiva da integração compara a etapa com as duas estratégias não escolhidas, incluindo continuidade do sono, ativação e pendências.
+- **Ambiente.** "Proteção do ambiente: sombra, ventilação e menos ruído" passa a agir também em dias frescos e silenciosos: um quarto sem ventilação reduz a continuidade do sono (Fan 2023, PMID 37142023; −3 pontos).
+- **Regulação.** A meditação melhora a continuidade do sono com retorno decrescente (Rusch 2019, PMID 30575050; até +3 pontos).
+- **Movimento.** Sem mudança: nos dias sem sessão, "exercício por sessão" não se aplica, e distribuir atividade leve nesses dias inflaria o ganho aeróbio acima da calibração (Murias 2010). O limite é fisiológico e declarado.
+- Ajustes pedagógicos declarados: as magnitudes em pontos (3, 4 e 1) são unidades didáticas dos índices 0–100, escolhidas para tornar a consequência visível sem mudar a direção dos efeitos descritos na literatura.
 
 ## Versão 0.4.0 (09/12/2026), avaliação pelas réguas C1/C2
 
