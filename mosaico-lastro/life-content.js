@@ -1,6 +1,6 @@
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 // Campanhas salvas na v0.3 reabrem: as decisões guardadas são recalculadas com o modelo atual.
-export const COMPATIBLE_VERSIONS = ['0.3.0', '0.4.0', '0.5.0'];
+export const COMPATIBLE_VERSIONS = ['0.3.0', '0.4.0', '0.5.0', '0.6.0'];
 export const PROFILES = {
  escritorio:{name:'Trabalho e vida urbana',brief:'Prazos, deslocamento e tempo para cuidar de si.',physical:.15,cognitive:1,control:55,shift:false,fitness:40,strength:35,support:55,commute:1},
  estudo:{name:'Estudo e trabalho',brief:'Estudo, entregas e uma rotina com pouco tempo disponível.',physical:.2,cognitive:1.2,control:45,shift:false,fitness:38,strength:32,support:55,commute:1.5},
@@ -68,7 +68,7 @@ export const SECTORS = {
 };
 // Indicadores ligados às decisões de cada setor pelas equações de life-engine.js (usados na previsão e na devolutiva por setor).
 export const SECTOR_LINKS = {
- rotina:['mental','backlog','arousal','readiness'],
+ rotina:['mental','backlog','arousal','readiness','sleepQuality'],
  movimento:['fitness','strength','physical','tissue','heatAdapt'],
  cuidados:['sleepDebt','attention','circadian','fuel','water','comfort'],
  regulacao:['regulation','arousal','mental','support','caffeine','sleepQuality'],
@@ -153,6 +153,9 @@ export const SOURCES=[
  ['Cafeína e sono','https://pubmed.ncbi.nlm.nih.gov/24235903/','Drake et al., 2013. Cafeína até 6 h antes de deitar reduz o sono.'],
  ['Ventilação do quarto e sono','https://pubmed.ncbi.nlm.nih.gov/37142023/','Fan et al., 2023. Ventilação do quarto, CO₂ e qualidade do sono em adultos jovens.'],
  ['Meditação e sono','https://pubmed.ncbi.nlm.nih.gov/30575050/','Rusch et al., 2019. Intervenções baseadas em mindfulness e qualidade do sono: efeito pequeno a moderado.']
+ ['Carga de trabalho e recuperação na folga','https://pubmed.ncbi.nlm.nih.gov/16248688/','Sonnentag e Bayer, 2005. Jornadas longas e pressão de tempo reduzem o desligamento psicológico do trabalho no tempo livre.'],
+ ['Ruminação relacionada ao trabalho e sono','https://pubmed.ncbi.nlm.nih.gov/22746369/','Querstret e Cropley, 2012. Ruminação afetiva sobre o trabalho associada a pior qualidade do sono.'],
+ ['Tarefas inacabadas e sono no fim de semana','https://pubmed.ncbi.nlm.nih.gov/27101340/','Syrek e Antoni, 2017. Tarefas inacabadas no fim da semana prejudicam o sono no fim de semana por ruminação.']
 ];
 // Fechamento (guia de finalização v1.1): trajeto estrutura → mecanismo fisiológico → significado para a prática,
 // usado para interpretar as evidências da própria campanha. É interpretação do modelo, não prova de causalidade.
