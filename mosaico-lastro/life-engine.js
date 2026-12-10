@@ -1,6 +1,12 @@
 import {FIELDS,METRICS,PROFILES,EVENTS,teams,VERSION,COMPATIBLE_VERSIONS} from './life-content.js';
 export const clamp=(v,a=0,b=100)=>Math.min(b,Math.max(a,v));
 const rounded=v=>Math.round(v*1000)/1000;
+// v0.5 — constantes de contexto declaradas (escala 0–100 dos indicadores; ver README, "v0.5").
+// VENT: quarto fechado (sem ventilação) reduz a continuidade do sono mesmo sem ruído (Fan 2023, PMID 37142023).
+// MEDSLEEP: práticas meditativas melhoram a qualidade do sono, com efeito pequeno (Rusch 2019, PMID 30575050).
+// WIND: desaceleração antes de dormir na folga (rotina de relaxamento) melhora a continuidade do sono (ajuste pedagógico declarado).
+// WCOST / PENDING_K: na folga, usar o tempo livre para adiantar pendências reduz pendências, mas mantém ativação cognitiva.
+export const CONTEXT = {VENT:3, MEDSLEEP:3, WIND:4, WCOST:4, PENDING_K:1};
 export const defaultPlan=()=>Object.fromEntries(FIELDS.map(f=>[f.key,f.default]));
 export function validatePlan(p) {
  for(const f of FIELDS){const v=p[f.key];if(f.options){if(!f.options.some(o=>o[0]===v))throw Error('Valor inválido: '+f.label);}else if(typeof v!=='number'||!Number.isFinite(v)||v<f.min||v>f.max)throw Error('Fora da faixa: '+f.label);}
@@ -26,7 +32,16 @@ function schedule(plan,day,profile,event,response){
  if(!active)p.commute=0;
  let negotiated=0;
  if(active&&response==='negotiate'){p.work=Math.max(0,p.work-1);negotiated=1;}
+ let offRecover=false,offNeg=false;
  if(active&&response==='recover'){const freed=Math.min(1,p.work);p.work-=freed;p.sleep+=.5*freed;p.meditation+=15*freed;}
+ // v0.5 — dia de folga, ou dia de atividade sem trabalho planejado: a estratégia usa o tempo livre da agenda.
+ // Recuperar: protege e amplia o sono (até +1 h de oportunidade, teto de 10 h) e faz uma desaceleração antes de dormir.
+ // Negociar: usa parte do tempo livre para adiantar pendências (trabalho cognitivo fora do expediente).
+ if(response!=='maintain'&&(!active||plan.work===0)){
+  const free=Math.max(0,24-hours(p)-(active?(event.travel||0):0));
+  if(response==='recover'){p.sleep+=Math.min(1,free,Math.max(0,10-p.sleep));offRecover=true;}
+  if(response==='negotiate')offNeg=true;
+ }
  p.commute+=(active?event.travel||0:0);
  let overflow=Math.max(0,hours(p)-24);const cuts=[];
  for(const [key,scale] of [['leisure',60],['contact',60],['meditation',60],['exercise',60],['work',1]]){
@@ -34,13 +49,13 @@ function schedule(plan,day,profile,event,response){
  }
  // The maximum imported plan is validated; any remaining overflow is a hard error.
  if(hours(p)>24+.00001)throw Error('Agenda impossível após o evento.');
- return {p,active,negotiated,cuts,rest:Math.max(0,24-hours(p))};
+ return {p,active,negotiated,cuts,rest:Math.max(0,24-hours(p)),offRecover,offNeg};
 }
 export function stepDay(run,plan,response='maintain'){
  validatePlan(plan);if(run.ended||run.day>=run.config.days)throw Error('A campanha já terminou.');
  if(!['maintain','negotiate','recover'].includes(response))throw Error('Resposta inválida.');
  const day=run.day+1, prof=PROFILES[run.config.profile],e=eventFor(day,run.config.seed),before={...run.state},s={...before};
- const {p,active,negotiated,cuts,rest}=schedule(plan,day,run.config.profile,e,response);
+ const {p,active,negotiated,cuts,rest,offRecover,offNeg}=schedule(plan,day,run.config.profile,e,response);
  const control=clamp(prof.control+(e.control||0)+p.autonomy*15);
  const night=prof.shift&&Math.floor((day-1)/6)%2===1;
  const mismatch=Math.abs(p.bedtime-(night?27:23))+(night?2:0);
@@ -49,6 +64,9 @@ export function stepDay(run,plan,response='maintain'){
  // Ruído do ambiente (menos 1 nível com a proteção organizada) aumenta a pressão do dia e fragmenta o sono (Basner 2014, PMID 24183105).
  const envNoise=Math.max(0,p.noise+(e.noise||0)-(p.shade?1:0));
  s.sleepQuality=clamp(98-(e.interrupt||0)*18-envNoise*8-s.circadian*.28-Math.max(0,before.arousal-40)*.20-(p.caffeine===2?30:0),30,100);
+ // v0.5 — ventilação do quarto (Fan 2023, PMID 37142023), meditação (Rusch 2019, PMID 30575050) e desaceleração na folga.
+ const closedRoom=p.shade?0:CONTEXT.VENT;
+ s.sleepQuality=clamp(s.sleepQuality-closedRoom+CONTEXT.MEDSLEEP*(1-Math.exp(-p.meditation/15))+(offRecover?CONTEXT.WIND:0),30,100);
  // Cafeína no fim do dia: ~30 pontos de continuidade ≈ 35–40 min a menos de sono efetivo em 8 h (Drake 2013, PMID 24235903: 400 mg 6 h antes de deitar reduziram o sono total).
  const effectiveSleep=p.sleep*(.72+.28*s.sleepQuality/100);
  s.sleepDebt=clamp(before.sleepDebt+(7.6-effectiveSleep)*.65,0,32);
@@ -97,10 +115,12 @@ export function stepDay(run,plan,response='maintain'){
  const available=clamp((s.attention*.55+s.readiness*.45)/100,.12,1);
  const target=active?8*(1+(e.demand||0))*(1-negotiated*(control/100)*.125):0;
  const output=p.work*p.demand*available*(limited?.65:1);
- s.backlog=clamp(before.backlog*.94+(target-output)*1.5);
+ // v0.5 — na folga, "negociar" adianta pendências (até PENDING_K por dia), ao custo de ativação cognitiva.
+ s.arousal=clamp(s.arousal+(offNeg?CONTEXT.WCOST:0),8,100);
+ s.backlog=clamp(before.backlog*.94+(target-output)*1.5-(offNeg?Math.min(before.backlog,CONTEXT.PENDING_K):0));
  for(const key in s)s[key]=rounded(s[key]);
  const delta=Object.fromEntries(METRICS.map(([k])=>[k,rounded(s[k]-before[k])]));
- const entry={day,event:e.id,response,plan:{...plan},effective:p,state:s,delta,output:rounded(output),target:rounded(target),limited,rest:rounded(rest),cuts,mechanisms:{effectiveSleep:rounded(effectiveSleep),recovery:rounded(recovery),physicalLoad:rounded(physicalLoad),pressure:rounded(pressure),overload:rounded(overload)}};
+ const entry={day,event:e.id,response,plan:{...plan},effective:p,state:s,delta,output:rounded(output),target:rounded(target),limited,rest:rounded(rest),cuts,mechanisms:{offRecover,offNeg,effectiveSleep:rounded(effectiveSleep),recovery:rounded(recovery),physicalLoad:rounded(physicalLoad),pressure:rounded(pressure),overload:rounded(overload)}};
  const totals={target:run.totals.target+target,output:run.totals.output+output,limited:run.totals.limited+(limited?1:0),points:run.totals.points+Math.min(output,target)*10};
  return {...run,day,state:s,plan:{...plan},history:[...run.history,entry],totals,ended:day>=run.config.days};
 }

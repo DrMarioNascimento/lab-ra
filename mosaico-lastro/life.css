@@ -9,3 +9,4 @@
 @media (max-width:480px){.life header{flex-wrap:wrap;row-gap:8px}.life nav{gap:12px;flex-wrap:wrap}.life .edition{white-space:normal}}
 .life .closing-fields dt{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:12px}.life .closing-fields dd{margin:4px 0 0;font-size:13px;line-height:1.6}.life .closing-reading{font-size:15px}.life .closing-evidence{min-width:0;overflow-wrap:anywhere}.life .closing-question{border-color:var(--accent)}.life .chart-legend span.dashed:before{background:repeating-linear-gradient(90deg,var(--series) 0 5px,transparent 5px 9px)}.life a.text-button{display:inline-flex;align-items:center;min-height:44px}
 .life .closing .micro,.life .closing dd{font-size:13px}.life .closing .events-list li{font-size:13px}
+.life .strategy-context table th,.life .strategy-context table td{font-size:12px;vertical-align:top;padding:8px}.life .strategy-context td.chosen{background:#49402d55;border-left:2px solid var(--accent)}
