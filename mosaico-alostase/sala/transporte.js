@@ -92,11 +92,11 @@ function bancoFalso() {
     async apagar(c) { localStorage.removeItem(P + c); },
     async adicionar(col, d) { const id = Math.random().toString(36).slice(2, 12); gravarLocal(col + '/' + id, d); return id; },
     agora: () => Date.now(),
-    ouvir(c, cb) { let ult; const f = () => { const t = localStorage.getItem(P + c); if (t !== ult) { ult = t; cb(t ? JSON.parse(t) : null); } }; ouvintes.push(f); f(); return () => ouvintes.splice(ouvintes.indexOf(f), 1); },
+    ouvir(c, cb) { let ult; const f = () => { const t = localStorage.getItem(P + c); if (t !== ult) { ult = t; cb(t ? JSON.parse(t) : null); } }; ouvintes.push(f); f(); return () => { const i = ouvintes.indexOf(f); if (i >= 0) ouvintes.splice(i, 1); }; },
     ouvirNovos(col, cb) {
       const vistos = new Set();
       const f = () => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(P + col + '/')) { const id = k.slice((P + col + '/').length); if (!vistos.has(id)) { vistos.add(id); cb(id, JSON.parse(localStorage.getItem(k))); } } } };
-      ouvintes.push(f); f(); return () => ouvintes.splice(ouvintes.indexOf(f), 1);
+      ouvintes.push(f); f(); return () => { const i = ouvintes.indexOf(f); if (i >= 0) ouvintes.splice(i, 1); };
     }
   };
 }
@@ -195,12 +195,16 @@ export async function entrarNaSala(codigo, nome) {
   const id = await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'entrar', j: JSON.stringify({ nome }), em: b.agora() });
   return new Promise((resolve, reject) => {
     const fim = Date.now() + 25000;
-    const off = b.ouvir(`salas/${codigo}/respostas/${id}`, (r) => {
-      if (!r) { return; }
-      if (off) off();
+    let acabou = false, off = null, t = 0;
+    const encerra = () => { acabou = true; clearInterval(t); if (off) { off(); off = null; } };
+    off = b.ouvir(`salas/${codigo}/respostas/${id}`, (r) => {
+      if (!r || acabou) { return; }
+      encerra();
       if (!r.ok) reject(new Error(r.erro || 'Não foi possível entrar.')); else resolve(JSON.parse(r.j).id);
-    }, () => reject(new Error('Sem conexão. Tente de novo.')));
-    const t = setInterval(() => { if (Date.now() > fim) { clearInterval(t); if (off) off(); reject(new Error('O professor não respondeu ainda (a tela dele pode estar fechada). Tente de novo.')); } }, 1000);
+    }, () => { if (!acabou) { encerra(); reject(new Error('Sem conexão. Tente de novo.')); } });
+    if (acabou && off) { off(); off = null; }      // a resposta já estava lá quando o ouvinte foi ligado
+    t = setInterval(() => { if (!acabou && Date.now() > fim) { encerra(); reject(new Error('O professor não respondeu ainda (a tela dele pode estar fechada). Tente de novo.')); } }, 1000);
+    if (acabou) clearInterval(t);
   });
 }
 

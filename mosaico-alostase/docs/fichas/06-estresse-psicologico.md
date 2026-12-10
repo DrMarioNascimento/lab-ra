@@ -36,6 +36,13 @@
 2. Decidir como o jogo trata quem não responde (perfil sorteado? faixa mais larga?).
 3. Ler Schoofs (2008) e Preuss (2010) inteiros, pelo efeito de antecipação no dia da prova.
 
+
+## Perfil de atleta de elite (acrescentado em 09/12/2026, 3ª rodada)
+
+Rimmele e colegas, 2009 (Psychoneuroendocrinology 34:190, PMID 18922645; texto completo lido): no TSST, o aumento médio absoluto do cortisol salivar foi de 15,69 nmol/L em 24 não treinados, 14,15 em 50 amadores e 9,08 em 18 atletas de elite; só a elite difere dos não treinados (p = 0,03). Basal igual; área sob a curva (−1 a +90 min) e recuperação sem diferença entre os grupos. A FC subiu menos em elite e amadores. Rimmele 2007 (PMID 17560731) mostra o mesmo para 22 atletas contra 22 não treinados.
+
+**Extrapolação pedagógica no motor:** o perfil "atleta de elite" multiplica a curva salivar de Liu 2021 por 9,08 / 15,69 ≈ 0,58 (mesma forma, mesma unidade, saliva em nmol/L). A razão vem de outro estressor e de outra amostra, e a área da curva não diferiu entre os grupos no estudo; o fator reduz também a área. O perfil padrão (não treinado ou amador) fica em 1. Não há número para a FC nem para a ansiedade.
+
 ## Fontes
 
 - Dickerson e Kemeny, 2004. Acute stressors and cortisol responses: a theoretical integration and synthesis of laboratory research. Psychol Bull. https://pubmed.ncbi.nlm.nih.gov/15122924/

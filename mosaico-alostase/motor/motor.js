@@ -38,11 +38,11 @@ function interp(pontos, x, kx, ky) {
   return pontos[pontos.length - 1][ky];               // acima de 80%: sem dado lido, mantém
 }
 
-/** Fator do exercício sobre o cortisol ao fim da sessão (1 = sem efeito). */
+/** Fator do exercício sobre o cortisol SÉRICO ao fim da sessão (1 = sem efeito). Abaixo de ~40% do VO2máx ou com menos de 20 min: sem efeito. */
 export function fatorExercicio(vo2, duracaoMin) {
   const e = P.cortisol.exercicio;
   const f = interp(e.fatorPorIntensidade, vo2, 'vo2', 'fator');
-  const d = Math.max(0, Math.min(1, (duracaoMin - e.duracaoMinimaMin.valor) / (e.duracaoPlenaMin.valor - e.duracaoMinimaMin.valor)));
+  const d = Math.max(0, Math.min(1, (duracaoMin - e.latenciaMin.valor) / (e.duracaoPlenaMin.valor - e.latenciaMin.valor)));
   return 1 + (f - 1) * d;
 }
 
@@ -57,7 +57,10 @@ export function efeitoExercicioCortisol(j, min, deslocamentoRelogioH = 0) {
   if (fator === 1 || min < 0) return 0;
   const alvo = cortisolBase(j.fim - deslocamentoRelogioH) * (fator - 1);
   const plato = e.platoPosMin.valor * Math.max(0, Math.min(1, (j.vo2 - 60) / 20));
-  if (min <= dur) return alvo * Math.max(0, (min - e.duracaoMinimaMin.valor) / Math.max(1, dur - e.duracaoMinimaMin.valor));
+  if (min <= dur) {                                     // latência, depois subida suave até o pico no fim da sessão
+    const u = Math.max(0, Math.min(1, (min - e.latenciaMin.valor) / Math.max(1, dur - e.latenciaMin.valor)));
+    return alvo * u * u * (3 - 2 * u);
+  }
   if (min <= dur + plato) return alvo;
   return alvo * Math.pow(0.5, (min - dur - plato) / e.meiaVidaVoltaMin.valor);
 }
@@ -117,6 +120,7 @@ export function simularDia(rotina) {
       dormindo: dormindo(hDia),
       cortisol: +cort.toFixed(2),
       cortisolBase: +base.toFixed(2),
+      cortisolExercicio: +(cort - base).toFixed(2),   // parte do exercício, no mesmo soro (µg/dL); nunca soma saliva
       glicemia: +((g.base.valor + Math.min(subida, g.subidaMax.valor)) * fatorDesalinhamento).toFixed(1),
       pressaoSono: +S.toFixed(3),
     });

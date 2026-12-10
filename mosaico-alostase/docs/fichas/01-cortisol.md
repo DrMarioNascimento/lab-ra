@@ -41,7 +41,26 @@ Limites de Bhake e colegas: 8 homens de 18 a 25 anos por experimento; os valores
 | Estresse psicológico | Sobe com tarefa incontrolável ou com ameaça de avaliação social; efeito muito desigual entre tarefas. | [resumo] Dickerson e Kemeny, 2004 (da triagem) |
 | Inversão do dia | Comer e dormir cerca de 12 h fora de fase inverteu por completo o ritmo diário do cortisol (10 adultos, 10 dias em laboratório). | [resumo] Scheer e colegas, 2009 |
 
-Divergência entre os dois estudos: a 60%, VanBruggen tem +16% (sem significância) e Hill, +39,9%; a 80%, +68% e +83,1%. As duas amostras são de 12 homens e diferem no nível de treino. **Decisão de modelagem no motor:** ponto médio dos dois estudos (fator 1,28 a 60% e 1,75 a 80%), com interpolação linear e sem efeito a 40%. A 80% o valor fica no platô por 30 min depois do fim; a 60% a volta é imediata.
+Divergência entre os dois estudos: a 60%, VanBruggen (tese) tem +16% (sem significância) e Hill, +39,9%; a 80%, +68% na tese e +83,1% em Hill. As duas amostras são de 12 homens e diferem no nível de treino. O resumo publicado de VanBruggen e colegas, 2011 (PMID 21911864), dá **+40,4% no soro a 80%**, não os +68% da tese; a tese não pôde ser reaberta em 09/12/2026 (a página recusou o acesso), então o número publicado passou a valer no lugar.
+
+**Decisão de modelagem no motor (revista em 09/12/2026, 3ª rodada):**
+
+| Elemento | Valor | Origem |
+|---|---|---|
+| Fator ao fim da sessão, 40% | 1,00 | VanBruggen 2011; Hill 2008 (+5,7%, sem significância) |
+| Fator, 60% | 1,28 | ponto médio de +16% (tese, não reaberta) e +39,9% (Hill); mantido |
+| Fator, 80% | **1,62** (antes 1,75) | ponto médio de +40,4% (VanBruggen 2011, soro) e +83,1% (Hill 2008) |
+| Entre os pontos | interpolação linear | modelagem |
+| Latência | **20 min**: antes disso, nenhum efeito | **extrapolação pedagógica**, decisão de Mario em 09/12/2026 (o cortisol sobe a partir de 20 a 25 min de atividade) |
+| Duração plena | 30 min: o fator não cresce acima disso | Hill 2008; VanBruggen 2011 (só testaram 30 min) |
+| Subida | suave (3t² − 2t³) da latência até o **pico no fim da sessão** | modelagem; os estudos só medem antes e depois |
+| Platô depois do fim | 30 min × (VO2 − 60) / 20, limitado de 0 a 30 | VanBruggen 2010 (a 80% o valor aos 30 min de recuperação é igual ao do fim; a 60% já voltou) |
+| Volta | decaimento exponencial, meia-vida de 60 min | modelagem (ordem de grandeza da meia-vida do cortisol; sem estudo lido neste projeto) |
+| Efeito absoluto | (fator − 1) × curva diurna (Debono) **no horário do fim da sessão**, somado à curva diurna | ver regra abaixo |
+
+Unidade: tudo em µg/dL **de soro**; o componente do exercício nunca se mistura com o cortisol salivar do estresse social (Liu 2021, nmol/L), que continua em gráfico próprio. O Diagnóstico mostra a curva do dia tracejada, a curva com exercício em linha cheia e, no valor do instante, o quanto vem do exercício.
+
+Por que 20 min, se a literatura não dá isso: Jacks 2002 (PMID 11991783; saliva) não achou efeito antes de 40 min; Schnabel 1982 (PMID 7129726) não achou mudança em 50 min a 75% do VO2máx; Kindermann 1982 (PMID 6754371) achou +54% em 50 min no limiar anaeróbio; Hill e VanBruggen medem só antes e depois de 30 min. A latência de 20 min, a subida suave e a meia-vida de 60 min são **escolhas do modelo** para o ensino, dentro da faixa que os estudos permitem; o jogo declara isso na tela e na ficha. Sessões de 15 min (opção do montador) não elevam o cortisol no modelo; as de 30 e 45 min sim, com o mesmo pico.
 
 Fora do alcance dos dados lidos: sessões com mais de 30 min, intensidade acima de 80%, mulheres, treino de força. O motor não aumenta o efeito além de 30 min nem acima de 80%.
 
@@ -91,3 +110,16 @@ Cortisol como **estimável** em pessoa saudável com rotina diurna: a curva de 2
 - Scheer e colegas, 2009. Adverse metabolic and cardiovascular consequences of circadian misalignment. PNAS. https://pubmed.ncbi.nlm.nih.gov/19255424/
 - The optimal exercise modality and dose for cortisol reduction in psychological distress: systematic review and network meta-analysis, 2025. Sports. doi 10.3390/sports13120415
 - Clow e colegas, 2004; Dickerson e Kemeny, 2004; Sanada e colegas, 2016: ver `00-triagem-lote-1.md`.
+
+
+## Treino regular e cortisol (lido em 09/12/2026, só resumos)
+
+| Ponto | O que a fonte diz | Leitura |
+|---|---|---|
+| Repouso | Corredores muito treinados têm ACTH e cortisol de fim de tarde **mais altos** que sedentários e que corredores moderados. | [resumo] Luger e colegas, 1987, NEJM 316:1309 |
+| Exposição de meses | Cortisol no cabelo **mais alto** em 304 atletas amadores de endurance que em 70 controles, e maior quanto maior o volume de treino. | [resumo] Skoluda e colegas, 2012, Psychoneuroendocrinology 37:611 |
+| Exercício agudo | Resposta proporcional à intensidade relativa, igual nos três grupos; **menor para a mesma carga absoluta** em treinados. | [resumo] Luger e colegas, 1987 |
+| Estresse psicossocial | 22 atletas de elite contra 22 não treinados no TSST: basal igual, subida do cortisol salivar **menor** nos atletas. Com 18 de elite, 50 amadores e 24 não treinados: elite menor; amadores **iguais** aos não treinados no cortisol. | [resumo] Rimmele e colegas, 2007 (32:627) e 2009 (34:190) |
+| Resposta ao despertar | Em 15 corredores recreativos, a resposta ao despertar foi menor nos dias de carga de treino maior. | [resumo] Anderson, Lane e Hackney, 2018, IJSPP 13:1158 |
+
+Leitura para o jogo: o treino **não** baixa o cortisol de repouso; o que diminui é a subida para a mesma carga e, em atletas de elite, a subida diante de estresse psicossocial. Para o estresse psicossocial, o texto completo de Rimmele 2009 traz o aumento médio absoluto do cortisol salivar no TSST: **15,69 nmol/L em não treinados, 14,15 em amadores e 9,08 em atletas de elite**; só a elite difere (p = 0,03), e a área sob a curva e a recuperação não diferem entre os grupos. **Extrapolação pedagógica:** o jogo oferece o perfil "atleta de elite" na prova e multiplica a curva de Liu 2021 por 9,08 / 15,69 ≈ 0,58 (subida 42% menor, mesma forma); o perfil padrão (não treinado ou amador) fica em 1. A resposta menor da FC (elite e amador) e da ansiedade não têm número no modelo. Para o exercício, a resposta menor à mesma carga absoluta (Luger 1987) continua só como texto.

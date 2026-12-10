@@ -31,7 +31,9 @@ test('sessão altera FC e PAS após o início, preserva a hipótese de PAD e rec
   assert.equal(treino[inicio + 10].dia, basal[inicio + 10].dia);
   assert.ok(treino[inicio + 15].emRecuperacao);
   assert.ok(treino[inicio + 18].fc < treino[inicio + 15].fc);
-  assert.equal(treino[inicio + 60].fc, basal[inicio + 60].fc);
+  // FC: recuperação em duas fases (a fase lenta, τ = 18 min, deixa a FC um pouco acima da basal 45 min depois de parar)
+  assert.ok(treino[inicio + 60].fc - basal[inicio + 60].fc >= 0 && treino[inicio + 60].fc - basal[inicio + 60].fc < 3);
+  assert.equal(treino[inicio + 180].fc, basal[inicio + 180].fc);
   assert.equal(treino[inicio + 60].sis, basal[inicio + 60].sis);
 });
 

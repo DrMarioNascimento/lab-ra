@@ -34,7 +34,7 @@ test('trabalho que atravessa a noite vira jornada noturna e dispara o alerta do 
 test('leitura: exercício intenso, álcool e sono curto aparecem com números do motor', () => {
   const r = montarRotina(com((e) => { e.dormir = 2; e.acordar = 7; e.exercicio = { nivel: 'intenso', hora: 18, dur: 30 }; e.alcool = 'muito'; }));
   const t = leitura(r).join(' ');
-  assert.match(t, /75% acima/); assert.match(t, /34 minutos de sono REM/); assert.match(t, /5 horas de sono/);
+  assert.match(t, /62% acima/); assert.match(t, /34 minutos de sono REM/); assert.match(t, /5 horas de sono/);
   const s = residuoSono(r); assert.ok(s.aoAcordar > s.comOitoHoras);
   const leve = leitura(montarRotina(com((e) => { e.exercicio = { nivel: 'leve', hora: 18, dur: 30 }; }))).join(' ');
   assert.match(leve, /não tira o cortisol/); assert.doesNotMatch(leve, /REM/);

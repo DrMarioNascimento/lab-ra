@@ -52,7 +52,7 @@ function telaModos(aba = 'jogo') {
       <p class="muted">Sono das 23 h às 7 h. Arraste para ver a pressão naquela hora.</p>
       <div class="numero"><b id="pa-sis">—</b><span>mmHg sistólica</span></div>
       <div class="numero" style="margin-top:4px"><b id="pa-dia">—</b><span>mmHg diastólica</span></div>
-      <input type="range" id="pa-hora" min="0" max="23" step="1" value="10">
+      <input type="range" id="pa-hora" min="0" max="23" step="1" value="10" aria-label="Hora do dia para a pressão arterial">
       <div class="limites"><span>0h</span><span>23h</span></div>
     </section>
     <section class="card"><div class="rotulo">Frequência no esforço</div>

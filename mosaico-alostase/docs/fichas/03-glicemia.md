@@ -21,6 +21,8 @@
 
 O perfil serve ao público do jogo: a amostra de Freckmann (2022) é de adultos jovens.
 
+Por que Freckmann e não Meek no Diagnóstico (decisão de 09/12/2026): Freckmann mede o dia a dia (monitor contínuo, dois sensores, valores ajustados a plasma capilar, refeições mistas) e dá o pico de cada pessoa (+50,9 mg/dL). Meek e colegas (2021, Ann Clin Biochem 58:108) mediram em laboratório, com refeição líquida (Ensure Plus, 50 g) e sangue venoso a cada 15 a 30 min; a mediana do grupo ponto a ponto sobe só ≈ 1 mmol/L (≈ 18 mg/dL); provavelmente porque picos em horas diferentes se diluem na mediana (interpretação deste projeto, não do artigo). O atraso fisiológico do líquido intersticial em relação ao sangue é de 5 a 6 min em jejum (Basu e colegas, 2013, Diabetes 62:4083), pequeno diante do pico de 50 min. Para diagnóstico clínico a referência continua sendo a glicose plasmática venosa.
+
 ## 2. Decisões de modelagem no motor
 
 - Base plana de 92,8 mg/dL, sem queda por horas sem comer (a glicemia do saudável é defendida) e sem subida na madrugada.

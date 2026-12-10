@@ -2,7 +2,7 @@
 import { formaRelogio, pesoSono, pressaoArterial } from './hemodinamica.js?v=2';
 import { faseEmPerfil, faseNoMinuto } from './fase-circadiana.js?v=2';
 import { P } from './parametros.js';
-import { fracaoReservaVO2, frequenciaNoEsforco } from './treino.js';
+import { fracaoReservaVO2, frequenciaNoEsforco, fatorRecuperacaoFC } from './treino.js';
 
 export const MINUTOS_DIA = 1440;
 export const MODELO_CARDIO = {
@@ -12,7 +12,7 @@ export const MODELO_CARDIO = {
   pasPorMET: 10,
   // Constantes didáticas que aproximam a estabilização e recuperação, em minutos.
   tauEsforco: 0.8,
-  tauRecuperacaoFC: 1.5,
+  // A recuperação da FC usa as duas fases de treino.js (fatorRecuperacaoFC), a mesma do Diagnóstico.
   tauRecuperacaoPAS: 2,
 };
 
@@ -53,7 +53,8 @@ export function conferirCardiovascular({ sono, exercicio, janelasSono, exercicio
 
 function respostaAoExercicio(idadeSessao, duracao, tauRecuperacao) {
   const entrada = 1 - Math.exp(-Math.min(idadeSessao, duracao) / MODELO_CARDIO.tauEsforco);
-  return entrada * Math.exp(-Math.max(0, idadeSessao - duracao) / tauRecuperacao);
+  const depois = Math.max(0, idadeSessao - duracao);
+  return entrada * (tauRecuperacao ? Math.exp(-depois / tauRecuperacao) : fatorRecuperacaoFC(depois));
 }
 
 export function simularCardiovascular(rotina) {
@@ -93,7 +94,7 @@ export function simularCardiovascular(rotina) {
       idade, grupo: perfilPadrao.grupo, fcRepouso: fcBasal, fracReserva,
     }) : null;
     const deltaFC = exercicio && decorrido >= 0
-      ? (alvoFC.valor - fcBasal) * respostaAoExercicio(decorrido, exercicio.duracao, MODELO_CARDIO.tauRecuperacaoFC)
+      ? (alvoFC.valor - fcBasal) * respostaAoExercicio(decorrido, exercicio.duracao, null)
       : 0;
     const deltaPAS = exercicio && decorrido >= 0
       ? deltaAlvoPAS * respostaAoExercicio(decorrido, exercicio.duracao, MODELO_CARDIO.tauRecuperacaoPAS)

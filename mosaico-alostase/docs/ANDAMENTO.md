@@ -57,12 +57,12 @@ Dia de trabalho de 17/11/2026: o projeto saiu do GDD e virou protótipo jogável
 
 ## Próximo passo
 
-**Ajustes pós-auditoria (08/12):** τ de recuperação da FC ajustado para 2,8 min; nota de incerteza elevada no sono diurno (PA); fator de dívida de sono aumentado para até ~25 %; rótulo de estresse clarificado como saliva relativo ao basal.
+**Ajustes pós-auditoria (08/12):** τ de recuperação da FC ajustado para 2,8 min (substituído em 09/12 pelo modelo de duas fases); nota de incerteza elevada no sono diurno (PA); fator de dívida de sono aumentado para até ~25 %; rótulo de estresse clarificado como saliva relativo ao basal.
 
 **Contas de Energia e Estresse (integradas 08/12):** glicose pós-refeição (Meek 2021) e efeito de estresse social no cortisol (Dickerson) aparecem na leitura hora a hora do Diagnóstico quando há refeições ou evento de estresse.
 
 
-**Frequência cardíaca e pressão arterial (aprofundado 08/12):** motor de PA com nota explícita de sono diurno (extrapolação Degaute); FC pós-exercício com recuperação exponencial (tau 1,8 min); cortisol e glicemia ajustados de forma didática pela dívida de sono nas semanas 2–8 (ajustarComDivida). Leitura integral de Degaute ainda pendente para números absolutos. Sustentado: forma bimodal de 24 h, amplitudes relativas e a divisão sono/postura versus ritmo endógeno. Médias de pressão em normotensos e efeito crônico do trabalho noturno (+2 a +3 mmHg) já têm resumo. Falta: Degaute inteiro, média por faixa de 18 a 30 anos, frequência pós-exercício e frequência/pressão no sono diurno. Entrou no motor só a pressão arterial de normotenso (18/11, sem tela); frequência cardíaca, pós-exercício e a interface ficam esperando. Perfil: só saudável (decidido em 18/11).
+**Frequência cardíaca e pressão arterial (aprofundado 08/12):** motor de PA com nota explícita de sono diurno (extrapolação Degaute); FC pós-exercício com recuperação exponencial (τ = 2,8 min; ver ajuste pós-auditoria e decisão de 09/12); cortisol e glicemia ajustados de forma didática pela dívida de sono nas semanas 2–8 (ajustarComDivida). Leitura integral de Degaute ainda pendente para números absolutos. Sustentado: forma bimodal de 24 h, amplitudes relativas e a divisão sono/postura versus ritmo endógeno. Médias de pressão em normotensos e efeito crônico do trabalho noturno (+2 a +3 mmHg) já têm resumo. Falta: Degaute inteiro, média por faixa de 18 a 30 anos, frequência pós-exercício e frequência/pressão no sono diurno. Entrou no motor só a pressão arterial de normotenso (18/11, sem tela); frequência cardíaca, pós-exercício e a interface ficam esperando. Perfil: só saudável (decidido em 18/11).
 
 Depois, pela ordem sugerida: conta de Treino (ficha 10 já escrita, só resumos); sala de aula com telão e `/simulador`; semanas 2 a 8 e meses por último.
 
@@ -79,9 +79,10 @@ Não se destina a representar a realidade clínica de um indivíduo, nem a subst
 As extrapolações abaixo são aceitáveis no meio acadêmico enquanto não houver dados diretos. Não constituem erro estatístico; são modelagem didática documentada.
 
 - **Sono diurno e PA**: o componente postural de Degaute 1991 é aplicado a qualquer bloco de sono. Degaute não mediu sono diurno; a extrapolação tem incerteza elevada e está marcada no código.
-- **Recuperação da FC pós-exercício**: τ = 2,8 min (ajuste pós-auditoria). Adequado para esforço moderado curto; para esforço intenso a recuperação real costuma ser mais lenta.
+- **Recuperação da FC pós-exercício** (SUBSTITUÍDA em 09/12, 3ª rodada, pelo modelo de duas fases; ver o fim deste arquivo): τ = 2,8 min (ajuste pós-auditoria, confirmado em 09/12). Grandeza: recuperação da FC, não meia-vida hormonal; o 1,8 min de Keenan 2019 (PMC6620575) é meia-vida de glicose/insulina/glucagon e não se aplica. Calibrado para a queda no 1º minuto ficar em 29 ± 5 bpm (ficha 10; Cole 1999): ≈ 32 bpm após esforço a 80% do VO2máx. Um exponencial só é simplificação da recuperação bifásica (Imai 1994). Para esforço intenso a recuperação real costuma ser mais lenta.
 - **Dívida de sono (semanas 2–8)**: fator de até ~25 % em cortisol noturno e glicemia. Direção correta; magnitude didática (a literatura de restrição crônica mostra efeitos variáveis e por vezes maiores).
-- **Estresse social**: efeito apresentado em cortisol saliva relativo ao basal (Dickerson 2004). Não se mistura com o cortisol sérico do restante do motor.
+- **Diagnóstico, decisões de 09/12 (2ª rodada)**: cortisol do soro sempre na leitura, com a fase do dia e nota da resposta ao despertar (saliva, Clow 2004; não somada ao soro); prova ou apresentação pode entrar no montador e aparece como curva própria de cortisol salivar (nmol/L); treino × cortisol só como texto (repouso não cai em muito treinados, Luger 1987 e Skoluda 2012; subida menor ao estresse psicossocial em atletas de elite, Rimmele 2007/2009); recuperação da FC mostrada ao fim de cada exercício (0, 1, 2 e 5 min e HRR1, passiva; Takahashi 1998); glicose do Diagnóstico só Freckmann (Meek sai da tela).
+- **Estresse social**: efeito apresentado como cortisol salivar acima do basal, em nmol/L (unidade da fonte, Liu 2021; ficha 06), com µg/dL (÷ 27,59) e % do basal salivar como leitura secundária (decisão de 09/12). Não se mistura com o cortisol sérico do restante do motor.
 
 Nenhum dos 10 especialistas do painel identificou erro de cálculo. As ressalvas são de magnitude e de extrapolação, todas registradas.
 
@@ -110,3 +111,13 @@ Variáveis (3 de cerca de 20); contas de Estresse, Energia e Treino, juros, cobr
 - Transporte: cópia própria do usado no Vila Ética, sobre o Firebase do Comitê (decisão minha, igual à da Vila). Testado só com o banco de teste entre abas (`SALA_FALSA`); **falta testar com o Firebase real, o login Google e o telão na TV**.
 - Cadeado provisório em SVG (prompt em ICONES-prompts-3D.md). Sem pontos por nome no telão.
 - Endereços no padrão (raiz do projeto): `/simulador/`, `/professor/`, `/telao/`, `/aluno/`; a entrada fica em `/sala/`. (Primeira versão pôs as páginas dentro de `sala/`, o que fazia `/simulador` dar 404; corrigido em 19/11/2026.)
+
+## Terceira rodada de 09/12/2026 (cortisol do exercício, atleta, FC)
+
+Mario corrigiu o sentido do efeito (o exercício **eleva** o cortisol a partir de 20 a 25 min) e delegou todas as decisões. Mudanças:
+
+- **Cortisol do exercício** (ficha 01, seção 2; `motor/parametros.js`, `motor/motor.js`): latência de 20 min (extrapolação pedagógica), subida suave até o pico no fim da sessão, fator a 80% corrigido de 1,75 para 1,62 (ponto médio de Hill 2008 e VanBruggen 2011 publicado; a tese de VanBruggen não pôde ser reaberta), platô e meia-vida de 60 min. Soro em µg/dL; nunca somado à saliva de Liu. O gráfico mostra a curva do dia tracejada e o valor do instante mostra o quanto vem do exercício. Duração de 45 min no montador.
+- **Perfil atleta de elite na prova** (ficha 01): cortisol salivar de Liu × 9,08/15,69 ≈ 0,58 (Rimmele 2009, texto completo). Extrapolação pedagógica.
+- **Recuperação da FC em duas fases** (ficha 10): τ 0,75 e 18 min, fração rápida 0,36; HRR1 ≈ 32 bpm e queda ≈ 55 bpm aos 5 min. Substitui τ = 2,8 min. A bancada cardiovascular passou a usar a mesma curva.
+- **FC de repouso única**: 54,5 (dia) e 50,5 (noite), sem literais de 55 e 62.
+- A frase "treino de maratona baixa o cortisol de repouso" não existe no código; o texto diz que o repouso não cai e que a resposta à mesma carga absoluta é menor.

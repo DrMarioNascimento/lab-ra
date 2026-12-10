@@ -26,6 +26,8 @@ export const ROTINAS_ENERGIA = {
   tres: [480, 780, 1140],
 };
 export const PASSO_ENERGIA = 5;
+// Glicose: 1 mmol/L = 18,0 mg/dL (massa molar 180,16 g/mol ÷ 10).
+export const MG_DL_POR_MMOL_L_GLICOSE = 18.0156;
 export const FIM_DIA_ENERGIA = 1440;
 const FIM_REFEICAO = TEMPOS_REFEICAO.at(-1);
 const MEIA_VIDA_RESIDUO_MIN = 60;
@@ -44,7 +46,12 @@ export function simularDiaEnergia(rotina, medida) {
   if (!Object.hasOwn(ROTINAS_ENERGIA, rotina) || !Object.hasOwn(MEDIDAS_ENERGIA, medida)) {
     throw new RangeError('Escolha uma rotina e uma medida disponíveis.');
   }
-  const refeicoes = ROTINAS_ENERGIA[rotina];
+  return simularRefeicoesEnergia(ROTINAS_ENERGIA[rotina], medida);
+}
+
+/** Mesma conta de simularDiaEnergia, para refeições em qualquer minuto do dia (usada na leitura hora a hora do Diagnóstico). */
+export function simularRefeicoesEnergia(refeicoes, medida) {
+  if (!Array.isArray(refeicoes) || !Object.hasOwn(MEDIDAS_ENERGIA, medida)) throw new RangeError('Escolha refeições e uma medida disponíveis.');
   const { mediana } = MEDIDAS_ENERGIA[medida];
   return Array.from({ length: FIM_DIA_ENERGIA / PASSO_ENERGIA + 1 }, (_, i) => {
     const min = i * PASSO_ENERGIA;

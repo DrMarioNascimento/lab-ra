@@ -5,6 +5,8 @@ export const JANELA_ESTRESSE = 90;
 export const JANELA_ESTRESSE_PRE_SONO = 180;
 const curvaSaliva = curvaResposta('estresse');
 const basalSaliva = curvaSaliva[0].valor;
+/** Cortisol salivar antes do estressor (nmol/L; Liu e colegas, 2021, Figura 2). */
+export const BASAL_SALIVA_ESTRESSE_NMOL_L = basalSaliva;
 
 // Helminen e Scheer (2023), Tabela 2. O pico reúne os máximos durante fala/cálculo.
 export const CARDIO_ESTRESSE = [
@@ -33,17 +35,30 @@ const PULSO = Array.from({ length: JANELA_ESTRESSE + 1 }, (_, min) => respostaNo
 const SEM_ESTRESSE = Object.freeze({ saliva: 0, salivaEvento: 0, salivaResidual: 0, fc: 0, sis: 0, dia: 0 });
 export const MARCO_ESTRESSE_MIN = 35;
 
+/** Perfil de atleta de elite diante do estresse psicossocial (Rimmele e colegas, 2009, Psychoneuroendocrinology
+ *  34:190, PMID 18922645, texto completo lido): aumento médio absoluto do cortisol salivar no TSST de 15,69 nmol/L
+ *  em homens não treinados, 14,15 em amadores e 9,08 em atletas de elite; só a elite difere dos não treinados
+ *  (p = 0,03), o amador não. Basal igual. A área sob a curva e a recuperação não diferiram entre os grupos.
+ *  EXTRAPOLAÇÃO PEDAGÓGICA: a razão 9,08 / 15,69 ≈ 0,58 entre os picos de aumento é aplicada à curva de Liu (2021),
+ *  que vem de outro estressor e de outra amostra; o formato e a duração da curva ficam iguais.
+ *  Perfil padrão (não treinado ou amador) = 1: a diferença do amador não foi significativa.
+ *  Ficam sem número no modelo: a menor resposta da FC (elite e amador; Rimmele 2009) e a menor ansiedade. */
+export const ESTRESSE_ELITE_NMOL_L = 9.08;
+export const ESTRESSE_NAO_TREINADO_NMOL_L = 15.69;
+export const FATOR_ATLETA_ESTRESSE = ESTRESSE_ELITE_NMOL_L / ESTRESSE_NAO_TREINADO_NMOL_L;
+
 export function efeitoEstresseSocial(eventos, min) {
   if (!eventos.length) return SEM_ESTRESSE;
   const efeito = { ...SEM_ESTRESSE };
   let inicioMaisRecente = -Infinity;
-  for (const { inicio } of eventos) {
+  for (const { inicio, fator } of eventos) {
     const pulso = PULSO[min - inicio];
     if (!pulso) continue;
-    efeito.saliva += pulso.saliva;
+    const salivaDoEvento = pulso.saliva * (fator ?? 1);   // fator < 1: perfil de atleta de elite
+    efeito.saliva += salivaDoEvento;
     if (inicio > inicioMaisRecente) {
       inicioMaisRecente = inicio;
-      efeito.salivaEvento = pulso.saliva;
+      efeito.salivaEvento = salivaDoEvento;
     }
     efeito.fc += pulso.fc;
     efeito.sis += pulso.sis;
@@ -93,4 +108,13 @@ export function resumirEstressores(eventos) {
       somaNoMarco: residualNoMarco + eventoNoMarco,
     }];
   });
+}
+
+/** Cortisol na saliva acima do valor de antes do estressor, num minuto do dia.
+ *  Unidade principal: nmol/L de cortisol salivar (unidade da fonte, Liu e colegas, 2021; ficha 06).
+ *  Também em µg/dL (1 µg/dL = 27,59 nmol/L, ficha 01) e em % do basal salivar, como leitura secundária.
+ *  É cortisol livre na saliva: não se soma nem se compara ao cortisol total do soro do resto do motor. */
+export function cortisolSalivarEstresse(eventos, min) {
+  const deltaNmolL = efeitoEstresseSocial(eventos, min).saliva;
+  return { deltaNmolL, deltaUgDl: deltaNmolL / 27.59, pctDoBasal: 100 * deltaNmolL / BASAL_SALIVA_ESTRESSE_NMOL_L, basalNmolL: BASAL_SALIVA_ESTRESSE_NMOL_L };
 }

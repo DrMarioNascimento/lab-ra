@@ -105,3 +105,31 @@ test('o resumo do sono inclui apresentação na véspera e respeita o fim de uma
   assert.equal(arredondar(aoDeitar.saliva), 2.33);
   assert.ok(aoDeitar.areaSalivar > 0 && aoDeitar.areaSalivar < 85.81);
 });
+
+import { cortisolSalivarEstresse, BASAL_SALIVA_ESTRESSE_NMOL_L } from './estresse.js';
+test('estresse social: cortisol salivar em nmol/L acima do basal, com µg/dL e % coerentes', () => {
+  const ev = [{ inicio: 600, duracao: 15 }];
+  const pico = cortisolSalivarEstresse(ev, 635);
+  assert.ok(Math.abs(pico.deltaNmolL - (6.9 - 4.1)) < 1e-9, `delta ${pico.deltaNmolL}`);
+  assert.ok(Math.abs(pico.deltaUgDl - pico.deltaNmolL / 27.59) < 1e-12);
+  assert.ok(Math.abs(pico.pctDoBasal - 100 * pico.deltaNmolL / BASAL_SALIVA_ESTRESSE_NMOL_L) < 1e-9);
+  assert.equal(cortisolSalivarEstresse(ev, 590).deltaNmolL, 0);
+  assert.equal(cortisolSalivarEstresse(ev, 700).deltaNmolL, 0);
+});
+
+test('perfil de atleta de elite: razão 9,08/15,69 de Rimmele 2009 sobre o pico de Liu, mesma forma e unidade (saliva)', async () => {
+  const { FATOR_ATLETA_ESTRESSE, efeitoEstresseSocial, cortisolSalivarEstresse, ESTRESSE_ELITE_NMOL_L, ESTRESSE_NAO_TREINADO_NMOL_L } = await import('./estresse.js');
+  assert.equal(ESTRESSE_ELITE_NMOL_L, 9.08); assert.equal(ESTRESSE_NAO_TREINADO_NMOL_L, 15.69);
+  assert.ok(Math.abs(FATOR_ATLETA_ESTRESSE - 0.5787) < 1e-3);
+  const padrao = [{ inicio: 14 * 60, duracao: 15 }], elite = [{ inicio: 14 * 60, duracao: 15, fator: FATOR_ATLETA_ESTRESSE }];
+  for (const m of [14 * 60, 14 * 60 + 15, 14 * 60 + 30, 14 * 60 + 60, 14 * 60 + 89]) {
+    const a = cortisolSalivarEstresse(padrao, m).deltaNmolL, b = cortisolSalivarEstresse(elite, m).deltaNmolL;
+    assert.ok(Math.abs(b - a * FATOR_ATLETA_ESTRESSE) < 1e-9, `min ${m}`);
+  }
+  // só a saliva é escalada: FC e PA do estressor ficam como estavam; perfil padrão idêntico ao sem fator
+  const e0 = efeitoEstresseSocial(padrao, 14 * 60 + 15), e1 = efeitoEstresseSocial(elite, 14 * 60 + 15);
+  assert.equal(e1.fc, e0.fc); assert.equal(e1.sis, e0.sis);
+  assert.deepEqual(efeitoEstresseSocial([{ inicio: 14 * 60, duracao: 15, fator: 1 }], 14 * 60 + 15), e0);
+  // unidade: continua em nmol/L de saliva, com basal salivar de Liu
+  assert.equal(cortisolSalivarEstresse(elite, 14 * 60 + 15).basalNmolL, cortisolSalivarEstresse(padrao, 14 * 60 + 15).basalNmolL);
+});

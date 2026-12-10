@@ -31,3 +31,34 @@ test('frequência sobe com a intensidade e cai com a idade na mesma fração', (
   assert.ok(b > a);
   assert.ok(frequenciaNoEsforco({ idade: 50, fracReserva: 0.7 }).valor < b);
 });
+
+import { fcPosExercicio, recuperacaoFC, TAU_RAPIDO_FC_MIN, TAU_LENTO_FC_MIN, FRACAO_FASE_RAPIDA_FC } from './treino.js';
+import { P } from './parametros.js';
+test('recuperação da FC em duas fases: HRR1 dentro de 29 ± 5 bpm e queda de 47 a 57 bpm aos 5 min (esforço a 80% do VO2máx)', () => {
+  const pd = P.treino.perfilPadrao, rep = P.treino.repousoDiurno.valor;
+  const pico = frequenciaNoEsforco({ idade: pd.idade, grupo: pd.grupo, fracReserva: fracaoReservaVO2(0.8, pd.vo2max) }).valor;
+  const queda = (min) => pico - fcPosExercicio({ fcPico: pico, fcRepouso: rep, minutosApos: min });
+  assert.ok(TAU_RAPIDO_FC_MIN < TAU_LENTO_FC_MIN && FRACAO_FASE_RAPIDA_FC > 0 && FRACAO_FASE_RAPIDA_FC < 1);
+  assert.ok(queda(1) >= 24 && queda(1) <= 34, `HRR1 = ${queda(1)}`);
+  assert.ok(queda(1) > 12, 'acima do limite clínico de recuperação lenta (Cole 1999)');
+  assert.ok(queda(5) >= 47 && queda(5) <= 57, `queda aos 5 min = ${queda(5)}`);
+  assert.ok(queda(0.5) > queda(0.25) && queda(10) > queda(5) && queda(10) < pico - rep);   // monótona e sem chegar ao repouso
+  // duas fases: a queda por minuto é bem maior no 1º minuto que entre 4 e 5 min
+  assert.ok(queda(1) - queda(0) > 3 * (queda(5) - queda(4)));
+});
+test('recuperação da FC: pontos 0, 1, 2 e 5 min caem para o repouso e HRR1 é a queda do 1º minuto (passiva)', () => {
+  const r = recuperacaoFC({ fcPico: 162.4, fcRepouso: 54.5 });
+  assert.deepEqual(r.pontos.map((p) => p.min), [0, 1, 2, 5]);
+  assert.equal(r.pontos[0].fc, 162.4);
+  for (let i = 1; i < r.pontos.length; i++) assert.ok(r.pontos[i].fc < r.pontos[i - 1].fc && r.pontos[i].fc > 54.5);
+  assert.equal(r.hrr1, +(162.4 - r.pontos[1].fc).toFixed(1));
+  assert.equal(r.lenta, false); assert.equal(r.tipo, 'passiva');
+});
+
+test('FC de repouso: um só valor (54,5 de dia, 50,5 à noite; Speed 2023) é o padrão do esforço e da recuperação', () => {
+  assert.equal(P.treino.repousoDiurno.valor, 54.5); assert.equal(P.treino.repousoNoturno.valor, 50.5);
+  const a = frequenciaNoEsforco({ idade: 21, grupo: 'ativo', fracReserva: 0.6 }).valor;
+  const b = frequenciaNoEsforco({ idade: 21, grupo: 'ativo', fcRepouso: P.treino.repousoDiurno.valor, fracReserva: 0.6 }).valor;
+  assert.equal(a, b);
+  assert.equal(P.treino.perfilPadrao.fcRepouso, undefined);   // não há segundo valor de repouso no perfil
+});

@@ -24,6 +24,12 @@ Consequência: a frequência no esforço é **uma faixa**, não um valor; o jogo
 
 Limite: os valores dependem do protocolo (máximo ou submáximo, ativo ou parado) e são clínicos; não usar como curva geral sem escolher o protocolo.
 
+Ativa ou parada (lido em 09/12/2026): 5 homens não treinados, 10 min a 68% do VO2máx; com pedalada leve (20 ou 40 W) depois do esforço, a queda da FC nos primeiros minutos foi quase igual à da recuperação parada; depois, ao parar, a FC caiu mais (7,5 e 10,0 contra 1,4 bpm). **[resumo]** Takahashi e Miyamoto, 1998, Eur J Appl Physiol 77:305. O jogo usa recuperação parada (passiva).
+
+**Modelo de duas fases (09/12/2026, 3ª rodada; substitui o exponencial único de τ = 2,8 min).** FC − repouso = (pico − repouso) × [0,36 × e^(−t/0,75) + 0,64 × e^(−t/18)], t em minutos. Alvos lidos: (1) fase vagal com constante de cerca de 44 ± 37 s (ajuste de duas constantes, Am J Cardiol 2004, resumo); (2) HRR1 de 29 ± 5 bpm em recuperação normal e ≤ 12 bpm como lenta (ficha, acima); (3) queda de 47 a 57 bpm aos 5 min de recuperação parada depois de 30 min de bicicleta moderada a alta em 10 jovens (Ann Noninvasive Electrocardiol 2017, PMC6931845, resumo). Com o perfil padrão (21 anos, FC de repouso 54,5; pico ≈ 162 bpm a 80% do VO2máx) o modelo dá HRR1 ≈ 32 bpm e queda ≈ 55 bpm aos 5 min; o exponencial único dava ≈ 89 bpm aos 5 min, cerca de 30 bpm acima da faixa medida. **A fração da fase rápida (0,36) e a constante lenta (18 min) são ajuste a esses dois alvos, não saem de um artigo: extrapolação pedagógica.** Sem separar esforço máximo de submáximo. A bancada cardiovascular (`motor/cardiovascular.js`) usa a mesma curva (antes tinha τ = 1,5 min).
+
+**FC de repouso: um valor só.** 54,5 bpm de dia e 50,5 à noite (Speed 2023, `P.treino`), usados no motor, no Diagnóstico e nos testes (antes havia 55 e 62 em literais da tela).
+
 ## 3. Consumo de oxigênio depois do exercício
 
 Revisão sistemática de 22 estudos: o consumo extra depois do exercício (EPOC) é maior após exercício intervalado de alta intensidade (cerca de 136 kJ em até 3 h) do que após contínuo moderado (cerca de 101 kJ); em avaliações com mais de 3 h, 289 contra 159 kJ. Para sprint intervalado, 241 contra 151 kJ. Faltam métodos padronizados para o tempo efetivo de EPOC **[resumo]** Panissa e colegas, 2021. Em geral, a intensidade pesa mais que a duração (fonte secundária, sem número).
