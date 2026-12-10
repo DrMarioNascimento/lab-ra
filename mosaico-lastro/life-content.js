@@ -1,4 +1,6 @@
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
+// Campanhas salvas na v0.3 reabrem: as decisões guardadas são recalculadas com o modelo atual.
+export const COMPATIBLE_VERSIONS = ['0.3.0', '0.4.0'];
 export const PROFILES = {
  escritorio:{name:'Trabalho e vida urbana',brief:'Prazos, deslocamento e tempo para cuidar de si.',physical:.15,cognitive:1,control:55,shift:false,fitness:40,strength:35,support:55,commute:1},
  estudo:{name:'Estudo e trabalho',brief:'Estudo, entregas e uma rotina com pouco tempo disponível.',physical:.2,cognitive:1.2,control:45,shift:false,fitness:38,strength:32,support:55,commute:1.5},
@@ -7,7 +9,7 @@ export const PROFILES = {
  movimento:{name:'Rotina fisicamente ativa',brief:'Trabalho em movimento, ambiente e exercício planejado.',physical:.85,cognitive:.6,control:50,shift:false,fitness:50,strength:48,support:55,commute:1}
 };
 export const METRICS = [
- ['water','Equilíbrio hídrico','recursos',-4,4,'Faixa próxima de zero','Desvio abstrato da faixa de equilíbrio. Não representa litros. Crédito excessivo também pode afastar da faixa.'],
+ ['water','Equilíbrio hídrico','recursos',-4,4,'Faixa próxima de zero','Desvio abstrato da faixa de equilíbrio; não representa litros. O déficit acumula quando a reposição fica abaixo das perdas. O excesso é eliminado pelos rins em poucas horas e só se acumula com ingestão acima das perdas em exercício prolongado (risco de hiponatremia).'],
  ['fuel','Reserva de combustível','recursos',0,100,'Disponibilidade','Índice de substrato disponível para tarefas; não equivale a glicemia, ATP ou gordura corporal.'],
  ['sleepDebt','Recuperação de sono pendente','sono',0,32,'Menor é favorável','Unidades didáticas de recuperação pendente. Não são horas de sono a repor em proporção de um para um.'],
  ['sleepQuality','Continuidade do sono','sono',0,100,'Continuidade','Índice que responde a interrupções, ativação, cafeína tardia e alinhamento de horário.'],
@@ -53,7 +55,7 @@ export const FIELDS = [
  {key:'caffeine',sector:'regulacao',label:'Cafeína no cenário',options:[[0,'Sem consumo'],[1,'Uso pela manhã'],[2,'Uso também no fim do dia']],default:0},
  {key:'temperature',sector:'ambiente',label:'Temperatura do cenário',unit:'°C',min:18,max:38,step:1,default:24},
  {key:'noise',sector:'ambiente',label:'Ruído / interrupções ambientais',options:[[0,'Baixo'],[1,'Moderado'],[2,'Elevado']],default:1},
- {key:'shade',sector:'ambiente',label:'Proteção do ambiente',options:[[1,'Organizar sombra / abrigo'],[0,'Sem adaptação']],default:1},
+ {key:'shade',sector:'ambiente',label:'Proteção do ambiente',options:[[1,'Organizar sombra, ventilação e menos ruído'],[0,'Sem adaptação']],default:1},
  {key:'glasses',sector:'ambiente',label:'Conforto visual',options:[[1,'Proteção adequada à luminosidade'],[0,'Sem ajuste']],default:1}
 ];
 export const SECTORS = {
@@ -62,7 +64,7 @@ export const SECTORS = {
  cuidados:{name:'Cuidados e recuperação',brief:'Sono, alimentação, água e necessidades básicas.',color:'#b8b6e5'},
  regulacao:{name:'Regulação e relações',brief:'Pausas de regulação, lazer e apoio.',color:'#e8bf78'},
  ambiente:{name:'Ambiente',brief:'Calor, ruído, sombra e conforto visual.',color:'#8cb8ce'},
- fisiologia:{name:'Fisiologia e integração',brief:'Inspecionar os saldos, aprovar a previsão e executar.',color:'#dba5ad'}
+ fisiologia:{name:'Fisiologia e integração',brief:'Projetar a etapa, decidir a estratégia, pedir revisão a um setor e executar.',color:'#dba5ad'}
 };
 export function teams(count=5,students=35,rotation=0) {
  const groups=count===4?[['rotina'],['movimento','ambiente'],['cuidados','regulacao'],['fisiologia']]:count===5?[['rotina'],['movimento','ambiente'],['cuidados'],['regulacao'],['fisiologia']]:[['rotina'],['movimento'],['cuidados'],['regulacao'],['ambiente'],['fisiologia']];
@@ -130,5 +132,12 @@ export const SOURCES=[
  ['Adaptação ao calor','https://pubmed.ncbi.nlm.nih.gov/39583901/','Cubel et al., 2024. Aquisição e perda de adaptações ao calor.'],
  ['Meditação e reatividade','https://pubmed.ncbi.nlm.nih.gov/29040891/','Lindsay et al., 2018. Ensaio com treinamento de mindfulness e resposta ao estresse.'],
  ['Práticas respiratórias','https://pubmed.ncbi.nlm.nih.gov/36630953/','Balban et al., 2023. Práticas respiratórias, humor e ativação.'],
- ['Estresse no trabalho','https://pubmed.ncbi.nlm.nih.gov/31083053/','ELSA-Brasil, 2019. Relações limitadas e não uniformes entre trabalho e variabilidade cardíaca.']
+ ['Estresse no trabalho','https://pubmed.ncbi.nlm.nih.gov/31083053/','ELSA-Brasil, 2019. Relações limitadas e não uniformes entre trabalho e variabilidade cardíaca.'],
+ ['Perda do condicionamento','https://pubmed.ncbi.nlm.nih.gov/6511559/','Coyle et al., 1984. VO₂máx cai ~7% em 21 dias sem treino e estabiliza ~16% abaixo após 56 dias.'],
+ ['Treino de força','https://pubmed.ncbi.nlm.nih.gov/19204579/','ACSM, 2009. Progressão do treino resistido em adultos saudáveis.'],
+ ['Aclimatação ao calor','https://pubmed.ncbi.nlm.nih.gov/25943654/','Périard, Racinais e Sawka, 2015. Adaptações e mecanismos da aclimatação ao calor.'],
+ ['Perda da aclimatação','https://pubmed.ncbi.nlm.nih.gov/29129022/','Daanen, Racinais e Périard, 2018. ~2,5% da adaptação ao calor se perde por dia sem exposição.'],
+ ['Reposição de água','https://pubmed.ncbi.nlm.nih.gov/17277604/','ACSM (Sawka et al.), 2007. Déficit acima de ~2% da massa corporal prejudica o desempenho.'],
+ ['Excesso de água no exercício','https://pubmed.ncbi.nlm.nih.gov/26102445/','Hew-Butler et al., 2015. Consenso sobre hiponatremia associada ao exercício.'],
+ ['Cafeína e sono','https://pubmed.ncbi.nlm.nih.gov/24235903/','Drake et al., 2013. Cafeína até 6 h antes de deitar reduz o sono.']
 ];

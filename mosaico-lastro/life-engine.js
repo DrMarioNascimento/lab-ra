@@ -1,4 +1,4 @@
-import {FIELDS,METRICS,PROFILES,EVENTS,teams,VERSION} from './life-content.js';
+import {FIELDS,METRICS,PROFILES,EVENTS,teams,VERSION,COMPATIBLE_VERSIONS} from './life-content.js';
 export const clamp=(v,a=0,b=100)=>Math.min(b,Math.max(a,v));
 const rounded=v=>Math.round(v*1000)/1000;
 export const defaultPlan=()=>Object.fromEntries(FIELDS.map(f=>[f.key,f.default]));
@@ -46,11 +46,14 @@ export function stepDay(run,plan,response='maintain'){
  const mismatch=Math.abs(p.bedtime-(night?27:23))+(night?2:0);
  s.circadian=clamp(before.circadian*.85+mismatch*3.5);
  s.caffeine=clamp(before.caffeine*.18+(p.caffeine===2?55:p.caffeine===1?12:0));
- s.sleepQuality=clamp(98-(e.interrupt||0)*18-s.circadian*.28-Math.max(0,before.arousal-40)*.20-(p.caffeine===2?12:0),30,100);
+ // Ruído do ambiente (menos 1 nível com a proteção organizada) aumenta a pressão do dia e fragmenta o sono (Basner 2014, PMID 24183105).
+ const envNoise=Math.max(0,p.noise+(e.noise||0)-(p.shade?1:0));
+ s.sleepQuality=clamp(98-(e.interrupt||0)*18-envNoise*8-s.circadian*.28-Math.max(0,before.arousal-40)*.20-(p.caffeine===2?30:0),30,100);
+ // Cafeína no fim do dia: ~30 pontos de continuidade ≈ 35–40 min a menos de sono efetivo em 8 h (Drake 2013, PMID 24235903: 400 mg 6 h antes de deitar reduziram o sono total).
  const effectiveSleep=p.sleep*(.72+.28*s.sleepQuality/100);
  s.sleepDebt=clamp(before.sleepDebt+(7.6-effectiveSleep)*.65,0,32);
  s.support=clamp(before.support*.98+(p.contact/30)*.7+(e.support||0)*.4);
- const pressure=clamp(18+p.work*p.demand*2.6+(e.pressure||0)+before.backlog*.22+(p.noise+(e.noise||0))*3-control*.14-s.support*.10-negotiated*8);
+ const pressure=clamp(18+p.work*p.demand*2.6+(e.pressure||0)+before.backlog*.22+envNoise*3-control*.14-s.support*.10-negotiated*8);
  const meditationBenefit=(1-Math.exp(-p.meditation/15))*(7+before.regulation*.06);
  s.arousal=clamp(before.arousal*.45+pressure*.55-meditationBenefit-p.leisure/60*2,8,100);
  s.regulation=clamp(before.regulation+Math.min(p.meditation,25)/25*.22*(1-before.regulation/100)-(p.meditation?0:.07));
@@ -61,11 +64,15 @@ export function stepDay(run,plan,response='maintain'){
  const thermalDemand=environment*(1+physicalLoad/22)*(p.shade?.68:1);
  s.heat=clamp(before.heat*.30+thermalDemand*(1-before.heatAdapt*.006));
  s.glare=clamp((e.light||0)*(p.glasses?.18:1)+environment*(p.glasses?.15:.7));
- s.water=clamp(before.water*.45+(p.hydration-1)*(2+thermalDemand*.025+p.exercise/300),-4,4);
+ // Água: o déficit (reposição abaixo das perdas) acumula e prejudica acima de ~2% da massa corporal (Sawka 2007, PMID 17277604).
+ // O excesso é eliminado pelos rins em horas; só se acumula com ingestão acima das perdas em exercício prolongado (hiponatremia associada ao exercício; Hew-Butler 2015, PMID 26102445).
+ const waterExcess=Math.max(0,p.hydration-1),waterDeficit=Math.min(0,p.hydration-1),prolonged=Math.max(0,p.exercise-60)/60;
+ s.water=clamp((before.water<0?before.water*.45:before.water*.15)+waterDeficit*(2+thermalDemand*.025+p.exercise/300)+waterExcess*(.25+prolonged*1.2),-4,4);
+ const waterStrain=Math.max(0,-s.water)+Math.max(0,s.water-.3);
  s.fuel=clamp(before.fuel+(p.nutrition-1)*20+7-exerciseLoad*.22-Math.max(0,p.work-8)*1.5-travelLoad*.10);
  s.comfort=clamp(before.comfort*.2+(p.toilet?0:35)+Math.max(0,p.work-7)*(p.breaks?1:3));
  const sleepFactor=clamp((effectiveSleep-4)/4,0,1.25);
- const recovery=clamp(sleepFactor*(1-before.wear/180)*(1-Math.abs(s.water)*.08)*(.65+s.fuel/200),0,1.2);
+ const recovery=clamp(sleepFactor*(1-before.wear/180)*(1-waterStrain*.08)*(.65+s.fuel/200),0,1.2);
  s.physical=clamp(before.physical*.76+physicalLoad*(1-before.fitness*.004)-recovery*10-rest*.6-p.breaks*.04);
  s.tissue=clamp(before.tissue*.91+physicalLoad*.22*(1-before.strength*.004)-recovery*3);
  s.mental=clamp(before.mental*.65+p.work*p.demand*prof.cognitive*2.2+s.sleepDebt*.42+s.arousal*.12+s.comfort*.04-recovery*12-p.breaks*.10-p.leisure*.025-meditationBenefit*.35);
@@ -74,11 +81,17 @@ export function stepDay(run,plan,response='maintain'){
  const adapt=clamp(recovery*(1-s.wear/120)*(1-s.physical/160),0,1);
  const aerobic=p.exerciseType==='strength'?.2:p.exerciseType==='mixed'?.65:1;
  const strength=p.exerciseType==='aerobic'?.2:p.exerciseType==='mixed'?.65:1;
- s.fitness=clamp(before.fitness+exerciseLoad*.13*aerobic*adapt*(1-before.fitness/100)-Math.max(0,before.fitness-20)*.0018,10,95);
- s.strength=clamp(before.strength+exerciseLoad*.13*strength*adapt*(1-before.strength/100)-Math.max(0,before.strength-20)*.0015,10,95);
- s.heatAdapt=clamp(before.heatAdapt+Math.min(thermalDemand,25)*.035*adapt*(1-before.heatAdapt/100)-before.heatAdapt*(thermalDemand>5?.006:.025));
+ // Capacidade aeróbia proporcional ao VO2máx relativo ao início do perfil. Calibração: 3×45 min a ~70% do VO2pico → ~+12% em 3 semanas e ~+18% em 12 (Murias 2010, PMC2853203);
+ // sem estímulo, o ganho recente se perde com constante de ~30 dias (Coyle 1984, PMID 6511559: −7% em 21 dias). Teto de 1,6× o valor inicial: ajuste pedagógico declarado.
+ const f0=prof.fitness,fMax=Math.min(95,f0*1.6),s0=prof.strength,sMax=Math.min(95,s0*1.8),gainFactor=.4+.6*adapt;
+ s.fitness=clamp(before.fitness+.0019*(exerciseLoad*aerobic+travelLoad*.5)*gainFactor*Math.max(0,fMax-before.fitness)-(before.fitness-f0)/30,10,95);
+ // Força: ~+30% em 12 semanas de treino específico em não treinados (ACSM 2009, PMID 19204579, relata ~40% em não treinados); perda mais lenta que a aeróbia (constante de ~60 dias; extrapolação declarada).
+ s.strength=clamp(before.strength+.0014*exerciseLoad*strength*gainFactor*Math.max(0,sMax-before.strength)-(before.strength-s0)/60,10,95);
+ // Calor: 5 ou mais dias de exposição já adaptam FC e temperatura central; quase completa em ~2 semanas (Périard 2015, PMID 25943654; Cubel 2024, PMID 39583901).
+ // Sem exposição, ~2,5% da adaptação se perde por dia (Daanen 2018, PMID 29129022). 10 = não aclimatado; 90 = teto do modelo.
+ s.heatAdapt=clamp(before.heatAdapt+.18*Math.min(1,thermalDemand/20)*(.5+.5*adapt)*Math.max(0,90-before.heatAdapt)-(thermalDemand>2?0:.025)*Math.max(0,before.heatAdapt-10));
  s.attention=clamp(100-s.sleepDebt*1.65-s.mental*.35-s.circadian*.12-s.arousal*.10+s.caffeine*.06);
- s.readiness=clamp(100-s.physical*.28-s.tissue*.12-s.wear*.25-s.sleepDebt*.95-s.heat*.15-Math.abs(s.water)*4-Math.max(0,65-s.fuel)*.3);
+ s.readiness=clamp(100-s.physical*.28-s.tissue*.12-s.wear*.25-s.sleepDebt*.95-s.heat*.15-waterStrain*4-Math.max(0,65-s.fuel)*.3);
  s.perceived=clamp(s.physical*.38+s.mental*.36+s.sleepDebt*.55+s.arousal*.1-s.caffeine*.10);
  const limited=s.readiness<30||s.attention<30;
  const available=clamp((s.attention*.55+s.readiness*.45)/100,.12,1);
@@ -91,7 +104,7 @@ export function stepDay(run,plan,response='maintain'){
  const totals={target:run.totals.target+target,output:run.totals.output+output,limited:run.totals.limited+(limited?1:0),points:run.totals.points+Math.min(output,target)*10};
  return {...run,day,state:s,plan:{...plan},history:[...run.history,entry],totals,ended:day>=run.config.days};
 }
-export function advance(run,plan,response='maintain',count=run.config.step,approvals=[]) {
+export function advance(run,plan,response='maintain',count=run.config.step,approvals=[],meta=null) {
  if(run.ended||run.day>=run.config.days)throw Error('A campanha já terminou.');
  if(!Number.isInteger(count)||count<1||count>7)throw Error('Avance de 1 a 7 dias por decisão.');
  if(run.config.mode==='teams'){
@@ -100,7 +113,10 @@ export function advance(run,plan,response='maintain',count=run.config.step,appro
  }
  let next=run;const start=run.day+1;
  for(let i=0;i<count&&next.day<run.config.days;i++)next=stepDay(next,plan,response);
- return {...next,turns:[...run.turns,{start,end:next.day,plan:{...plan},response,approvals:[...approvals]}]};
+ const turn={start,end:next.day,plan:{...plan},response,approvals:[...approvals]};
+ // Registro de quem decidiu o quê (estratégia, pedidos de revisão, projeção): não entra no cálculo, só no histórico.
+ if(meta&&typeof meta==='object'){try{const m=JSON.stringify(meta);if(m.length<8000)turn.meta=JSON.parse(m);}catch{}}
+ return {...next,turns:[...run.turns,turn]};
 }
 export function benchmark(s){return rounded(clamp(s.fitness*.35+s.strength*.15+s.readiness*.30+s.fuel*.20));}
 export function summary(run){
@@ -111,15 +127,15 @@ export function replay(run,change=null){
  let next=initial(run.config);
  for(let i=0;i<run.turns.length;i++){
   const t=run.turns[i],p=change&&i===change.turn?{...t.plan,...change.plan}:t.plan,r=change&&i===change.turn?change.response||t.response:t.response;
-  next=advance(next,p,r,t.end-t.start+1,t.approvals);
+  next=advance(next,p,r,t.end-t.start+1,t.approvals,t.meta||null);
  }
  return next;
 }
 export function exportSave(run){return JSON.stringify({format:'LASTRO-LIFE-1',version:VERSION,config:run.config,turns:run.turns});}
 export function restoreSave(raw){
  if(typeof raw!=='string'||raw.length>2000000)throw Error('Arquivo de campanha inválido ou muito grande.');
- const data=JSON.parse(raw);if(data.format!=='LASTRO-LIFE-1'||data.version!==VERSION||!Array.isArray(data.turns)||data.turns.length>365)throw Error('Formato ou versão de campanha incompatível.');
+ const data=JSON.parse(raw);if(data.format!=='LASTRO-LIFE-1'||!COMPATIBLE_VERSIONS.includes(data.version)||!Array.isArray(data.turns)||data.turns.length>365)throw Error('Formato ou versão de campanha incompatível.');
  let next=initial(data.config);
- for(const t of data.turns){if(t.start!==next.day+1||!Number.isInteger(t.end)||t.end<t.start||t.end>next.config.days)throw Error('Sequência de dias inválida.');next=advance(next,t.plan,t.response,t.end-t.start+1,Array.isArray(t.approvals)?t.approvals:[]);}
+ for(const t of data.turns){if(t.start!==next.day+1||!Number.isInteger(t.end)||t.end<t.start||t.end>next.config.days)throw Error('Sequência de dias inválida.');next=advance(next,t.plan,t.response,t.end-t.start+1,Array.isArray(t.approvals)?t.approvals:[],t.meta&&typeof t.meta==='object'?t.meta:null);}
  return next;
 }
