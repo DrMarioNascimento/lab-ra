@@ -22,3 +22,27 @@
 /* A dark label keeps every team colour readable over bright organic scenery. */
 .cabin-status{display:table;background:#07121fe8;border:1px solid #91b9c440;border-radius:6px;padding:5px 8px;color:#e3f7ff;border-left:3px solid var(--cabin-accent)}
 .compact .cabin-status{padding:4px 6px}
+
+.solo-console [data-a],
+.solo-console .compact .cabin-buttons button { min-height:44px; min-width:44px; }
+.solo-console .opt[aria-pressed="true"] { border:2px solid #7fe5f7; background:#153b50; }
+.solo-console :focus-visible { outline:3px solid #a6f4ff; outline-offset:3px; }
+.solo-console .solo-investigation { display:grid; gap:12px; }
+.solo-console .solo-investigation p,
+.solo-console .solo-investigation h2 { margin:0; }
+.solo-console .solo-evidence { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.solo-console .solo-evidence .opt { margin-top:0; }
+.solo-console .solo-results caption { text-align:left; padding:0 0 8px; }
+.solo-console .solo-actions { flex-wrap:wrap; }
+.solo-console .solo-actions .btn { min-width:min(100%, 220px); }
+.solo-console .trip-activity [data-a="solo-voltar"] { margin-top:8px; }
+.solo-console.phone .trip-activity .vals th,
+.solo-console.phone .trip-activity .vals td { overflow-wrap:anywhere; }
+.solo-console .trip-activity .vals [data-a="mochila"] { padding:4px; }
+.solo-console .trip-activity .vals td:has([data-a="mochila"]) { padding-inline:0; }
+.solo-console .trip-activity [data-solo-feedback] { color:#f2fcff; }
+@media(max-width:560px) {
+  .solo-console .solo-evidence { grid-template-columns:1fr; }
+  .solo-console .trip-activity .vals th { font-size:10px; }
+}
+.solo-console.phone .trip-activity .vals [data-a="mochila"] { min-width:44px; min-height:44px; }

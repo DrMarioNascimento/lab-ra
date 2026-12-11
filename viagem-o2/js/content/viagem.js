@@ -13,7 +13,7 @@ export const LEIS = {
   dcFcVs:    { nome: "DC = FC × VS", curto: "Débito é frequência vezes volume sistólico" },
   starling:  { nome: "Frank-Starling", curto: "Mais enchimento, mais volume ejetado" },
   paRes:     { nome: "PA = DC × RPT e Poiseuille", curto: "Resistência arteriolar e esfíncteres decidem pressão e destino do fluxo" },
-  fickVO2:   { nome: "Princípio de Fick", curto: "VO₂ = DC × (CaO₂ − CvO₂)" },
+  fickVO2:   { nome: "Princípio de Fick", curto: "VO₂ = DC × 10 × (CaO₂ − CvO₂), com DC em L/min e conteúdos em mL/dL" },
   haldane:   { nome: "Efeito Haldane", curto: "Hb desoxigenada carrega mais CO₂" },
   hh:        { nome: "Henderson-Hasselbalch", curto: "pH depende de HCO₃⁻ e PaCO₂" },
 };
@@ -78,7 +78,7 @@ export const PARADAS = [
   {
     id: "tecido", titulo: "Capilar muscular e mitocôndria", leis: ["bohr", "fickVO2"],
     texto: "No músculo o gradiente se inverte: a PO₂ da mitocôndria é de poucos mmHg. CO₂, H⁺, calor e 2,3-DPG desviam a curva para a direita (Bohr), e a hemoglobina solta mais O₂ na mesma PO₂. O consumo segue o princípio de Fick: fluxo vezes a diferença arteriovenosa.",
-    calc: "VO₂ = 5 L/min × (20 − 15) mL/dL ≈ 250 mL/min",
+    calc: "VO₂ = 5 L/min × 10 dL/L × (20 − 15) mL/dL ≈ 250 mL/min",
     valores: ["extracaoMus", "pvm", "lactate"],
     exercicio: "No exercício o músculo extrai até ~80–90% do O₂ que recebe. Quando oferta ou extração não acompanham a demanda, a glicólise anaeróbia e o lactato ganham peso.",
     pergunta: { q: "Músculo quente e ácido. A afinidade da Hb pelo O₂…", op: ["aumenta", "diminui, facilitando a entrega", "não muda"], certa: 1, fb: "Efeito Bohr: curva à direita, P50 maior, mais O₂ liberado." },
