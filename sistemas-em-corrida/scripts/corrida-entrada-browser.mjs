@@ -88,6 +88,14 @@ try {
  await mesa.getByRole('region',{name:'Convite da sala'}).waitFor();
  assert.equal(await decode(mesa),link);
  console.log('Mesa retomou a sala própria com o mesmo código');
+ await mesa.getByRole('button',{name:/Centro cardiorrespiratório.*Grupo assumiu/}).click();
+ await btn(mesa,'Retirar grupo do posto').click();
+ await mesa.getByText(/pode voltar pelo mesmo código/).waitFor();
+ await btn(mesa,'Confirmar retirada').click();
+ await btn(group,'Voltar à seleção').click({timeout:20000});
+ await group.getByRole('button',{name:/Centro cardiorrespiratório/}).click();
+ await group.getByText('Controle manual · conectado',{exact:true}).waitFor();
+ console.log('Mesa retirou um grupo do posto com confirmação e ele voltou pelo mesmo código');
  await mesa.bringToFront();
  await mesa.getByRole('button',{name:/^Largar/}).first().click();
  await tv.getByText('Em prova',{exact:true}).waitFor({timeout:10000});

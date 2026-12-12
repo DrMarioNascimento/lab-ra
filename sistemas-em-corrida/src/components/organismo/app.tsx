@@ -561,6 +561,8 @@ function Professor({
   onClosed: () => void;
 }) {
   const [ending,setEnding]=useState(false);
+  const [removing,setRemoving]=useState<GroupId|null>(null);
+  const [removingBusy,setRemovingBusy]=useState(false);
   return (
     <div className="mt-3 grid gap-3">
       {session.mode === "sala" && <RoomInvite key={session.code} code={session.code} mesa />}
@@ -732,11 +734,13 @@ function Professor({
       <section className="grid gap-2">
         {GROUPS.map((g) => {
           const human = live.manual[g.id];
+          const alunoNoPosto = session.mode==="sala" && human && !session.hostManual.has(g.id)
+            && session.occupied.includes(g.id);
           return (
             <div key={g.id}>
               <button
                 className={`gbtn ${toneClass(g.tone)} ${open === g.id ? "is-on" : ""}`}
-                onClick={() => setOpen(open === g.id ? null : g.id)}
+                onClick={() => {setRemoving(null);setOpen(open === g.id ? null : g.id);}}
               >
                 <img className="gbtn-ico" src={g.icon} alt="" />
                 <span>
@@ -750,7 +754,25 @@ function Professor({
                     <ControlSlider key={spec.id} spec={spec} group={g.id} />
                   ))}
                   {session.mode==="sala"&&human&&!session.hostManual.has(g.id)&&<button className={`gbtn ${toneClass(g.tone)}`} onClick={async()=>{try{const ok=await releaseGrupo({data:{code:session.code,group:g.id,block:true}});if(!ok)throw Error();session.hostManual.add(g.id);live.manual[g.id]=true;onRefresh();}catch{session.note="Não foi possível assumir o controle.";onRefresh();}}}>Mesa: assumir este sistema</button>}
-                  <button
+                  {alunoNoPosto ? <>
+                    <button type="button" className="corrida-entry-secondary" onClick={()=>setRemoving(g.id)}>Retirar grupo do posto</button>
+                    {removing===g.id && <div className="card" role="group" aria-label="Confirmar retirada do posto">
+                      <p>Este posto volta ao piloto e fica livre. O grupo pode voltar pelo mesmo código.</p>
+                      <div className="corrida-invite-actions">
+                        <button type="button" className="corrida-entry-secondary" disabled={removingBusy} onClick={()=>setRemoving(null)}>Cancelar retirada</button>
+                        <button type="button" className="corrida-entry-secondary" disabled={removingBusy} onClick={async()=>{
+                          if(removingBusy)return;
+                          setRemovingBusy(true);
+                          try {
+                            if(!await releaseGrupo({data:{code:session.code,group:g.id,block:false}}))throw Error();
+                            live.manual[g.id]=false;session.note="";setRemoving(null);
+                          } catch {
+                            session.note="Não foi possível retirar o grupo do posto.";
+                          } finally {setRemovingBusy(false);onRefresh();}
+                        }}>Confirmar retirada</button>
+                      </div>
+                    </div>}
+                  </> : <button
                     className={`gbtn ${toneClass(g.tone)}`}
                     onClick={async () => {
                       if(session.mode==="sala"){
@@ -765,7 +787,7 @@ function Professor({
                       <strong>{human ? "Devolver ao piloto" : "Intervir neste grupo"}</strong>
                       <small>{human ? "O automático volta a cuidar" : "A mesa segura os controles"}</small>
                     </span>
-                  </button>
+                  </button>}
                 </div>
               ) : null}
             </div>
