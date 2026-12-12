@@ -1,6 +1,6 @@
 # Aceite da versão Firestore — Sistemas em Corrida
 
-**Estado:** roteiro preparado; resultados da nova versão em branco. O ensaio anterior de PostgreSQL foi executado e é referência, não aprovação desta versão.
+**Estado:** v2 aprovada nos fluxos locais abaixo em Chromium e no Emulator Suite. O aceite da origem HTTPS, OAuth real, uso agregado de cotas e clique do card ainda são separados e não concluídos. O ensaio anterior de PostgreSQL permanece referência.
 
 ## 1. Preparação reproduzível
 
@@ -72,4 +72,13 @@ No baseline, a seleção explica que postos não assumidos ficam no piloto, mas 
 
 ### Estado do ensaio v2 local
 
-Candidato com fontes correspondentes a `a100f8ef05dcb7b71b8156ea18b756351bf569c2` e bundle emulado SHA-256 `dd609b2953a12a138b6d15ba30cc3f2c230d13246792c71bde4ee283fec7c032`; regras locais compostas SHA-256 `f1d35020d2f90142a01d3acf77bc8c1b4515efdf70c44ae522fd1037e70d1568`. Chromium 158.0.8127.0. Vinte e quatro verificações de layout móvel (oito painéis × três larguras); telão renderizado a 1920×1080 e 1280×720, com o GLB original servido sob o prefixo correto. A Mesa foi criada pelo Auth Emulator com identidade Google sintética, sem abrir o popup Google real. Os oito grupos assumiram, alteraram os controles e a Mesa recebeu os comandos. A urna empatou em 4×4, reabriu e confirmou 10 km após 5×3. Segunda sala isolada; largada, pausa, recarga da Mesa e reassunção explícita verificados. Chegada com oito manuais e métricas serão registradas em separado.
+Candidato com fontes correspondentes a `a100f8ef05dcb7b71b8156ea18b756351bf569c2` e bundle emulado SHA-256 `dd609b2953a12a138b6d15ba30cc3f2c230d13246792c71bde4ee283fec7c032`; regras locais compostas SHA-256 `f1d35020d2f90142a01d3acf77bc8c1b4515efdf70c44ae522fd1037e70d1568`. Chromium 158.0.8127.0. Vinte e quatro verificações de layout móvel (oito painéis × três larguras); telão renderizado a 1920×1080 e 1280×720, com o GLB original servido sob o prefixo correto. A Mesa foi criada pelo Auth Emulator com identidade Google sintética, sem abrir o popup Google real. Os oito grupos assumiram, alteraram os controles e a Mesa recebeu os comandos. A urna empatou em 4×4, reabriu e confirmou 10 km após 5×3. Segunda sala isolada; largada, pausa, recarga da Mesa e reassunção explícita verificados. Veja o resultado final abaixo.
+
+### Resultado final do navegador v2 (emulador, não produção)
+
+- O teste registrou **407 s reais** com aceleração do jogo 8×, sem acelerar o relógio do navegador, a rede ou a posse. No telão: **54min02s simulados**, **10,00 km percorridos**, **0,00 km restantes**, **100,0% concluído** e “Chegada”. Os oito clientes permaneceram em controle manual e viram a chegada. Referência fisiológica e fixture de comandos sintéticos. Resultado do executor: **exit 0**.
+- Regressão de pico separada (`CORRIDA_BURST_ONLY=1`): oito ingressos simultâneos, oito postos distintos, nono visitante vê todos ocupados, **exit 0**. A revisão anterior sofria perda de posse em teste prolongado e falha pontual de ingresso concorrente; esses dois cenários passaram na v2. Não se trata de distribuição de carga real de turmas.
+- Durante a fase conectada, o CDP contou **1.210 requisições de transporte Firestore e 1.326.686 bytes codificados de resposta**, zero erro de transporte, entre Mesa, telão e oito grupos. Não inclui entrada inicial, carregamento do GLB nem autenticação; requisições WebChannel/RPC não equivalem a leituras/escritas faturáveis. Não substitui a medição no Firebase compartilhado antes do card.
+- Sem validação no iPhone ou Android físicos, sem turma real, sem mudança em regras de produção e sem habilitação do card. A aprovação técnica local não libera sozinha a origem HTTPS.
+
+[Captura do telão na chegada local](chegada-firestore-local.png).
