@@ -60,8 +60,10 @@
         corridaMember(c).role in ['aluno','telao'];
     }
     function corridaMemberValid(d) {
-      return corridaExact(d,['role','group','joinedAt']) && d.role in ['aluno','telao'] &&
-        (d.group == null || (d.role=='aluno' && corridaIsLocalGroup(d.group))) && d.joinedAt is timestamp;
+      return corridaExact(d,['role','group','joinedAt','generation']) && d.role in ['aluno','telao'] &&
+        ((d.group==null && d.generation==null) ||
+          (d.role=='aluno' && corridaIsLocalGroup(d.group) && corridaGeneration(d.generation))) &&
+        d.joinedAt is timestamp;
     }
     function corridaClaim(c,g) {
       let p = /databases/$(database)/documents/salasCorrida/$(c)/claims/$(g);
@@ -71,17 +73,26 @@
       let p = /databases/$(database)/documents/salasCorrida/$(c)/claims/$(g);
       return existsAfter(p) ? getAfter(p).data : null;
     }
-    function corridaFresh(d) {return d.seenAt + duration.value(5,'s') > request.time;}
+    function corridaFresh(d) {return d.seenAt + duration.value(12,'s') > request.time;}
+    function corridaGeneration(value) {
+      return value is string && value.matches('^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$');
+    }
     function corridaClaimValid(g,d) {
-      return corridaExact(d,['uid','seenAt','blocked','values']) && d.uid is string &&
-        d.uid.size()>0 && d.uid.size()<=128 && d.seenAt==request.time && d.blocked is bool && corridaControls(g,d.values);
+      return corridaExact(d,['uid','seenAt','blocked','values','generation']) && d.uid is string &&
+        d.uid.size()>0 && d.uid.size()<=128 && d.seenAt==request.time && d.blocked is bool && corridaGeneration(d.generation) && corridaControls(g,d.values);
     }
     function corridaOwnClaim(d) {
       return d!=null && d.uid==request.auth.uid && !d.blocked && corridaFresh(d);
     }
     function corridaClaimEligible(c,g,d) {
       return corridaSigned() && corridaActive(corridaRoom(c)) && !d.blocked && d.uid==request.auth.uid &&
-        corridaMemberAfter(c).role=='aluno' && corridaMemberAfter(c).group==g;
+        corridaMemberAfter(c).role=='aluno' && corridaMemberAfter(c).group==g &&
+        corridaMemberAfter(c).generation==d.generation && corridaMember(c).generation!=d.generation;
+    }
+    function corridaRenew(c,d,prior) {
+      return corridaSigned() && corridaActive(corridaRoom(c)) &&
+        !d.blocked && !prior.blocked && corridaFresh(prior) &&
+        d.uid==request.auth.uid && d.uid==prior.uid && d.generation==prior.generation;
     }
     function corridaProjection(d,max) {
       return corridaExact(d,['j','revision']) && d.j is string && d.j.size()>1 && d.j.size()<=max &&
@@ -91,7 +102,7 @@
       return corridaExact(d,['epoch','open']) && d.epoch is int && d.epoch>=0 && d.epoch <= 1000 && d.open is bool;
     }
     function corridaVoteValid(d) {
-      return corridaExact(d,['uid','epoch','provaId','ritmo']) && d.uid==request.auth.uid &&
+      return corridaExact(d,['uid','epoch','provaId','ritmo','generation']) && d.uid==request.auth.uid && corridaGeneration(d.generation) &&
         d.epoch is int && d.epoch>=1 && d.epoch<=1000 &&
         d.provaId in ['5k','10k','meia','maratona'] && corridaRange(d.ritmo,6,16);
     }
@@ -100,8 +111,8 @@
       return b.open && b.epoch==epoch;
     }
     function corridaActiveGroup(c,g) {
-      return corridaEnrolled(c) && corridaMember(c).role=='aluno' &&
-        corridaMember(c).group==g && corridaOwnClaim(corridaClaim(c,g));
+      return corridaSigned() && corridaIsLocalGroup(g) && corridaActive(corridaRoom(c)) &&
+        corridaOwnClaim(corridaClaim(c,g));
     }
     match /salasCorrida/{c} {
       allow get: if corridaSigned() && resource.data.hostUid==request.auth.uid;
@@ -119,11 +130,13 @@
           request.resource.data.group==null;
         allow update: if corridaSigned() && uid==request.auth.uid && corridaActive(corridaRoom(c)) &&
           corridaMemberValid(request.resource.data) &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['group']) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['group','generation']) &&
           resource.data.role=='aluno' &&
           (resource.data.group==null || !corridaOwnClaim(corridaClaim(c,resource.data.group)) ||
             !corridaOwnClaim(corridaClaimAfter(c,resource.data.group))) &&
-          (request.resource.data.group==null || corridaOwnClaim(corridaClaimAfter(c,request.resource.data.group)));
+          (request.resource.data.group==null ||
+            (corridaOwnClaim(corridaClaimAfter(c,request.resource.data.group)) &&
+              corridaClaimAfter(c,request.resource.data.group).generation==request.resource.data.generation));
       }
       match /claims/{g} {
         allow get: if corridaHost(c) || (corridaEnrolled(c) && corridaMember(c).group==g &&
@@ -133,8 +146,9 @@
             corridaClaimEligible(c,g,request.resource.data));
         allow update: if corridaIsLocalGroup(g) && corridaClaimValid(g,request.resource.data) &&
           ((corridaHost(c) && request.resource.data.blocked && request.resource.data.uid==request.auth.uid) ||
+            corridaRenew(c,request.resource.data,resource.data) ||
             (corridaClaimEligible(c,g,request.resource.data) && !resource.data.blocked &&
-             (resource.data.uid==request.auth.uid || !corridaFresh(resource.data))));
+             !corridaFresh(resource.data) && request.resource.data.generation!=resource.data.generation));
         allow delete: if corridaHost(c) || (corridaActiveGroup(c,g));
       }
       match /views/display {
@@ -158,9 +172,12 @@
             (!request.resource.data.open && resource.data.open && request.resource.data.epoch==resource.data.epoch));
       }
       match /votes/{g} {
-        allow get: if corridaHost(c) || corridaActiveGroup(c,g);
+        allow get: if corridaHost(c) || (corridaActiveGroup(c,g) &&
+          (resource == null || (resource.data.uid==request.auth.uid &&
+            resource.data.generation==corridaClaim(c,g).generation)));
         allow create, update: if corridaIsLocalGroup(g) && corridaActiveGroup(c,g) &&
-          corridaVoteValid(request.resource.data) && corridaVoteOpen(c,request.resource.data.epoch);
+          corridaVoteValid(request.resource.data) && corridaVoteOpen(c,request.resource.data.epoch) &&
+          request.resource.data.generation==corridaClaim(c,g).generation;
       }
     }
     // END SISTEMAS EM CORRIDA
