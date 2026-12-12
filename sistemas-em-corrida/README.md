@@ -4,7 +4,7 @@ Experiência didática de Fisiologia do Exercício. Oito grupos regulam os siste
 
 ## Abrir uma sessão
 
-1. Para conhecer o jogo sem internet, escolha um **ensaio neste aparelho**. Confira a interface da Mesa, do telão ou de um dos oito grupos, sem precisar de conta.
+1. Para conhecer o jogo sem abrir uma sala, escolha um **ensaio neste aparelho**. Confira a interface da Mesa, do telão ou de um dos oito grupos, sem precisar de conta.
 2. Para jogar em turma, o professor escolhe **Abrir sala** e entra com uma conta Google autorizada. Os oito grupos e o telão usam o mesmo código. Cada grupo assume um sistema.
 3. Os grupos votam na distância e na velocidade-alvo. A Mesa confirma a meta: pluralidade para a distância e mediana das velocidades da distância vencedora. Em empate, é necessário decidir em nova votação.
 4. Antes de largar, confira os comandos, o ambiente e a recuperação de posse. Sistemas não assumidos ficam no piloto automático. Os grupos em controle manual ajustam seus próprios comandos. A Mesa pode pausar, retomar, intervir e encerrar a sala.
