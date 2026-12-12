@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp } from "firebase/firestore";
 const [rulesPath, side] = process.argv.slice(2);
@@ -82,10 +83,10 @@ try {
     await assertFails(getDoc(room(a,"RUN1","views","display")));
     await assertFails(getDoc(room(a)));
     await assertFails(getDocs(collection(a,"salasCorrida")));
-    await assertFails(setDoc(room(b,"RUN1","members",aId),{role:"aluno",group:null,joinedAt:serverTimestamp()}));
-    await assertFails(setDoc(room(a,"NOPE","members",aId),{role:"aluno",group:null,joinedAt:serverTimestamp()}));
+    await assertFails(setDoc(room(b,"RUN1","members",aId),{role:"aluno",group:null,generation:null,joinedAt:serverTimestamp()}));
+    await assertFails(setDoc(room(a,"NOPE","members",aId),{role:"aluno",group:null,generation:null,joinedAt:serverTimestamp()}));
     for(const [db,uid,role] of [[a,aId,"aluno"],[b,bId,"aluno"],[screen,screenId,"telao"]]){
-      await assertSucceeds(setDoc(room(db,"RUN1","members",uid),{role,group:null,joinedAt:serverTimestamp()}));
+      await assertSucceeds(setDoc(room(db,"RUN1","members",uid),{role,group:null,generation:null,joinedAt:serverTimestamp()}));
     }
     await assertSucceeds(getDoc(room(screen,"RUN1","views","display")));
     await assertFails(getDoc(room(screen,"RUN1","views","mesa")));
@@ -93,13 +94,14 @@ try {
     await assertFails(setDoc(room(screen,"RUN1","views","display"),publicView));
     await assertFails(updateDoc(room(screen,"RUN1","members",screenId),{role:"aluno"}));
     const values=(g)=>g==='resp'?{fr:20,vc:.5}:g==='pele'?{suor:50,vaso:50}:{sns:50,psns:50};
-    const claim=(db,uid,g)=>{
+    const claim=(db,uid,g,generation=randomUUID())=>{
       const batch=writeBatch(db);
-      batch.update(room(db,"RUN1","members",uid),{group:g});
-      batch.set(room(db,"RUN1","claims",g),{uid,seenAt:serverTimestamp(),blocked:false,values:values(g)});
+      batch.update(room(db,"RUN1","members",uid),{group:g,generation});
+      batch.set(room(db,"RUN1","claims",g),{uid,seenAt:serverTimestamp(),blocked:false,values:values(g),generation});
       return batch.commit();
     };
-    await assertSucceeds(claim(a,aId,"resp"));
+    const generationA=randomUUID();
+    await assertSucceeds(claim(a,aId,"resp",generationA));
     await assertFails(claim(a,aId,"centro"));
     await assertFails(claim(b,bId,"resp"));
     await assertSucceeds(claim(b,bId,"centro"));
@@ -108,39 +110,58 @@ try {
     await assertFails(getDoc(room(b,"RUN1","groups","resp")));
     await assertFails(getDoc(room(a,"RUN1","members",bId)));
     const cmdA=room(a,"RUN1","claims","resp");
-    const command=(uid,values,blocked=false)=>({uid,values,blocked,seenAt:serverTimestamp()});
+    const command=(uid,values,blocked=false,generation=generationA)=>({uid,values,blocked,generation,seenAt:serverTimestamp()});
     await assertSucceeds(setDoc(cmdA,command(aId,{fr:20,vc:.5})));
+    await assertFails(setDoc(cmdA,command(aId,{fr:20,vc:.5},false,randomUUID())));
     await assertFails(setDoc(cmdA,command(aId,{fr:53,vc:.5})));
     await assertFails(setDoc(cmdA,command(aId,{fr:20,vc:.5,observacao:"x"})));
     await assertFails(setDoc(room(b,"RUN1","claims","resp"),command(bId,{fr:20,vc:.5})));
     await assertSucceeds(updateDoc(room(host,"RUN1","ballot","current"),{epoch:1,open:true}));
     const voteA=room(a,"RUN1","votes","resp");
-    await assertFails(setDoc(voteA,{uid:aId,epoch:0,provaId:"10k",ritmo:10}));
-    await assertFails(setDoc(voteA,{uid:bId,epoch:1,provaId:"10k",ritmo:10}));
-    await assertSucceeds(setDoc(voteA,{uid:aId,epoch:1,provaId:"10k",ritmo:10}));
+    await assertFails(setDoc(voteA,{uid:aId,generation:generationA,epoch:0,provaId:"10k",ritmo:10}));
+    await assertFails(setDoc(voteA,{uid:bId,generation:generationA,epoch:1,provaId:"10k",ritmo:10}));
+    await assertFails(setDoc(voteA,{uid:aId,generation:randomUUID(),epoch:1,provaId:"10k",ritmo:10}));
+    await assertSucceeds(setDoc(voteA,{uid:aId,generation:generationA,epoch:1,provaId:"10k",ritmo:10}));
     await assertSucceeds(updateDoc(room(host,"RUN1","ballot","current"),{open:false}));
-    await assertFails(setDoc(voteA,{uid:aId,epoch:1,provaId:"10k",ritmo:12}));
+    await assertFails(setDoc(voteA,{uid:aId,generation:generationA,epoch:1,provaId:"10k",ritmo:12}));
     await assertSucceeds(updateDoc(room(host,"RUN1","ballot","current"),{epoch:2,open:true}));
-    await assertFails(setDoc(voteA,{uid:aId,epoch:1,provaId:"10k",ritmo:12}));
-    await assertSucceeds(setDoc(voteA,{uid:aId,epoch:2,provaId:"10k",ritmo:12}));
-    await assertSucceeds(setDoc(room(host,"RUN1","claims","resp"),command(hostId,values("resp"),true)));
+    await assertFails(setDoc(voteA,{uid:aId,generation:generationA,epoch:1,provaId:"10k",ritmo:12}));
+    await assertSucceeds(setDoc(voteA,{uid:aId,generation:generationA,epoch:2,provaId:"10k",ritmo:12}));
+    await assertSucceeds(setDoc(room(host,"RUN1","claims","resp"),command(hostId,values("resp"),true,randomUUID())));
     await assertFails(setDoc(cmdA,command(aId,{fr:20,vc:.5})));
     await assertFails(getDoc(room(a,"RUN1","groups","resp")));
     await assertFails(getDoc(cmdA));
-    await assertSucceeds(updateDoc(room(a,"RUN1","members",aId),{group:null}));
+    await assertSucceeds(updateDoc(room(a,"RUN1","members",aId),{group:null,generation:null}));
     await assertFails(claim(a,aId,"resp"));
     await assertSucceeds(deleteDoc(room(host,"RUN1","claims","resp")));
     await assertSucceeds(claim(a,aId,"resp"));
     const release=writeBatch(a);
     release.delete(cmdA);
-    release.update(room(a,"RUN1","members",aId),{group:null});
+    release.update(room(a,"RUN1","members",aId),{group:null,generation:null});
     await assertSucceeds(release.commit());
+    await assertSucceeds(claim(a,aId,"resp"));
+    const ownerGeneration=(await getDoc(cmdA)).data().generation;
+    // Artificial age preserves fast deterministic tests of the server-clock lease.
+    await env.withSecurityRulesDisabled(async ctx=>{
+      await updateDoc(room(ctx.firestore(),"RUN1","claims","resp"),{seenAt:Timestamp.fromMillis(Date.now()-13_000)});
+    });
+    await assertFails(getDoc(room(a,"RUN1","groups","resp")));
+    await assertFails(setDoc(cmdA,command(aId,values("resp"),false,ownerGeneration)));
+    const newerGeneration=randomUUID();
+    await assertSucceeds(claim(a,aId,"resp",newerGeneration));
+    await assertFails(setDoc(cmdA,command(aId,values("resp"),false,ownerGeneration)));
+    await assertFails(getDoc(voteA));
+    await assertFails(setDoc(voteA,{uid:aId,generation:ownerGeneration,epoch:2,provaId:"10k",ritmo:12}));
+    await assertSucceeds(setDoc(voteA,{uid:aId,generation:newerGeneration,epoch:2,provaId:"10k",ritmo:12}));
+    // If the Mesa deletes a claim, an old command cannot recreate it, even with the membership intact.
+    await assertSucceeds(deleteDoc(room(host,"RUN1","claims","resp")));
+    await assertFails(setDoc(cmdA,command(aId,values("resp"),false,newerGeneration)));
     await assertSucceeds(claim(a,aId,"resp"));
     // Two students choose the same unclaimed group concurrently.
     const cId="grupo-c",dId="grupo-d";
     const c=env.authenticatedContext(cId,anonymous).firestore();
     const d=env.authenticatedContext(dId,anonymous).firestore();
-    for(const [db,uid] of [[c,cId],[d,dId]]) await assertSucceeds(setDoc(room(db,"RUN1","members",uid),{role:"aluno",group:null,joinedAt:serverTimestamp()}));
+    for(const [db,uid] of [[c,cId],[d,dId]]) await assertSucceeds(setDoc(room(db,"RUN1","members",uid),{role:"aluno",group:null,generation:null,joinedAt:serverTimestamp()}));
     const contenders=await Promise.allSettled([claim(c,cId,"pele"),claim(d,dId,"pele")]);
     if(contenders.filter(x=>x.status==="fulfilled").length!==1 || !contenders.some(x=>x.status==="rejected" && x.reason.code==="permission-denied")) throw new Error("A posse concorrente deve ter exatamente um vencedor");
     await assertSucceeds(setDoc(room(host,"RUN3"),data));

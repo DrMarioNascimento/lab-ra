@@ -13,15 +13,15 @@ Fontes: [estrutura e sobreposição de regras](https://firebase.google.com/docs/
 | Documento | Campos exatos da sala | Quem pode acessar |
 |---|---|---|
 | `salasCorrida/{codigo}` | `hostUid, createdAt, expiresAt, closed` | Mesa dona; Google com e-mail verificado e autorizado para criar. Código de quatro caracteres abre apenas o cadastro como participante/telão, não a Mesa. |
-| `members/{uid}` | `role, group, joinedAt` | Próprio participante (ou leitura pela Mesa), associado ao código. Grupo começa nulo. |
-| `claims/{grupo}` | `uid, seenAt, blocked, values` | Mesa lê/libera/bloqueia; participante lê somente a própria posse e escreve comandos somente para o próprio grupo. `seenAt` é carimbo de servidor. |
+| `members/{uid}` | `role, group, joinedAt, generation` | Próprio participante (ou leitura pela Mesa), associado ao código. Grupo e geração começam nulos. |
+| `claims/{grupo}` | `uid, seenAt, blocked, values, generation` | Mesa lê/libera/bloqueia; participante lê somente a própria posse e escreve comandos somente para o próprio grupo. `seenAt` é carimbo de servidor; a posse vence após 12 s sem renovação. |
 | `views/display` | `j, revision` | Mesa escreve; telão e aluno autenticados associados leem a projeção pública. |
 | `views/mesa` | `j, revision` | Só Mesa. |
 | `groups/{grupo}` | `j, revision` | Mesa escreve; só o dono da posse vigente do grupo lê, além da Mesa. |
 | `ballot/current` | `epoch, open` | Mesa escreve; membros leem. Nova votação incrementa a época. |
-| `votes/{grupo}` | `uid, epoch, provaId, ritmo` | Mesa lê; o grupo com posse vigente lê/escreve seu próprio voto na época aberta. |
+| `votes/{grupo}` | `uid, epoch, provaId, ritmo, generation` | Mesa lê; o grupo com posse vigente lê/escreve seu próprio voto na época aberta. |
 
-A Mesa calcula o resultado a partir de votos da época corrente e que pertencem à identidade que detém a posse do grupo. O cliente deve encerrar a urna em transação, reavaliando votos concorrentes. A posse é alterada em lote com a associação do participante; não tente listar salas, grupos, votações ou professores. A exibição da ocupação deve ficar na projeção pública, sem identificadores. O JSON da projeção é escrito apenas pela Mesa; mantenha a lista de campos públicos explícita no código e confira que o JSON do telão não contém o estado integral ou identificadores privados.
+A Mesa calcula o resultado a partir de votos da época corrente que pertencem à identidade e à geração que detêm a posse do grupo. O cliente deve encerrar a urna em transação, reavaliando votos concorrentes. Uma tomada explícita usa um UUID novo compartilhado com a associação no mesmo lote. Uma renovação nunca muda de identidade ou geração, não usa uma associação gravada no mesmo lote e só pode renovar antes do vencimento. A liberação voluntária usa transação com leitura da posse e comparação da geração local antes da exclusão e de voltar a gravar a associação nula. Não tente listar salas, grupos, votações ou professores. A exibição da ocupação deve ficar na projeção pública, sem identificadores. O JSON da projeção é escrito apenas pela Mesa; mantenha a lista de campos públicos explícita no código e confira que o JSON do telão não contém o estado integral ou identificadores privados.
 
 A lista de autorização é `config/corrida-mestres/usuarios/{email-normalizado}` com `{ enabled: true }`. A inscrição do e-mail (minúsculas, sem espaços externos) é administrativa; o próprio usuário Google verificado só pode consultar o documento que corresponde ao e-mail do token. O cliente nunca pode acrescentar professores, listar a coleção ou editar esses dados. Não copie nem publique a lista de outro jogo.
 
@@ -39,4 +39,4 @@ npx firebase emulators:exec --config emulator.json --project demo-corrida-rules 
 
 Ao rodar novamente, retire a cópia local anterior de `candidate.rules` antes de gerar uma nova. Nenhum arquivo deste diretório é configuração de deploy. O aceite pede observar o mesmo comportamento antigo antes/depois para as duas edições, verificar exclusividade, validação dos comandos e do voto, e confirmar o aplicativo integrado no navegador separadamente.
 
-Em 12/12/2026, a revisão candidata, composta com a regra ativa recuperada sem dados de sala, passou no Firestore Emulator 1.22.0: 16 verificações sintéticas de acesso dos dois DERIVA antes e as mesmas 16 depois; regras de Corrida com Mesa, telão, grupos, posse concorrente, controles, duas épocas de votação e revogação. O teste não implica implantação, paridade visual, partida real nem medição da franquia.
+Em 12/12/2026, a revisão candidata, composta com a regra ativa recuperada sem dados de sala, passou no Firestore Emulator 1.22.0: 16 verificações sintéticas de acesso dos dois DERIVA antes e as mesmas 16 depois; regras de Corrida com Mesa, telão, grupos, posse concorrente, controles, duas épocas de votação, revogação, nova posse e rejeição de comandos/votos de geração antiga ou expirada. O teste não implica implantação, paridade visual, partida real nem medição da franquia.

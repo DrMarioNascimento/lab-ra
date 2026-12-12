@@ -96,7 +96,8 @@ export function App() {
   const [joinCode, setJoinCode] = useState("");
   const [entering,setEntering] = useState(false);
   const enter = async (f:()=>Promise<void>) => { if(entering)return;setEntering(true);try{await f();}finally{setEntering(false);} };
-  const acc = useRef({ ui: 0, sync: 0, busy: false, sim:0 });
+  const acc = useRef({ ui: 0, busy: false, sim:0 });
+  const claiming = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -178,25 +179,27 @@ export function App() {
         acc.current.ui = 0;
         setTick((n) => n + 1);
       }
-      acc.current.sync += dt;
-      if (session.mode === "sala" && (session.screen === "play" || session.screen === "pick") && acc.current.sync > 0.25 && !acc.current.busy) {
-        acc.current.sync = 0;
-        acc.current.busy = true;
-        void syncSala()
-          .catch((e) => {
-            if(session.mode!=="sala")return;
-            session.note = e instanceof Error && !("code" in e) ? e.message : "Conexão interrompida. O último estado continua na tela.";
-            if(session.role==="professor")pauseRace(live);
-          })
-          .finally(() => {
-            acc.current.busy = false;
-          });
-      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, []);
+
+  useEffect(()=>{
+    // Ownership heartbeats depend on wall clock, not frames. The simulator's
+    // motion can stay throttled/paused without delaying network maintenance.
+    const t=window.setInterval(()=>{
+      if(session.mode!=="sala"||(session.screen!=="play"&&session.screen!=="pick")||acc.current.busy)return;
+      acc.current.busy=true;
+      const code=session.code;
+      void syncSala().catch(e=>{
+        if(session.mode!=="sala"||session.code!==code)return;
+        session.note=e instanceof Error&&!("code" in e)?e.message:"Conexão interrompida. O último estado continua na tela.";
+        if(session.role==="professor")pauseRace(live);
+      }).finally(()=>{acc.current.busy=false;});
+    },250);
+    return ()=>clearInterval(t);
+  },[]);
 
   void tick;
   const refresh = () => setTick((n) => n + 1);
@@ -275,16 +278,24 @@ export function App() {
   }
 
   async function claim(id: GroupId) {
-    if(session.mode==="local"){
-      for(const g of GROUP_IDS)live.manual[g]=false;
-    }else{
-      try{
-        const ack=await pushGrupo({data:{code:session.code,group:id,controls:live.controls[id],manual:true,claim:true}});
-        if(!ack){session.note="Este sistema já foi assumido. Escolha outro.";refresh();return;}
+    if(claiming.current)return;
+    claiming.current=true;
+    try {
+      if(session.mode==="local"){
+        for(const g of GROUP_IDS)live.manual[g]=false;
+      }else{
+        const code=session.code;
+        const ack=await pushGrupo({data:{code,group:id,controls:live.controls[id],manual:true,claim:true}});
+        if(session.mode!=="sala"||session.code!==code)return;
+        if(!ack){session.note="Este sistema já foi assumido. Escolha outro.";return;}
         session.owned=true;session.note="";
-      }catch{session.note="Não foi possível assumir o sistema. Ele pode já ter sido ocupado.";refresh();return;}
+      }
+      live.manual[id]=true;session.group=id;session.screen="play";saveRoomSession();
+    } catch {
+      session.note="Não foi possível assumir o sistema. Ele pode já ter sido ocupado.";
+    } finally {
+      claiming.current=false;refresh();
     }
-    live.manual[id]=true;session.group=id;session.screen="play";saveRoomSession();refresh();
   }
 
   function toggleSound(which: "somAluno" | "somTelao") {

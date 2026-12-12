@@ -11,9 +11,9 @@ import { asPack, createSim, GROUP_IDS, packState, resolveVotos, type Controls, t
 
 export type NetworkRole = "professor" | "aluno" | "telao";
 type Role = NetworkRole;
-type Member = {role: "aluno" | "telao"; group: GroupId | null};
-type Claim = {uid: string; seenAt: Timestamp; blocked: boolean; values: Controls[GroupId]};
-type Vote = Voto & {uid: string; epoch: number};
+type Member = {role: "aluno" | "telao"; group: GroupId | null; generation: string | null};
+type Claim = {uid: string; generation: string; seenAt: Timestamp; blocked: boolean; values: Controls[GroupId]};
+type Vote = Voto & {uid: string; epoch: number; generation: string};
 type Ballot = {open: boolean; epoch: number};
 type Projection = {
   phase: Pack["phase"]; simTime: number; failReason: string | null;
@@ -22,7 +22,7 @@ type Projection = {
   vitals: Pick<Vitals, "dist" | "ritmo" | "vo2" | "ambiente" | "fc">;
   stride: number;
 };
-type Restricted = {group: GroupId; vitals: Partial<Vitals>; values: Controls[GroupId]};
+type Restricted = {group: GroupId; vitals: Partial<Vitals>; values: Controls[GroupId]; common:Projection};
 const groupVitals: Record<GroupId, (keyof Vitals)[]> = {
   sensores: ["hz", "hzEnviado", "qHz", "qEnviado", "mHz", "mEnviado", "pas", "pad", "pam", "po2", "pco2", "temp"],
   centro: ["hzEnviado", "qEnviado", "mEnviado", "co2Central", "rpe", "fadigaCentral", "snsEf", "psnsEf"],
@@ -31,12 +31,12 @@ const groupVitals: Record<GroupId, (keyof Vitals)[]> = {
   endo: ["adrenalina", "neAdrenal", "nePlasma", "insulina", "cortisol", "adh", "aldo", "glicemia"],
   musculo: ["ritmoPedido", "atp", "glicogenio", "fadigaLocal"], pele: ["temp", "suorL", "evap", "volume"],
 };
-const SNAPSHOT_MS = 4000;
-const HEARTBEAT_MS = 3300;
+const CHECKPOINT_MS = 10000;
+const HEARTBEAT_MS = 7300;
 const COMMAND_MS = 850;
-const COMMAND_REFILL_MS = 15000;
+const COMMAND_REFILL_MS = 60000;
 const COMMAND_BURST = 2;
-const CLAIM_MS = 5000;
+const CLAIM_MS = 12000;
 const ROOM_MS = 7 * 60 * 60 * 1000;
 const defaults = () => packState(createSim());
 const round = (n: number, digits: number) => Number(n.toFixed(digits));
@@ -107,8 +107,8 @@ function publicView(p: Pack, occupied: GroupId[]): Projection {
     stride:round(p.controls.musculo.passada, 2)};
 }
 
-function restrictedView(p: Pack, group: GroupId): Restricted {
-  return {group, vitals:Object.fromEntries(groupVitals[group].map(k => [k, round(p.vitals[k] as number, 3)])), values:p.controls[group]};
+function restrictedView(p: Pack, group: GroupId, common:Projection): Restricted {
+  return {group, common, vitals:Object.fromEntries(groupVitals[group].map(k => [k, round(p.vitals[k] as number, 3)])), values:p.controls[group]};
 }
 function hydrate(p: Projection, privateView: Restricted | null, ballot: Ballot, vote: Voto | undefined) {
   const out = defaults();
@@ -127,6 +127,8 @@ function hydrate(p: Projection, privateView: Restricted | null, ballot: Ballot, 
 class Room {
   private closeWatches: (() => void)[] = [];
   private closeGroupWatches: (() => void)[] = [];
+  private closeVoteWatches: (() => void)[] = [];
+  private closeDisplay: (()=>void) | null = null;
   private claims: Partial<Record<GroupId,Claim>> = {};
   private votes: Partial<Record<GroupId,Vote>> = {};
   private memberGroup: GroupId | null = null;
@@ -136,6 +138,7 @@ class Room {
   private privateView: Restricted | null = null;
   private previous = new Map<string, string>();
   private lastPublish = 0;
+  private lastCheckpoint = 0;
   private publishing: Promise<void> | null = null;
   private apurando = false;
   private revision = 0;
@@ -152,12 +155,13 @@ class Room {
   constructor(readonly code: string, readonly role: Role, readonly uid: string) {}
   roomRef(...path: string[]) { return ref(this.code, ...path); }
 
-  private listen(path: string[], f: (d?: DocumentData) => void, group = false, onError?: () => void) {
+  private listen(path: string[], f: (d?: DocumentData) => void, bag: (()=>void)[] | null = this.closeWatches, onError?: () => void) {
     const clean = onSnapshot(this.roomRef(...path), {includeMetadataChanges:true}, snap => {
       if(!this.active || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
       f(snap.data());
     }, () => { if(!this.active)return; if(onError)onError();else this.broken=true; });
-    (group ? this.closeGroupWatches : this.closeWatches).push(clean);
+    bag?.push(clean);
+    return clean;
   }
   private stopGroupWatches() {
     this.closeGroupWatches.splice(0).forEach(f => f());
@@ -166,6 +170,7 @@ class Room {
   close() {
     this.active=false;this.lockRelease?.();this.lockRelease=null;
     this.stopGroupWatches(); this.closeWatches.splice(0).forEach(f => f());
+    this.stopVoteWatches(); this.closeDisplay?.();this.closeDisplay=null;
   }
 
   async initialize() {
@@ -178,27 +183,30 @@ class Room {
           await new Promise<void>(unlock=>{this.lockRelease=unlock;resolve();});
         }).catch(reject);
       });
-      const [pack, ballot] = await Promise.all([serverGet(this.roomRef("views","mesa")), serverGet(this.roomRef("ballot","current"))]);
+      const [pack, ballot, display] = await Promise.all([serverGet(this.roomRef("views","mesa")), serverGet(this.roomRef("ballot","current")), serverGet(this.roomRef("views","display"))]);
       this.hostPack=asPack(parse<Pack>(pack.data()));
-      if(!this.hostPack || !ballot.exists()) throw Error("Sala indisponível.");
-      this.revision=Number(pack.data()?.revision || 0);
+      if(!this.hostPack || !ballot.exists() || !display.exists()) throw Error("Sala indisponível.");
+      this.revision=Number(display.data()?.revision || 0);
       this.ballot=ballot.data() as Ballot;
       // Restore claims immediately so a resumed game does not silently reset manual groups.
       const claims = await Promise.all(GROUP_IDS.map(g => serverGet(this.roomRef("claims",g))));
       for (const [i, c] of claims.entries()) if(c.exists())this.claims[GROUP_IDS[i]]=c.data() as Claim;
       for (const g of GROUP_IDS) {
         this.listen(["claims",g], d => {if (d) this.claims[g]=d as Claim; else delete this.claims[g];});
-        // Votes only change while ready. Keep the subscription to survive a later retry.
-        this.listen(["votes",g], d => {if(d)this.votes[g]=d as Vote;else delete this.votes[g];});
       }
+      this.watchVotes();
       return;
     }
     const [display, ballot] = await Promise.all([serverGet(this.roomRef("views","display")), serverGet(this.roomRef("ballot","current"))]);
     this.display=parse<Projection>(display.data());
     if(!this.display || !ballot.exists())throw Error("Sala indisponível.");
     this.ballot=ballot.data() as Ballot;
-    this.listen(["views","display"], d => {this.display=parse<Projection>(d);}, false, () => {this.expired=true;});
-    this.listen(["ballot","current"], d => {if(d)this.ballot=d as Ballot;}, false, () => {this.expired=true;});
+    this.watchDisplay();
+    this.listen(["ballot","current"], d => {
+      if(!d)return;
+      const prev=this.ballot.epoch;this.ballot=d as Ballot;
+      if(prev!==this.ballot.epoch)this.votes={};
+    },this.closeWatches, () => {this.expired=true;});
     if(this.role==="telao")return;
     const member=await serverGet(this.roomRef("members",this.uid));
     const group=(member.data() as Member | undefined)?.group;
@@ -210,24 +218,44 @@ class Room {
       } catch { /* Previously held group has expired or changed owner. */ }
     }
   }
+  private watchDisplay() {
+    if(!this.active||this.closeDisplay)return;
+    this.closeDisplay=this.listen(["views","display"],d=>{
+      this.display=parse<Projection>(d);
+    },null,()=>{this.expired=true;});
+  }
+  private stopVoteWatches() {this.closeVoteWatches.splice(0).forEach(f=>f()); }
+  private watchVotes() {
+    this.stopVoteWatches();
+    if(this.role!=="professor"||!this.ballot.open)return;
+    for(const g of GROUP_IDS)this.listen(["votes",g],d=>{if(d)this.votes[g]=d as Vote;else delete this.votes[g];},this.closeVoteWatches);
+  }
   private watchGroup(group: GroupId, claim: Claim) {
     this.stopGroupWatches();
-    this.memberGroup=group; this.ownClaim=claim;
-    const revocation=()=>{this.stopGroupWatches();this.memberGroup=null;};
-    this.listen(["claims",group], d=>{
-      const c=d as Claim | undefined;
-      if(!c || c.blocked || c.uid!==this.uid){revocation();return;}
-      this.ownClaim=c;
-    },true,revocation);
-    this.listen(["groups",group],d=>{this.privateView=parse<Restricted>(d);},true,revocation);
-    this.listen(["votes",group],d=>{ if(d)this.votes[group]=d as Vote; else delete this.votes[group];},true,revocation);
+    this.memberGroup=group;this.ownClaim=claim;
+    this.listen(["groups",group],d=>{
+      const view=parse<Restricted>(d);
+      if(!view||view.group!==group||!view.common)return;
+      this.privateView=view;
+      // A claimed tablet reads one live data document, not one private and
+      // one public copy of the same physiological snapshot.
+      this.display=view.common;
+      this.closeDisplay?.();this.closeDisplay=null;
+    },this.closeGroupWatches,()=>this.revokeGroup());
+    if(this.ballot.open)void serverGet(this.roomRef("votes",group)).then(v=>{
+      if(this.active&&this.memberGroup===group&&v.exists())this.votes[group]=v.data() as Vote;
+    }).catch(()=>undefined);
+  }
+  private revokeGroup() {
+    this.stopGroupWatches();this.memberGroup=null;
+    this.watchDisplay();
   }
   private fresh(c?: Claim | null) { return !!c && !c.blocked && (c.seenAt?.toMillis() ?? 0) + CLAIM_MS > Date.now(); }
   private currentVotes(claims = this.claims, votes = this.votes): Pack["votacao"]["votos"] {
     const out: Pack["votacao"]["votos"]={};
     for(const g of GROUP_IDS) {
       const v=votes[g]; const c=claims[g];
-      if(v && v.epoch===this.ballot.epoch && c?.uid===v.uid && !c.blocked)out[g]={provaId:v.provaId,ritmo:v.ritmo};
+      if(v && v.epoch===this.ballot.epoch && c?.uid===v.uid && !c.blocked && c.generation===v.generation)out[g]={provaId:v.provaId,ritmo:v.ritmo};
     }
     return out;
   }
@@ -243,17 +271,20 @@ class Room {
       if(state){state.votacao.aberta=this.ballot.open;if(this.ballot.open)state.votacao.votos=this.currentVotes();}
     } else if(this.display) {
       const v=this.memberGroup ? this.votes[this.memberGroup] : null;
-      state=hydrate(this.display,this.privateView,this.ballot,v?.epoch===this.ballot.epoch&&v.uid===this.uid?v:undefined);
+      state=hydrate(this.display,this.privateView,this.ballot,v?.epoch===this.ballot.epoch&&v.uid===this.uid&&v.generation===this.ownClaim?.generation?v:undefined);
     }
     return state ? {state,commands,occupied,owned,blocked:GROUP_IDS.filter(g=>this.claims[g]?.blocked),epoch:this.ballot.epoch,isHost:this.role==="professor"} : null;
   }
 
   async claim(group:GroupId, values:Controls[GroupId]) {
-    const old=this.memberGroup;
-    const payload={uid:this.uid, seenAt:serverTimestamp(), blocked:false, values};
+    const old=this.memberGroup, oldGeneration=this.ownClaim?.generation;
+    const payload={uid:this.uid, generation:crypto.randomUUID(), seenAt:serverTimestamp(), blocked:false, values};
     await confirmed(async tx=>{
-      if(old&&old!==group&&this.fresh(this.ownClaim))tx.delete(this.roomRef("claims",old));
-      tx.update(this.roomRef("members",this.uid),{group});
+      if(old&&old!==group){
+        const previous=this.roomRef("claims",old), claim=(await tx.get(previous)).data() as Claim | undefined;
+        if(this.fresh(claim)&&claim?.uid===this.uid&&claim.generation===oldGeneration)tx.delete(previous);
+      }
+      tx.update(this.roomRef("members",this.uid),{group,generation:payload.generation});
       tx.set(this.roomRef("claims",group),payload);
     });
     this.lastHeartbeat=Date.now();this.lastRefill=this.lastHeartbeat;this.credits=COMMAND_BURST;this.lastCommand=JSON.stringify(values);
@@ -261,7 +292,8 @@ class Room {
     return true;
   }
   async heartbeat(group:GroupId, values:Controls[GroupId]) {
-    if(this.memberGroup!==group||!this.fresh(this.ownClaim))return false;
+    const lease=this.ownClaim;
+    if(this.memberGroup!==group||!this.fresh(lease)){if(this.memberGroup===group)this.revokeGroup();return false;}
     const now=Date.now(), j=JSON.stringify(values), elapsed=now-this.lastHeartbeat;
     this.credits=Math.min(COMMAND_BURST,this.credits+(now-this.lastRefill)/COMMAND_REFILL_MS);
     this.lastRefill=now;
@@ -272,40 +304,38 @@ class Room {
     const last=this.lastHeartbeat;
     this.lastHeartbeat=now;
     try {
-      const applied=await confirmed(async tx=>{
-        const claimRef=this.roomRef("claims",group), snap=await tx.get(claimRef);
-        const c=snap.data() as Claim | undefined;
-        if(!this.fresh(c)||c?.uid!==this.uid)return false;
-        tx.update(claimRef,{uid:this.uid, seenAt:serverTimestamp(), blocked:false, values});
-        return true;
+      await confirmed(async tx=>{
+        // update() cannot recreate a removed claim; rules also fence takeover
+        // and disallow heartbeat after the prior generation's lease ends.
+        tx.update(this.roomRef("claims",group),{uid:this.uid,generation:lease!.generation,seenAt:serverTimestamp(),blocked:false,values});
       });
-      if(!applied){this.stopGroupWatches();this.memberGroup=null;return false;}
       this.lastCommand=j;
-      if(this.memberGroup===group && this.ownClaim && this.ownClaim.seenAt.toMillis()<now)this.ownClaim={...this.ownClaim,seenAt:Timestamp.fromMillis(now),values};
+      if(this.memberGroup===group && this.ownClaim && this.ownClaim.generation===lease!.generation && this.ownClaim.seenAt.toMillis()<now)this.ownClaim={...this.ownClaim,seenAt:Timestamp.fromMillis(now),values};
       return true;
     } catch(e) {
       this.lastHeartbeat=last;
       if((e as {code?:string}).code==="permission-denied"||(e as {code?:string}).code==="not-found"){
-        this.stopGroupWatches();this.memberGroup=null;return false;
+        this.revokeGroup();return false;
       }
       throw e;
     }
   }
   async leaveGroup(group:GroupId) {
     if(this.memberGroup!==group)return false;
+    const generation=this.ownClaim?.generation;
     await confirmed(async tx=>{
       const claimRef=this.roomRef("claims",group);
       const snap=await tx.get(claimRef);
       const claim=snap.data() as Claim | undefined;
-      if(this.fresh(claim)&&claim?.uid===this.uid)tx.delete(claimRef);
-      tx.update(this.roomRef("members",this.uid),{group:null});
+      if(this.fresh(claim)&&claim?.uid===this.uid&&claim.generation===generation)tx.delete(claimRef);
+      tx.update(this.roomRef("members",this.uid),{group:null,generation:null});
     });
-    this.stopGroupWatches();this.memberGroup=null;
+    this.revokeGroup();
     return true;
   }
   async release(group:GroupId, blocked:boolean) {
     await confirmed(async tx=>{
-      if(blocked)tx.set(this.roomRef("claims",group),{uid:this.uid,seenAt:serverTimestamp(),blocked:true,values:defaults().controls[group]});
+      if(blocked)tx.set(this.roomRef("claims",group),{uid:this.uid,seenAt:serverTimestamp(),generation:crypto.randomUUID(),blocked:true,values:defaults().controls[group]});
       else tx.delete(this.roomRef("claims",group));
     });
     return true;
@@ -323,7 +353,9 @@ class Room {
     // uses the same clock cadence at 2x and 8x; animation/engine remain local.
     const p=publicView(state, occupied);
     const meta=JSON.stringify([state.phase,p.goal,p.defined,p.occupied]);
-    if(!force && state.phase==="running" && meta===this.lastMeta && now-this.lastPublish<SNAPSHOT_MS)return true;
+    const visibleMs=Math.max(4800,Math.min(5500,38000/Math.max(2,state.config.accel)));
+    const transition=meta!==this.lastMeta;
+    if(!force && state.phase==="running" && !transition && now-this.lastPublish<visibleMs)return true;
     if(!force && state.phase!=="running" && meta===this.lastMeta && now-this.lastPublish<900)return true;
     const next = new Map<string,string>();
     const expected=this.revision, revision=expected+1;
@@ -334,20 +366,21 @@ class Room {
 
     };
     stage(["views","display"],p);
-    stage(["views","mesa"],state);
+    const checkpoint=force || transition || state.phase!=="running" || now-this.lastCheckpoint>=CHECKPOINT_MS;
+    if(checkpoint)stage(["views","mesa"],state);
     for(const g of GROUP_IDS) {
       // Existing private docs remain unreadable when not held. A newly claimed
       // slot needs its own view before navigation and throughout the race.
-      if(this.fresh(this.claims[g]))stage(["groups",g],restrictedView(state,g));
+      if(this.fresh(this.claims[g]))stage(["groups",g],restrictedView(state,g,p));
     }
     this.lastPublish=now;this.lastMeta=meta;
     if(!next.size)return true;
     this.publishing=confirmed(async tx=>{
-      const mesa=this.roomRef("views","mesa"), actual=Number((await tx.get(mesa)).data()?.revision);
+      const publication=this.roomRef("views","display"), actual=Number((await tx.get(publication)).data()?.revision);
       if(!this.active || actual!==expected)throw Error("A Mesa mudou em outro dispositivo. Recarregue para recuperar o estado mais recente.");
       for(const [path,j] of next)tx.set(this.roomRef(...path.split("/")),{j,revision});
-      if(!next.has("views/mesa"))tx.set(mesa,serialize(state,revision));
-    }).then(()=>{this.revision=revision;for(const [k,j] of next)this.previous.set(k,j);this.hostPack=state;}).finally(()=>{this.publishing=null;});
+      if(!next.has("views/display"))tx.set(publication,serialize(p,revision));
+    }).then(()=>{this.revision=revision;for(const [k,j] of next)this.previous.set(k,j);if(checkpoint){this.hostPack=state;this.lastCheckpoint=now;}}).finally(()=>{this.publishing=null;});
     await this.publishing;
     return true;
   }
@@ -364,12 +397,14 @@ class Room {
       tx.set(b,{epoch,open:true});
       return epoch;
     });
-    this.ballot={epoch:result,open:true};
+    this.ballot={epoch:result,open:true};this.votes={};this.watchVotes();
     return result;
   }
   async vote(group:GroupId,epoch:number,voto:Voto) {
     if(!this.fresh(this.ownClaim)||group!==this.memberGroup||epoch!==this.ballot.epoch||!this.ballot.open)return false;
-    await confirmed(async tx=>{tx.set(this.roomRef("votes",group),{uid:this.uid,epoch,...voto});});
+    const vote={uid:this.uid,epoch,generation:this.ownClaim!.generation,...voto};
+    await confirmed(async tx=>{tx.set(this.roomRef("votes",group),vote);});
+    this.votes[group]=vote;
     return true;
   }
   async closeBallot() {
@@ -388,12 +423,12 @@ class Room {
       if(!snap?.open||snap.epoch!==this.ballot.epoch)return null;
       const pairs=await Promise.all(GROUP_IDS.map(async g=>[g,(await tx.get(this.roomRef("claims",g))).data() as Claim | undefined,(await tx.get(this.roomRef("votes",g))).data() as Vote | undefined] as const));
       const votos:Pack["votacao"]["votos"]={};
-      for(const [g,c,v] of pairs)if(v && v.epoch===snap.epoch && v.uid===c?.uid&&!c.blocked)votos[g]={provaId:v.provaId,ritmo:v.ritmo};
+      for(const [g,c,v] of pairs)if(v && v.epoch===snap.epoch && v.uid===c?.uid&&!c.blocked&&v.generation===c.generation)votos[g]={provaId:v.provaId,ritmo:v.ritmo};
       const result=resolveVotos(votos);
       if(!result)return null;
       // Persist the decision atomically with the epoch lock, even if the
       // browser closes before the next scheduled snapshot.
-      const current=await tx.get(this.roomRef("views","mesa"));
+      const current=await tx.get(this.roomRef("views","display"));
       if(!this.active || Number(current.data()?.revision)!==expected)throw Error("A Mesa mudou em outro dispositivo.");
       const p=structuredClone(this.hostPack??defaults());
       p.config.provaId=result.provaId;p.config.ritmoAlvo=result.ritmo;
@@ -405,7 +440,7 @@ class Room {
       return {result,votos,state:p,epoch:snap.epoch};
     });
     if(!decided)return null;
-    this.ballot={epoch:decided.epoch,open:false};this.hostPack=decided.state;this.revision=expected+1;
+    this.ballot={epoch:decided.epoch,open:false};this.hostPack=decided.state;this.revision=expected+1;this.stopVoteWatches();
     return {result:decided.result,votos:decided.votos};
   }
 }
@@ -438,7 +473,7 @@ export async function createSala({data:{code,state}}:{data:{code:string;state:Pa
     tx.set(ref(code,"views","mesa"),serialize(state,0));
     tx.set(ref(code,"views","display"),serialize(publicView(state,[]),0));
     tx.set(ref(code,"ballot","current"),{epoch:0,open:false});
-    for(const g of GROUP_IDS)tx.set(ref(code,"groups",g),serialize(restrictedView(state,g),0));
+    for(const g of GROUP_IDS)tx.set(ref(code,"groups",g),serialize(restrictedView(state,g,publicView(state,[])),0));
   });
   return enterCorrida(code,"professor",user.uid);
 }
@@ -447,12 +482,16 @@ export async function joinCorrida(code:string, role:Role, restore=false) {
   const user=await identity(role);
   if(role!=="professor"){
     const member=ref(code,"members",user.uid);
-    const old=await serverGet(member);
-    if(old.exists() && old.data()?.role!==role)throw Error("Use outra aba para acessar com outra função.");
-    if(!old.exists()){
+    await confirmed(async tx=>{
+      const old=await tx.get(member);
+      if(old.exists()) {
+        if(old.data()?.role!==role)throw Error("Use outra aba para acessar com outra função.");
+        return;
+      }
       if(restore)throw Error("Não foi possível recuperar esta inscrição.");
-      await confirmed(async tx=>{tx.set(member,{role,group:null,joinedAt:serverTimestamp()});});
-    }
+      tx.set(member,{role,group:null,generation:null,joinedAt:serverTimestamp()});
+    });
+
   }
   return enterCorrida(code,role,user.uid);
 }
