@@ -28,7 +28,8 @@ try {
   const p=await open(url,{width,height:760});
   await p.getByRole('heading',{name:'Entrar com o código',exact:true}).waitFor();
   const y=await p.locator('#codigo').boundingBox();
-  assert.ok(y.y<360);
+  const org=await p.getByRole('heading',{name:'Organização da prova',exact:true}).boundingBox();
+  assert.ok(y&&org&&y.y+y.height<org.y&&y.y+y.height<760*.6);
   const sizes=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
   assert.ok(sizes[0]<=sizes[1]+1);
   assert.equal(await btn(p,'Criar sala').isVisible(),false);
