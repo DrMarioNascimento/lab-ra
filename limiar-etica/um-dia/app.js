@@ -1,15 +1,15 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.6.1';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.6.1';
-import { GLOSSARIO } from './glossario.js?v=2.6.1';
-import { gerarRetorno } from './retorno.js?v=2.6.1';
-import { mapaDoDia } from './programa.js?v=2.6.1';
-import { MANUAL } from './manual.js?v=2.6.1';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.6.1';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.6.1';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.7';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.7';
+import { GLOSSARIO } from './glossario.js?v=2.7';
+import { gerarRetorno } from './retorno.js?v=2.7';
+import { mapaDoDia } from './programa.js?v=2.7';
+import { MANUAL } from './manual.js?v=2.7';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.7';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.7';
 
-import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.6.1';
-import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.6.1';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.7';
+import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.7';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -207,7 +207,7 @@ function telaDesfecho() {
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.6.1';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.7';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
@@ -290,9 +290,7 @@ function abaBalanco(E) {
   const ultimo = r.pontos.at(-1), total = r.pontos.length;
   if (!ultimo) return '<section class="cartao estreita"><h2>Sem decisões registradas</h2><p>Este resultado não contém registros suficientes para montar o balanço.</p></section>';
   const totalRetomadas = retomadas?.registros?.flat().length || 0;
-  const pergunta = registros.length > 1
-    ? 'O que pesou de modo diferente nas duas decisões? Cite um registro que sustente sua leitura e diga o que você verificaria numa situação semelhante.'
-    : 'O que pesou nessa decisão? Cite um registro que sustente sua leitura e diga o que você verificaria numa situação semelhante.';
+  const pergunta = 'Escolha uma decisão registrada. O que você pretendia, o que podia prever naquele momento e como justificaria a ação diante de quem foi afetado? Cite uma evidência da sessão.';
   return `<div class="estreita">
     <section class="cartao ${E}" aria-labelledby="resultado-dia">
       <h2 id="resultado-dia">Dia concluído</h2>
@@ -324,6 +322,15 @@ function abaBalanco(E) {
     <section class="cartao ${E}">
       <h2>Para refletir</h2>
       <p>${pergunta}</p>
+      <details class="conceito"><summary>Entre o impulso e a escolha</summary>
+        <dl>
+          <dt>O que você percebia?</dt><dd>Recupere o que sabia naquele momento. Considere o tempo, as regras e as possibilidades de ação que você via.</dd>
+          <dt>O que você pretendia e por quê?</dt><dd>O objetivo da ação é a intenção. A razão que levou você a buscá-lo é o motivo.</dd>
+          <dt>O que você fez e o que aconteceu?</dt><dd>Compare a ação registrada com o efeito mostrado na história. Pense quais efeitos poderiam ser previstos antes da decisão.</dd>
+        </dl>
+        <p>Ao aplicar a reflexão a outro caso, escolha uma informação que você verificaria antes de agir.</p>
+        <p class="suave pequeno">Adaptado do material didático <cite>Entre o impulso e a escolha</cite>, do Prof. Dr. Mário César Nascimento.</p>
+      </details>
       <div class="acoes">${botaoAba('decisoes', 'Rever decisões')}${botaoAba('aplicar', 'Aplicar a outro caso', 'principal')}${totalRetomadas ? botaoAba('sintese', 'Comparar retomadas') : ''}</div>
       <div class="acoes"><button class="btn secundario" data-acao="recomecar">Viver o dia de novo</button>
         <button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button></div>
