@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/corrida-main.tsx", "src/components/organismo", "src/lib/organismo", "src/types"],
+  "exclude": ["src/lib/organismo/sala.functions.ts"]
+}
