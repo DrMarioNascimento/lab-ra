@@ -1,15 +1,15 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.9';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.9';
-import { GLOSSARIO } from './glossario.js?v=2.9';
-import { gerarRetorno } from './retorno.js?v=2.9';
-import { mapaDoDia } from './programa.js?v=2.9';
-import { MANUAL } from './manual.js?v=2.9';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.9';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.9';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.10';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.10';
+import { GLOSSARIO } from './glossario.js?v=2.10';
+import { gerarRetorno } from './retorno.js?v=2.10';
+import { mapaDoDia } from './programa.js?v=2.10';
+import { MANUAL } from './manual.js?v=2.10';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.10';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.10';
 
-import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.9';
-import { EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.9';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.10';
+import { EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.10';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -129,6 +129,29 @@ function barraDoDia(cena) {
   topo.querySelector('.feito').setAttribute('d', `M${P0} Q${q.map(v => v.toFixed(2))} ${fim.map(v => v.toFixed(2))}`);
 }
 
+function bilheteConsulta(texto) {
+  return `<div class="info nova" id="zona-info" tabindex="-1"><p>${esc(texto)}</p></div>`;
+}
+
+function botaoConsulta(acao, tempo) {
+  const contado = Number.isFinite(tempo);
+  return `<button type="button" id="zona-info" class="btn entra${contado ? ' com-tempo' : ''}" ${contado ? `style="--janela:${tempo}s"` : ''} data-acao="${acao}">Consultar informação adicional</button>`;
+}
+
+function opcoesComConsulta(botoes, consulta) {
+  if (consulta) botoes.splice(Math.min(3, botoes.length - 1), 0, consulta);
+  return botoes.join('');
+}
+
+function mostrarBilhete(texto) {
+  const zona = document.querySelector('#zona-info');
+  if (!zona) return;
+  zona.outerHTML = bilheteConsulta(texto);
+  const bilhete = document.querySelector('#zona-info');
+  bilhete.focus({ preventScroll: true });
+  bilhete.scrollIntoView({ block: 'nearest' });
+}
+
 function telaCena(retomada = null) {
   const cena = cenaAtual(est);
   const prevista = janelaInfo(est, cena);
@@ -138,11 +161,11 @@ function telaCena(retomada = null) {
   ceu(faseDe(cena.hora));
   barraDoDia(cena);
   const contado = cena.info && !visao.abriuInfo && Number.isFinite(janela) && janela > 0;
-  const botaoInfo = cena.info
+  const consulta = cena.info
     ? (visao.abriuInfo
-        ? `<div class="info nova" id="zona-info" tabindex="-1"><p>${esc(cena.info.texto)}</p></div>`
+        ? bilheteConsulta(cena.info.texto)
         : janela > 0
-        ? `<div id="zona-info" style="margin-top:18px"><button class="btn secundario${contado ? ' com-tempo' : ''}" ${contado ? `style="--janela:${janela}s"` : ''} data-acao="info">${esc(cena.info.rotulo)}</button></div>`
+        ? botaoConsulta('info', janela)
         : `<p class="sem-tempo" id="zona-info">Não há tempo para conferir mais nada agora.</p>`)
     : '';
   app.innerHTML = `
@@ -151,12 +174,11 @@ function telaCena(retomada = null) {
         <span class="aba-hora">${PERIODO[faseDe(cena.hora)]}</span>
         <h2>${esc(cena.titulo)}</h2>
         <p class="cena-texto">${esc(cena.texto)}</p>
-        ${botaoInfo}
       </section>
       <section class="lado" aria-label="O que você faz?">
         <p class="etiqueta entra" style="--n:1">O que você faz?</p>
-        <div class="opcoes">
-          ${visao.ordem.map((i, k) => `<button class="btn entra" style="--n:${k + 2}" data-acao="escolher" data-i="${i}">${esc(cena.opcoes[i].t)}</button>`).join('')}
+        <div class="opcoes opcoes-cena">
+          ${opcoesComConsulta(visao.ordem.map((i, k) => `<button class="btn entra" style="--n:${k + 2}" data-acao="escolher" data-i="${i}">${esc(cena.opcoes[i].t)}</button>`), consulta)}
         </div>
       </section>
     </div>`;
@@ -174,9 +196,8 @@ function telaCena(retomada = null) {
 
 function abrirInfo() {
   visao.abriuInfo = true;
-  const zona = document.querySelector('#zona-info');
-  zona.outerHTML = `<div class="info nova" id="zona-info" tabindex="-1"><p>${esc(visao.cena.info.texto)}</p></div>`;
-  document.querySelector('#zona-info')?.focus({ preventScroll: true });
+  clearTimeout(visao.relogio);
+  mostrarBilhete(visao.cena.info.texto);
   gravarPartida('cena');
 }
 
@@ -207,7 +228,7 @@ function telaDesfecho() {
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, graficoRadar, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.9';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, graficoRadar, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.10';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
@@ -464,13 +485,13 @@ function telaRetomadas() {
       <section class="cartao pagina entra">
         <h2>${esc(forma.titulo)}</h2>
         <p class="cena-texto">${esc(forma.texto)}${caso.nivel >= 1 ? ' ' + esc(forma.urgencia) : ''}${caso.nivel === 2 ? ' ' + esc(caso.acrescimo) : ''}</p>
-        ${consultou
-          ? `<div class="info nova" tabindex="-1" id="fato-retomada"><p>${esc(forma.fato)}</p></div>`
-          : `<button class="btn secundario" data-acao="consultar-retomada">${esc(forma.rotulo)}</button>`}
       </section>
       <section class="lado" aria-label="O que você faz?">
         <p class="etiqueta entra">O que você faz?</p>
-        <div class="opcoes">${caso.ordem.map(i => `<button class="btn entra" data-acao="responder-retomada" data-i="${i}">${esc(opcoes[i])}</button>`).join('')}</div>
+        <div class="opcoes opcoes-cena">
+          ${opcoesComConsulta(caso.ordem.map(i => `<button class="btn entra" data-acao="responder-retomada" data-i="${i}">${esc(opcoes[i])}</button>`),
+            consultou ? bilheteConsulta(forma.fato) : botaoConsulta('consultar-retomada'))}
+        </div>
       </section>
     </div>`;
   if (retomadas.registros.some(registros => registros.length)) {
@@ -834,8 +855,8 @@ function acao(alvo) {
     telaEscolhaDia();
   } else if (a === 'consultar-retomada') {
     retomadas.consultou = true;
-    telaRetomadas();
-    document.querySelector('#fato-retomada')?.focus();
+    mostrarBilhete(retomadas.rodadas[retomadas.rodada][retomadas.pos].forma.fato);
+    gravarPartida('retomada');
   } else if (a === 'responder-retomada') responderRetomada(i);
   else if (a === 'info') abrirInfo();
   else if (a === 'escolher') escolher(i);

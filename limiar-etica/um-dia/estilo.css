@@ -763,3 +763,8 @@ svg.radar-etico { max-width: 370px; overflow: hidden; }
 .opcoes-seguranca { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0; }
 .opcoes-seguranca label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 4px; cursor: pointer; }
 .opcoes-seguranca input { flex: none; accent-color: var(--petroleo); }
+
+.opcoes-cena { display: grid; gap: 18px; }
+.opcoes-cena > .btn.entra { animation-delay: 0s; }
+.opcoes-cena > .btn, .opcoes-cena > .info, .opcoes-cena > .sem-tempo { margin: 0; }
+@media (min-width: 1600px) { .opcoes-cena { gap: 24px; } }
