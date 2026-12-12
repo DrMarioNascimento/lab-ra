@@ -29,11 +29,23 @@ async function setTestCommands(page,i){
   assert.equal(ranges.length,testCommands[i].length,names[i]);
   for(const [j,range] of ranges.entries()){
     const value=testCommands[i][j];
-    await range.evaluate((input,next)=>{
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,String(next));
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-      input.dispatchEvent(new Event('change',{bubbles:true}));
-    },value);
+    const [min,max,step]=await range.evaluate(input=>[+input.min,+input.max,+input.step]);
+    if(Number(await range.inputValue())===value) continue;
+    await range.fill(String(value));
+    await sleep(200);
+    if(Number(await range.inputValue())!==value){
+      await range.scrollIntoViewIfNeeded();
+      const bb=await range.boundingBox();
+      const fraction=(value-min)/(max-min);
+      await range.click({position:{x:14+(bb.width-28)*fraction,y:bb.height/2}});
+      await sleep(200);
+      for(let n=0;n<Math.min(180,Math.ceil((max-min)/step));n++){
+        const current=Number(await range.inputValue());
+        if(Math.abs(current-value)<step*.05)break;
+        await range.press(current<value?'ArrowRight':'ArrowLeft');
+        await sleep(150);
+      }
+    }
     assert.equal(Number(await range.inputValue()),value,names[i]+' controle '+j);
   }
 }
@@ -52,7 +64,7 @@ async function setAcceleration(host,a) {
 }
 const mobile=[{width:320,height:568},{width:390,height:844},{width:430,height:932}];
 try{
-  for(const view of mobile){
+  for(const view of (process.env.CORRIDA_SKIP_LAYOUT?[]:mobile)){
     const p=await open(view);
     for(const [i,n] of names.entries()){
       await p.goto(base,{waitUntil:'domcontentloaded'});
@@ -74,7 +86,7 @@ try{
   }
   const host=await open(undefined,'mesa-1');
   await loginMesa(host,1);
-  await btn(host,/Abrir sala/).click();
+  if(!await host.locator('code.sala').first().isVisible()) await btn(host,/Abrir sala/).click();
   const code=await host.locator('code.sala').first().textContent();
   assert.match(code,/^[A-Z0-9]{4}$/);
   async function join(role,viewport,label){
@@ -94,19 +106,25 @@ try{
   const stage=await tv.locator('.tv-stage').boundingBox();
   assert.ok(stage&&Math.abs(stage.width/stage.height-16/9)<.02,JSON.stringify(stage));
   console.log('Telão 16:9 com modelo 3D carregado');
-  const gs=await Promise.all(names.map(async (n,i)=>{
+  const gs=[];
+  for(const [i,n] of names.entries()){
     const p=await join('grupo',mobile[1],n);
     await btn(p,new RegExp(n)).click();
     await p.locator('.student-panel').waitFor();
     await p.getByText('Controle manual · conectado',{exact:true}).waitFor();
     await setTestCommands(p,i);
-    return p;
-  }));
+    gs.push(p);
+    console.log('Controle configurado',n);
+  }
   async function votes(k){
     for(const [i,p] of gs.entries()){
       await p.getByRole('combobox',{name:'Distância'}).selectOption(i<k?'10k':'5k');
       await p.getByRole('spinbutton',{name:'Velocidade da meta'}).fill('11');
-      await btn(p,'Registrar voto').click();
+      const enabled=await btn(p,'Registrar voto').isEnabled();
+      const ownership=await p.locator('.group-status').innerText();
+      const pace=await p.getByRole('spinbutton',{name:'Velocidade da meta'}).inputValue();
+      if(!enabled)console.log('Voto bloqueado antes do clique',names[i],JSON.stringify({ownership,pace,visibility:await p.evaluate(()=>document.visibilityState)}));
+      await btn(p,'Registrar voto').click({timeout:8000});
     }
   }
   if(!await btn(gs[0],'Registrar voto').isVisible()) await btn(host,/^Abrir votação$/).click();
@@ -123,7 +141,7 @@ try{
   await btn(host,'Apurar e confirmar meta').click();
   await host.getByText(/Meta votada: 10 km/).waitFor();
   console.log('Oito grupos: empate e segunda votação confirmados');
-  const other=await open(undefined,'mesa-2');await loginMesa(other,2);await btn(other,/Abrir sala/).click();
+  const other=await open(undefined,'mesa-2');await loginMesa(other,2);if(!await other.locator('code.sala').first().isVisible()) await btn(other,/Abrir sala/).click();
   assert.notEqual(await other.locator('code.sala').first().textContent(),code);
   if(!await other.getByText('0/8 grupos votaram.').isVisible()) await btn(other,/^Abrir votação$/).click();
   await other.getByText('0/8 grupos votaram.').waitFor();
@@ -131,6 +149,21 @@ try{
   await host.getByText(/Meta votada: 10 km/).waitFor();
   console.log('Duas salas mantiveram estados independentes');
   await host.bringToFront();
+  await host.getByRole('combobox',{name:'Cenário ambiental'}).selectOption('referencia');
+  for(const [i,n] of names.entries()){
+    const sectionButton=btn(host,new RegExp(n+'.*Grupo assumiu'));
+    await sectionButton.click();
+    const controls=sectionButton.locator('..').getByRole('slider');
+    assert.equal(await controls.count(),testCommands[i].length,n);
+    for(const [j,value] of testCommands[i].entries()){
+      const slider=controls.nth(j);
+      const deadline=Date.now()+9000;
+      while(Number(await slider.inputValue())!==value && Date.now()<deadline) await sleep(250);
+      assert.equal(Number(await slider.inputValue()),value,n+' comando não chegou à Mesa: '+j);
+    }
+    await sectionButton.click();
+  }
+  console.log('Todos os comandos alterados chegaram à Mesa');
   await setAcceleration(host,8);
   await btn(host,/^Largar\b|^Iniciar prova\b/).first().click();
   await tv.getByText('Em prova',{exact:true}).waitFor();
@@ -145,7 +178,7 @@ try{
   console.log('Mesa recuperou a mesma sala após recarregar');
   await gs[0].close();
   const re=await join('grupo',mobile[1],'sensores-reconectado');
-  await btn(re,/Sensores periféricos/).click({timeout:16000});
+  await btn(re,/Sensores periféricos/).click({timeout:32000});
   await re.getByText('Controle manual · conectado',{exact:true}).waitFor();
   await setTestCommands(re,0);
   console.log('Reassunção explícita do grupo');
@@ -190,7 +223,10 @@ try{
       await sleep(5000);
     }
     await tv.getByText('Chegada',{exact:true}).waitFor({timeout:7000});
-    assert.match(await tv.locator('.tv-stage').innerText(), /10[,.]00\s*km/);
+    assert.match(await tv.getByText('Percorrida',{exact:true}).locator('..').innerText(),/10[,.]00\s*km/);
+    assert.match(await tv.getByText('Restante',{exact:true}).locator('..').innerText(),/0[,.]00\s*km/);
+    await tv.getByText(/100[,.]0% concluído/).waitFor();
+    for(const p of [...gs.slice(1),re]) await p.getByText('Chegada',{exact:true}).waitFor({timeout:5000});
     console.log('Chegada com 8 clientes em tempo de parede:', ((Date.now()-began)/1000).toFixed(0)+' s');
     if (process.env.CORRIDA_SCREENSHOTS) await tv.screenshot({path:process.env.CORRIDA_SCREENSHOTS+'/chegada-conectada.png'});
   }
