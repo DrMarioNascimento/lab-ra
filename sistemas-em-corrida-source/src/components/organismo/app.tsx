@@ -307,7 +307,7 @@ export function App() {
 
   if (session.screen === "home" || session.screen === "join") {
     return (
-      <main className="shell pb-safe">
+      <main className="shell pb-safe corrida-opening">
         <p className="kicker">Fisiologia em turma</p>
         <h1 className="mt-1 text-3xl font-bold text-ink">Sistemas em Corrida</h1>
         <div className="corrida-opening-intro">

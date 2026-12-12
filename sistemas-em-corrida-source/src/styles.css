@@ -685,6 +685,13 @@ button .fs-exit,
 button[aria-pressed="true"] .fs-enter { display: none; }
 button[aria-pressed="true"] .fs-exit { display: inline-block; }
 
+/* Opening buttons are text-only; keep icon-and-text controls elsewhere unchanged. */
+.corrida-opening .gbtn {
+  justify-content: center;
+  padding-inline: 1rem;
+  text-align: center;
+}
+
 /* The white studio background blends into the existing opening surface. */
 .corrida-opening-intro {
   display: grid;
