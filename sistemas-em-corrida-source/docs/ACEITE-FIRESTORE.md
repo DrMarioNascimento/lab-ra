@@ -1,6 +1,6 @@
 # Aceite da versão Firestore — Sistemas em Corrida
 
-**Estado:** roteiro preparado; resultados da nova versão em branco. O ensaio anterior de PostgreSQL foi executado e é referência, não aprovação desta versão.
+**Estado:** aceite técnico local executado no candidato estático. Consulte os [resultados observados](RESULTADOS-FIRESTORE-LOCAL.md). O teste de hospedagem HTTPS, Google real e uso em turma permanecem distintos; a aprovação do pacote local não habilita o card.
 
 ## 1. Preparação reproduzível
 
