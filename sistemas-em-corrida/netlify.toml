@@ -1,0 +1,11 @@
+# Set the Netlify project's base directory to sistemas-em-corrida.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  CORRIDA_NITRO_PRESET = "netlify"
+  CORRIDA_REQUIRE_POSTGRES = "1"
+  VITE_AUTH_ENABLED = "false"
+  VITE_GROK_EXTENSIONS = "0"
+  NODE_VERSION = "24"

@@ -74,8 +74,15 @@ try{
   await btn(host,'Apurar e confirmar meta').click();
   await host.getByText(/Meta votada: 10 km/).waitFor();
   console.log('Oito grupos: empate e segunda votação confirmados');
+  const other=await open();await btn(other,/Abrir sala/).click();
+  assert.notEqual(await other.locator('code.sala').first().textContent(),code);
+  await other.getByText('0/8 grupos votaram.').waitFor();
+  await other.close();
+  await host.getByText(/Meta votada: 10 km/).waitFor();
+  console.log('Duas salas mantiveram estados independentes');
   await host.bringToFront();
-  await btn(host,/^Largar$|^Iniciar prova$/).first().click();
+  await btn(host,/^8×/).click();
+  await btn(host,/^Largar\b|^Iniciar prova\b/).first().click();
   await tv.getByText('Em prova',{exact:true}).waitFor();
   await btn(host,'Pausar').first().click();
   await tv.getByText('Pausada',{exact:true}).waitFor();
@@ -86,5 +93,18 @@ try{
   await btn(re,/Sensores periféricos/).click({timeout:16000});
   await re.getByText('Controle manual · conectado',{exact:true}).waitFor();
   console.log('Reassunção explícita do grupo');
+  if (process.env.CORRIDA_FULL_RACE === '1') {
+    // A second proof: the eight pilots take over when clients disconnect.
+    for(const p of [...gs.slice(1),re]) await p.close();
+    await host.bringToFront();
+    await host.clock.install();
+    await btn(host,/^Retomar/).first().click();
+    for(let i=0;i<100;i++){
+      await host.clock.runFor(10000);
+      if(await host.getByText(/^Chegada$|^Prova interrompida$/).count())break;
+    }
+    await tv.getByText(/^(Chegada|Prova interrompida)$/).waitFor({timeout:15000});
+    console.log('Desfecho no telão:',await tv.locator('.tv-header span').innerText());
+  }
   assert.deepEqual(errors,[]);
 } finally {await browser.close();}
