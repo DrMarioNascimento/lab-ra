@@ -1,3 +1,4 @@
+import { corridaAsset } from "@/lib/organismo/asset";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -76,7 +77,7 @@ export function Runner({
     scene.add(dashes);
 
     const draco = new DRACOLoader();
-    draco.setDecoderPath("/draco/");
+    draco.setDecoderPath(corridaAsset("/draco/"));
     const loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
     let mixer: any = null;
@@ -84,7 +85,7 @@ export function Runner({
     let walk: any = null;
     let mode: "still" | "walk" | "run" = "still";
 
-    loader.load("/organismo/corredor.glb", (gltf: any) => {
+    loader.load(corridaAsset("/organismo/corredor.glb"), (gltf: any) => {
       if (dead) return;
       const model = gltf.scene;
       const box = new THREE.Box3();

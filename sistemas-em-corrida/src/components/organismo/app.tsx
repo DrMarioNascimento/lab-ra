@@ -1,3 +1,4 @@
+import { corridaAsset } from "@/lib/organismo/asset";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, Maximize, Minimize } from "lucide-react";
 import { unlockAudio, pumpAudio } from "@/lib/organismo/audio";
@@ -8,7 +9,7 @@ import {
   monitorFor,
   slidersFor,
 } from "@/lib/organismo/groups";
-import { live, makeCode, makeToken, session } from "@/lib/organismo/live";
+import { live, makeCode, session } from "@/lib/organismo/live";
 import { canaisDoGrupo } from "@/lib/organismo/ondas";
 import { bindTelaCheia } from "@/lib/organismo/tela-cheia";
 import {
@@ -17,7 +18,6 @@ import {
   ENV_LIMITS, resolveVotos,
   type Ambiente,
   applyPack,
-  asPack,
   clock,
   fmt,
   GROUP_IDS,
@@ -33,20 +33,9 @@ import {
   type GroupId,
   type ProvaId,
 } from "@/lib/organismo/model";
-import { createSala, pullSala, pushGrupo, pushSala, releaseGrupo, abrirVotacao, votarSala, fecharVotacao } from "@/lib/organismo/sala.functions";
+import { createSala, pullSala, pushGrupo, pushSala, releaseGrupo, abrirVotacao, votarSala, fecharVotacao, joinCorrida, disconnectCorrida } from "@/lib/organismo/corrida-firestore";
 import { CommonStrip, ControlSlider, Runner, toneClass } from "@/components/organismo/visuals";
 import { Monitor } from "@/components/organismo/monitor";
-
-function readPack(state: unknown) {
-  if (typeof state === "string") {
-    try {
-      return asPack(JSON.parse(state));
-    } catch {
-      return null;
-    }
-  }
-  return asPack(state);
-}
 
 function durLabel(min: number) {
   if (!Number.isFinite(min)) return "—";
@@ -54,7 +43,7 @@ function durLabel(min: number) {
   return `${fmt(min, 0)} min`;
 }
 
-const ROOM_SESSION_KEY = "sistemas-em-corrida/sessao-v1";
+const ROOM_SESSION_KEY = "sistemas-em-corrida/sessao-v2";
 function saveRoomSession() {
   try {
     if (session.mode !== "sala") {
@@ -62,16 +51,16 @@ function saveRoomSession() {
       return;
     }
     window.sessionStorage.setItem(ROOM_SESSION_KEY, JSON.stringify({
-      code: session.code, token: session.token, role: session.role, group: session.group,
+      code: session.code, role: session.role, group: session.group,
     }));
   } catch { /* A sala não depende de armazenamento local. */ }
 }
 
 async function syncSala() {
   if(!session.code)return;
-  const code=session.code,token=session.token;
+  const code=session.code;
   if(session.role==="professor"){
-    const remote=await pullSala({data:{code,token}});
+    const remote=await pullSala({data:{code}});
     if(!remote || session.code!==code||session.mode!=="sala"||session.role!=="professor")return;
     live.votacao.votos=remote.state.votacao.votos;
     live.votacao.aberta=remote.state.votacao.aberta;
@@ -83,16 +72,16 @@ async function syncSala() {
       if(command){Object.assign(live.controls[g],command);live.manual[g]=true;}
       else {if(live.manual[g])pushLog(live,`${groupMeta(g).nome}: piloto retomou o controle.`);live.manual[g]=false;}
     }
-    const result=await pushSala({data:{code,token,state:structuredClone(packState(live))}});
+    const result=await pushSala({data:{code,state:structuredClone(packState(live))}});
     if(!result)session.note="A Mesa perdeu a autoridade da sala.";
     else session.note="";
     return;
   }
   if(session.role==="aluno"&&session.owned){
-    const ack=await pushGrupo({data:{code,token,group:session.group,controls:live.controls[session.group],manual:true}});
+    const ack=await pushGrupo({data:{code,group:session.group,controls:live.controls[session.group],manual:true}});
     if(!ack){session.owned=false;session.note="O controle voltou à Mesa ou ao piloto. Retorne à seleção para assumir novamente.";}
   }
-  const remote=await pullSala({data:{code,token}});
+  const remote=await pullSala({data:{code}});
   if(!remote||session.code!==code||session.mode!=="sala")return;
   session.epoch=remote.epoch;session.occupied=remote.occupied;
   if(session.role==="aluno")session.owned=remote.owned.includes(session.group);
@@ -104,6 +93,8 @@ export function App() {
   const [open, setOpen] = useState<GroupId | null>("musculo");
   const [setup, setSetup] = useState(true);
   const [joinCode, setJoinCode] = useState("");
+  const [entering,setEntering] = useState(false);
+  const enter = async (f:()=>Promise<void>) => { if(entering)return;setEntering(true);try{await f();}finally{setEntering(false);} };
   const acc = useRef({ ui: 0, sync: 0, busy: false, sim:0 });
 
   useEffect(() => {
@@ -111,9 +102,9 @@ export function App() {
     try {
       const raw = window.sessionStorage.getItem(ROOM_SESSION_KEY);
       const record = raw ? JSON.parse(raw) : null;
-      if (!record || !/^[A-Z0-9]{4}$/.test(record.code) || !/^[a-f0-9]{32}$/.test(record.token) ||
+      if (!record || !/^[A-Z0-9]{4}$/.test(record.code) ||
           !["professor", "aluno", "telao"].includes(record.role) || !GROUP_IDS.includes(record.group)) return;
-      void pullSala({ data: { code: record.code, token: record.token } }).then(remote => {
+      void joinCorrida(record.code, record.role, true).then(remote => {
         if (cancelled || session.screen !== "home" || session.mode !== "local") return;
         if (!remote || (record.role === "professor" && !remote.isHost)) {
           saveRoomSession();
@@ -121,7 +112,6 @@ export function App() {
         }
         applyPack(live, remote.state, null);
         session.code = record.code;
-        session.token = record.token;
         session.role = record.role;
         session.group = record.group;
         session.epoch = remote.epoch;
@@ -140,7 +130,7 @@ export function App() {
   }, []);
 
   useEffect(()=>{
-    const onHidden=()=>{if(document.hidden&&session.mode==="sala"&&session.role==="professor"&&live.phase==="running"){pauseRace(live);session.note="Mesa em segundo plano: prova pausada.";void pushSala({data:{code:session.code,token:session.token,state:structuredClone(packState(live))}}).catch(()=>undefined);}};
+    const onHidden=()=>{if(document.hidden&&session.mode==="sala"&&session.role==="professor"&&live.phase==="running"){pauseRace(live);session.note="Mesa em segundo plano: prova pausada.";void pushSala({data:{code:session.code,state:structuredClone(packState(live)),force:true}}).catch(()=>undefined);}};
     document.addEventListener("visibilitychange",onHidden);return ()=>document.removeEventListener("visibilitychange",onHidden);
   },[]);
   useEffect(() => {
@@ -173,7 +163,7 @@ export function App() {
         setTick((n) => n + 1);
       }
       acc.current.sync += dt;
-      if (session.mode === "sala" && (session.screen === "play" || session.screen === "pick") && acc.current.sync > 0.75 && !acc.current.busy) {
+      if (session.mode === "sala" && (session.screen === "play" || session.screen === "pick") && acc.current.sync > 0.25 && !acc.current.busy) {
         acc.current.sync = 0;
         acc.current.busy = true;
         void syncSala()
@@ -194,12 +184,15 @@ export function App() {
   const refresh = () => setTick((n) => n + 1);
 
   function goHome() {
+    const code=session.code;
     if(session.mode==="sala"&&session.role==="aluno"&&session.owned){
-      void pushGrupo({data:{code:session.code,token:session.token,group:session.group,controls:live.controls[session.group],manual:false}}).catch(()=>undefined);session.owned=false;
-    }
-    if(session.mode==="sala"&&session.role==="professor"&&live.phase==="running"){
-      pauseRace(live);void pushSala({data:{code:session.code,token:session.token,state:structuredClone(packState(live))}}).catch(()=>undefined);
-    }
+      void pushGrupo({data:{code,group:session.group,controls:live.controls[session.group],manual:false}})
+        .catch(()=>undefined).finally(()=>disconnectCorrida(code));
+    } else if(session.mode==="sala"&&session.role==="professor"&&live.phase==="running"){
+      pauseRace(live);
+      void pushSala({data:{code,state:structuredClone(packState(live)),force:true}})
+        .catch(()=>undefined).finally(()=>disconnectCorrida(code));
+    } else if(code)disconnectCorrida(code);
     if (session.mode === "local" && live.phase === "running") pauseRace(live);
     session.screen = "home";session.mode="local";session.code="";session.owned=false;session.occupied=[];session.hostManual.clear();
     saveRoomSession();
@@ -219,7 +212,7 @@ export function App() {
 
   async function openSala(role: typeof session.role) {
     const code = makeCode();
-    session.token=makeToken();session.hostManual.clear();session.owned=false;
+    session.hostManual.clear();session.owned=false;
     Object.assign(live,createSim());
     live.config.cenario="dinamico";live.votacao={aberta:false,definida:false,votos:{}};
     session.code = code;
@@ -228,12 +221,15 @@ export function App() {
     session.note = "";
     session.screen = "home";
     try {
-      await createSala({ data: { code, token:session.token, state: packState(live) } });
-      const epoch=await abrirVotacao({data:{code,token:session.token}});if(epoch===null)throw Error("Falha na votação");session.epoch=epoch;live.votacao.aberta=true;
-    } catch {
+      await createSala({ data: { code,  state: packState(live) } });
+      const epoch=await abrirVotacao({data:{code}});if(epoch===null)throw Error("Falha na votação");session.epoch=epoch;live.votacao.aberta=true;
+    } catch (e) {
+      disconnectCorrida(code);
       session.mode = "local";
       session.code = "";
-      session.note = "A sala não abriu. Seguimos no ensaio deste aparelho.";
+      const reason = e instanceof Error && !("code" in e) ? e.message : "Não foi possível abrir a sala. Confira a conexão e a conta Google.";
+      session.note = reason;
+      session.screen="home";saveRoomSession();refresh();return;
     }
     session.screen=role==="aluno"?"pick":"play";
     saveRoomSession();
@@ -242,17 +238,12 @@ export function App() {
 
   async function joinSala(role: typeof session.role) {
     const code = joinCode.trim().toUpperCase();
-    session.token=makeToken();session.owned=false;
+    session.owned=false;
     try {
-      const remote = await pullSala({ data: { code,token:session.token } });
-      const pack = remote ? readPack(remote.state) : null;
-      if (!pack) {
-        session.note = "Não achei essa sala. Confira o código.";
-        refresh();
-        return;
-      }
-      applyPack(live, pack, null);
-      session.epoch=remote!.epoch;session.occupied=remote!.occupied;
+      const remote = await joinCorrida(code, role);
+      if (!remote) throw Error("Sala não encontrada.");
+      applyPack(live, remote.state, null);
+      session.epoch=remote.epoch;session.occupied=remote.occupied;
       session.code = code;
       session.mode = "sala";
       session.role = role;
@@ -270,10 +261,10 @@ export function App() {
       for(const g of GROUP_IDS)live.manual[g]=false;
     }else{
       try{
-        const ack=await pushGrupo({data:{code:session.code,token:session.token,group:id,controls:live.controls[id],manual:true,claim:true}});
+        const ack=await pushGrupo({data:{code:session.code,group:id,controls:live.controls[id],manual:true,claim:true}});
         if(!ack){session.note="Este sistema já foi assumido. Escolha outro.";refresh();return;}
         session.owned=true;session.note="";
-      }catch{session.note="Não foi possível assumir o sistema.";refresh();return;}
+      }catch{session.note="Não foi possível assumir o sistema. Ele pode já ter sido ocupado.";refresh();return;}
     }
     live.manual[id]=true;session.group=id;session.screen="play";saveRoomSession();refresh();
   }
@@ -300,21 +291,21 @@ export function App() {
         </div>
         <div className="mt-4 grid gap-3">
           <button className="gbtn gbtn-cyan" onClick={() => enterLocal("aluno")}>
-            <img className="gbtn-ico" src="/organismo/sensores.jpg" alt="" />
+            <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
             <span>
               <strong>Sou um grupo</strong>
               <small>Ensaio neste aparelho</small>
             </span>
           </button>
           <button className="gbtn gbtn-amber" onClick={() => enterLocal("professor")}>
-            <img className="gbtn-ico" src="/organismo/centro.jpg" alt="" />
+            <img className="gbtn-ico" src={corridaAsset("/organismo/centro.jpg")} alt="" />
             <span>
               <strong>Mesa do professor</strong>
               <small>Prova, ritmo e som</small>
             </span>
           </button>
           <button className="gbtn gbtn-coral" onClick={() => enterLocal("telao")}>
-            <img className="gbtn-ico" src="/organismo/musculo.jpg" alt="" />
+            <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
             <span>
               <strong>Telão</strong>
               <small>O atleta que a sala vê</small>
@@ -325,8 +316,8 @@ export function App() {
           <h2 className="font-display text-lg">Sala da turma</h2>
           <p className="mt-1 text-sm text-muted">O mesmo código liga os celulares ao mesmo corpo.</p>
           <div className="mt-3 grid gap-2">
-            <button className="gbtn gbtn-prova" onClick={() => void openSala("professor")}>
-              <img className="gbtn-ico ico-prova" src="/organismo/prova.jpg" alt="" />
+            <button className="gbtn gbtn-prova" disabled={entering} onClick={() => void enter(() => openSala("professor"))}>
+              <img className="gbtn-ico ico-prova" src={corridaAsset("/organismo/prova.jpg")} alt="" />
               <span>
                 <strong>Abrir sala</strong>
                 <small>Professor, um código para a turma</small>
@@ -344,15 +335,15 @@ export function App() {
               onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             />
             <div className="grid gap-2">
-              <button className="gbtn gbtn-cyan" onClick={() => void joinSala("aluno")}>
-                <img className="gbtn-ico" src="/organismo/sensores.jpg" alt="" />
+              <button className="gbtn gbtn-cyan" disabled={entering} onClick={() => void enter(() => joinSala("aluno"))}>
+                <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
                 <span>
                   <strong>Entrar como grupo</strong>
                   <small>O código acima</small>
                 </span>
               </button>
-              <button className="gbtn gbtn-coral" onClick={() => void joinSala("telao")}>
-                <img className="gbtn-ico" src="/organismo/musculo.jpg" alt="" />
+              <button className="gbtn gbtn-coral" disabled={entering} onClick={() => void enter(() => joinSala("telao"))}>
+                <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
                 <span>
                   <strong>Entrar como telão</strong>
                   <small>O mesmo código, tela da sala</small>
@@ -370,7 +361,7 @@ export function App() {
     return (
       <main className="shell pb-safe">
         <button className="gbtn gbtn-cyan mb-3 w-auto" onClick={goHome}>
-          <img className="gbtn-ico gbtn-ico-sm" src="/organismo/centro.jpg" alt="" />
+          <img className="gbtn-ico gbtn-ico-sm" src={corridaAsset("/organismo/centro.jpg")} alt="" />
           <strong>Voltar</strong>
         </button>
         <h1 className="text-2xl font-bold">Qual sistema é o seu?</h1>
@@ -383,7 +374,7 @@ export function App() {
         {session.note&&<p role="status">{session.note}</p>}
         <div className="icon-grid mt-4">
           {GROUPS.map((g) => (
-            <button key={g.id} className={`gbtn ${toneClass(g.tone)}`} disabled={session.mode==="sala" && session.occupied.includes(g.id)} onClick={() => void claim(g.id)}>
+            <button key={g.id} className={`gbtn ${toneClass(g.tone)}`} disabled={session.mode==="sala" && session.occupied.includes(g.id) && !(session.owned && session.group===g.id)} onClick={() => void claim(g.id)}>
               <img className="gbtn-ico" src={g.icon} alt="" />
               <span>
                 <strong>{g.nome}</strong>
@@ -420,9 +411,9 @@ export function App() {
           <div className="mb-2 grid grid-cols-3 gap-2">
             {(
               [
-                ["aluno", "Grupo", "gbtn-cyan", "/organismo/sensores.jpg"],
-                ["professor", "Mesa", "gbtn-amber", "/organismo/centro.jpg"],
-                ["telao", "Telão", "gbtn-coral", "/organismo/musculo.jpg"],
+                ["aluno", "Grupo", "gbtn-cyan", corridaAsset("/organismo/sensores.jpg")],
+                ["professor", "Mesa", "gbtn-amber", corridaAsset("/organismo/centro.jpg")],
+                ["telao", "Telão", "gbtn-coral", corridaAsset("/organismo/musculo.jpg")],
               ] as const
             ).map(([role, label, tone, icon]) => (
               <button
@@ -511,7 +502,7 @@ function Student() {
             else startRace(live);
           }}
         >
-          <img className="gbtn-ico" src="/organismo/musculo.jpg" alt="" />
+          <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
           <span>
             <strong>{live.phase === "paused" ? "Retomar" : live.phase === "ready" ? "Iniciar prova" : "Nova tentativa"}</strong>
             <small>Os outros sistemas seguem no piloto se ninguém assumiu</small>
@@ -520,7 +511,7 @@ function Student() {
       ) : null}
       {session.mode === "local" && live.phase === "running" ? (
         <button className="gbtn gbtn-mini gbtn-coral" onClick={() => pauseRace(live)}>
-          <img className="gbtn-ico" src="/organismo/pele.jpg" alt="" />
+          <img className="gbtn-ico" src={corridaAsset("/organismo/pele.jpg")} alt="" />
           <span>
             <strong>Pausar</strong>
             <small>O corpo fica onde está</small>
@@ -549,7 +540,7 @@ function Professor({
   return (
     <div className="mt-3 grid gap-3">
       <button className="prova-hit" onClick={() => setSetup(!setup)} aria-expanded={setup}>
-        <img src="/organismo/prova.jpg" alt="Prova e ritmo" />
+        <img src={corridaAsset("/organismo/prova.jpg")} alt="Prova e ritmo" />
       </button>
       <BallotDesk onRefresh={onRefresh}/>
       <EnvironmentDesk onRefresh={onRefresh}/>
@@ -654,6 +645,9 @@ function Professor({
       </div>
 
       <div className="grid gap-2">
+        {session.mode === "sala" && live.phase === "ready" ? (
+          <p className="text-sm text-muted">Antes de largar, ajuste os comandos dos grupos assumidos a partir da meta e dos monitores. Nesses grupos, os comandos não se ajustam sozinhos.</p>
+        ) : null}
         {live.phase !== "running" ? (
           <button
             className="gbtn gbtn-lime"
@@ -665,7 +659,7 @@ function Professor({
               onRefresh();
             }}
           >
-            <img className="gbtn-ico" src="/organismo/musculo.jpg" alt="" />
+            <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
             <span>
               <strong>{live.phase === "paused" ? "Retomar" : live.phase === "ready" ? "Largar" : "Nova tentativa"}</strong>
               <small>A turma começa no mesmo corpo</small>
@@ -673,7 +667,7 @@ function Professor({
           </button>
         ) : (
           <button className="gbtn gbtn-coral" onClick={() => { pauseRace(live); onRefresh(); }}>
-            <img className="gbtn-ico" src="/organismo/pele.jpg" alt="" />
+            <img className="gbtn-ico" src={corridaAsset("/organismo/pele.jpg")} alt="" />
             <span>
               <strong>Pausar</strong>
               <small>A prova fica onde está</small>
@@ -687,7 +681,7 @@ function Professor({
             onRefresh();
           }}
         >
-          <img className="gbtn-ico" src="/organismo/renal.jpg" alt="" />
+          <img className="gbtn-ico" src={corridaAsset("/organismo/renal.jpg")} alt="" />
           <span>
             <strong>Reiniciar corpo</strong>
             <small>Volta o repouso. As decisões ficam.</small>
@@ -723,12 +717,12 @@ function Professor({
                   {slidersFor(g.id).map((spec) => (
                     <ControlSlider key={spec.id} spec={spec} group={g.id} />
                   ))}
-                  {session.mode==="sala"&&human&&!session.hostManual.has(g.id)&&<button className={`gbtn ${toneClass(g.tone)}`} onClick={async()=>{try{const ok=await releaseGrupo({data:{code:session.code,token:session.token,group:g.id,block:true}});if(!ok)throw Error();session.hostManual.add(g.id);live.manual[g.id]=true;onRefresh();}catch{session.note="Não foi possível assumir o controle.";onRefresh();}}}>Mesa: assumir este sistema</button>}
+                  {session.mode==="sala"&&human&&!session.hostManual.has(g.id)&&<button className={`gbtn ${toneClass(g.tone)}`} onClick={async()=>{try{const ok=await releaseGrupo({data:{code:session.code,group:g.id,block:true}});if(!ok)throw Error();session.hostManual.add(g.id);live.manual[g.id]=true;onRefresh();}catch{session.note="Não foi possível assumir o controle.";onRefresh();}}}>Mesa: assumir este sistema</button>}
                   <button
                     className={`gbtn ${toneClass(g.tone)}`}
                     onClick={async () => {
                       if(session.mode==="sala"){
-                        try { const ok=await releaseGrupo({data:{code:session.code,token:session.token,group:g.id,block:!human}});if(!ok)throw Error(); }catch{session.note="Não foi possível alterar a posse.";onRefresh();return;}
+                        try { const ok=await releaseGrupo({data:{code:session.code,group:g.id,block:!human}});if(!ok)throw Error(); }catch{session.note="Não foi possível alterar a posse.";onRefresh();return;}
                         if(human){session.hostManual.delete(g.id);live.manual[g.id]=false;}else{session.hostManual.add(g.id);live.manual[g.id]=true;}
                       }else live.manual[g.id]=!human;
                       onRefresh();
@@ -751,7 +745,7 @@ function Professor({
 
       <details className="card">
         <summary className="cursor-pointer font-display font-bold">Mapa dos oito grupos</summary>
-        <img className="mt-3 rounded-xl" src="/organismo/mapa.jpg" alt="Fluxo de informação entre os sistemas do organismo" />
+        <img className="mt-3 rounded-xl" src={corridaAsset("/organismo/mapa.jpg")} alt="Fluxo de informação entre os sistemas do organismo" />
       </details>
     </div>
   );
@@ -807,7 +801,7 @@ function Telao({ onExit }: { onExit: () => void }) {
 function SoundToggle({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
     <button className={`gbtn gbtn-som ${on ? "" : "is-off"}`} aria-pressed={on} onClick={onClick}>
-      <img className="gbtn-ico ico-som" src="/organismo/som.jpg" alt="" />
+      <img className="gbtn-ico ico-som" src={corridaAsset("/organismo/som.jpg")} alt="" />
       <span>
         <strong>{on ? "Som ligado" : "Som desligado"}</strong>
         <small>{label}</small>
@@ -846,11 +840,11 @@ function VotePanel(){
   const [provaId,setProva]=useState<ProvaId>(saved?.provaId??"10k");
   const [ritmo,setRitmo]=useState(saved?.ritmo??11);
   const [note,setNote]=useState("");
-  return <section className="card ballot"><h3 className="font-bold">Voto do grupo</h3><div className="flex gap-2"><select aria-label="Distância" value={provaId} onChange={e=>setProva(e.target.value as ProvaId)}>{PROVAS.map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select><label>Velocidade <input type="number" aria-label="Velocidade da meta" min={6} max={16} step={.5} value={ritmo} onChange={e=>setRitmo(Number(e.target.value))}/> km/h</label></div><p>Meta: {clock(Math.round(provaById(provaId).km/Math.max(ritmo,1)*3600))} · {clock(Math.round(3600/Math.max(ritmo,1)))} min/km</p><button className="gbtn gbtn-mini gbtn-violet" disabled={ritmo<6||ritmo>16||!Number.isFinite(ritmo)||(session.mode==="sala"&&!session.owned)} onClick={async()=>{const voto={provaId,ritmo};try{const ok=session.mode==="local"||await votarSala({data:{code:session.code,token:session.token,group:session.group,epoch:session.epoch,voto}});if(ok){live.votacao.votos[session.group]=voto;setNote("Voto registrado.");}else setNote("Votação fechada ou posse expirada.");}catch{setNote("Voto não registrado.");}}}>Registrar voto</button><small role="status">{note|| (saved?"Voto anterior registrado.":"")}</small></section>;
+  return <section className="card ballot"><h3 className="font-bold">Voto do grupo</h3><div className="flex gap-2"><select aria-label="Distância" value={provaId} onChange={e=>setProva(e.target.value as ProvaId)}>{PROVAS.map(p=><option key={p.id} value={p.id}>{p.nome}</option>)}</select><label>Velocidade <input type="number" aria-label="Velocidade da meta" min={6} max={16} step={.5} value={ritmo} onChange={e=>setRitmo(Number(e.target.value))}/> km/h</label></div><p>Meta: {clock(Math.round(provaById(provaId).km/Math.max(ritmo,1)*3600))} · {clock(Math.round(3600/Math.max(ritmo,1)))} min/km</p><button className="gbtn gbtn-mini gbtn-violet" disabled={ritmo<6||ritmo>16||!Number.isFinite(ritmo)||(session.mode==="sala"&&!session.owned)} onClick={async()=>{const voto={provaId,ritmo};try{const ok=session.mode==="local"||await votarSala({data:{code:session.code,group:session.group,epoch:session.epoch,voto}});if(ok){live.votacao.votos[session.group]=voto;setNote("Voto registrado.");}else setNote("Votação fechada ou posse expirada.");}catch{setNote("Voto não registrado.");}}}>Registrar voto</button><small role="status">{note|| (saved?"Voto anterior registrado.":"")}</small></section>;
 }
 function BallotDesk({onRefresh}:{onRefresh:()=>void}){
   const [note,setNote]=useState("");
-  return <section className="card"><h2 className="font-display font-bold">Meta coletiva</h2><p>{live.votacao.definida?`Meta votada: ${provaById(live.config.provaId).nome} · ${fmt(live.config.ritmoAlvo,1)} km/h`:live.votacao.aberta?`${Object.keys(live.votacao.votos).length}/8 grupos votaram.`:"Votação fechada."}</p>{live.phase==="ready"&&<div className="grid gap-2 mt-2"><button className="gbtn gbtn-mini gbtn-violet" onClick={async()=>{try{if(session.mode==="sala"){const epoch=await abrirVotacao({data:{code:session.code,token:session.token}});if(epoch===null)throw Error();session.epoch=epoch;}live.votacao={aberta:true,definida:false,votos:{}};setNote("");onRefresh();}catch{setNote("Não foi possível abrir a votação.");}}}>{live.votacao.aberta?"Reabrir votação (zera votos)":"Abrir votação"}</button>{live.votacao.aberta&&<><p className="text-sm">Um voto por grupo. Distância por pluralidade; ritmo pela mediana dos votos da distância vencedora. Empate exige nova votação.</p><div className="grid grid-cols-2 gap-1 text-xs">{PROVAS.map(p=><span key={p.id}>{p.nome}: {Object.values(live.votacao.votos).filter(v=>v?.provaId===p.id).length} votos</span>)}</div><button className="gbtn gbtn-mini gbtn-lime" onClick={async()=>{try{const local=resolveVotos(live.votacao.votos);const remote=session.mode==="sala"?await fecharVotacao({data:{code:session.code,token:session.token}}):null;const result=session.mode==="sala"?remote?.result:local;if(!result){setNote("Sem decisão: empate, nenhum voto ou votação alterada. Confira os votos.");return;}if(remote)live.votacao.votos=remote.votos;live.votacao.aberta=false;live.votacao.definida=true;live.config.provaId=result.provaId;live.config.ritmoAlvo=result.ritmo;setNote("Meta definida pela turma.");onRefresh();}catch{setNote("Não foi possível apurar.");}}}>Apurar e confirmar meta</button></>}</div>}<p role="status" className="text-sm">{note}</p></section>;
+  return <section className="card"><h2 className="font-display font-bold">Meta coletiva</h2><p>{live.votacao.definida?`Meta votada: ${provaById(live.config.provaId).nome} · ${fmt(live.config.ritmoAlvo,1)} km/h`:live.votacao.aberta?`${Object.keys(live.votacao.votos).length}/8 grupos votaram.`:"Votação fechada."}</p>{live.phase==="ready"&&<div className="grid gap-2 mt-2"><button className="gbtn gbtn-mini gbtn-violet" onClick={async()=>{try{if(session.mode==="sala"){const epoch=await abrirVotacao({data:{code:session.code}});if(epoch===null)throw Error();session.epoch=epoch;}live.votacao={aberta:true,definida:false,votos:{}};setNote("");onRefresh();}catch{setNote("Não foi possível abrir a votação.");}}}>{live.votacao.aberta?"Reabrir votação (zera votos)":"Abrir votação"}</button>{live.votacao.aberta&&<><p className="text-sm">Um voto por grupo. Distância por pluralidade; ritmo pela mediana dos votos da distância vencedora. Empate exige nova votação.</p><div className="grid grid-cols-2 gap-1 text-xs">{PROVAS.map(p=><span key={p.id}>{p.nome}: {Object.values(live.votacao.votos).filter(v=>v?.provaId===p.id).length} votos</span>)}</div><button className="gbtn gbtn-mini gbtn-lime" onClick={async()=>{try{const local=resolveVotos(live.votacao.votos);const remote=session.mode==="sala"?await fecharVotacao({data:{code:session.code}}):null;const result=session.mode==="sala"?remote?.result:local;if(!result){setNote("Sem decisão: empate, nenhum voto ou votação alterada. Confira os votos.");return;}if(remote)live.votacao.votos=remote.votos;live.votacao.aberta=false;live.votacao.definida=true;live.config.provaId=result.provaId;live.config.ritmoAlvo=result.ritmo;setNote("Meta definida pela turma.");onRefresh();}catch{setNote("Não foi possível apurar.");}}}>Apurar e confirmar meta</button></>}</div>}<p role="status" className="text-sm">{note}</p></section>;
 }
 const envLabels:Record<keyof Ambiente,string>={temperatura:"Temperatura (°C)",umidade:"Umidade (%)",pressao:"Pressão atmosférica (mmHg)",vento:"Vento (km/h)",direcao:"Direção (0° favorável, 180° contrário)",inclinacao:"Inclinação (%)",radiacao:"Radiação (W/m²)"};
 function EnvironmentDesk({onRefresh}:{onRefresh:()=>void}){

@@ -21,7 +21,11 @@
     "format": "prettier --write .",
     "test:organismo": "node --experimental-strip-types scripts/organismo-validation.ts",
     "start": "node .output/server/index.mjs",
-    "test:browser": "node scripts/corrida-browser.mjs"
+    "test:browser": "node scripts/corrida-browser.mjs",
+    "dev:corrida": "vite --config vite.corrida.config.ts",
+    "build:corrida": "vite build --config vite.corrida.config.ts",
+    "preview:corrida": "vite preview --config vite.corrida.config.ts",
+    "typecheck:corrida": "tsc -p tsconfig.corrida.json"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
@@ -82,7 +86,8 @@
     "vaul": "^1.1.2",
     "vite": "^8.2.0",
     "zod": "^4.4.0",
-    "zustand": "^5.0.0"
+    "zustand": "^5.0.0",
+    "firebase": "^12.15.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",

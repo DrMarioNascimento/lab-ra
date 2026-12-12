@@ -1,3 +1,4 @@
+import { corridaAsset } from "@/lib/organismo/asset";
 import {
   fmt,
   type Band,
@@ -21,7 +22,7 @@ export const GROUPS: {
     nome: "Sensores periféricos",
     curto: "Sensores",
     sub: "Com que força avisar o centro",
-    icon: "/organismo/sensores.jpg",
+    icon: corridaAsset("/organismo/sensores.jpg"),
     tone: "cyan",
   },
   {
@@ -29,7 +30,7 @@ export const GROUPS: {
     nome: "Centro cardiorrespiratório",
     curto: "Centro",
     sub: "SNS e PSNS, efeito na hora",
-    icon: "/organismo/centro.jpg",
+    icon: corridaAsset("/organismo/centro.jpg"),
     tone: "violet",
   },
   {
@@ -37,7 +38,7 @@ export const GROUPS: {
     nome: "Coração e vasos",
     curto: "Coração",
     sub: "Débito que a pressão usa",
-    icon: "/organismo/coracao.jpg",
+    icon: corridaAsset("/organismo/coracao.jpg"),
     tone: "coral",
   },
   {
@@ -45,7 +46,7 @@ export const GROUPS: {
     nome: "Respiratório",
     curto: "Respiração",
     sub: "Oxigênio e gás carbônico",
-    icon: "/organismo/resp.jpg",
+    icon: corridaAsset("/organismo/resp.jpg"),
     tone: "lime",
   },
   {
@@ -53,7 +54,7 @@ export const GROUPS: {
     nome: "Renal / volume",
     curto: "Rim",
     sub: "Segurar ou perder água",
-    icon: "/organismo/renal.jpg",
+    icon: corridaAsset("/organismo/renal.jpg"),
     tone: "amber",
   },
   {
@@ -61,7 +62,7 @@ export const GROUPS: {
     nome: "Endócrino",
     curto: "Hormônios",
     sub: "O pedido chega com atraso",
-    icon: "/organismo/endo.jpg",
+    icon: corridaAsset("/organismo/endo.jpg"),
     tone: "violet",
   },
   {
@@ -69,7 +70,7 @@ export const GROUPS: {
     nome: "Músculo / ritmo",
     curto: "Músculo",
     sub: "A passada que a prova vê",
-    icon: "/organismo/musculo.jpg",
+    icon: corridaAsset("/organismo/musculo.jpg"),
     tone: "coral",
   },
   {
@@ -77,7 +78,7 @@ export const GROUPS: {
     nome: "Pele / termorregulação",
     curto: "Pele",
     sub: "Suor e vasos da pele",
-    icon: "/organismo/pele.jpg",
+    icon: corridaAsset("/organismo/pele.jpg"),
     tone: "cyan",
   },
 ];
