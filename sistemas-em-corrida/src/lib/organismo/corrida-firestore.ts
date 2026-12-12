@@ -53,6 +53,19 @@ if (isEmu && auth && db) {
   connectAuthEmulator(auth, "http://127.0.0.1:" + (env.VITE_CORRIDA_AUTH_PORT || "9099"), {disableWarnings: true});
   connectFirestoreEmulator(db, "127.0.0.1", Number(env.VITE_CORRIDA_FIRESTORE_PORT || "8081"));
 }
+// Firebase documents mock provider credentials for noninteractive Auth Emulator
+// testing. This branch is eliminated by the production Vite build. It can only
+// run on localhost against the explicit demo project and synthetic addresses.
+if(import.meta.env.VITE_CORRIDA_EMULATOR==="1" && isEmu && emulatorProject==="demo-corrida" && auth){
+  const emulatedAuth=auth;
+  const testWindow=window as Window & {__corridaEmulatorLogin?:(email:string)=>Promise<void>};
+  testWindow.__corridaEmulatorLogin=async (email:string)=>{
+    if(!/^[a-z0-9._-]+@example\.test$/.test(email))throw Error("Esperava um endereço de teste em example.test.");
+    const {signInWithCredential}=await import("firebase/auth");
+    const mock=JSON.stringify({sub:"corrida-qa-"+email,email,email_verified:true});
+    await signInWithCredential(emulatedAuth,GoogleAuthProvider.credential(mock));
+  };
+}
 // No SDK initialization or production network traffic without explicit project configuration.
 const ref = (code: string, ...path: string[]) => doc(db!, ["salasCorrida", code, ...path].join("/"));
 const ownAllow = (uid: string) => doc(db!, "config", "corrida-mestres", "usuarios", uid);

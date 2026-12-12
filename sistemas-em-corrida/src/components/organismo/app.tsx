@@ -79,6 +79,7 @@ async function syncSala() {
   }
   if(session.role==="aluno"&&session.owned){
     const ack=await pushGrupo({data:{code,group:session.group,controls:live.controls[session.group],manual:true}});
+    if(session.code!==code||session.mode!=="sala"||session.role!=="aluno")return;
     if(!ack){session.owned=false;session.note="O controle voltou à Mesa ou ao piloto. Retorne à seleção para assumir novamente.";}
   }
   const remote=await pullSala({data:{code}});
@@ -125,11 +126,25 @@ export function App() {
           session.note = "Sala recuperada. Confira os controles antes de retomar.";
         }
         setTick(n => n + 1);
-      }).catch(() => { /* Sem conexão, mantenha a entrada disponível. */ });
+      }).catch((e) => {
+        if(cancelled||session.screen!=="home"||session.mode!=="local")return;
+        const message=e instanceof Error && !("code" in e) ? e.message : "Não foi possível recuperar a sala. Confira a conexão.";
+        session.note=message;setTick(n=>n+1);
+      });
     } catch { /* Armazenamento indisponível ou inválido. */ }
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(()=>{
+    const onOffline=()=>{
+      if(session.mode!=="sala")return;
+      if(session.role==="professor")pauseRace(live);
+      session.note="Conexão interrompida. O último estado continua na tela.";
+      setTick(n=>n+1);
+    };
+    window.addEventListener("offline",onOffline);
+    return ()=>window.removeEventListener("offline",onOffline);
+  },[]);
   useEffect(()=>{
     const onHidden=()=>{if(document.hidden&&session.mode==="sala"&&session.role==="professor"&&live.phase==="running"){pauseRace(live);session.note="Mesa em segundo plano: prova pausada.";void pushSala({data:{code:session.code,state:structuredClone(packState(live)),force:true}}).catch(()=>undefined);}};
     document.addEventListener("visibilitychange",onHidden);return ()=>document.removeEventListener("visibilitychange",onHidden);
@@ -168,8 +183,10 @@ export function App() {
         acc.current.sync = 0;
         acc.current.busy = true;
         void syncSala()
-          .catch(() => {
-            session.note = "Conexão interrompida. O último estado continua na tela.";if(session.role==="professor")pauseRace(live);
+          .catch((e) => {
+            if(session.mode!=="sala")return;
+            session.note = e instanceof Error && !("code" in e) ? e.message : "Conexão interrompida. O último estado continua na tela.";
+            if(session.role==="professor")pauseRace(live);
           })
           .finally(() => {
             acc.current.busy = false;
@@ -291,21 +308,21 @@ export function App() {
           ))}
         </div>
         <div className="mt-4 grid gap-3">
-          <button className="gbtn gbtn-cyan" onClick={() => enterLocal("aluno")}>
+          <button className="gbtn gbtn-cyan" disabled={entering} onClick={() => enterLocal("aluno")}>
             <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
             <span>
               <strong>Sou um grupo</strong>
               <small>Ensaio neste aparelho</small>
             </span>
           </button>
-          <button className="gbtn gbtn-amber" onClick={() => enterLocal("professor")}>
+          <button className="gbtn gbtn-amber" disabled={entering} onClick={() => enterLocal("professor")}>
             <img className="gbtn-ico" src={corridaAsset("/organismo/centro.jpg")} alt="" />
             <span>
               <strong>Mesa do professor</strong>
               <small>Prova, ritmo e som</small>
             </span>
           </button>
-          <button className="gbtn gbtn-coral" onClick={() => enterLocal("telao")}>
+          <button className="gbtn gbtn-coral" disabled={entering} onClick={() => enterLocal("telao")}>
             <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
             <span>
               <strong>Telão</strong>
