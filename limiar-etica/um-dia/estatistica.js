@@ -28,10 +28,10 @@ export function agregar(alunos, DIA, diaId) {
     const respostas = envios.map(e => e.dados.pontos.find(p => p.cenaId === c.id)).filter(Boolean);
     const k = respostas.length;
     if (k < MIN_TURMA) return { id: c.id, hora: c.hora, titulo: c.titulo, n: k, oculta: true, opcoes: [], medias: null, tempoS: null };
-    const opcoes = c.opcoes.map(o => {
-      const q = respostas.filter(r => r.escolha === o.t).length;
-      return { texto: o.t, n: q, pct: q / k };
-    });
+    // O histórico pode conter rótulos de edições diferentes. Mostra a redação de cada resposta registrada.
+    const contagem = new Map();
+    for (const r of respostas) contagem.set(r.escolha, (contagem.get(r.escolha) || 0) + 1);
+    const opcoes = Array.from(contagem, ([texto, n]) => ({ texto, n, pct: n / k }));
     return {
       id: c.id, hora: c.hora, titulo: c.titulo, n: k, oculta: false, opcoes,
       medias: {

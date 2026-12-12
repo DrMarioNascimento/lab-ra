@@ -733,3 +733,25 @@ button.btn, button.aba, button.chip, button.link { min-height:44px; min-width:44
   .registro-barra > span:first-child { grid-column: 1 / -1; }
   .sem-registro strong { grid-column: 1 / -1; justify-self: start; }
 }
+
+#escolha-reflexao, #informacao-reflexao {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+  border: 1px solid var(--contorno);
+  border-radius: 10px;
+  padding: 10px;
+  color: var(--tinta);
+  background: var(--poco);
+  font: inherit;
+}
+.campo-reflexao {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 12px 0 14px;
+  border: 0;
+}
+.campo-reflexao legend { font-weight: 700; }
+.opcoes-seguranca { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0; }
+.opcoes-seguranca label { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 4px; cursor: pointer; }
+.opcoes-seguranca input { flex: none; accent-color: var(--petroleo); }

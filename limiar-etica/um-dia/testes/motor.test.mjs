@@ -24,7 +24,7 @@ ok('dados: pesos, limites e textos de todas as alternativas', () => {
   for (const p of [...ORDEM_PENDENCIAS, 'nenhuma']) assert.ok(VOLTAS[p], p);
 });
 
-ok('todos os caminhos do dia terminam e geram resumo válido', () => {
+ok('todos os caminhos do catálogo anterior terminam e geram resumo válido', () => {
   let caminhos = 0, comNegada = 0;
   const pendVistas = new Set();
   const andar = (est) => {
@@ -47,7 +47,11 @@ ok('todos os caminhos do dia terminam e geram resumo válido', () => {
       andar(copia);
     }
   };
-  andar(novoEstado());
+  // O catálogo anterior tem cobertura exaustiva. O catálogo ampliado tem testes de
+  // cada consequência, caminhos completos de todas as histórias e combinações variadas.
+  const anterior = novoEstado();
+  delete anterior.escolhasRevisadas;
+  andar(anterior);
   assert.ok(caminhos > 100000, 'caminhos: ' + caminhos);
   assert.ok(comNegada > 0, 'a chefia nunca nega');
   for (const p of [...ORDEM_PENDENCIAS, 'nenhuma']) assert.ok(pendVistas.has(p), 'pendência nunca volta: ' + p);
@@ -84,7 +88,7 @@ ok('a confiança da equipe muda o desfecho da mesma escolha de reparo', () => {
     return desfecho;
   };
   assert.match(desfechoCom(1), /colega da equipe ajuda.*ausência de Libras/);
-  assert.match(desfechoCom(2), /Funciona pela metade/);
+  assert.match(desfechoCom(2), /Parte da plateia ainda não consegue acompanhar/);
 });
 
 ok('toda cena tem de uma a três condições de pressão válidas, e o resumo as reúne', () => {

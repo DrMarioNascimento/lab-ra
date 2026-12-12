@@ -2,6 +2,8 @@
 import { CENA_FINAL, CENA_NEGADA, ORDEM_PENDENCIAS, VOLTAS, CORRENTES, CONDICOES, COND_CENAS, NIVEIS } from './dados.js?v=2.3';
 import { DIAS } from './dias.js?v=2.3';
 
+import { revisarCena } from './escolhas.js?v=2.8';
+
 const diaDe = est => DIAS[est.dia];
 
 // Sorteio equilibrado dos níveis: em dez cenas, três de cada nível mais uma a mais num nível sorteado (em onze, duas a mais, em níveis distintos),
@@ -26,6 +28,7 @@ export function novoEstado(niveis, dia = 'empresa') {
   const D = DIAS[dia];
   return {
     dia,
+    escolhasRevisadas: true,
     niveis: niveis || Object.fromEntries(D.CENAS.filter(c => D.CONTEXTOS[c.id]).map(c => [c.id, 'medio'])),
     fila: D.CENAS.map(c => c.id).concat(D.completo ? ['volta'] : []),
     pos: 0,
@@ -48,9 +51,9 @@ export function cenaAtual(est) {
   const id = est.fila[est.pos];
   if (id === undefined) return null;
   const { CENAS, CONTEXTOS } = diaDe(est);
-  if (id === 'negada') return CENA_NEGADA;
-  if (id === 'volta') return { ...CENA_FINAL, texto: VOLTAS[pendenciaPrincipal(est)] };
-  const cena = CENAS.find(c => c.id === id);
+  const original = id === 'negada' ? CENA_NEGADA : id === 'volta' ? CENA_FINAL : CENAS.find(c => c.id === id);
+  const cena = est.escolhasRevisadas ? revisarCena(est.dia, original) : original;
+  if (id === 'volta') return { ...cena, texto: VOLTAS[pendenciaPrincipal(est)] };
   const nivel = est.niveis[id];
   if (!nivel || !CONTEXTOS[id]) return cena;
   return { ...cena, nivel, texto: [cena.texto, CONTEXTOS[id][nivel]].filter(Boolean).join(' ') };
@@ -141,7 +144,7 @@ export function resumo(est) {
     n: n + 1, hora: l.hora, titulo: l.titulo, cenaId: l.cenaId,
     cond: diaDe(est).completo ? (COND_CENAS[l.cenaId] || []) : [],
     nivel: l.nivel,
-    prot: (VALORES[l.cenaId]?.[l.indice]?.p) || [], sac: (VALORES[l.cenaId]?.[l.indice]?.s) || [],
+    prot: (VALORES[l.cenaId]?.[l.opcao.referencia ?? l.indice]?.p) || [], sac: (VALORES[l.cenaId]?.[l.opcao.referencia ?? l.indice]?.s) || [],
     virtude: l.opcao.cor.V || 0,
     escolha: l.opcao.t, desfecho: l.desfecho, caracteristica: l.opcao.car, conceito: l.conceito,
     impulso: l.opcao.w.i, emocao: l.opcao.w.e, razao: l.opcao.w.r,

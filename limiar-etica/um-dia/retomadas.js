@@ -167,6 +167,58 @@ const CONTEXTOS = [
   }
 ];
 
+// A mesma ação fica disponível nas duas versões de cada par.
+const MAIS_PARES = [
+  [
+    ['Pedir à chefia que redistribua as tarefas antes de fechar o turno.', 'Redistribuir tarefas muda quem arca com o esforço e depende da aprovação de quem fecha a escala.'],
+    ['Cumprir o turno e pedir à instituição de ensino outra data de prova.', 'A alternativa preserva a escala e transfere o pedido de exceção para a instituição de ensino.']
+  ],
+  [
+    ['Avisar o grupo de que a lista precisa de conferência, sem divulgar o nome.', 'O aviso sinaliza uma pendência. A identificação fica restrita, e a dúvida sobre a lista continua em aberto.'],
+    ['Pedir que a organização suspenda a lista até verificar a alteração.', 'Suspender a publicação reduz o risco de consolidar um erro e atrasa a confirmação para todos.']
+  ],
+  [
+    ['Ajudar a encontrar outra pessoa para assumir a tarefa.', 'Você participa da solução sem assumir a tarefa. O acordo depende da disponibilidade de outra pessoa.'],
+    ['Propor dividir a tarefa entre hoje e outro horário.', 'A divisão preserva parte do descanso e pode adiar o término da atividade.']
+  ],
+  [
+    ['Propor uma versão em que ninguém possa ser reconhecido.', 'Editar o material preserva parte do registro. A possibilidade de reidentificação ainda precisa ser examinada.'],
+    ['Adiar a postagem e discutir com a equipe o alcance da autorização.', 'O adiamento preserva o acordo atual e muda o calendário de divulgação.']
+  ]
+];
+
+const MAIS_PAPEIS = [
+  [
+    [
+      ['Perguntar à encarregada se outra tarefa pode substituir parte da cobertura.', 'A equipe precisa confirmar a redistribuição antes de contar com a sua ajuda.'],
+      ['Procurar outra pessoa que possa cobrir, sem mudar seu compromisso.', 'Você ajuda a encontrar cobertura. O compromisso depende da decisão de outra pessoa.']
+    ],
+    [
+      ['Reorganizar o fechamento para que a pessoa possa sair sem trocar o turno inteiro.', 'O fechamento muda de formato e a equipe precisa assumir tarefas diferentes.'],
+      ['Pedir uma proposta à equipe e marcar um horário para decidir.', 'A equipe ganha espaço de negociação. A pessoa ainda aguarda a confirmação para organizar o estudo.']
+    ]
+  ],
+  [[
+    ['Pedir ao grupo que suspenda o compartilhamento até a revisão.', 'O pedido limita a circulação enquanto a organização verifica a lista.'],
+    ['Apresentar à organização só os fatos que você consegue confirmar.', 'A sua versão fica registrada sem depender de uma resposta no grupo inteiro.']
+  ]],
+  [[
+    ['Pedir apoio à organização para guardar uma parte do material amanhã.', 'Parte da tarefa sai do horário combinado e passa a depender de autorização.'],
+    ['Perguntar à pessoa que tipo de ajuda cabe no tempo dela.', 'A pessoa pode propor um limite. O restante precisa ser organizado com a equipe.']
+  ]],
+  [[
+    ['Autorizar uma versão em que você não possa ser reconhecido.', 'A equipe pode aproveitar parte do material. A autorização depende da edição que for apresentada.'],
+    ['Pedir para ver a legenda e o local da publicação antes de responder.', 'O alcance e a finalidade ficam mais claros. A decisão sobre a postagem ainda não foi tomada.']
+  ]]
+];
+
+function ampliar(opcoes, leituras, mais) {
+  return {
+    opcoes: [...opcoes, ...mais.map(([acao]) => acao)],
+    leituras: [...leituras, ...mais.map(([, leitura]) => leitura)]
+  };
+}
+
 function misturar(itens, sortear) {
   const copia = itens.slice();
   for (let i = copia.length - 1; i > 0; i--) {
@@ -179,17 +231,17 @@ function misturar(itens, sortear) {
 export function prepararRodadas(sortear = Math.random) {
   const niveis = misturar([0, 1, 2, Math.floor(sortear() * 3)], sortear);
   const primeiraForma = PARES.map(() => Math.floor(sortear() * 2));
-  const montar = (par, forma, opcoes, leituras) => ({
+  const montar = (par, forma, { opcoes, leituras }) => ({
     par, forma, opcoes, leituras, nivel: niveis[par],
     acrescimo: CONTEXTOS[par].acrescimo,
     ordem: misturar(opcoes.map((_, i) => i), sortear)
   });
   const [inicio, fim] = [0, 1].map(rodada => misturar(PARES.map((par, i) => {
     const forma = par.formas[rodada === 0 ? primeiraForma[i] : 1 - primeiraForma[i]];
-    return montar(i, forma, par.opcoes, par.lente.leituras);
+    return montar(i, forma, ampliar(par.opcoes, par.lente.leituras, MAIS_PARES[i]));
   }), sortear));
   const perspectivas = misturar(CONTEXTOS.flatMap((contexto, i) =>
-    contexto.papeis.map((forma, j) => montar(i, forma, contexto.opcoes[j], contexto.leituras[j]))
+    contexto.papeis.map((forma, j) => montar(i, forma, ampliar(contexto.opcoes[j], contexto.leituras[j], MAIS_PAPEIS[i][j])))
   ), sortear);
   const colega = perspectivas.findIndex(p => p.forma.papel === 'Colega que pode cobrir');
   const chefia = perspectivas.findIndex(p => p.forma.papel === 'Responsável pela escala');

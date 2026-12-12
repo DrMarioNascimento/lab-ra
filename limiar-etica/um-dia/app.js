@@ -1,15 +1,15 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.7';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.7';
-import { GLOSSARIO } from './glossario.js?v=2.7';
-import { gerarRetorno } from './retorno.js?v=2.7';
-import { mapaDoDia } from './programa.js?v=2.7';
-import { MANUAL } from './manual.js?v=2.7';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.7';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.7';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.8';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.8';
+import { GLOSSARIO } from './glossario.js?v=2.8';
+import { gerarRetorno } from './retorno.js?v=2.8';
+import { mapaDoDia } from './programa.js?v=2.8';
+import { MANUAL } from './manual.js?v=2.8';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.8';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.8';
 
-import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.7';
-import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.7';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.8';
+import { EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.8';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -207,7 +207,7 @@ function telaDesfecho() {
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.7';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.8';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
@@ -237,7 +237,7 @@ function cartaoDetalhe(p, E) {
       <p class="rotulo">Decisão ${p.n} · ${esc(p.hora)}</p>
       <h3>${esc(p.titulo)}</h3>
       <p class="escolhido">${esc(p.escolha)}</p>
-      <p class="car">Uma leitura possível: ${esc(p.caracteristica)}</p>
+      ${p.caracteristica ? `<p class="car">Uma leitura possível: ${esc(p.caracteristica)}</p>` : ''}
       <div class="sinais">${sinaisDe(p)}${condicoesDe(p)}</div>
     </section>`;
 }
@@ -284,7 +284,53 @@ function graficoTempo(pontos, dados) {
       ? `<li class="registro-barra sem-registro"><span>${esc(p.hora)} · ${esc(p.titulo)}</span><strong>Sem registro</strong></li>`
       : barraRegistro(`${p.hora} · ${p.titulo}`, dados.tempos[i], maximo, `${dados.tempos[i]} s`)).join('')}</ul>`;
 }
-function abaBalanco(E) {
+const SEGURANCA_DA_ESCOLHA = ['Nada seguro', 'Pouco seguro', 'Moderadamente seguro', 'Muito seguro', 'Totalmente seguro'];
+function camposReflexao(numero) {
+  if (!numero) return '';
+  const r = rev.reflexoes?.[numero] || {};
+  return `<fieldset class="campo-reflexao"><legend>Antes de ver o desfecho, quão seguro você estava da sua escolha?</legend>
+    <div class="opcoes-seguranca">${SEGURANCA_DA_ESCOLHA.map((label, i) =>
+      `<label><input type="radio" name="seguranca-escolha" value="${i + 1}"${r.seguranca === i + 1 ? ' checked' : ''}> ${label}</label>`).join('')}
+    </div>
+    <button class="btn secundario pequeno-btn" type="button" data-acao="limpar-seguranca"${r.seguranca ? '' : ' disabled'}>Limpar resposta</button>
+  </fieldset>
+  <label for="informacao-reflexao">Que informação poderia mudar sua decisão?</label>
+  <textarea id="informacao-reflexao" rows="3" maxlength="1500">${esc(r.informacao || '')}</textarea>`;
+}
+function reflexaoDaEscolha(pontos, exportar) {
+  if (exportar) {
+    const respondidas = pontos.filter(p => {
+      const r = rev.reflexoes?.[p.n];
+      return r?.seguranca || r?.informacao?.trim();
+    });
+    if (!respondidas.length) return '';
+    return `<section class="cartao"><h2>Reflexão sobre as escolhas</h2>
+      ${respondidas.map(p => {
+        const r = rev.reflexoes[p.n];
+        return `<h3>${esc(p.hora)} · ${esc(p.titulo)}</h3>
+          ${r.seguranca ? `<p>Segurança lembrada antes do desfecho: ${SEGURANCA_DA_ESCOLHA[r.seguranca - 1]}.</p>` : ''}
+          ${r.informacao?.trim() ? `<p><strong>Informação que poderia mudar a decisão:</strong> ${esc(r.informacao.trim())}</p>` : ''}`;
+      }).join('')}
+    </section>`;
+  }
+  return `<section class="cartao"><h2>Segurança na escolha</h2>
+    <p class="sub">Reflexão opcional sobre o que você lembra de sentir naquele momento.</p>
+    <label for="escolha-reflexao">Qual decisão você quer rever?</label>
+    <select id="escolha-reflexao">
+      <option value="">Escolha uma decisão</option>
+      ${pontos.map(p => `<option value="${p.n}"${rev.reflexaoCena === p.n ? ' selected' : ''}>${esc(p.hora)} · ${esc(p.titulo)}</option>`).join('')}
+    </select>
+    <div id="campos-reflexao">${camposReflexao(rev.reflexaoCena)}</div>
+  </section>`;
+}
+function guardarReflexao(campos) {
+  const numero = rev?.reflexaoCena;
+  if (!numero) return;
+  rev.reflexoes ??= {};
+  rev.reflexoes[numero] = { ...rev.reflexoes[numero], ...campos };
+  gravarPartida('revelacao');
+}
+function abaBalanco(E, exportar = false) {
   const r = rev.dados, registros = registrosDoBalanco(r.pontos);
   const dados = indicadoresDaSessao(r.pontos, retomadas?.registros);
   const ultimo = r.pontos.at(-1), total = r.pontos.length;
@@ -308,10 +354,11 @@ function abaBalanco(E) {
         <dl><dt>O que você fez</dt><dd>${esc(p.escolha)}</dd>
         <dt>O que aconteceu na história</dt><dd>${esc(p.desfecho)}</dd>
         ${p.tinhaInfo ? `<dt>Informação adicional</dt><dd>${p.abriuInfo ? 'Consultada antes de decidir.' : 'Disponível, ficou sem consulta.'}</dd>` : ''}
-        <dt>Uma leitura possível</dt><dd>${esc(p.caracteristica)}</dd></dl>
+        ${p.caracteristica ? `<dt>Uma leitura possível</dt><dd>${esc(p.caracteristica)}</dd>` : ''}</dl>
       </li>`).join('')}</ol>
     </section>
     ${comparacaoRetomadas(dados)}
+    ${reflexaoDaEscolha(r.pontos, exportar)}
     <section class="cartao ${E}"><details class="conceito"><summary>Como os registros são contados</summary>
       <dl><dt>Decisões</dt><dd>Uma por cena concluída, em ordem de ocorrência. As retomadas são contadas à parte.</dd>
       <dt>Consulta</dt><dd>Uma abertura por cena em que a informação estava disponível. Cenas sem informação disponível ficam fora do denominador.</dd>
@@ -392,7 +439,7 @@ function abaDecisoes(E) {
           <p class="rotulo">Decisão ${p.n} · ${esc(p.hora)}</p>
           <h3>${esc(p.titulo)}</h3>
           <p class="escolhido">${esc(p.escolha)}</p>
-          <p>Uma leitura possível: ${esc(p.caracteristica)}</p>
+          ${p.caracteristica ? `<p>Uma leitura possível: ${esc(p.caracteristica)}</p>` : ''}
           <div class="sinais">${sinaisDe(p)}${condicoesDe(p)}</div>
           <p class="desfecho">${esc(p.desfecho)}</p>
           <div class="conceito"><strong>${esc(p.conceito.titulo)}</strong><p>${esc(p.conceito.texto)}</p></div>
@@ -472,8 +519,8 @@ function relatorioRepeticao(E) {
         <p><strong>Conceito ético:</strong> ${esc(p.lente.titulo)}</p>
         <ol>${[p.antes, p.depois].map(registro => `<li>
           <strong>${esc(registro.forma.titulo)}</strong>
-          <p>${esc(PARES[registro.par].opcoes[registro.escolha])}</p>
-          <p>${esc(p.lente.leituras[registro.escolha])}</p>
+          <p>${esc(registro.opcoes[registro.escolha])}</p>
+          <p>${esc(registro.leituras[registro.escolha])}</p>
           <p class="suave pequeno">${registro.consultou ? 'Consultou a informação adicional.' : 'Seguiu sem abrir a informação adicional.'}</p>
         </li>`).join('')}</ol>
       </details>`).join('')}
@@ -705,7 +752,7 @@ function cartaoLevar(E) {
 // Cada aba é renderizada sem animação e quebrada em blocos para a lista de caixas da janela Salvar.
 function gruposDaRevelacao() {
   const abas = [['Balanço', abaBalanco], ['Curvas', abaCurvas], ['Decisões', abaDecisoes], ['Síntese', abaSintese], ['Aplicar', abaAplicar]];
-  return abas.map(([nome, f]) => ({ nome, blocos: blocosDe(f('')) }));
+  return abas.map(([nome, f]) => ({ nome, blocos: blocosDe(f('', true)) }));
 }
 function abrirSalvarRevelacao() {
   abrirSalvar({
@@ -757,6 +804,13 @@ function acao(alvo) {
       const l = document.createElement('a'); l.href = url; l.download = `limiar-etico-${dia}-aplicar.txt`; document.body.appendChild(l); l.click(); l.remove(); URL.revokeObjectURL(url);
       msg.textContent = 'Arquivo baixado.';
     }
+    return;
+  }
+  if (a === 'limpar-seguranca') {
+    guardarReflexao({ seguranca: null });
+    const marcada = app.querySelector('input[name="seguranca-escolha"]:checked');
+    if (marcada) { marcada.checked = false; marcada.focus(); }
+    alvo.disabled = true;
     return;
   }
   if (a === 'abrir-salvar') { abrirSalvarRevelacao(); return; }
@@ -818,7 +872,19 @@ document.addEventListener('click', e => {
   const alvo = e.target.closest('[data-acao]');
   if (alvo) acao(alvo);
 });
+app.addEventListener('change', e => {
+  if (e.target.id === 'escolha-reflexao') {
+    rev.reflexaoCena = Number(e.target.value);
+    app.querySelector('#campos-reflexao').innerHTML = camposReflexao(rev.reflexaoCena);
+    gravarPartida('revelacao');
+  }
+  if (e.target.name === 'seguranca-escolha') {
+    guardarReflexao({ seguranca: Number(e.target.value) });
+    app.querySelector('[data-acao="limpar-seguranca"]').disabled = false;
+  }
+});
 app.addEventListener('input', e => {
+  if (e.target.id === 'informacao-reflexao') guardarReflexao({ informacao: e.target.value });
   if (e.target.id === 'resposta-aplicacao') { rev.respostaAplicacao = e.target.value; atualizarAplicacao(); gravarPartida('revelacao'); }
 });
 document.addEventListener('keydown', e => {
