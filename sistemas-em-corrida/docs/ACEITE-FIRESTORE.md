@@ -82,3 +82,9 @@ Candidato com fontes correspondentes a `a100f8ef05dcb7b71b8156ea18b756351bf569c2
 - Sem validação no iPhone ou Android físicos, sem turma real, sem mudança em regras de produção e sem habilitação do card. A aprovação técnica local não libera sozinha a origem HTTPS.
 
 [Captura do telão na chegada local](chegada-firestore-local.png).
+
+### Verificação pública inicial do pacote estático
+
+Em 12/12/2026, [a URL pública HTTPS do jogo](https://lab-ra.dragongames.dev.br/sistemas-em-corrida/) retornou HTTP 200 e abriu o Ensaio sem login, com oito escolhas e controles funcionais no painel Respiratório. O HTML e o JavaScript servidos bateram exatamente com os blobs da main (`f55dcdcbdb8fc5363f3cc5230e5644f8aedeb682` e `749e9f30d3fc86b8564f0af6e445e2335a364275`). SHA-256 do JS: `34f2abb667dc3c32c35a5b71e2e4d4ca258f26a89639ccc37e949d41b75e010d`; do GLB: `ea48038c94cd50bd4ab006c9a011c8472217109d70509f4bb963e359e624e787`. Em teste HTTPS com Chromium e SwiftShader, sem desligar a validação TLS, o telão mediu 1920×1080 e renderizou o corredor original, sem falhas de recurso ou exceções JS. Chrome sem WebGL mostrou o fallback de forma explícita, mantendo as métricas do telão.
+
+A [página pública de bancadas](https://lab-ra.dragongames.dev.br/bancadas.html#sistemas-em-corrida) ainda mostrava “Em desenvolvimento”, sem link ativo no momento da verificação. O [DERIVA publicado](https://lab-ra.dragongames.dev.br/deriva-jornada/) abriu sua tela inicial “Jornada entre Ilhas”, sem entrar em salas existentes. Abertura de sala no Firebase de produção, OAuth real e cotas compartilhadas não foram verificados nesta etapa.
