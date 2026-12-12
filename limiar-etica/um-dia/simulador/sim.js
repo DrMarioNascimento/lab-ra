@@ -51,7 +51,7 @@ let nAlunos = 20, auto = true, passo = 900;
 // telão e celular de quem conduz dividem o mesmo prefixo (sim_prof_): os dois enxergam a mesma sala
 function prepararProfessor(codigo) {
   sessionStorage.setItem('sim_prof_le_prof', JSON.stringify(codigo));
-  sessionStorage.setItem('sim_prof_le_prof_cfg', JSON.stringify({ modo: 'livre' }));
+  sessionStorage.setItem('sim_prof_le_prof_cfg', JSON.stringify({ modo: db[codigo]?.modo || 'livre', dia: db[codigo]?.dia || '' }));
 }
 const URL_JOGO = new URL('../', location.href).href;
 // no telão simulado o botão "Sair do telão" do jogo some: aqui ele fica sempre no modo telão
@@ -135,7 +135,7 @@ async function moverBot(b) {
   if (b.espera > 0) { b.espera--; return; }
   const api = window.__LIMIAR_SIM_API, gravar = (x) => api.gravarAluno(sala.codigo, b.id, { nome: b.nome, avatar: b.emoji, ...x }).catch(() => {});
   if (b.fase === 'fora') { b.fase = 'escolhendo'; b.espera = 1 + Math.floor(rnd() * 3); return gravar({ dia: '', status: 'Escolhendo o dia', progresso: 0, entrouEmMs: Date.now() }); }
-  if (b.fase === 'escolhendo') { b.dia = diaSorteado(); b.est = novoEstado(sortearNiveis(rnd, b.dia), b.dia); b.fase = 'jogando'; return gravar({ dia: b.dia, status: 'Jogando', progresso: 0 }); }
+  if (b.fase === 'escolhendo') { const config = db[sala.codigo]; b.dia = config?.modo === 'fixo' ? config.dia : diaSorteado(); b.est = novoEstado(sortearNiveis(rnd, b.dia), b.dia); b.fase = 'jogando'; return gravar({ dia: b.dia, status: 'Jogando', progresso: 0 }); }
   if (b.fase === 'jogando') {
     if (rnd() < .45) return;   // cada um no seu ritmo
     const cena = cenaAtual(b.est);

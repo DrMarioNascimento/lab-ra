@@ -35,7 +35,7 @@ export async function conectar() {
     },
     async sairProfessor() { await signOut(auth).catch(() => {}); },
     async criarSessao(codigo, config = {}) { await setDoc(doc(db, 'sessoes', codigo), { ativa: true, projeto: PROJETO, modo: config.modo === 'fixo' ? 'fixo' : 'livre', dia: config.modo === 'fixo' ? String(config.dia || '') : '', criadaEm: serverTimestamp(), criadaEmMs: Date.now() }); return codigo; },
-    async encerrarSessao(codigo) { try { await updateDoc(doc(db, 'sessoes', codigo), { ativa: false, encerradaEmMs: Date.now() }); } catch (e) { /* já encerrada */ } },
+    async encerrarSessao(codigo) { await updateDoc(doc(db, 'sessoes', codigo), { ativa: false, encerradaEmMs: Date.now() }); },
     async lerSessao(codigo) { const s = await getDoc(doc(db, 'sessoes', codigo)); if (!s.exists()) return null; const d = s.data(); return d.ativa === true && d.projeto === PROJETO ? { modo: d.modo === 'fixo' ? 'fixo' : 'livre', dia: d.dia || '' } : null; },
     async sessaoAtiva(codigo) { const s = await getDoc(doc(db, 'sessoes', codigo)); if (!s.exists()) return false; const d = s.data(); return d.ativa === true && d.projeto === PROJETO; },
     async gravarAluno(codigo, id, dados) { await setDoc(doc(db, 'sessoes', codigo, 'alunos', id), { ...dados, projeto: PROJETO, atualizadoEmMs: Date.now() }, { merge: true }); },

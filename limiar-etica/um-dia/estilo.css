@@ -693,3 +693,10 @@ h1 .cadeado { width: 44px; height: 44px; }
 body.telao .qr-inline { width: 240px; }
 .prof-tela { grid-template-columns: minmax(0, 1fr); }
 .prof-tela > * { min-width: 0; }
+
+/* Controles de interação e consulta mantêm alvo de toque também nas telas de sala. */
+button.btn, button.aba, button.chip, button.link { min-height:44px; min-width:44px; }
+.btn.pequeno-btn, .emojis .btn.emoji { min-height:44px; }
+.emojis .btn.emoji { min-width:44px; }
+.retomar-opcao { display:flex; align-items:center; gap:.65rem; min-height:44px; }
+.retomar-opcao input { width:1.25rem; height:1.25rem; flex:none; }

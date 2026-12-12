@@ -1,16 +1,16 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.3';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.3';
-import { GLOSSARIO } from './glossario.js?v=2.3';
-import { gerarRetorno } from './retorno.js?v=2.3';
-import { mapaDoDia } from './programa.js?v=2.3';
-import { MANUAL } from './manual.js?v=2.3';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.3';
-import { agregar, enviosDoDia, MIN_TURMA } from './estatistica.js?v=2.3';
-import { conectar, gerarCodigo, limparCodigo, novoId } from './sala.js?v=2.3';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.3';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.4';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.4';
+import { GLOSSARIO } from './glossario.js?v=2.4';
+import { gerarRetorno } from './retorno.js?v=2.4';
+import { mapaDoDia } from './programa.js?v=2.4';
+import { MANUAL } from './manual.js?v=2.4';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.4';
+import { agregar, enviosDoDia, MIN_TURMA } from './estatistica.js?v=2.4';
+import { conectar, gerarCodigo, limparCodigo, novoId } from './sala.js?v=2.4';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.4';
 
-import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.3';
+import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.4';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -20,6 +20,7 @@ const D = () => DIAS[dia];
 let est = null;
 let retomadas = null;
 let visao = null;          // dados da cena em exibição
+let retomarNaAba = false;
 let rev = null;            // dados da revelação
 const contestacoes = {};   // índice da decisão -> motivo escolhido (só em memória)
 
@@ -86,7 +87,8 @@ function telaAbertura() {
         ${arcoCapa()}
         <h1>${esc(D().ABERTURA.titulo)}</h1>
         ${D().ABERTURA.texto.map(p => `<p>${esc(p)}</p>`).join('')}
-        <p>Ao final, você poderá reconhecer padrões nas suas escolhas, comparar sua justificativa com as leituras do percurso e aplicar um conceito em outra situação. Se alguma situação pesar para você, pode só observar ou conversar com quem conduz a atividade. Reserve cerca de 30 minutos para a atividade. As respostas ficam nesta página e desaparecem ao fechá-la.</p>
+        <p>Ao final, você poderá reconhecer padrões nas suas escolhas, comparar sua justificativa com as leituras do percurso e aplicar um conceito em outra situação. Se alguma situação pesar para você, pode só observar ou conversar com quem conduz a atividade. Reserve cerca de 30 minutos para a atividade. As respostas ficam nesta página. Você pode escolher se quer recuperá-las após recarregar a mesma aba.</p>
+        <label class="retomar-opcao"><input type="checkbox" id="retomar-nesta-aba"> Permitir retomar este dia nesta aba</label>
         <div class="acoes"><button class="btn principal" data-acao="comecar">Começar o dia</button>${sala?.diaFixo ? '' : '<button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button>'}</div>
       </section>
       <p class="versao entra" style="--n:2">Versão ${esc(VERSAO)}</p>
@@ -130,16 +132,20 @@ function barraDoDia(cena) {
   topo.querySelector('.feito').setAttribute('d', `M${P0} Q${q.map(v => v.toFixed(2))} ${fim.map(v => v.toFixed(2))}`);
 }
 
-function telaCena() {
+function telaCena(retomada = null) {
   sincronizar();
   const cena = cenaAtual(est);
-  const janela = janelaInfo(est, cena);
-  visao = { cena, ordem: embaralhar(cena.opcoes.length), inicio: performance.now(), abriuInfo: false, infoDisponivel: janela > 0, relogio: null };
+  const prevista = janelaInfo(est, cena);
+  const inicio = retomada?.inicio ?? Date.now();
+  const janela = Number.isFinite(prevista) ? Math.max(0, prevista - (Date.now() - inicio) / 1000) : prevista;
+  visao = { cena, ordem: retomada?.ordem ?? embaralhar(cena.opcoes.length), inicio, abriuInfo: !!retomada?.abriuInfo, infoDisponivel: janela > 0, relogio: null };
   ceu(faseDe(cena.hora));
   barraDoDia(cena);
-  const contado = cena.info && Number.isFinite(janela) && janela > 0;
+  const contado = cena.info && !visao.abriuInfo && Number.isFinite(janela) && janela > 0;
   const botaoInfo = cena.info
-    ? (janela > 0
+    ? (visao.abriuInfo
+        ? `<div class="info nova" id="zona-info" tabindex="-1"><p>${esc(cena.info.texto)}</p></div>`
+        : janela > 0
         ? `<div id="zona-info" style="margin-top:18px"><button class="btn secundario${contado ? ' com-tempo' : ''}" ${contado ? `style="--janela:${janela}s"` : ''} data-acao="info">${esc(cena.info.rotulo)}</button></div>`
         : `<p class="sem-tempo" id="zona-info">Não há tempo para conferir mais nada agora.</p>`)
     : '';
@@ -167,39 +173,46 @@ function telaCena() {
       }
     }, janela * 1000);
   }
+  gravarPartida('cena');
   foco();
 }
 
 function abrirInfo() {
   visao.abriuInfo = true;
   const zona = document.querySelector('#zona-info');
-  zona.outerHTML = `<div class="info nova" id="zona-info"><p>${esc(visao.cena.info.texto)}</p></div>`;
+  zona.outerHTML = `<div class="info nova" id="zona-info" tabindex="-1"><p>${esc(visao.cena.info.texto)}</p></div>`;
+  document.querySelector('#zona-info')?.focus({ preventScroll: true });
+  gravarPartida('cena');
 }
 
 function escolher(i) {
   clearTimeout(visao.relogio);
-  const cena = visao.cena;
-  const texto = cena.opcoes[i].t;
-  const desfecho = decidir(est, i, {
-    tempoMs: performance.now() - visao.inicio,
+  decidir(est, i, {
+    tempoMs: Date.now() - visao.inicio,
     abriuInfo: visao.abriuInfo,
     infoDisponivel: visao.infoDisponivel
   });
+  telaDesfecho();
+}
+
+function telaDesfecho() {
+  const cena = est.log.at(-1);
   const fim = terminou(est);
   app.innerHTML = `
     <div class="estreita">
       <section class="cartao pagina entra">
         <span class="aba-hora">${PERIODO[faseDe(cena.hora)]}</span>
         <p class="rotulo">${esc(cena.titulo)}</p>
-        <p class="escolhido">${esc(texto)}</p>
-        <p class="desfecho">${esc(desfecho)}</p>
+        <p class="escolhido">${esc(cena.opcao.t)}</p>
+        <p class="desfecho">${esc(cena.desfecho)}</p>
         <div class="acoes"><button class="btn principal" data-acao="${fim ? 'revelar' : 'seguir'}">Continuar</button></div>
       </section>
     </div>`;
+  gravarPartida('desfecho');
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.3';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.4';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
@@ -322,6 +335,14 @@ function telaRetomadas() {
         <div class="opcoes">${caso.ordem.map(i => `<button class="btn entra" data-acao="responder-retomada" data-i="${i}">${esc(opcoes[i])}</button>`).join('')}</div>
       </section>
     </div>`;
+  if (retomadas.registros.some(registros => registros.length)) {
+    const estado = document.createElement('p');
+    estado.className = 'suave pequeno';
+    estado.setAttribute('role', 'status');
+    estado.textContent = 'Escolha anterior registrada. Você poderá compará-la na síntese.';
+    app.querySelector('.lado')?.prepend(estado);
+  }
+  gravarPartida('retomada');
 }
 
 function apresentarRetomada() {
@@ -340,6 +361,7 @@ function responderRetomada(escolha) {
     telaCena();
   } else {
     rev = { dados: resumo(est), aba: 'curvas', sel: 0, abertas: {}, respostaAplicacao: '', anima: true, estreia: true };
+    sincronizar({ status: 'Na revelação', progresso: 100 });
     telaRevelacao();
     foco();
   }
@@ -468,7 +490,7 @@ function abaSintese(E) {
     </div>
     <div class="estreita">
       ${D().completo ? `<details class="conceito"><summary>${esc(BASE_ESTRESSE.titulo)}</summary><p>${esc(BASE_ESTRESSE.texto)}</p><ul class="limpa pequeno">${BASE_ESTRESSE.referencias.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-      <p class="aviso">Simulação de aprendizagem. As leituras são interpretações para discutir em aula. Nada foi salvo.</p>
+      <p class="aviso">Simulação de aprendizagem. As leituras são interpretações para discutir em aula.${!rev.professor && retomarNaAba ? ' O dia está disponível nesta aba.' : ''}</p>
       <div class="acoes"><button class="btn principal" data-acao="recomecar">Viver o dia de novo</button><button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button></div>
     </div>`;
 }
@@ -488,7 +510,7 @@ function abaAplicar(E) {
     <p>${esc(D().APLICACAO.situacao)}</p>
     <label for="resposta-aplicacao"><strong>${esc(D().APLICACAO.pergunta)}</strong></label>
     ${rev.professor ? `<p class="resposta-folha">${esc(rev.respostaAplicacao || 'Sem resposta escrita.')}</p>` : `<textarea id="resposta-aplicacao" rows="6" maxlength="2000" aria-describedby="aviso-aplicacao">${esc(rev.respostaAplicacao)}</textarea>
-    <p id="aviso-aplicacao" class="suave pequeno">Escreva a sua decisão e o porquê, com as suas palavras (pelo menos uma ou duas frases). Sem nota. O texto fica nesta página; copie ou baixe para levar à discussão. Só vai ao professor se você entrar numa sala e escolher enviar.</p>`}
+    <p id="aviso-aplicacao" class="suave pequeno">Escreva a sua decisão e o porquê, com as suas palavras (pelo menos uma ou duas frases). Sem nota. O texto fica nesta aba. Você pode copiar ou baixar para levar à discussão. Só vai ao professor se você entrar numa sala e escolher enviar.</p>`}
     <div class="acoes" id="acoes-aplicacao"${rev.professor ? ' hidden' : ''}><button class="btn principal" data-acao="copiar-texto" ${ok ? '' : 'disabled'}>Copiar meu texto</button><button class="btn secundario" data-acao="baixar-texto" ${ok ? '' : 'disabled'}>Baixar (.txt)</button></div>
     ${rev.professor ? '' : '<p id="retorno-texto" class="suave pequeno" role="status"></p>'}
     <details class="conceito" id="conceito-aplicacao"${ok || rev.professor ? '' : ' hidden'}><summary>Explorar o conceito depois de refletir</summary><p>${esc(D().APLICACAO.leitura)}</p></details>
@@ -525,6 +547,7 @@ function telaRevelacao() {
     </div>`;
   rev.anima = false;
   rev.estreia = false;
+  gravarPartida('revelacao');
 }
 
 /* ---------- Eventos ---------- */
@@ -552,9 +575,41 @@ const lerJSON = k => { try { return JSON.parse(sessionStorage.getItem(PREF + k))
 const gravarJSON = (k, v) => { try { if (v == null) sessionStorage.removeItem(PREF + k); else sessionStorage.setItem(PREF + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } };
 let sala = lerJSON('le_sala');        // { codigo, alunoId, nome, avatar } quando o aluno entrou numa sala
 let emojiEscolhido = sala?.avatar || '';
+const CHAVE_PARTIDA = 'le_partida_v1';
+
+function gravarPartida(tela) {
+  if (!retomarNaAba || !est || rev?.professor) return;
+  const cena = tela === 'cena' && visao ? { ordem: visao.ordem, inicio: visao.inicio, abriuInfo: visao.abriuInfo } : null;
+  gravarJSON(CHAVE_PARTIDA, { dia, alunoId: sala?.alunoId ?? null, est, retomadas, rev, contestacoes, tela, cena });
+}
+
+function descartarPartida() {
+  clearTimeout(visao?.relogio);
+  retomarNaAba = false;
+  est = null; retomadas = null; visao = null; rev = null;
+  gravarJSON(CHAVE_PARTIDA, null);
+}
+
+function retomarPartida(params) {
+  const partida = lerJSON(CHAVE_PARTIDA);
+  if (!partida || !Object.hasOwn(DIAS, partida.dia) || partida.est?.dia !== partida.dia ||
+      partida.alunoId !== (sala?.alunoId ?? null) ||
+      (params.get('dia') && params.get('dia') !== partida.dia) ||
+      (params.get('sala') && limparCodigo(params.get('sala')) !== sala?.codigo)) return false;
+  const render = {
+    cena: () => telaCena(partida.cena), desfecho: telaDesfecho,
+    retomada: apresentarRetomada, revelacao: telaRevelacao
+  }[partida.tela];
+  if (!render) return false;
+  ({ dia, est, retomadas, rev } = partida);
+  Object.assign(contestacoes, partida.contestacoes);
+  retomarNaAba = true;
+  try { render(); foco(); return true; }
+  catch { descartarPartida(); return false; }
+}
 
 async function sincronizar(extra = {}) {
-  if (!sala) return;
+  if (!sala || rev?.enviado) return;
   try {
     const api = await conectar();
     const total = est ? totalCenas(est) : 0;
@@ -597,7 +652,7 @@ async function entrarSala() {
   } catch (e) { console.error(e); erro.textContent = 'Não foi possível entrar. Verifique a internet e tente de novo.'; }
 }
 
-function sairDaSala() { sala = null; emojiEscolhido = ''; gravarJSON('le_sala', null); telaEscolhaDia(); }
+function sairDaSala() { descartarPartida(); sala = null; emojiEscolhido = ''; gravarJSON('le_sala', null); telaEscolhaDia(); }
 // Sala com história escolhida pelo professor: todos entram direto nela; no modo livre, cada aluno escolhe o dia.
 function irParaInicio() {
   if (sala?.diaFixo && DIAS[sala.diaFixo]) { dia = sala.diaFixo; telaAbertura(); } else telaEscolhaDia();
@@ -612,6 +667,8 @@ async function enviarAoProfessor() {
     extrasJson: JSON.stringify({ registros: retomadas?.registros || null, contestacoes }),
     aplicacao: texto
   });
+  rev.enviado = true;
+  gravarPartida('revelacao');
   return 'Enviado ao professor.';
 }
 
@@ -635,7 +692,7 @@ function abrirSalvarRevelacao() {
     cabecalho: D().nome + (rev.professor && !document.body.classList.contains('telao') ? ' · ' + rev.professor.nome : ''),
     arquivo: `limiar-etico-${dia}${rev.professor ? '-aluno' : ''}`,
     grupos: gruposDaRevelacao(),
-    enviar: sala && !rev.professor ? { rotulo: 'Enviar tudo ao professor', aoClicar: enviarAoProfessor } : null
+    enviar: sala && !rev.professor && !rev.enviado ? { rotulo: 'Enviar tudo ao professor', aoClicar: enviarAoProfessor } : null
   });
 }
 
@@ -702,12 +759,13 @@ function telaProfessor() {
   const envs = enviados();
   const cab = `<section class="cartao capa-dia">
     <p class="rotulo">Sala ao vivo</p>
+    ${P.erro ? `<p class="erro" role="alert">${esc(P.erro)}</p>` : ''}
     <div class="sala-topo"><div><div class="codigo-sala">${esc(P.codigo)}</div>
       <p class="suave pequeno"><strong>${P.config.modo === 'fixo' && DIAS[P.config.dia] ? 'História: ' + esc(DIAS[P.config.dia].nome) : 'Modo livre: cada aluno escolhe a história'}</strong></p>
       <p class="suave pequeno">${P.alunos.length} na sala · ${envs.length} enviaram.</p></div>
       <button class="qr-inline" data-acao="prof-qr" aria-label="Ampliar o QR da sala">${qrSvg()}</button></div>
     <div class="acoes linha"><button class="btn secundario pequeno-btn" data-acao="prof-qr">QR grande</button><button class="btn secundario pequeno-btn" data-acao="prof-copiar">Copiar link</button><button class="btn secundario pequeno-btn" data-acao="telao">Telão (tela cheia)</button><button class="btn secundario pequeno-btn" data-acao="prof-encerrar">Encerrar sala</button></div>
-    <div class="abas prof-abas" role="tablist"><button class="aba" role="tab" data-acao="prof-vista" data-v="alunos" aria-selected="${P.vista === 'alunos'}">Alunos</button><button class="aba" role="tab" data-acao="prof-vista" data-v="turma" aria-selected="${P.vista === 'turma'}">Turma</button></div>
+    <div class="abas prof-abas" role="tablist"><button class="aba" role="tab" data-acao="prof-vista" data-v="alunos"${document.body.classList.contains('telao') ? ' hidden' : ''} aria-selected="${P.vista === 'alunos'}">Alunos</button><button class="aba" role="tab" data-acao="prof-vista" data-v="turma" aria-selected="${P.vista === 'turma'}">Turma</button></div>
   </section>`;
   const corpo = P.vista === 'turma' ? htmlTurma() : cardsAlunos();
   app.innerHTML = `<div class="prof-tela">${cab}${corpo}</div>`;
@@ -735,6 +793,7 @@ function barraOpcao(texto, pct, n) {
 const pc = v => Math.round(v * 100) + '%';
 
 function htmlTurma() {
+  const tel = document.body.classList.contains('telao');
   const contagem = dadosDoDiaTurma(), DIA = DIAS[P.diaTurma];
   const ag = agregar(P.alunos, DIA, P.diaTurma);
   const abas = P.config.modo === 'fixo' ? '' : `<div class="abas prof-dias">${ORDEM_DIAS.map(k => `<button class="aba" data-acao="prof-dia" data-dia="${k}" aria-selected="${k === P.diaTurma}">${esc(DIAS[k].nome.replace('Um dia ', ''))} · ${contagem[k]}</button>`).join('')}</div>`;
@@ -771,11 +830,11 @@ function htmlTurma() {
     <p class="suave pequeno">Em cada competência ética, o quanto a turma pesou razão, emoção e impulso nas cenas que a exercitam.</p>
     <ul class="limpa">${ag.eixos.map(e => `<li><strong>${esc(e.titulo)}</strong> <span class="suave pequeno">${e.cenas} cena(s)</span>
       ${['razao', 'emocao', 'impulso'].map(s => `<div class="mini-linha"><span>${NOME[s]}</span><span class="opt-barra"><i style="width:${Math.max(1, Math.round(e[s] * 100))}%;--c:${COR[s]}"></i></span><b>${pc(e[s])}</b></div>`).join('')}</li>`).join('')}</ul></section>` : ''}
-  <section class="cartao painel"><h3>O que a turma escreveu na aba Aplicar</h3>
+  ${tel ? '' : `<section class="cartao painel"><h3>O que a turma escreveu na aba Aplicar</h3>
     <p class="suave pequeno">Sem nome, para discutir em grupo.</p>
     ${ag.aplicacoes.length ? `<ul class="citacoes">${ag.aplicacoes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p>Ninguém escreveu ainda.</p>'}
   </section>
-  <section class="cartao"><div class="acoes"><button class="btn principal" data-acao="prof-salvar-turma">Salvar a visão da turma…</button></div></section>`;
+  <section class="cartao"><div class="acoes"><button class="btn principal" data-acao="prof-salvar-turma">Salvar a visão da turma…</button></div></section>`}`;
 }
 
 function salvarTurma() {
@@ -810,13 +869,20 @@ async function profCriar() {
 }
 async function profEncerrar() {
   if (!confirm('Encerrar esta sala? Os alunos não poderão mais entrar. Os envios já feitos somem desta tela.')) return;
-  const api = await conectar();
-  await api.encerrarSessao(P.codigo);
+  try {
+    const api = await conectar();
+    await api.encerrarSessao(P.codigo);
+  } catch {
+    P.erro = 'A sala continua aberta. Verifique a conexão e tente encerrar novamente.';
+    telaProfessor();
+    return;
+  }
   if (P.unsub) P.unsub();
-  P.unsub = null; P.codigo = ''; P.alunos = []; P.config = { modo: 'livre' }; gravarJSON('le_prof', null); gravarJSON('le_prof_cfg', null); telaProfessor();
+  P.unsub = null; P.codigo = ''; P.alunos = []; P.erro = ''; P.config = { modo: 'livre' }; gravarJSON('le_prof', null); gravarJSON('le_prof_cfg', null); telaProfessor();
 }
 
 function abrirAluno(id) {
+  if (document.body.classList.contains('telao')) return;
   const a = P.alunos.find(x => x.id === id);
   if (!a || !a.enviado || !a.dadosJson) return;
   let dados, extras = {};
@@ -846,7 +912,11 @@ function alternarTelao(forca) {
   const on = forca ?? !document.body.classList.contains('telao');
   document.body.classList.toggle('telao', on);
   botaoSairTelao.hidden = !on;
-  if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (on) {
+    P.vista = 'turma';
+    if (rev?.professor) rev = null;
+    if (forca == null) document.documentElement.requestFullscreen?.().catch(() => {});
+  }
   else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   if (rev?.professor || P.codigo) redesenharProf();
 }
@@ -914,7 +984,7 @@ function acao(alvo) {
   if (a === 'prof-qr') { abrirQR(); return; }
   if (a === 'fechar-qr') { document.querySelector('#qr-grande')?.remove(); return; }
   if (a === 'prof-modo') { P.modoNovo = alvo.dataset.modo; document.querySelectorAll('.modos .modo').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === P.modoNovo))); return; }
-  if (a === 'prof-vista') { P.vista = alvo.dataset.v; telaProfessor(); return; }
+  if (a === 'prof-vista') { if (document.body.classList.contains('telao') && alvo.dataset.v !== 'turma') return; P.vista = alvo.dataset.v; telaProfessor(); return; }
   if (a === 'prof-dia') { P.diaTurma = alvo.dataset.dia; telaProfessor(); return; }
   if (a === 'prof-ver') { abrirAluno(alvo.dataset.id); return; }
   if (a === 'prof-voltar') { P.vista = 'alunos'; rev = null; telaProfessor(); return; }
@@ -925,7 +995,10 @@ function acao(alvo) {
   if (a === 'abrir-manual') { abrirManual(); return; }
   if (a === 'fechar-manual') { fecharManual(); return; }
   if (a === 'comecar' || a === 'recomecar') {
-    est = novoEstado(sortearNiveis(Math.random, dia), dia); rev = null; topo.innerHTML = '';
+    const continuar = a === 'recomecar' ? retomarNaAba : Boolean(document.querySelector('#retomar-nesta-aba')?.checked);
+    descartarPartida();
+    retomarNaAba = continuar;
+    est = novoEstado(sortearNiveis(Math.random, dia), dia); topo.innerHTML = '';
     for (const k of Object.keys(contestacoes)) delete contestacoes[k];
     if (D().completo) {
       retomadas = { rodadas: prepararRodadas(), registros: [[], [], []], rodada: 0, pos: 0, consultou: false };
@@ -934,6 +1007,7 @@ function acao(alvo) {
   } else if (a === 'dia') {
     dia = alvo.dataset.dia; telaAbertura();
   } else if (a === 'escolher-dia') {
+    descartarPartida();
     telaEscolhaDia();
   } else if (a === 'consultar-retomada') {
     retomadas.consultou = true;
@@ -956,11 +1030,18 @@ function acao(alvo) {
       apresentarRetomada();
     } else {
       rev = { dados: resumo(est), aba: 'curvas', sel: 0, abertas: {}, respostaAplicacao: '', anima: true, estreia: true };
+      sincronizar({ status: 'Na revelação', progresso: 100 });
       telaRevelacao();
       foco();
     }
   }
-  else if (a === 'aba') { rev.aba = alvo.dataset.aba; rev.anima = true; telaRevelacao(); foco(); }
+  else if (a === 'aba') {
+    rev.aba = alvo.dataset.aba;
+    rev.anima = true;
+    telaRevelacao();
+    topo.querySelector('[aria-selected="true"]')?.focus();
+    window.scrollTo({ top: 0 });
+  }
   else if (a === 'sel') mantendoRolagem(() => { rev.sel = i; });
   else if (a === 'contestar') mantendoRolagem(() => { rev.abertas[i] = true; });
   else if (a === 'motivo') mantendoRolagem(() => { contestacoes[i] = Number(alvo.dataset.k); });
@@ -971,7 +1052,7 @@ document.addEventListener('click', e => {
   if (alvo) acao(alvo);
 });
 app.addEventListener('input', e => {
-  if (e.target.id === 'resposta-aplicacao') { rev.respostaAplicacao = e.target.value; atualizarAplicacao(); }
+  if (e.target.id === 'resposta-aplicacao') { rev.respostaAplicacao = e.target.value; atualizarAplicacao(); gravarPartida('revelacao'); }
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.ponto-alvo')) { e.preventDefault(); acao(e.target); }
@@ -981,6 +1062,7 @@ document.addEventListener('keydown', e => {
 const params = new URLSearchParams(location.search);
 const diaDoLink = params.get('dia');
 if (params.has('professor')) { telaProfessor(); if (SIM) profEntrar().then(() => { if (params.has('telao')) alternarTelao(true); }); }
+else if (retomarPartida(params)) { /* A recuperação já desenhou a etapa. */ }
 else if (params.get('sala')) { telaEntrarSala(limparCodigo(params.get('sala'))); abrirManual(); }
 else if (diaDoLink && DIAS[diaDoLink] && !sala?.diaFixo) { dia = diaDoLink; telaAbertura(); abrirManual(); }
 else { irParaInicio(); abrirManual(); }

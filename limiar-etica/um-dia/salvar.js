@@ -125,7 +125,17 @@ export function abrirSalvar(op) {
     const b = e.target.closest('[data-s]');
     if (!b) return;
     if (b.dataset.s === 'fechar') return fechar();
-    if (b.dataset.s === 'enviar') { b.disabled = true; msg.textContent = 'Enviando…'; try { msg.textContent = await op.enviar.aoClicar(); } catch (er) { msg.textContent = 'Não consegui enviar. Verifique a internet e tente de novo.'; } b.disabled = false; return; }
+    if (b.dataset.s === 'enviar') {
+      b.disabled = true;
+      msg.textContent = 'Enviando…';
+      try {
+        msg.textContent = await op.enviar.aoClicar();
+      } catch {
+        msg.textContent = 'Não consegui enviar. Verifique a internet e tente de novo.';
+        b.disabled = false;
+      }
+      return;
+    }
     const escolhidos = itens().filter(i => i.checked).map(i => grupos[i.dataset.g].blocos[i.dataset.b]);
     const pdf = caixa.querySelector('#fmt-pdf').checked, png = caixa.querySelector('#fmt-png').checked;
     if (!escolhidos.length) { msg.textContent = 'Marque pelo menos um bloco.'; return; }
