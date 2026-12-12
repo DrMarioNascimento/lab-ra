@@ -13,3 +13,22 @@ Cinco anos e fechamento, cerca de 47 a 49 minutos em sala (37,4 a 39,1 simulados
 - `docs/`: notas de projeto (não aparecem para o participante).
 
 A versão definitiva vai para repositório próprio com Firebase.
+
+## Abertura e ensaio no Lab-RA
+
+Quem participa entra pelo código ou pelo link/QR do professor. Quem conduz
+precisa do Google autorizado e escolhe **Criar sala** ou **Retomar minha sala**
+no próprio painel. O telão tem seu endereço independente, com o mesmo convite de
+participante durante a entrada. Fechar novas entradas não bloqueia o retorno de
+participantes já associados; expulsar remove a associação. Formar as famílias
+continua uma etapa explícita, e começar não faz um novo sorteio.
+
+`/simulador/` continua sendo o ensaio local do Lab-RA, separado da sala ao vivo.
+Sua rota permanece funcional, mas não é anunciada na abertura da atividade.
+Não foram ativados, reconfigurados nem migrados serviços do Firebase para esta
+versão. As regras e o motor são os existentes.
+
+Para verificar sem criar salas reais, sirva a raiz do repositório com
+`python3 -m http.server 8765 --bind 127.0.0.1` e execute
+`node mosaico-vila/tests/entrada-local.mjs` com Playwright e Chromium instalados.
+O roteiro bloqueia origens externas e usa apenas o banco local simulado.

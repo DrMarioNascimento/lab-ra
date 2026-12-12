@@ -1,3 +1,4 @@
+import { conviteHtml, ligarCopia } from './convite.mjs';
 // Loop (MOSAICO) · sala do Curador (revisão 17: no Mosaico Loop quem conduz é o Curador da sala, e joga também).
 // Liga o jogo de ../game.js a uma sala do firebase-room.js (projeto mosaico-loop): o Professor abre a sala e conduz as voltas;
 // cada participante escolhe o próprio ambiente, guarda o próprio dossiê e envia a própria conclusão.
@@ -250,10 +251,11 @@ function desenharSala(st = situacao()) {
   d.dataset.sinal = sinal;
   d.innerHTML = `<div class="sala-cab"><div><p class="kicker">CURADOR DA SALA</p><h2>Sala</h2></div><button class="btn secondary" data-fechar type="button">Voltar ao jogo</button></div>
     <section class="sala-bloco sala-agora"><p class="sala-info" role="status">${hh(st.info)}</p>${st.acao ? `<button class="btn ${st.acao[3] || 'primary'} wide" id="${st.acao[0]}" data-para="${st.acao[2]}" type="button" ${movendo ? 'disabled' : ''}>${st.acao[1]}</button>` : ''}${st.aguardando.length ? `<p class="sala-espera-nomes">No Saguão: ${st.aguardando.map(hh).join(', ')}</p>` : ''}</section>
-    <section class="sala-bloco sala-convite"><div class="sala-qr" aria-label="QR code para a turma entrar">${qr}</div><div><p class="kicker">PARA A TURMA ENTRAR</p><div class="sala-cod">${hh(T.codigo)}</div><p class="muted">Apontem a câmera para o QR ou digitem o código na entrada do Mosaico Loop.</p><a class="btn secondary" href="${hh(telaoUrl())}" target="_blank" rel="noopener"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/ui/telao.webp" alt=""></span>Abrir telão</a></div></section>
+    <section class="sala-bloco sala-convite"><div class="sala-qr" aria-label="QR code para a turma entrar">${qr}</div><div><p class="kicker">PARA A TURMA ENTRAR</p><div class="sala-cod">${hh(T.codigo)}</div><p class="muted">Apontem a câmera para o QR ou digitem o código na entrada do Mosaico Loop.</p><a class="btn secondary" href="${hh(telaoUrl())}" target="_blank" rel="noopener"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/ui/telao.webp" alt=""></span>Abrir telão</a> ${FALSA ? '' : conviteHtml(conviteUrl(), 'btn secondary', 'wide')}</div></section>
     <section class="sala-bloco"><p class="kicker">TURMA · ${gente.filter(p => !p.expulso).length} NA SALA</p><ul class="turma-lista">${gente.map((p) => `<li class="${p.expulso ? 'fora' : ''}"><span>${hh(p.nome || 'Participante')}${p.expulso ? ' · fora da sala' : hh(posicao(p))}</span>
       <button class="btn ${p.expulso ? 'secondary' : 'danger'} sm" data-exp="${hh(p.id)}" data-val="${p.expulso ? 0 : 1}" type="button">${p.expulso ? 'Readmitir' : 'Expulsar'}</button></li>`).join('') || '<li><span>Ninguém entrou ainda.</span></li>'}</ul></section>
     <section class="sala-bloco sala-poderes">${b('lib', entradaLiberada() ? 'Entrada liberada' : 'Entrada fechada', entradaLiberada() ? 'secondary' : 'warn') + (room.aulaEncerrada ? b('fim', 'Reabrir sala') : b('fim', 'Encerrar sala', 'danger')) + b('sair', 'Sair')}</section>`;
+  ligarCopia(d);
   d.querySelectorAll('[data-para]').forEach((x) => { x.onclick = () => avancar(x.dataset.para); });
 }
 function abrirSala() {

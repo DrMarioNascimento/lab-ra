@@ -26,7 +26,7 @@ async function telaLogin(msg) {
     // sem await antes do signInWithPopup: o Safari do iPhone bloqueia a janela do Google se houver
     b.entrarGoogleNoToque().then(async (u) => {
       if (!(await b.ehMestre(u.email))) { await b.sair(); telaLogin('Esta conta não está na lista de professores autorizados.'); return; }
-      abrir(u);
+      escolherSala();
     }).catch((e) => { document.getElementById('erro').textContent = e && e.code === 'auth/popup-closed-by-user' ? 'A janela do Google foi fechada.' : 'Não consegui entrar. Tente de novo.'; });
   };
 }
@@ -41,16 +41,51 @@ function aoEntrar(nome, uid) {
 }
 const aoAcao = (a, idJogo) => { if (a.t === 'responder') dispatch({ t: 'responder', id: idJogo, valor: a.valor }); };
 
-async function abrir(u) {
-  app.innerHTML = topo() + '<div class="ent-wrap"><p class="ent-aviso">Abrindo a sala…</p></div>';
+function codigoGuardado() {
+  try { return sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE); } catch { return null; }
+}
+
+function escolherSala(msg = '') {
+  const codigo = codigoGuardado();
+  app.innerHTML = topo() + `<main class="ent-wrap"><div class="ent-card escuro">
+    <p class="ent-rot">Conduzir</p><h2>Preparar a sala</h2>
+    <p class="ent-aviso">Só depois de abrir a sala serão gerados o código e o QR para a turma.</p>
+    <button class="btn professor block" id="criar-sala" type="button">Abrir sala</button>
+    ${codigo ? `<button class="btn contorno block" id="retomar-sala" type="button">Retomar a sala ${esc(codigo)}</button>` : ''}
+    <p class="ent-erro" role="alert">${esc(msg)}</p>
+    <a class="ent-link" href="../sala/index.html">Voltar à entrada</a></div></main>`;
+  document.getElementById('criar-sala').onclick = () => abrir(null);
+  const retomar = document.getElementById('retomar-sala');
+  if (retomar) retomar.onclick = () => abrir(codigo);
+}
+
+async function abrir(codigo) {
+  app.innerHTML = topo() + '<div class="ent-wrap"><p class="ent-aviso" role="status">' + (codigo ? 'Retomando' : 'Abrindo') + ' a sala…</p></div>';
   try {
-    const guardado = sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE);
-    let s = null;
-    if (guardado) { try { s = await retomarSala(guardado, aoEntrar, aoAcao); const sv = localStorage.getItem(CHAVE + ':' + guardado); if (sv) st = JSON.parse(sv); } catch { s = null; } }
-    if (!s) { s = await abrirSala(JOGO, aoEntrar, aoAcao); st = estadoInicial(); }
-    sala = s; localStorage.setItem(CHAVE, s.codigo); try { sessionStorage.setItem(CHAVE, s.codigo); } catch { /* sem armazenamento da aba */ } st.codigo = s.codigo;   // a aba lembra a própria sala: abrir outra sala em outra aba não troca a desta ao recarregar
+    st = estadoInicial(); liberada = true;
+    if (codigo) {
+      const guardado = localStorage.getItem(CHAVE + ':' + codigo);
+      if (!guardado) throw new Error('O estado desta sala não está neste navegador. Abra uma sala nova ou retome no aparelho original.');
+      st = JSON.parse(guardado);
+      liberada = localStorage.getItem(CHAVE + ':lib:' + codigo) !== 'fechada';
+    }
+    const s = codigo ? await retomarSala(codigo, aoEntrar, aoAcao) : await abrirSala(JOGO, aoEntrar, aoAcao);
+    sala = s;
+    try { localStorage.setItem(CHAVE, s.codigo); sessionStorage.setItem(CHAVE, s.codigo); } catch { /* armazenamento indisponível */ }
+    st.codigo = s.codigo;
     painel();
-  } catch (e) { app.innerHTML = topo() + `<div class="ent-wrap"><p class="ent-erro">${esc(e.message || 'Não consegui abrir a sala.')}</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>`; }
+  } catch (e) { escolherSala(e.message || 'Não consegui abrir a sala. Tente de novo.'); }
+}
+
+async function copiar(valor, aviso) {
+  try {
+    await navigator.clipboard.writeText(valor);
+    aviso.textContent = 'Copiado.';
+  } catch {
+    aviso.textContent = 'Não foi possível copiar automaticamente. Selecione e copie o texto abaixo.';
+    const campo = document.getElementById('copia-manual');
+    campo.hidden = false; campo.value = valor; campo.focus(); campo.select();
+  }
 }
 
 function painel() {
@@ -58,22 +93,39 @@ function painel() {
   let qr = ''; try { qr = window.MosaicoQR ? window.MosaicoQR.svg(link, { rotulo: 'Código QR para entrar na sala ' + sala.codigo }) : ''; } catch {}
   app.innerHTML = topo() + `<div class="ent-wrap"><div class="ent-card escuro"><div class="pro-faixa"><div class="pro-qr">${qr}</div>
       <div><p class="ent-rot">Código da sala</p><div class="pro-cod mono">${sala.codigo}</div><p class="ent-aviso">A turma entra por este código ou pelo QR, sem cadastro.</p></div></div>
-      <div class="row"><a class="btn contorno" href="${telaoLink}" target="_blank" rel="noopener">Abrir telão</a>
-      <button class="btn sm sec" id="lib">Entrada liberada</button><button class="btn sm sec" id="nova">Nova sala</button><button class="btn sm sec" id="sair">Sair</button></div></div>
+      <div class="row">
+      <button class="btn sm sec" id="copiar-codigo" type="button">Copiar código</button><button class="btn sm sec" id="copiar-link" type="button">Copiar link da turma</button>
+      <a class="btn contorno" href="${telaoLink}" target="_blank" rel="noopener">Abrir telão</a>
+      <button class="btn sm sec" id="lib" type="button" aria-pressed="${liberada}">${liberada ? 'Entrada liberada' : 'Entrada fechada'}</button><button class="btn sm sec" id="nova">Nova sala</button><button class="btn sm sec" id="sair">Sair</button></div><p class="faint" id="copia-aviso" role="status"></p><input id="copia-manual" type="text" aria-label="Código ou link da turma para copiar" readonly hidden></div>
     <div id="prof" class="card"></div></div>`;
   const chave = () => [st.fase, st.qi, st.rotinaId, st.n, st.semente, st.ordem.length, Object.keys(st.resp[st.qi] || {}).length].join('|');
   const prof = montar(document.getElementById('prof'), () => renderProfessor(st), (a, el) => acaoProfessor(a, el, dispatch, st), chave);
   subs.add(() => prof.draw()); prof.draw(true);
-  subs.add(() => { sala.publicar(st); localStorage.setItem(CHAVE + ':' + sala.codigo, JSON.stringify(st)); });
-  sala.publicar(st);
+  const publicar = () => {
+    sala.publicar(st);
+    try { localStorage.setItem(CHAVE + ':' + sala.codigo, JSON.stringify(st)); } catch {}
+  };
+  subs.add(publicar);
+  publicar();
   const lib = document.getElementById('lib');
-  lib.onclick = () => { liberada = !liberada; lib.textContent = liberada ? 'Entrada liberada' : 'Entrada fechada'; lib.className = 'btn sm ' + (liberada ? 'sec' : 'warn'); sala.entradaLiberada(liberada); };
-  document.getElementById('nova').onclick = () => { if (confirm('Abrir uma sala nova? A atual será deixada de lado.')) { localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE); location.reload(); } };
+  const aviso = document.getElementById('copia-aviso');
+  document.getElementById('copiar-codigo').onclick = () => copiar(sala.codigo, aviso);
+  document.getElementById('copiar-link').onclick = () => copiar(link, aviso);
+  lib.onclick = () => {
+    liberada = !liberada; lib.textContent = liberada ? 'Entrada liberada' : 'Entrada fechada';
+    lib.setAttribute('aria-pressed', String(liberada)); lib.className = 'btn sm ' + (liberada ? 'sec' : 'warn');
+    try { localStorage.setItem(CHAVE + ':lib:' + sala.codigo, liberada ? 'liberada' : 'fechada'); } catch {}
+    sala.entradaLiberada(liberada);
+  };
+  document.getElementById('nova').onclick = () => {
+    if (!confirm('Sair deste painel para preparar uma nova sala?')) return;
+    sala.encerrar(); subs.clear(); escolherSala();
+  };
   document.getElementById('sair').onclick = async () => { sala.encerrar(); const b = await conectar(); await b.sair(); location.href = '../sala/index.html'; };
   window.__sala = { get st() { return st; }, dispatch, codigo: sala.codigo };
 }
 
 (async () => {
   const b = await conectar(), u = await b.usuario();
-  if (u && (await b.ehMestre(u.email))) abrir(u); else telaLogin();
+  if (u && (await b.ehMestre(u.email))) escolherSala(); else telaLogin();
 })();

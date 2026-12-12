@@ -31,7 +31,7 @@
 .btn.prof{gap:8px;min-height:58px;font-size:1rem;color:#fff;background:linear-gradient(180deg,#9b6bf3,#6d34d6 55%,#5424b0);border-color:#c4a8ff;box-shadow:inset 0 1px 0 #ffffff40,0 4px 0 #2e1470,0 12px 24px #0005}
 .btn.prof:active{box-shadow:inset 0 1px 0 #ffffff25,0 1px 0 #2e1470}
 .chave{display:block;text-align:center;font:600 .8rem system-ui,sans-serif;letter-spacing:.06em;color:#cbb6ff}
-.ent-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ent-duo{display:grid}
 .ent-duo .btn{gap:8px;padding:10px}
 .ent-duo img,.ent-fim img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 3px 2px #0009)}
 .ent-fim{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
@@ -53,16 +53,16 @@
 <div class="ent-grid">
 <section class="ent-card" aria-label="Participar">
 <div class="ent-cab"><div><p class="kicker">PARTICIPAR</p><h2>Participar com código</h2></div><img src="museu/icones/ui/participar.webp" alt=""></div>
-<p class="ajuda">Digite o código que aparece no telão. Não precisa de cadastro.</p>
+<p class="ajuda">Digite o código de 6 caracteres ou use o QR/link do Curador. Não precisa de cadastro.</p>
 <input id="cod" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" aria-label="Código da sala">
 <button class="btn primary" id="entrar" type="button" disabled>Entrar</button>
 </section>
 <section class="ent-card cond" aria-label="Conduzir">
 <div class="ent-cab"><div><p class="kicker">CONDUZIR</p><h2>Conduzir como curador</h2></div><img src="museu/icones/ui/conduzir.webp" alt=""></div>
-<p class="ajuda">Você cria a sala e joga junto. No jogo, o botão Sala traz QR, turma e voltas. No PC ou na TV, abra o telão.</p>
+<p class="ajuda">Entre com uma conta Google autorizada para criar a sala. O QR e o código aparecem no seu aparelho. No PC ou na TV, abra o telão.</p>
 <a class="btn prof" href="sala/index.html?conduzir=1" id="prof"><span aria-hidden="true">🔒</span>Conduzir como curador</a>
 <span class="chave">Só o Curador tem a chave</span>
-<div class="ent-duo"><a class="btn secondary" href="sala/telao/index.html"><img src="museu/icones/ui/telao.webp" alt="">Abrir telão</a><a class="btn secondary" href="simulador/"><img src="museu/icones/ui/simulador.webp" alt="">Simulador</a></div>
+<div class="ent-duo"><a class="btn secondary" href="sala/telao/index.html"><img src="museu/icones/ui/telao.webp" alt="">Abrir telão</a></div>
 </section>
 </div>
 <div class="ent-fim"><a class="btn secondary" href="individual.html"><img src="museu/icones/T01.webp" alt="">Jogar sem turma</a></div>
@@ -70,7 +70,7 @@
 <script>
 (function () {
   var c = document.getElementById('cod'), b = document.getElementById('entrar');
-  function ok() { return c.value.length >= 5; }
+  function ok() { return c.value.length === 6; }
   c.addEventListener('input', function () { c.value = c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); b.disabled = !ok(); });
   function ir() { if (ok()) location.href = 'sala/index.html?sala=' + encodeURIComponent(c.value); }
   b.addEventListener('click', ir);

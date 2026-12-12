@@ -1,3 +1,4 @@
+import { conviteHtml, ligarCopia } from './convite.mjs';
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
 /* SUBSTITUIDO 03/10: import { getAuth, GoogleAuthProvider, signInWithPopup, getRedirectResult, signInAnonymously, signOut } from '…/firebase-auth.js';
    SUBSTITUIDO 03/10: import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, onSnapshot, serverTimestamp } from '…/firebase-firestore.js';
@@ -96,6 +97,9 @@ function css(){const st=document.createElement('style');st.textContent=`
 .dr-ent .dr-forma{min-height:82px}
 .dr-ent .dr-forma .lb{font:700 14px system-ui,sans-serif;white-space:nowrap}
 .dr-ent .dr-btn{margin-top:0}
+.dr-invite .dr-qr{width:min(170px,100%);margin:8px auto}
+.dr-invite .dr-code{font-size:clamp(30px,9vw,44px);margin:8px 0}
+.dr-invite button{margin-bottom:8px}
 .dr-erro{margin:0;min-height:1.2em;font-size:14px;color:#ff9b86!important}
 .dr-info{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #c9aa7250;background:linear-gradient(180deg,#294051,#172633);color:#e8edf2;font:700 18px Georgia,serif;box-shadow:inset 0 1px 0 #ffffff22,0 3px 0 #05090d;cursor:pointer}
 .dr-info:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff15,0 1px 0 #05090d}
@@ -313,7 +317,9 @@ function pintarTelao(){
 async function formEntrar(err='',asMaster=false){
   /* Papel cognitivo + camada no mesmo ecrã do nome (não é wizard).
      Persistência local + campos no doc do jogador. Telão não passa por aqui. */
-  const aviso=asMaster?`<div class="dr-master-info"><p>Sala criada. Você joga como todo mundo: escolha o seu nome e entre.</p><p>Dentro do jogo, o botão <b>Sala</b> fica no alto da tela, só para você: QR e código, quem entrou, telão, voltas e encerrar.</p></div>`:'';
+  const aviso=asMaster
+    ? `<section class="dr-master-info dr-invite" aria-label="Convite para a turma"><p class="dr-rot">CONVITE PARA A TURMA</p><div class="dr-qr">${qr(code)}</div><p class="dr-code" aria-label="Código da sala: ${esc(code)}">${esc(code)}</p>${conviteHtml(joinUrl(code), 'dr-btn secondary', 'dr-input')}<p>Compartilhe o QR, o código ou o link. Para comandar a partida, entre também como participante.</p></section>`
+    : '';
   const MPC=await ensurePapelCamada();
   MPC?.injetarCss?.();
   const escolha=MPC?MPC.carregar(casoPapel()):{papel:'investigador',camada:'livre'};
@@ -326,7 +332,8 @@ async function formEntrar(err='',asMaster=false){
   gate().querySelector('#drCode')?.addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
   if(MPC)MPC.ligarSeletor(gate().querySelector('.mpc-bloco'),escolha);
   document.getElementById('drEnter').onclick=()=>entrar(asMaster);
-  setTimeout(()=>document.getElementById('drName')?.focus(),20)
+  if(asMaster)ligarCopia(gate());
+  else setTimeout(()=>document.getElementById('drName')?.focus(),20)
 }
 /* 14/10/2026: toque duplo em Entrar. Enquanto o jogo carrega o caso e sorteia o
    personagem, a tela não reagia; o segundo toque fazia uma segunda gravação, que
@@ -406,11 +413,12 @@ function ouvir(){
 }
 function renderLobby(){
   if(!code||!room)return;const master=role==='master';
-  gate().innerHTML=`<div class="dr-shell"><div class="dr-brand">${esc(TITLE)} · ${master?'Curador':'Sala'}</div><div class="dr-card pf-card"><h2>${master?'Sala aberta':'Você entrou'}</h2><div class="dr-code">${esc(code)}</div>${master?`<div class="dr-qr">${qr(code)}</div><p class="dr-note">QR e código ficam nesta sala durante toda a entrada dos participantes.</p>`:''}<div class="dr-list">${players.map(p=>{const f=FORMAS[p.forma]||FORMAS.n;return `<div class="dr-player"><span>${f.emoji} ${esc(p.nome||'Jogador')}</span><b>${p.mestre?'Curador da sala':'Jogador'}</b></div>`}).join('')||'<div class="dr-player"><span>Aguardando jogadores…</span></div>'}</div>${master?`<button class="dr-btn" id="drStart">Iniciar partida</button>`:`<p class="dr-note">Aguardando o Curador da sala iniciar a partida…</p>`}</div></div>`;
+  gate().innerHTML=`<div class="dr-shell"><div class="dr-brand">${esc(TITLE)} · ${master?'Curador':'Sala'}</div><div class="dr-card pf-card"><h2>${master?'Sala aberta':'Você entrou'}</h2><div class="dr-code">${esc(code)}</div>${master?`<div class="dr-qr">${qr(code)}</div><p class="dr-note">QR e código ficam nesta sala durante toda a entrada dos participantes.</p>${conviteHtml(joinUrl(code), 'dr-btn secondary', 'dr-input')}`:''}<div class="dr-list">${players.map(p=>{const f=FORMAS[p.forma]||FORMAS.n;return `<div class="dr-player"><span>${f.emoji} ${esc(p.nome||'Jogador')}</span><b>${p.mestre?'Curador da sala':'Jogador'}</b></div>`}).join('')||'<div class="dr-player"><span>Aguardando jogadores…</span></div>'}</div>${master?`<button class="dr-btn" id="drStart">Iniciar partida</button>`:`<p class="dr-note">Aguardando o Curador da sala iniciar a partida…</p>`}</div></div>`;
   /* Revisão 17: como nos outros Mosaicos, o manual do jogador abre logo depois de entrar (na espera), com "Entendi"; o "i" reabre. */
   gate().querySelector('.dr-shell')?.insertAdjacentHTML('beforeend','<button class="dr-info" id="drInfo" type="button" aria-label="Como jogar">i</button>');
   document.getElementById('drInfo').onclick=()=>abrirManual();
   manualDaEntrada();
+  if(master)ligarCopia(gate());
   if(master)document.getElementById('drStart').onclick=async()=>{
     const patch={fase:'jogo',iniciadaEmMs:Date.now()};
     try{

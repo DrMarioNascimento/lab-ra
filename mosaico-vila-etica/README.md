@@ -10,3 +10,22 @@ Versão do Mosaico Vila para a disciplina de Ética e Deontologia: o mesmo jogo 
 - Herda da Vila a R38 (modo vizinhos, de 2 a 11 pessoas) e todas as regras de privacidade (nada no telão com menos de 5 respostas).
 
 Arquivos próprios (cópia da pasta `mosaico-vila` em 14/11/2026); `/simulador` como na Vila. Testes: `node tests/partidas.mjs`.
+
+## Abertura e ensaio no Lab-RA
+
+Quem participa entra pelo código ou pelo link/QR do professor. Quem conduz
+precisa do Google autorizado e escolhe **Criar sala** ou **Retomar minha sala**
+no próprio painel. O telão tem seu endereço independente, com o mesmo convite de
+participante durante a entrada. Fechar novas entradas não bloqueia o retorno de
+participantes já associados; expulsar remove a associação. Formar as famílias
+continua uma etapa explícita, e começar não faz um novo sorteio.
+
+`/simulador/` continua sendo o ensaio local do Lab-RA, separado da sala ao vivo.
+Sua rota permanece funcional, mas não é anunciada na abertura da atividade.
+Não foram ativados, reconfigurados nem migrados serviços do Firebase para esta
+versão. As regras e o motor são os existentes.
+
+Para verificar sem criar salas reais, sirva a raiz do repositório com
+`python3 -m http.server 8765 --bind 127.0.0.1` e execute
+`node mosaico-vila-etica/tests/entrada-local.mjs` com Playwright e Chromium instalados.
+O roteiro bloqueia origens externas e usa apenas o banco local simulado.

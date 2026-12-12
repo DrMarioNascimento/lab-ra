@@ -9,3 +9,5 @@ Passos no console (console.firebase.google.com → projeto deriva-32857). A chav
 
 Endereços do jogo (`/deriva-jornada/`): `?tripulacao=1` entrada · `?professor=1` professor · `?sala=CÓDIGO` participante · `?telao=CÓDIGO` telão · `?simulador=1` simulador de aula.
 Teste sem rede: `localStorage.setItem('SALA_FALSA','1')` troca o Firestore por um banco local entre abas.
+
+A abertura não anuncia o ensaio. A rota `/simulador/` requer uma conta docente autorizada e o código de uma sala própria de Tripulação ainda não iniciada. O parâmetro anterior `?simulador=1` passa pelos mesmos controles. Essa edição preserva as salas e as permissões do Lab-RA, sem usar a coleção da edição Ética.
