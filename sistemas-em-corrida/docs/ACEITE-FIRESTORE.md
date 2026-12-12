@@ -48,3 +48,16 @@ Projeção: entradas da aula + `minutos em marcha × taxa de marcha` + `minutos 
 ## 5. Porta de publicação
 
 Só ativar o card após: build estático verificado, regras testadas e conferidas contra as implantadas, aprovação das regressões, cota suficiente, simulação HTTPS com oito grupos e chegada, visual do telão e do GLB original. Publicar com link relativo `sistemas-em-corrida/` no card já existente e clicar pela página pública do Lab-RA, sem alterar cards vizinhos. Arquivar SHA, log e capturas e distinguir simuladores, aparelhos físicos e teste com turma. Este roteiro não declara nenhum teste de Firestore concluído.
+
+## Execução do roteiro automatizado
+
+Os arquivos `scripts/corrida-firestore-browser.mjs` e `scripts/corrida-traffic.mjs` adaptam a suíte do baseline para a URL prefixada e preparam a medição. Estão com sintaxe validada; ainda precisam ser executados contra o candidato Firestore e as etiquetas de botão finais. Configure `CORRIDA_SETUP=/caminho/absoluto/login.mjs`, módulo local não versionado com exportação `async loginMesa(page, ordinal)` que autentica a Mesa pelo fluxo do emulador com contas sintéticas. O ordinal 1 é a primeira Mesa, o 2 a segunda. Não adicione atalhos de autenticação ao bundle publicado.
+
+```sh
+CORRIDA_URL=http://127.0.0.1:8080/sistemas-em-corrida/ \
+CORRIDA_SETUP=/tmp/corrida-login-emulador.mjs \
+CORRIDA_WALL_RACE=1 node scripts/corrida-firestore-browser.mjs
+# Em execução própria, use CORRIDA_SAMPLE_RATE=2 (depois 3, 5, 8) em vez de CORRIDA_WALL_RACE.
+```
+
+`CHROMIUM_PATH` e `CORRIDA_SCREENSHOTS` são opcionais; crie a pasta de capturas antes. O modo hospedado requer HTTPS e `CORRIDA_ALLOW_HOSTED=1` de forma explícita, após a autorização pertinente. Não execute nele o login do emulador. A instrumentação CDP registra só requisições do transporte, bytes recebidos e erros por fase, não segredos nem a contagem de operações faturáveis. O relatório de aprovação ainda precisa do painel de uso do Firebase.
