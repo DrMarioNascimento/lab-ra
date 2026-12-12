@@ -1,0 +1,122 @@
+[
+  {
+    "test": "V06 — 20 execuções nominais / acelerações 2,3,5,8×",
+    "result": "PASS",
+    "detail": "20/20 chegadas determinísticas; finished; 3278.3 s; 10.000 km; FC 162.6; PAM 102.4; T 37.65; glicemia 125.2; volume 93.7%; sem falência"
+  },
+  {
+    "test": "V02 — transdução barorreflexa e ganho",
+    "result": "PASS",
+    "detail": "SNS efetivo 22.23 / 23.39 / 25.45 com g .4 / 1 / 1.6"
+  },
+  {
+    "test": "V03 — reajuste do barorreflexo",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "V04 — quimiorrecepção e preservação da ventilação manual",
+    "result": "PASS",
+    "detail": "failed; 49.1 s; 0.108 km; FC 151.2; PAM 100.5; T 37.03; glicemia 91.7; volume 100.0%; Hipóxia. O oxigênio arterial não sustentou o esforço."
+  },
+  {
+    "test": "V05 — noradrenalina neural/adrenal separadas",
+    "result": "PASS",
+    "detail": "NE neural idêntica no primeiro tick; componente adrenal responde progressivamente."
+  },
+  {
+    "test": "V07 — ambiente dinâmico muda o desempenho",
+    "result": "PASS",
+    "detail": "finished; 3906.2 s; 10.000 km; FC 169.7; PAM 104.5; T 38.31; glicemia 142.4; volume 89.9%; sem falência"
+  },
+  {
+    "test": "V07 — vento relativo",
+    "result": "PASS",
+    "detail": "favorável 2.54 vs contrário 3.71 L/min de demanda"
+  },
+  {
+    "test": "V07 — umidade e evaporação",
+    "result": "PASS",
+    "detail": "T seca 36.82 vs úmida 37.62"
+  },
+  {
+    "test": "V07 — pressão atmosférica reduz PO₂",
+    "result": "PASS",
+    "detail": "PaO2 93.4 vs 51.5 mmHg"
+  },
+  {
+    "test": "V07 — hipoglicemia por desregulação endócrina",
+    "result": "PASS",
+    "detail": "failed; 1334.2 s; 3.520 km; FC 168.6; PAM 105.0; T 37.27; glicemia 39.8; volume 97.8%; Hipoglicemia. A glicemia chegou a 40 mg/dL e o atleta desmaiou."
+  },
+  {
+    "test": "V08 — todos os oito controles manuais",
+    "result": "PASS",
+    "detail": "8/8 grupos; pedidos manuais intactos."
+  },
+  {
+    "test": "V09 — pausa, reinício, votação",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "V10 — água corporal, oferta de O₂ e números finitos",
+    "result": "PASS",
+    "detail": "água perdida 0.838 L; residual inferior a 1 μL"
+  },
+  {
+    "test": "Votação — pluralidade, mediana, empate",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "Snapshot — serialização e comando local preservado",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "Exploratório — 5 km / referencia",
+    "result": "PASS",
+    "detail": "finished; 1507.3 s; 5.000 km; FC 171.7; PAM 104.1; T 37.75; glicemia 114.5; volume 97.1%; sem falência"
+  },
+  {
+    "test": "Exploratório — 5 km / dinamico",
+    "result": "PASS",
+    "detail": "finished; 1680.4 s; 5.000 km; FC 175.5; PAM 105.0; T 38.28; glicemia 124.2; volume 95.9%; sem falência"
+  },
+  {
+    "test": "Exploratório — Meia-maratona / referencia",
+    "result": "PASS",
+    "detail": "finished; 7238.3 s; 21.098 km; FC 158.6; PAM 101.8; T 37.61; glicemia 131.9; volume 86.3%; sem falência"
+  },
+  {
+    "test": "Exploratório — Meia-maratona / dinamico",
+    "result": "PASS",
+    "detail": "failed; 3560.8 s; 9.334 km; FC 154.5; PAM 100.8; T 40.51; glicemia 128.4; volume 91.6%; Intermação. A temperatura central passou de 40,5 °C."
+  },
+  {
+    "test": "Exploratório — Maratona / referencia",
+    "result": "PASS",
+    "detail": "failed; 15939.7 s; 39.136 km; FC 132.9; PAM 98.4; T 37.35; glicemia 123.2; volume 74.0%; Hipovolemia. O volume sanguíneo caiu demais."
+  },
+  {
+    "test": "Exploratório — Maratona / dinamico",
+    "result": "PASS",
+    "detail": "failed; 5884.3 s; 14.919 km; FC 147.2; PAM 99.9; T 40.51; glicemia 131.6; volume 86.4%; Intermação. A temperatura central passou de 40,5 °C."
+  },
+  {
+    "test": "V01 — 120 s de repouso (teste interno, não é um controle da tela)",
+    "result": "PASS",
+    "detail": "running; 120.0 s; 0.000 km; FC 78.6; PAM 91.1; T 36.95; glicemia 92.3; volume 99.9%; sem falência"
+  },
+  {
+    "test": "V07 — hiperventilação e tônus baixo, isoladamente",
+    "result": "PASS",
+    "detail": ""
+  },
+  {
+    "test": "V10 — chegada e corte simultâneos: registra os dois e prioriza chegada",
+    "result": "PASS",
+    "detail": ""
+  }
+]
