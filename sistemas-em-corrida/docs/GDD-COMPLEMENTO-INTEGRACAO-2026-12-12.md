@@ -1,3 +1,5 @@
+> **Adendo de implantação — decisão mais recente do autor:** hospedar o frontend estático no Lab-RA e usar o projeto Firebase do DERIVA com coleção independente para Sistemas em Corrida. A Mesa continua sendo a autoridade do modelo e os oito grupos e o telão 16:9 mantêm o desenho aprovado. A posse é exclusiva, vinculada a uma geração por aquisição, com renovação aproximada de 7,3 s e expiração de 12 s, sujeita à validação do servidor. A votação vincula grupo, geração e época; a Mesa é autenticada com Google. Os passos do motor, as ações de cada papel e os ativos permanecem. A descrição de TanStack/SQL abaixo preserva o registro histórico da primeira validação. Consulte a [especificação vigente](TRANSPORTE-FIRESTORE.md).
+
 # Sistemas em Corrida — especificação de integração
 **12/12/2026 · candidato a validação de interface e sala.** O GDD de 11/12 permanece intacto em `GDD-ORIGINAL-2026-12-11.txt`. Este adendo prevalece apenas nas decisões aqui especificadas. O complemento fisiológico anterior é a referência científica, não prova de validação empírica.
 

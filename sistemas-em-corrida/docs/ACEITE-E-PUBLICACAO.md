@@ -1,3 +1,5 @@
+> **Registro histórico — validação do pacote Node/PostgreSQL.** A implantação atual em validação usa o frontend estático do Lab-RA e Firestore com sala separada. Consulte [Aceite Firestore](ACEITE-FIRESTORE.md) e [Transporte Firestore](TRANSPORTE-FIRESTORE.md). As provas abaixo são comparativas; não constituem aceite do host HTTPS atual.
+
 # Aceite de Sistemas em Corrida
 
 ## Decisões preservadas
