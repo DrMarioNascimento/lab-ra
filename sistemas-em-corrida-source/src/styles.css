@@ -684,3 +684,20 @@ body:has(.tv-stage){display:grid;place-items:center;min-height:100dvh;background
 button .fs-exit,
 button[aria-pressed="true"] .fs-enter { display: none; }
 button[aria-pressed="true"] .fs-exit { display: inline-block; }
+
+/* The white studio background blends into the existing opening surface. */
+.corrida-opening-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 32vw, 8rem);
+  align-items: center;
+  gap: clamp(0.5rem, 3vw, 1.25rem);
+  margin-top: 0.25rem;
+}
+.corrida-opening-athlete {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}

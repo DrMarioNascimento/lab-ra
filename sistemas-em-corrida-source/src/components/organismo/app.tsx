@@ -310,9 +310,12 @@ export function App() {
       <main className="shell pb-safe">
         <p className="kicker">Fisiologia em turma</p>
         <h1 className="mt-1 text-3xl font-bold text-ink">Sistemas em Corrida</h1>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          Oito grupos, um atleta. A corrida fica no telão; cada grupo regula seu próprio sistema.
-        </p>
+        <div className="corrida-opening-intro">
+          <p className="text-sm leading-relaxed text-muted">
+            Oito grupos, um atleta. A corrida fica no telão; cada grupo regula seu próprio sistema.
+          </p>
+          <img className="corrida-opening-athlete" src={corridaAsset("/organismo/atleta-abertura.jpeg")} width={1024} height={1024} alt="" />
+        </div>
         <div className="icon-row mt-4">
           {GROUPS.map((g) => (
             <img key={g.id} src={g.icon} alt="" className="icon-disc" />
