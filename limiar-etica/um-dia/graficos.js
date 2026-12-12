@@ -1,5 +1,6 @@
 // Limiar Ético · gráficos em SVG com profundidade 3D (usados na revelação do aluno, na vista do professor e na turma).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TRACOS = { razao: '', emocao: '7 4', impulso: '2 3' };
 export const COR = { razao: '#1558b2', emocao: '#a8441b', impulso: '#126e5e' };
 export const NOME = { razao: 'Razão', emocao: 'Emoção', impulso: 'Impulso' };
 export const COR_CERTO = '#6250d6', COR_DESFECHO = '#a86d0a';
@@ -46,14 +47,16 @@ function barraH3d(x, y, w, h, cor) {
 export function graficoLinhas(pontos, sel, interativo = true) {
   const n = pontos.length, H = 196, topoG = 12, base = 162, rotulos = 54;
   const y = v => base - v * (base - topoG);
-  const x = i => xDe(i, n, rotulos);
+  const intervalo = pontos[n - 1].n - pontos[0].n;
+  const x = i => xDe(pontos[i].n - pontos[0].n, intervalo + 1, rotulos);
   const series = ['razao', 'emocao', 'impulso'];
   const grade = [0, 0.5, 1].map(v => `<line x1="${L.esq}" x2="${x(n - 1)}" y1="${y(v)}" y2="${y(v)}" stroke="#e7e2d6" stroke-width="1"/>
-    <text class="eixo" x="${L.esq - 6}" y="${y(v) + 4}" text-anchor="end">${v === 0 ? '0' : v === 1 ? 'alto' : ''}</text>`).join('');
+    <text class="eixo" x="${L.esq - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`).join('');
   const guia = sel < 0 ? '' : `<line x1="${x(sel)}" x2="${x(sel)}" y1="${topoG - 4}" y2="${base}" stroke="#b3a37f" stroke-width="1" stroke-dasharray="3 3"/>`;
-  const trilha = s => `M${pontos.map((p, i) => `${x(i)},${y(p[s])}`).join(' L')}`;
+  const trilha = s => pontos.map((p, i) =>
+    `${i > 0 && p.n === pontos[i - 1].n + 1 ? 'L' : 'M'}${x(i)},${y(p[s])}`).join(' ');
   const linhas = series.map((s, k) => {
-    const d = trilha(s), fio = (extra, larg, cor, op) => `<path class="linha-serie" style="--s:${k}" pathLength="1" fill="none" stroke="${cor}" stroke-opacity="${op}" stroke-width="${larg}" stroke-linejoin="round" stroke-linecap="round" transform="translate(${extra})" d="${d}"/>`;
+    const d = trilha(s), fio = (extra, larg, cor, op) => `<path class="linha-serie" style="--s:${k}" stroke-dasharray="${TRACOS[s] || 'none'}" fill="none" stroke="${cor}" stroke-opacity="${op}" stroke-width="${larg}" stroke-linejoin="round" stroke-linecap="round" transform="translate(${extra})" d="${d}"/>`;
     return `<g>${fio('1.5,4', 4, '#2b2150', .16)}${fio('0,1.2', 4.2, escurece(COR[s], .62), 1)}${fio('0,0', 3.4, COR[s], 1)}${fio('0,-.9', 1, '#ffffff', .5)}</g>`;
   }).join('');
   const marcas = series.map(s => pontos.map((p, i) => {
@@ -73,8 +76,9 @@ export function graficoLinhas(pontos, sel, interativo = true) {
 }
 
 export function graficoCertoDesfecho(pontos, sel, interativo = true) {
-  const n = pontos.length, H = 150, meio = 68, alt = 50, larg = 14;
-  const x = i => xDe(i, n);
+  const H = 150, meio = 68, alt = 50, larg = 14;
+  const primeira = pontos[0].n, total = pontos.at(-1).n - primeira + 1;
+  const x = i => xDe(pontos[i].n - primeira, total);
   const barras = pontos.map((p, i) => {
     const h = Math.abs(p.certoDesfecho) * alt;
     const cima = p.certoDesfecho >= 0;
@@ -88,8 +92,9 @@ export function graficoCertoDesfecho(pontos, sel, interativo = true) {
 }
 
 export function graficoMargem(pontos, sel, interativo = true) {
-  const n = pontos.length, H = 120, base = 92, alt = 76, larg = 14;
-  const x = i => xDe(i, n);
+  const H = 120, base = 92, alt = 76, larg = 14;
+  const primeira = pontos[0].n, total = pontos.at(-1).n - primeira + 1;
+  const x = i => xDe(pontos[i].n - primeira, total);
   const barras = pontos.map((p, i) => barra3d(x(i) - larg / 2, base - p.margem * alt, larg, p.margem * alt, true, i === sel ? '#184f95' : '#2a78d6')).join('');
   return `<svg class="grafico" viewBox="0 0 ${L.w} ${H}" role="img" aria-label="Margem de escolha em cada momento">
     <line x1="${L.esq - 12}" x2="${L.w - 4}" y1="${base}" y2="${base}" stroke="#b3a37f" stroke-width="1"/>
@@ -97,10 +102,10 @@ export function graficoMargem(pontos, sel, interativo = true) {
 }
 
 export function graficoEscala(escala) {
-  const linha = 30, esq = 112, max = Math.max(...escala.map(e => e.parte), 0.01), larguraMax = L.w - esq - 44;
+  const linha = 30, esq = 112, larguraMax = L.w - esq - 44;
   const H = escala.length * linha + 6;
   const itens = escala.map((e, i) => {
-    const w = (e.parte / max) * larguraMax, y = 6 + i * linha;
+    const w = e.parte * larguraMax, y = 6 + i * linha;
     const barra = w > 4.5 ? barraH3d(esq, y, w, 18, '#2a78d6') : '';
     return `<text class="rot-serie" x="${esq - 8}" y="${y + 13}" text-anchor="end">${esc(e.nome)}</text>${barra}
       <text class="rot-valor" x="${esq + Math.max(w, 0) + 6}" y="${y + 13}">${Math.round(e.parte * 100)}%</text>`;
