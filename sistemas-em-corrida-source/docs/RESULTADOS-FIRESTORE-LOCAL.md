@@ -12,6 +12,12 @@
 
 ![Telão ao final do ensaio local de 10 km](chegada-firestore-local.png)
 
+## Ambiente, pausa e fechamento de sala
+
+Em um ensaio local complementar (Mesa, um grupo e telão), o ambiente começou em 760 mmHg. A Mesa alterou a pressão-alvo a 690 mmHg em movimento. O telão exibiu 697 mmHg em 4,69 s reais após a operação. A pausa chegou ao telão, que registrou 696 mmHg na captura seguinte. A diferença para o alvo é coerente com a transição gradual do modelo. Encerrar e confirmar na Mesa encerrou a sincronização do grupo. Não foi usado o Firebase real.
+
+![Telão pausado após intervenção de pressão](pausa-ambiente-firestore-local.png)
+
 ## O que falta verificar neste registro
 
 HTTPS oficial, login Google real da Mesa, comportamento dos serviços implantados e observação de consumo real no painel Spark (incluindo os dois DERIVA). A [estimativa de tráfego](TRANSPORTE-FIRESTORE.md) inclui leituras dependentes de regras, mas não é fatura, medição do serviço real nem promessa de franquia. A corrida local não passou por estudantes ou oito aparelhos físicos, e não mede aprendizagem. Ligue o card somente após o aceite hospedado.
