@@ -20,6 +20,23 @@ const base=appBase;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,args:['--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const names=['Sensores periféricos','Centro cardiorrespiratório','Coração e vasos','Respiratório','Renal / volume','Endócrino','Músculo / ritmo','Pele / termorregulação'];
 const errors=[];
+// Synthetic browser-only commands, derived by rounding the pilot at 10 simulated minutes
+// to the visible slider increments. Motor baseline: 10.00 km in 54m02s with all slots manual.
+// They are not defaults, suggested choices, measured people or clinical targets.
+const testCommands=[[1],[68,0],[161,110,29],[37,1.55],[1,1.05],[47,31,23,36,27,27],[1.2,55],[58,38]];
+async function setTestCommands(page,i){
+  const ranges=await page.locator('.student-panel').getByRole('slider').all();
+  assert.equal(ranges.length,testCommands[i].length,names[i]);
+  for(const [j,range] of ranges.entries()){
+    const value=testCommands[i][j];
+    await range.evaluate((input,next)=>{
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,String(next));
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    },value);
+    assert.equal(Number(await range.inputValue()),value,names[i]+' controle '+j);
+  }
+}
 const open=async(viewport={width:1280,height:720},label='layout')=>{
   const p=await browser.newPage({viewport});
   p.on('pageerror',e=>errors.push(e.message));
@@ -77,10 +94,12 @@ try{
   const stage=await tv.locator('.tv-stage').boundingBox();
   assert.ok(stage&&Math.abs(stage.width/stage.height-16/9)<.02,JSON.stringify(stage));
   console.log('Telão 16:9 com modelo 3D carregado');
-  const gs=await Promise.all(names.map(async n=>{
+  const gs=await Promise.all(names.map(async (n,i)=>{
     const p=await join('grupo',mobile[1],n);
     await btn(p,new RegExp(n)).click();
     await p.locator('.student-panel').waitFor();
+    await p.getByText('Controle manual · conectado',{exact:true}).waitFor();
+    await setTestCommands(p,i);
     return p;
   }));
   async function votes(k){
@@ -128,6 +147,7 @@ try{
   const re=await join('grupo',mobile[1],'sensores-reconectado');
   await btn(re,/Sensores periféricos/).click({timeout:16000});
   await re.getByText('Controle manual · conectado',{exact:true}).waitFor();
+  await setTestCommands(re,0);
   console.log('Reassunção explícita do grupo');
   const sampleRate = Number(process.env.CORRIDA_SAMPLE_RATE ?? 0);
   assert.ok(!sampleRate || process.env.CORRIDA_WALL_RACE !== '1', 'Rode a chegada e a amostra de consumo separadamente.');
