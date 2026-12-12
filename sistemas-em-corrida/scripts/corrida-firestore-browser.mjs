@@ -28,6 +28,11 @@ const open=async(viewport={width:1280,height:720},label='layout')=>{
   return p;
 };
 const btn=(p,name)=>p.getByRole('button',{name});
+async function setAcceleration(host,a) {
+  const control=btn(host,new RegExp('^'+a+'×'));
+  if(!await control.isVisible()) await host.locator('button.prova-hit').click();
+  await control.click();
+}
 const mobile=[{width:320,height:568},{width:390,height:844},{width:430,height:932}];
 try{
   for(const view of mobile){
@@ -107,7 +112,7 @@ try{
   await host.getByText(/Meta votada: 10 km/).waitFor();
   console.log('Duas salas mantiveram estados independentes');
   await host.bringToFront();
-  await btn(host,/^8×/).click();
+  await setAcceleration(host,8);
   await btn(host,/^Largar\b|^Iniciar prova\b/).first().click();
   await tv.getByText('Em prova',{exact:true}).waitFor();
   await btn(host,'Pausar').first().click();
@@ -124,11 +129,35 @@ try{
   await btn(re,/Sensores periféricos/).click({timeout:16000});
   await re.getByText('Controle manual · conectado',{exact:true}).waitFor();
   console.log('Reassunção explícita do grupo');
+  const sampleRate = Number(process.env.CORRIDA_SAMPLE_RATE ?? 0);
+  assert.ok(!sampleRate || process.env.CORRIDA_WALL_RACE !== '1', 'Rode a chegada e a amostra de consumo separadamente.');
+  if (sampleRate) {
+    assert.ok([2,3,5,8].includes(sampleRate));
+    await host.getByRole('combobox',{name:'Cenário ambiental'}).selectOption('referencia');
+    await setAcceleration(host,sampleRate);
+    await host.bringToFront();
+    await btn(host,'Retomar').first().click();
+    await tv.getByText('Em prova',{exact:true}).waitFor();
+    for(const m of meter) m.phase('amostra '+sampleRate+'x prova 240s');
+    const until=Date.now()+240_000;
+    while(Date.now()<until) {
+      await tv.getByText('Em prova',{exact:true}).waitFor({timeout:4000});
+      for(const p of [...gs.slice(1),re]) await p.getByText('Controle manual · conectado',{exact:true}).waitFor({timeout:3500});
+      await sleep(Math.min(5000,Math.max(0,until-Date.now())));
+    }
+    await btn(host,'Pausar').first().click();
+    await tv.getByText('Pausada',{exact:true}).waitFor();
+    for(const m of meter) m.phase('amostra '+sampleRate+'x pausa 60s');
+    await sleep(60_000);
+    await tv.getByText('Pausada',{exact:true}).waitFor();
+    for(const p of [...gs.slice(1),re]) await p.getByText('Controle manual · conectado',{exact:true}).waitFor({timeout:3500});
+    for(const m of meter) m.phase('pós amostra');
+  }
   if (process.env.CORRIDA_WALL_RACE === '1') {
     // Wall-clock run: keep all real leases and subscriptions connected throughout.
     // Use only 8× simulation acceleration, intentionally no browser clock mocking.
     await host.getByRole('combobox',{name:'Cenário ambiental'}).selectOption('referencia');
-    await btn(host,/^8×/).click();
+    await setAcceleration(host,8);
     await host.bringToFront();
     for(const m of meter) m.phase('prova conectada');
     const began = Date.now();
@@ -152,7 +181,7 @@ try{
     for(const n of names) await btn(host,new RegExp(n+'.*Piloto automático')).waitFor({timeout:18000});
     await btn(host,/^Reiniciar corpo/).click();
     await host.getByRole('combobox',{name:'Cenário ambiental'}).selectOption('referencia');
-    await btn(host,/^8×/).click();
+    await setAcceleration(host,8);
     await tv.getByText('Aguardando largada',{exact:true}).waitFor();
     await host.clock.install();
     await btn(host,/^Largar/).first().click();
