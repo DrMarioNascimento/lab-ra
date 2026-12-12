@@ -1,15 +1,15 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.8';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.8';
-import { GLOSSARIO } from './glossario.js?v=2.8';
-import { gerarRetorno } from './retorno.js?v=2.8';
-import { mapaDoDia } from './programa.js?v=2.8';
-import { MANUAL } from './manual.js?v=2.8';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.8';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.8';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.9';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.9';
+import { GLOSSARIO } from './glossario.js?v=2.9';
+import { gerarRetorno } from './retorno.js?v=2.9';
+import { mapaDoDia } from './programa.js?v=2.9';
+import { MANUAL } from './manual.js?v=2.9';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.9';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.9';
 
-import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.8';
-import { EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.8';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.9';
+import { EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.9';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -207,7 +207,7 @@ function telaDesfecho() {
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.8';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, graficoRadar, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.9';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
@@ -261,7 +261,7 @@ function botaoAba(id, texto, classe = 'secundario') {
 }
 function barraRegistro(rotulo, valor, maximo, texto) {
   return `<li class="registro-barra"><span>${esc(rotulo)}</span>
-    <span class="registro-trilho" aria-hidden="true"><i style="width:${100 * valor / maximo}%"></i></span>
+    <span class="registro-trilho" aria-hidden="true">${valor > 0 ? `<i style="width:${100 * valor / maximo}%"></i>` : ''}</span>
     <strong>${esc(texto)}</strong></li>`;
 }
 function comparacaoRetomadas(dados) {
@@ -421,8 +421,9 @@ function abaCurvas(E) {
       </div>
       <div class="bloco-grafico">
         <h3>As lentes do seu dia</h3>
-        <p class="sub">Como as ações escolhidas se aproximam das cinco lentes éticas, segundo os critérios de autoria.</p>
-        ${graficoEscala(r.escala)}
+        <p class="sub">O radar mostra como os pesos do roteiro se distribuem entre as cinco lentes das ações escolhidas. Cada eixo vai de 0 a 100%.</p>
+        ${graficoRadar(r.escala)}
+        <details class="conceito"><summary>Ver as mesmas lentes em barras</summary>${graficoEscala(r.escala)}</details>
       </div>
       ${blocoPressao(r)}
     </section>

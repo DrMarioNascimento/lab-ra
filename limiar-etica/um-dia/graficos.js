@@ -114,3 +114,40 @@ export function graficoEscala(escala) {
     <line x1="${esq}" x2="${esq}" y1="2" y2="${H - 2}" stroke="#b3a37f" stroke-width="1"/>${itens}</svg>`;
 }
 
+
+// As lentes compartilham a escala de 0 a 100% e têm a mesma distância angular.
+export function graficoRadar(escala) {
+  const eixos = escala.filter(e => Number.isFinite(e.parte));
+  if (eixos.length !== 5 || !eixos.some(e => e.parte > 0)) return '<p>Sem pesos autorais registrados para desenhar o radar.</p>';
+  const centroX = 180, centroY = 145, raio = 96;
+  const rotulos = [[180, 19, 'middle'], [340, 108, 'end'], [278, 242, 'middle'], [82, 242, 'middle'], [18, 108, 'start']];
+  const xy = (i, fracao) => {
+    const angulo = -Math.PI / 2 + 2 * Math.PI * i / eixos.length;
+    return [
+      (centroX + Math.cos(angulo) * raio * fracao).toFixed(1),
+      (centroY + Math.sin(angulo) * raio * fracao).toFixed(1)
+    ];
+  };
+  const pct = valor => Math.round(100 * valor) + '%';
+  const vertices = eixos.map((e, i) => xy(i, Math.max(0, Math.min(1, e.parte))));
+  const alternativo = eixos.map(e => `${e.nome} ${pct(e.parte)}`).join(', ');
+  const niveis = [.25, .5, .75, 1].map(v => {
+    const poligono = eixos.map((_, i) => xy(i, v).join(',')).join(' ');
+    return `<polygon points="${poligono}" fill="none" stroke="var(--base-2)"/>
+      <text class="eixo" x="${centroX + 5}" y="${centroY - raio * v + 3}">${pct(v)}</text>`;
+  }).join('');
+  const raios = eixos.map((e, i) => {
+    const [x, y] = xy(i, 1);
+    const [lx, ly, alinhamento] = rotulos[i];
+    return `<line x1="${centroX}" y1="${centroY}" x2="${x}" y2="${y}" stroke="var(--base-2)"/>
+      <text class="rot-serie" x="${lx}" y="${ly}" text-anchor="${alinhamento}">${esc(e.nome)}
+        <tspan x="${lx}" dy="13">${pct(e.parte)}</tspan></text>`;
+  }).join('');
+  return `<svg class="grafico radar-etico" viewBox="0 0 360 270" role="img"
+    aria-label="Pesos do roteiro, de 0 a 100 por cento: ${esc(alternativo)}">
+    ${niveis}
+    ${raios}
+    <polygon points="${vertices.map(v => v.join(',')).join(' ')}" fill="var(--petroleo)" fill-opacity=".22" stroke="var(--petroleo)" stroke-width="2.5"/>
+    ${vertices.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="var(--petroleo)" stroke="white" stroke-width="1.25"/>`).join('')}
+  </svg>`;
+}

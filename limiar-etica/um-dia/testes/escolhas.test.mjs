@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { graficoRadar } from '../graficos.js';
 import { DIAS } from '../dias.js';
 import { cenaAtual, decidir, novoEstado, resumo, terminou } from '../motor.js';
 import { cruzarRodadas, prepararRodadas } from '../retomadas.js';
@@ -77,4 +78,14 @@ test('combinações variadas no dia completo preservam as ramificações e o res
   }
   assert.ok(negadas > 0);
   assert.ok(pendencias.size > 3);
+});
+
+test('o radar usa as cinco lentes do roteiro e trata ausência de pesos', () => {
+  const escala = ['Utilitarismo', 'Virtudes', 'Intenção', 'Existencialismo', 'Complexidade']
+    .map((nome, i) => ({ nome, parte: [.4, .2, 0, .3, .1][i] }));
+  const html = graficoRadar(escala);
+  assert.match(html, /Utilitarismo 40%, Virtudes 20%, Intenção 0%, Existencialismo 30%, Complexidade 10%/);
+  assert.equal((html.match(/<circle/g) || []).length, 5);
+  assert.match(graficoRadar([]), /Sem pesos/);
+  assert.match(graficoRadar(escala.map(e => ({ ...e, parte: 0 }))), /Sem pesos/);
 });
