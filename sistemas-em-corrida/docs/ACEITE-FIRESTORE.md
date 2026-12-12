@@ -51,11 +51,11 @@ Só ativar o card após: build estático verificado, regras testadas e conferida
 
 ## Execução do roteiro automatizado
 
-Os arquivos `scripts/corrida-firestore-browser.mjs` e `scripts/corrida-traffic.mjs` adaptam a suíte do baseline para a URL prefixada e preparam a medição. Estão com sintaxe validada; ainda precisam ser executados contra o candidato Firestore e as etiquetas de botão finais. Configure `CORRIDA_SETUP=/caminho/absoluto/login.mjs`, módulo local não versionado com exportação `async loginMesa(page, ordinal)` que autentica a Mesa pelo fluxo do emulador com contas sintéticas. O ordinal 1 é a primeira Mesa, o 2 a segunda. Não adicione atalhos de autenticação ao bundle publicado.
+Os arquivos `scripts/corrida-firestore-browser.mjs` e `scripts/corrida-traffic.mjs` adaptam a suíte do baseline para a URL prefixada e preparam a medição. Estão com sintaxe validada; ainda precisam ser executados contra o candidato Firestore e as etiquetas de botão finais. Configure `CORRIDA_SETUP` como caminho absoluto do adaptador `scripts/corrida-emulator-login.mjs` ao usar o Auth Emulator. Ele autentica duas identidades sintéticas, `mesa1@example.test` e `mesa2@example.test`, previamente permitidas no Firestore de teste com `enabled:true` abaixo de `config/corrida-mestres/usuarios/`. Compile a versão dedicada com `VITE_CORRIDA_EMULATOR=1 VITE_CORRIDA_PROJECT_ID=demo-corrida`, portas do emulador, e verifique que a função de teste não existe no bundle público. Em ambiente hospedado, o adaptador deve autenticar pelo fluxo Google real devidamente aprovado, não pelo emulador.
 
 ```sh
 CORRIDA_URL=http://127.0.0.1:8080/sistemas-em-corrida/ \
-CORRIDA_SETUP=/tmp/corrida-login-emulador.mjs \
+CORRIDA_SETUP="$PWD/scripts/corrida-emulator-login.mjs" \
 CORRIDA_WALL_RACE=1 node scripts/corrida-firestore-browser.mjs
 # Em execução própria, use CORRIDA_SAMPLE_RATE=2 (depois 3, 5, 8) em vez de CORRIDA_WALL_RACE.
 ```
@@ -69,3 +69,7 @@ A configuração inicial de repouso, se congelada manualmente pelos oito grupos 
 ### Risco pedagógico a verificar no primeiro ensaio humano
 
 No baseline, a seleção explica que postos não assumidos ficam no piloto, mas não diz que assumir congela os comandos de repouso até o grupo agir. O painel já permite ajustar os controles antes da largada e tem uma dica própria; não há confirmação de prontidão. A Mesa pode largar assim que a votação define a meta. Com oito grupos manuais, os valores iniciais intactos interromperam a simulação após 16,4 s (cerca de 3,3 s reais a 5× ou 2,1 s a 8×). Não há tempo para a turma entender a consequência e corrigir depois de largar. Sugestão para o briefing ou para a Mesa, sem indicar a resposta: “Os controles dos grupos que assumiram não se ajustam sozinhos. Antes da largada, comparem as leituras e combinem os comandos a partir da meta da turma.” Não mexer em valores, piloto, ritmo inicial ou regras com base apenas neste teste.
+
+### Estado do ensaio v2 local
+
+Candidato com fontes correspondentes a `a100f8ef05dcb7b71b8156ea18b756351bf569c2` e bundle emulado SHA-256 `dd609b2953a12a138b6d15ba30cc3f2c230d13246792c71bde4ee283fec7c032`; regras locais compostas SHA-256 `f1d35020d2f90142a01d3acf77bc8c1b4515efdf70c44ae522fd1037e70d1568`. Chromium 158.0.8127.0. Vinte e quatro verificações de layout móvel (oito painéis × três larguras); telão renderizado a 1920×1080 e 1280×720, com o GLB original servido sob o prefixo correto. A Mesa foi criada pelo Auth Emulator com identidade Google sintética, sem abrir o popup Google real. Os oito grupos assumiram, alteraram os controles e a Mesa recebeu os comandos. A urna empatou em 4×4, reabriu e confirmou 10 km após 5×3. Segunda sala isolada; largada, pausa, recarga da Mesa e reassunção explícita verificados. Chegada com oito manuais e métricas serão registradas em separado.
