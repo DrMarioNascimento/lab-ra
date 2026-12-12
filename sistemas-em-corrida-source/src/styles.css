@@ -685,6 +685,20 @@ button .fs-exit,
 button[aria-pressed="true"] .fs-enter { display: none; }
 button[aria-pressed="true"] .fs-exit { display: inline-block; }
 
+/* Doorway and invitation only. The approved 16:9 stage keeps its own grid. */
+.corrida-entry { display: grid; gap: .75rem; align-content: start; }
+.corrida-entry-card { display: grid; grid-template-columns: minmax(0,1fr); gap: .65rem; min-width: 0; }
+.corrida-entry-card #codigo { min-width: 0; width: 100%; }
+.corrida-entry-secondary { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .4rem .65rem; color: inherit; border: 1px solid var(--color-line); border-radius: .7rem; background: #fff; font-weight: 650; }
+.corrida-entry-secondary:disabled { opacity: .55; }
+.corrida-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; }
+.corrida-invite .sala { display: inline-block; margin: .35rem 0; font-size: 1.5rem; font-weight: 800; letter-spacing: .1em; }
+.corrida-invite-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.corrida-invite-qr { display: block; width: clamp(7rem, 23vw, 10rem); height: auto; background: #fff; image-rendering: pixelated; }
+.tv-stage { position: relative; }
+.corrida-tv-invite { position: absolute; top: max(4%, 46px); right: 1.5%; z-index: 10; width: min(32rem, 96%); color: #15233d; }
+.corrida-tv-invite .corrida-invite-qr { width: clamp(8rem, 18vw, 14rem); }
+
 /* Opening buttons are text-only; keep icon-and-text controls elsewhere unchanged. */
 .corrida-opening .gbtn {
   justify-content: center;

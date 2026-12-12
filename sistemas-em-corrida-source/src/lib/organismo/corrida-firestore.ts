@@ -462,12 +462,17 @@ async function enterCorrida(code:string, role:Role, userId:string) {
   current=candidate;
   return candidate.snapshot();
 }
-export async function createSala({data:{code,state}}:{data:{code:string;state:Pack}}) {
-  const user=await identity("professor",true);
+async function authorizedProfessor(interactive: boolean) {
+  const user=await identity("professor",interactive);
   const email=user.email?.trim().toLowerCase();
   if(!email || !user.emailVerified)throw Error("Use uma conta Google com e-mail verificado.");
   const approval=await serverGet(ownAllow(email));
   if(approval.data()?.enabled!==true)throw Error("Esta conta Google não está autorizada a abrir a Mesa.");
+  return user;
+}
+export async function authorizeCorridaMesa() { await authorizedProfessor(true); }
+export async function createSala({data:{code,state}}:{data:{code:string;state:Pack}}) {
+  const user=await authorizedProfessor(false);
   await confirmed(async tx=>{
     tx.set(ref(code),{hostUid:user.uid, createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+ROOM_MS),closed:false});
     tx.set(ref(code,"views","mesa"),serialize(state,0));
