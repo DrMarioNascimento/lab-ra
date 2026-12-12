@@ -61,3 +61,7 @@ CORRIDA_WALL_RACE=1 node scripts/corrida-firestore-browser.mjs
 ```
 
 `CHROMIUM_PATH` e `CORRIDA_SCREENSHOTS` são opcionais; crie a pasta de capturas antes. O modo hospedado requer HTTPS e `CORRIDA_ALLOW_HOSTED=1` de forma explícita, após a autorização pertinente. Não execute nele o login do emulador. A instrumentação CDP registra só requisições do transporte, bytes recebidos e erros por fase, não segredos nem a contagem de operações faturáveis. O relatório de aprovação ainda precisa do painel de uso do Firebase.
+
+### Prova com posse manual: fixture validada no motor
+
+A configuração inicial de repouso, se congelada manualmente pelos oito grupos ao largar, não é neutra: o motor do baseline interrompe precocemente por pressão baixa. Para testar o fluxo completo sem confundir isso com um erro de sincronização, o roteiro ajusta os sliders dos oito grupos a uma configuração sintética, arredondada aos passos visíveis dos controles. Uma execução do motor original com os oito grupos manuais e esses valores chegou a 10,00 km em **54min02s simulados**. O cenário só com piloto, já verificado anteriormente no navegador PostgreSQL, permanece outro teste. O teste e os números não são recomendações para pessoas nem instruções entregues ao jogador.
