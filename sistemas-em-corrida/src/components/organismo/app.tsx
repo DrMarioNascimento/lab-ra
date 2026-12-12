@@ -1,6 +1,7 @@
 import { corridaAsset } from "@/lib/organismo/asset";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, Maximize, Minimize } from "lucide-react";
+import { ChevronLeft, Maximize, Minimize, QrCode } from "lucide-react";
+import { Entry, RoomInvite, parseCorridaLink, savedMesa, rememberMesa } from "./entrada";
 import { unlockAudio, pumpAudio } from "@/lib/organismo/audio";
 import {
   dica,
@@ -33,7 +34,7 @@ import {
   type GroupId,
   type ProvaId,
 } from "@/lib/organismo/model";
-import { createSala, pullSala, pushGrupo, pushSala, releaseGrupo, abrirVotacao, votarSala, fecharVotacao, joinCorrida, disconnectCorrida, closeCorrida } from "@/lib/organismo/corrida-firestore";
+import { authorizeCorridaMesa, createSala, pullSala, pushGrupo, pushSala, releaseGrupo, abrirVotacao, votarSala, fecharVotacao, joinCorrida, disconnectCorrida, closeCorrida } from "@/lib/organismo/corrida-firestore";
 import { CommonStrip, ControlSlider, Runner, toneClass } from "@/components/organismo/visuals";
 import { Monitor } from "@/components/organismo/monitor";
 
@@ -93,15 +94,32 @@ export function App() {
   const [tick, setTick] = useState(0);
   const [open, setOpen] = useState<GroupId | null>("musculo");
   const [setup, setSetup] = useState(true);
-  const [joinCode, setJoinCode] = useState("");
+  const [joinCode, setJoinCode] = useState(() => parseCorridaLink()?.code ?? "");
+  const [mesaReady,setMesaReady] = useState(false);
+  const [mesaCode,setMesaCode] = useState(() => savedMesa());
+  const joinedLink=useRef(false);
   const [entering,setEntering] = useState(false);
   const enter = async (f:()=>Promise<void>) => { if(entering)return;setEntering(true);try{await f();}finally{setEntering(false);} };
   const acc = useRef({ ui: 0, busy: false, sim:0 });
   const claiming = useRef(false);
+  useEffect(() => {
+    const link=parseCorridaLink();
+    if(joinedLink.current || !link) return;
+    joinedLink.current=true;
+    // Consume the URL's action once; revisiting with Back will not rejoin.
+    const clean=new URL(window.location.href);
+    clean.searchParams.delete("sala"); clean.searchParams.delete("papel");
+    window.history.replaceState(window.history.state,"",clean);
+    void enter(() => joinSala(link.role,link.code));
+  // The invite is an initial entry action; the join form remains available on error.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   useEffect(() => {
     let cancelled = false;
     try {
+      if (joinedLink.current) return;
       const raw = window.sessionStorage.getItem(ROOM_SESSION_KEY);
       const record = raw ? JSON.parse(raw) : null;
       if (!record || !/^[A-Z0-9]{4}$/.test(record.code) ||
@@ -253,12 +271,13 @@ export function App() {
       session.screen="home";saveRoomSession();refresh();return;
     }
     session.screen=role==="aluno"?"pick":"play";
+    rememberMesa(code); setMesaCode(code);
     saveRoomSession();
     refresh();
   }
 
-  async function joinSala(role: typeof session.role) {
-    const code = joinCode.trim().toUpperCase();
+  async function joinSala(role: typeof session.role, input = joinCode) {
+    const code = input.trim().toUpperCase();
     session.owned=false;
     try {
       const remote = await joinCorrida(code, role);
@@ -306,84 +325,40 @@ export function App() {
   }
 
   if (session.screen === "home" || session.screen === "join") {
-    return (
-      <main className="shell pb-safe">
-        <p className="kicker">Fisiologia em turma</p>
-        <h1 className="mt-1 text-3xl font-bold text-ink">Sistemas em Corrida</h1>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          Oito grupos, um atleta. A corrida fica no telão; cada grupo regula seu próprio sistema.
-        </p>
-        <div className="icon-row mt-4">
-          {GROUPS.map((g) => (
-            <img key={g.id} src={g.icon} alt="" className="icon-disc" />
-          ))}
-        </div>
-        <div className="mt-4 grid gap-3">
-          <button className="gbtn gbtn-cyan" disabled={entering} onClick={() => enterLocal("aluno")}>
-            <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
-            <span>
-              <strong>Sou um grupo</strong>
-              <small>Ensaio neste aparelho</small>
-            </span>
-          </button>
-          <button className="gbtn gbtn-amber" disabled={entering} onClick={() => enterLocal("professor")}>
-            <img className="gbtn-ico" src={corridaAsset("/organismo/centro.jpg")} alt="" />
-            <span>
-              <strong>Mesa do professor</strong>
-              <small>Prova, ritmo e som</small>
-            </span>
-          </button>
-          <button className="gbtn gbtn-coral" disabled={entering} onClick={() => enterLocal("telao")}>
-            <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
-            <span>
-              <strong>Telão</strong>
-              <small>O atleta que a sala vê</small>
-            </span>
-          </button>
-        </div>
-        <section className="card mt-4">
-          <h2 className="font-display text-lg">Sala da turma</h2>
-          <p className="mt-1 text-sm text-muted">O mesmo código liga os celulares ao mesmo corpo.</p>
-          <div className="mt-3 grid gap-2">
-            <button className="gbtn gbtn-prova" disabled={entering} onClick={() => void enter(() => openSala("professor"))}>
-              <img className="gbtn-ico ico-prova" src={corridaAsset("/organismo/prova.jpg")} alt="" />
-              <span>
-                <strong>Abrir sala</strong>
-                <small>Professor, um código para a turma</small>
-              </span>
-            </button>
-            <label className="text-sm font-semibold" htmlFor="codigo">
-              Entrar com código
-            </label>
-            <input
-              id="codigo"
-              value={joinCode}
-              maxLength={4}
-              autoCapitalize="characters"
-              className="rounded-full border border-line bg-white px-4 py-3 text-center font-display text-xl tracking-widest"
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            />
-            <div className="grid gap-2">
-              <button className="gbtn gbtn-cyan" disabled={entering} onClick={() => void enter(() => joinSala("aluno"))}>
-                <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
-                <span>
-                  <strong>Entrar como grupo</strong>
-                  <small>O código acima</small>
-                </span>
-              </button>
-              <button className="gbtn gbtn-coral" disabled={entering} onClick={() => void enter(() => joinSala("telao"))}>
-                <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
-                <span>
-                  <strong>Entrar como telão</strong>
-                  <small>O mesmo código, tela da sala</small>
-                </span>
-              </button>
-            </div>
-          </div>
-          {session.note ? <p className="mt-3 text-sm font-semibold text-coral">{session.note}</p> : null}
-        </section>
-      </main>
-    );
+    return <Entry
+      code={joinCode} onCode={setJoinCode} busy={entering} note={session.note}
+      mesaReady={mesaReady} mesaCode={mesaCode}
+      onJoin={(role)=>void enter(()=>joinSala(role))}
+      onEnsaio={enterLocal}
+      onGoogle={()=>void enter(async()=>{
+        try {
+          await authorizeCorridaMesa();
+          session.note=""; setMesaReady(true); setMesaCode(savedMesa());
+        } catch(e) {
+          session.note=e instanceof Error&&!("code" in e)?e.message:"Não foi possível validar a conta Google. Tente novamente.";
+        }
+        refresh();
+      })}
+      onCreate={()=>void enter(()=>openSala("professor"))}
+      onResume={()=>void enter(async()=>{
+        const code=savedMesa();
+        if(!code)return;
+        try {
+          const remote=await joinCorrida(code,"professor",true);
+          if(!remote?.isHost) throw Error("Sala indisponível.");
+          applyPack(live,remote.state,null);
+          session.mode="sala"; session.role="professor"; session.code=code; session.screen="play";
+          session.epoch=remote.epoch; session.occupied=remote.occupied;
+          session.hostManual=new Set(remote.blocked);
+          if(live.phase==="running")pauseRace(live);
+          session.note="Sala recuperada. Confira os controles antes de retomar.";
+          saveRoomSession();
+        } catch {
+          session.note="Não foi possível retomar esta sala. Ela pode ter sido encerrada ou expirado.";
+        }
+        refresh();
+      })}
+    />;
   }
 
   if (session.screen === "pick") {
@@ -473,7 +448,21 @@ export function App() {
         </div>
       ) : null}
 
-      {session.role === "aluno" ? <Student key={session.group} /> : null}
+      {session.role === "aluno" ? <Student key={session.group} onReselect={()=>void enter(async()=>{
+        if(session.mode!=="sala"||!session.owned)return;
+        const code=session.code,group=session.group;
+        try {
+          if(!await pushGrupo({data:{code,group,controls:live.controls[group],manual:false}}))
+            throw Error("A posse mudou.");
+          if(session.code!==code||session.role!=="aluno")return;
+          session.owned=false; session.screen="pick";
+          session.note="Posto liberado. Escolha um sistema disponível.";
+          saveRoomSession();
+        } catch {
+          session.note="Não foi possível trocar de posto. Confira a conexão ou volte à seleção.";
+        }
+        refresh();
+      })} swapping={entering} /> : null}
       {session.role === "professor" ? (
         <Professor
           setup={setup}
@@ -482,7 +471,7 @@ export function App() {
           setOpen={setOpen}
           onSound={toggleSound}
           onRefresh={refresh}
-          onExit={goHome}
+          onClosed={()=>{rememberMesa("");setMesaCode("");goHome();}}
         />
       ) : null}
 
@@ -493,7 +482,7 @@ export function App() {
   );
 }
 
-function Student() {
+function Student({onReselect,swapping}:{onReselect:()=>void;swapping:boolean}) {
   const meta = groupMeta(session.group);
   const reads = monitorFor(session.group, live);
   const canStart = session.mode === "local" && (live.phase === "ready" || live.phase === "paused" || live.phase === "failed" || live.phase === "finished");
@@ -501,6 +490,8 @@ function Student() {
   return (
     <div className={`student-panel group-${session.group} mt-3 grid gap-3`}>
       <div className="group-status"><img src={meta.icon} alt=""/><span>{session.mode==="local"?"Ensaio neste aparelho":session.owned?"Controle manual · conectado":"Piloto automático · sem posse"}</span>{(session.mode==="local" || !session.owned) && <button onClick={()=>{session.screen="pick";}}>{session.mode==="local" ? "Trocar grupo" : "Voltar à seleção"}</button>}</div>
+      {session.mode==="sala" && session.owned && live.phase!=="running" &&
+        <button type="button" className="corrida-entry-secondary" disabled={swapping} onClick={onReselect}>Liberar posto e escolher outro</button>}
       {live.votacao.aberta && live.phase==="ready" ? <VotePanel key={session.epoch}/> : null}
       <section className="well" aria-label="Monitor do grupo">
         <h3>Monitor</h3>
@@ -559,7 +550,7 @@ function Professor({
   setOpen,
   onSound,
   onRefresh,
-  onExit,
+  onClosed,
 }: {
   setup: boolean;
   setSetup: (v: boolean) => void;
@@ -567,11 +558,12 @@ function Professor({
   setOpen: (v: GroupId | null) => void;
   onSound: (which: "somAluno" | "somTelao") => void;
   onRefresh: () => void;
-  onExit: () => void;
+  onClosed: () => void;
 }) {
   const [ending,setEnding]=useState(false);
   return (
     <div className="mt-3 grid gap-3">
+      {session.mode === "sala" && <RoomInvite key={session.code} code={session.code} mesa />}
       <button className="prova-hit" onClick={() => setSetup(!setup)} aria-expanded={setup}>
         <img src={corridaAsset("/organismo/prova.jpg")} alt="Prova e ritmo" />
       </button>
@@ -722,21 +714,18 @@ function Professor({
         </button>
       </div>
 
-      {session.code ? (
+      {session.code && live.phase !== "running" ? (
         <div className="card text-center text-sm">
-          Código da sala
-          <br />
-          <code className="sala">{session.code}</code>
-          {live.phase !== "running" && <div className="mt-2">
+          <div className="mt-2">
             <button type="button" className="rounded border border-line px-3 py-2" onClick={()=>setEnding(!ending)}>{ending?"Cancelar":"Encerrar a sala"}</button>
             {ending && <div className="mt-2" role="group" aria-label="Confirmação do encerramento">
               <p>Os grupos e o telão deixam de receber atualizações. Esta sala não poderá ser reaberta.</p>
               <button type="button" className="mt-2 rounded border border-line px-3 py-2" onClick={async()=>{
-                try { if(await closeCorrida(session.code))onExit(); }
+                try { if(await closeCorrida(session.code))onClosed(); }
                 catch {session.note="Não foi possível encerrar a sala.";onRefresh();}
               }}>Confirmar encerramento</button>
             </div>}
-          </div>}
+          </div>
         </div>
       ) : null}
 
@@ -804,6 +793,9 @@ function FullscreenButton({ className }: { className?: string }) {
 }
 
 function Telao({ onExit }: { onExit: () => void }) {
+  const [inviteOverride,setInviteOverride]=useState<{phase:string;open:boolean}|null>(null);
+  const showInvite=inviteOverride?.phase===live.phase?inviteOverride.open:live.phase==="ready";
+  const setShowInvite=(open:boolean)=>setInviteOverride({phase:live.phase,open});
   const v = live.vitals;
   const prova = provaById(live.config.provaId);
   const history=useRef<{t:number;vo2:number}[]>([]);
@@ -817,7 +809,8 @@ function Telao({ onExit }: { onExit: () => void }) {
     <div className="tv-metric"><span>{label}</span><strong>{value} <small>{unit}</small></strong></div>
   );
   return <main className="tv-stage">
-    <header className="tv-header"><h1>Sistemas em Corrida</h1><span>{live.phase === "running" ? "Em prova" : live.phase === "finished" ? "Chegada" : live.phase === "failed" ? "Prova interrompida" : live.phase === "paused" ? "Pausada" : "Aguardando largada"}</span><button onClick={onExit} aria-label="Sair do telão"><ChevronLeft /></button><FullscreenButton /></header>
+    <header className="tv-header"><h1>Sistemas em Corrida</h1><span>{live.phase === "running" ? "Em prova" : live.phase === "finished" ? "Chegada" : live.phase === "failed" ? "Prova interrompida" : live.phase === "paused" ? "Pausada" : "Aguardando largada"}</span>{session.mode === "sala" && <button type="button" aria-label="Mostrar convite e QR da sala" aria-expanded={showInvite} onClick={()=>setShowInvite(!showInvite)}><QrCode /></button>}<button onClick={onExit} aria-label="Sair do telão"><ChevronLeft /></button><FullscreenButton /></header>
+    {showInvite && session.mode === "sala" && <div className="corrida-tv-invite"><RoomInvite code={session.code} dismiss={()=>setShowInvite(false)} /></div>}
     <section className="tv-summary">
       {metric(live.votacao.definida ? "Meta votada" : "Meta de referência", clock(Math.round(prova.km / live.config.ritmoAlvo * 3600)))}
       {metric("Tempo decorrido", clock(live.simTime))}

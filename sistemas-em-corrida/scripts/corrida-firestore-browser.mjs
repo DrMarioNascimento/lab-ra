@@ -45,6 +45,16 @@ const open=async(viewport={width:1280,height:720},label='layout')=>{
   return p;
 };
 const btn=(p,name)=>p.getByRole('button',{name});
+async function openHostRoom(p,i){
+  await loginMesa(p,i);
+  const panel=p.getByText('Professor',{exact:true});
+  if(await panel.isVisible()){
+    const authorization=btn(p,'Entrar com Google');
+    if(!await authorization.isVisible())await panel.click();
+    await authorization.click();
+    await btn(p,'Criar sala').click();
+  } else if(!await p.locator('code.sala').first().isVisible())await btn(p,/Abrir sala/).click();
+}
 async function setAcceleration(host,a) {
   const control=btn(host,new RegExp('^'+a+'×'));
   if(!await control.isVisible()) await host.locator('button.prova-hit').click();
@@ -56,6 +66,8 @@ try{
     const p=await open(view);
     for(const [i,n] of names.entries()){
       await p.goto(base,{waitUntil:'domcontentloaded'});
+      const trial=p.getByText('Ensaio neste aparelho',{exact:true});
+      if(!await btn(p,/Sou um grupo/).isVisible())await trial.click();
       await btn(p,/Sou um grupo/).click();
       await btn(p,new RegExp('^'+n)).click();
       let panel=p.locator('.student-panel');
@@ -73,8 +85,7 @@ try{
     await p.close();
   }
   const host=await open(undefined,'mesa-1');
-  await loginMesa(host,1);
-  await btn(host,/Abrir sala/).click();
+  await openHostRoom(host,1);
   const code=await host.locator('code.sala').first().textContent();
   assert.match(code,/^[A-Z0-9]{4}$/);
   async function join(role,viewport,label){
@@ -123,7 +134,7 @@ try{
   await btn(host,'Apurar e confirmar meta').click();
   await host.getByText(/Meta votada: 10 km/).waitFor();
   console.log('Oito grupos: empate e segunda votação confirmados');
-  const other=await open(undefined,'mesa-2');await loginMesa(other,2);await btn(other,/Abrir sala/).click();
+  const other=await open(undefined,'mesa-2');await openHostRoom(other,2);
   assert.notEqual(await other.locator('code.sala').first().textContent(),code);
   if(!await other.getByText('0/8 grupos votaram.').isVisible()) await btn(other,/^Abrir votação$/).click();
   await other.getByText('0/8 grupos votaram.').waitFor();
