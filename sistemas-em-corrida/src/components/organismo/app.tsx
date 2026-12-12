@@ -33,7 +33,7 @@ import {
   type GroupId,
   type ProvaId,
 } from "@/lib/organismo/model";
-import { createSala, pullSala, pushGrupo, pushSala, releaseGrupo, abrirVotacao, votarSala, fecharVotacao, joinCorrida, disconnectCorrida } from "@/lib/organismo/corrida-firestore";
+import { createSala, pullSala, pushGrupo, pushSala, releaseGrupo, abrirVotacao, votarSala, fecharVotacao, joinCorrida, disconnectCorrida, closeCorrida } from "@/lib/organismo/corrida-firestore";
 import { CommonStrip, ControlSlider, Runner, toneClass } from "@/components/organismo/visuals";
 import { Monitor } from "@/components/organismo/monitor";
 
@@ -116,6 +116,7 @@ export function App() {
         session.group = record.group;
         session.epoch = remote.epoch;
         session.occupied = remote.occupied;
+        if(session.role==="professor")for(const g of remote.blocked)session.hostManual.add(g);
         session.owned = session.role === "aluno" && remote.owned.includes(session.group);
         session.mode = "sala";
         session.screen = session.role === "aluno" && !session.owned ? "pick" : "play";
@@ -453,6 +454,7 @@ export function App() {
           setOpen={setOpen}
           onSound={toggleSound}
           onRefresh={refresh}
+          onExit={goHome}
         />
       ) : null}
 
@@ -529,6 +531,7 @@ function Professor({
   setOpen,
   onSound,
   onRefresh,
+  onExit,
 }: {
   setup: boolean;
   setSetup: (v: boolean) => void;
@@ -536,7 +539,9 @@ function Professor({
   setOpen: (v: GroupId | null) => void;
   onSound: (which: "somAluno" | "somTelao") => void;
   onRefresh: () => void;
+  onExit: () => void;
 }) {
+  const [ending,setEnding]=useState(false);
   return (
     <div className="mt-3 grid gap-3">
       <button className="prova-hit" onClick={() => setSetup(!setup)} aria-expanded={setup}>
@@ -690,11 +695,21 @@ function Professor({
       </div>
 
       {session.code ? (
-        <p className="card text-center text-sm">
+        <div className="card text-center text-sm">
           Código da sala
           <br />
           <code className="sala">{session.code}</code>
-        </p>
+          {live.phase !== "running" && <div className="mt-2">
+            <button type="button" className="rounded border border-line px-3 py-2" onClick={()=>setEnding(!ending)}>{ending?"Cancelar":"Encerrar a sala"}</button>
+            {ending && <div className="mt-2" role="group" aria-label="Confirmação do encerramento">
+              <p>Os grupos e o telão deixam de receber atualizações. Esta sala não poderá ser reaberta.</p>
+              <button type="button" className="mt-2 rounded border border-line px-3 py-2" onClick={async()=>{
+                try { if(await closeCorrida(session.code))onExit(); }
+                catch {session.note="Não foi possível encerrar a sala.";onRefresh();}
+              }}>Confirmar encerramento</button>
+            </div>}
+          </div>}
+        </div>
       ) : null}
 
       <section className="grid gap-2">

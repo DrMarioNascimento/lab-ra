@@ -5,7 +5,7 @@ import {
 } from "firebase/auth";
 import {
   connectFirestoreEmulator, doc, getDocFromServer, getFirestore, onSnapshot, runTransaction,
-  serverTimestamp, Timestamp, updateDoc, writeBatch, type DocumentData,
+  serverTimestamp, Timestamp, type DocumentData,
 } from "firebase/firestore";
 import { asPack, createSim, GROUP_IDS, packState, resolveVotos, type Controls, type GroupId, type Pack, type Vitals, type Voto } from "./model";
 
@@ -32,8 +32,10 @@ const groupVitals: Record<GroupId, (keyof Vitals)[]> = {
   musculo: ["ritmoPedido", "atp", "glicogenio", "fadigaLocal"], pele: ["temp", "suorL", "evap", "volume"],
 };
 const SNAPSHOT_MS = 4000;
-const HEARTBEAT_MS = 3600;
+const HEARTBEAT_MS = 3300;
 const COMMAND_MS = 850;
+const COMMAND_REFILL_MS = 15000;
+const COMMAND_BURST = 2;
 const CLAIM_MS = 5000;
 const ROOM_MS = 7 * 60 * 60 * 1000;
 const defaults = () => packState(createSim());
@@ -59,18 +61,28 @@ const parse = <T>(d?: DocumentData) => {
   try { return JSON.parse(d.j) as T; } catch { return null; }
 };
 const serialize = (payload: unknown, revision: number) => ({j: JSON.stringify(payload), revision});
-const serverGet = (r: ReturnType<typeof ref>) => getDocFromServer(r);
+const serverGet = (r: ReturnType<typeof ref>) => bounded(getDocFromServer(r));
+function bounded<T>(work:Promise<T>, ms=8000) {
+  return new Promise<T>((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error("O Firebase não respondeu a tempo.")),ms);
+    void work.then(resolve,reject).finally(()=>clearTimeout(timer));
+  });
+}
+// Unlike the offline write queue, transactions fail when the backend cannot
+// confirm the operation. No local Firestore mutation becomes authoritative.
+const confirmed = <T>(f:Parameters<typeof runTransaction<T>>[1]) =>
+  bounded(runTransaction(db!, f, {maxAttempts:2}));
 
 async function identity(role: Role, interactive = false) {
   if (!auth) throw Error("A sala da turma ainda não foi configurada. O ensaio local continua disponível.");
-  await auth.authStateReady();
+  await bounded(auth.authStateReady());
   if (role === "professor") {
     const current = auth.currentUser;
     if (current && !current.isAnonymous && current.providerData.some(p => p.providerId === "google.com")) return current;
     if (!interactive) throw Error("Entre com a conta Google autorizada da Mesa.");
     return (await signInWithPopup(auth, new GoogleAuthProvider())).user;
   }
-  return auth.currentUser ?? (await signInAnonymously(auth)).user;
+  return auth.currentUser ?? (await bounded(signInAnonymously(auth))).user;
 }
 
 function publicView(p: Pack, occupied: GroupId[]): Projection {
@@ -112,13 +124,17 @@ class Room {
   private previous = new Map<string, string>();
   private lastPublish = 0;
   private publishing: Promise<void> | null = null;
+  private apurando = false;
   private revision = 0;
   private lastMeta = "";
   private lastCommand = "";
   private lastHeartbeat = 0;
+  private credits = COMMAND_BURST;
+  private lastRefill = 0;
   private broken = false;
   private expired = false;
   private active = true;
+  private lockRelease: (()=>void) | null=null;
   hostPack: Pack | null = null;
   constructor(readonly code: string, readonly role: Role, readonly uid: string) {}
   roomRef(...path: string[]) { return ref(this.code, ...path); }
@@ -135,12 +151,20 @@ class Room {
     this.privateView = null; this.ownClaim = null;
   }
   close() {
-    this.active=false;
+    this.active=false;this.lockRelease?.();this.lockRelease=null;
     this.stopGroupWatches(); this.closeWatches.splice(0).forEach(f => f());
   }
 
   async initialize() {
     if (this.role === "professor") {
+      // Same-browser peers must not advance one room in two tabs. Authentication
+      // remains the server-side authority, not this convenience lock.
+      if(navigator.locks)await new Promise<void>((resolve,reject)=>{
+        void navigator.locks.request("corrida-mesa:"+this.code,{ifAvailable:true},async lock=>{
+          if(!lock){reject(Error("A Mesa já está aberta em outra aba deste navegador."));return;}
+          await new Promise<void>(unlock=>{this.lockRelease=unlock;resolve();});
+        }).catch(reject);
+      });
       const [pack, ballot] = await Promise.all([serverGet(this.roomRef("views","mesa")), serverGet(this.roomRef("ballot","current"))]);
       this.hostPack=asPack(parse<Pack>(pack.data()));
       if(!this.hostPack || !ballot.exists()) throw Error("Sala indisponível.");
@@ -208,29 +232,41 @@ class Room {
       const v=this.memberGroup ? this.votes[this.memberGroup] : null;
       state=hydrate(this.display,this.privateView,this.ballot,v?.epoch===this.ballot.epoch&&v.uid===this.uid?v:undefined);
     }
-    return state ? {state,commands,occupied,owned,epoch:this.ballot.epoch,isHost:this.role==="professor"} : null;
+    return state ? {state,commands,occupied,owned,blocked:GROUP_IDS.filter(g=>this.claims[g]?.blocked),epoch:this.ballot.epoch,isHost:this.role==="professor"} : null;
   }
 
   async claim(group:GroupId, values:Controls[GroupId]) {
-    const batch=writeBatch(db!);
     const old=this.memberGroup;
-    if(old&&old!==group&&this.fresh(this.ownClaim))batch.delete(this.roomRef("claims",old));
-    batch.update(this.roomRef("members",this.uid),{group});
     const payload={uid:this.uid, seenAt:serverTimestamp(), blocked:false, values};
-    batch.set(this.roomRef("claims",group), payload);
-    await batch.commit();
-    this.lastHeartbeat=Date.now();this.lastCommand=JSON.stringify(values);
+    await confirmed(async tx=>{
+      if(old&&old!==group&&this.fresh(this.ownClaim))tx.delete(this.roomRef("claims",old));
+      tx.update(this.roomRef("members",this.uid),{group});
+      tx.set(this.roomRef("claims",group),payload);
+    });
+    this.lastHeartbeat=Date.now();this.lastRefill=this.lastHeartbeat;this.credits=COMMAND_BURST;this.lastCommand=JSON.stringify(values);
     this.watchGroup(group,{...payload, seenAt:Timestamp.now()});
     return true;
   }
   async heartbeat(group:GroupId, values:Controls[GroupId]) {
     if(this.memberGroup!==group||!this.fresh(this.ownClaim))return false;
     const now=Date.now(), j=JSON.stringify(values), elapsed=now-this.lastHeartbeat;
-    if(elapsed<HEARTBEAT_MS && (elapsed<COMMAND_MS || j===this.lastCommand)) return true;
+    this.credits=Math.min(COMMAND_BURST,this.credits+(now-this.lastRefill)/COMMAND_REFILL_MS);
+    this.lastRefill=now;
+    if(elapsed<HEARTBEAT_MS){
+      if(elapsed<COMMAND_MS||j===this.lastCommand||this.credits<1)return true;
+      this.credits-=1;
+    }
     const last=this.lastHeartbeat;
     this.lastHeartbeat=now;
     try {
-      await updateDoc(this.roomRef("claims",group),{uid:this.uid, seenAt:serverTimestamp(), blocked:false, values});
+      const applied=await confirmed(async tx=>{
+        const claimRef=this.roomRef("claims",group), snap=await tx.get(claimRef);
+        const c=snap.data() as Claim | undefined;
+        if(!this.fresh(c)||c?.uid!==this.uid)return false;
+        tx.update(claimRef,{uid:this.uid, seenAt:serverTimestamp(), blocked:false, values});
+        return true;
+      });
+      if(!applied){this.stopGroupWatches();this.memberGroup=null;return false;}
       this.lastCommand=j;
       if(this.memberGroup===group && this.ownClaim && this.ownClaim.seenAt.toMillis()<now)this.ownClaim={...this.ownClaim,seenAt:Timestamp.fromMillis(now),values};
       return true;
@@ -244,22 +280,26 @@ class Room {
   }
   async leaveGroup(group:GroupId) {
     if(this.memberGroup!==group)return false;
-    const batch=writeBatch(db!);
-    if(this.fresh(this.ownClaim))batch.delete(this.roomRef("claims",group));
-    batch.update(this.roomRef("members",this.uid),{group:null});
-    await batch.commit();
+    await confirmed(async tx=>{
+      const claimRef=this.roomRef("claims",group);
+      const snap=await tx.get(claimRef);
+      const claim=snap.data() as Claim | undefined;
+      if(this.fresh(claim)&&claim?.uid===this.uid)tx.delete(claimRef);
+      tx.update(this.roomRef("members",this.uid),{group:null});
+    });
     this.stopGroupWatches();this.memberGroup=null;
     return true;
   }
   async release(group:GroupId, blocked:boolean) {
-    const batch=writeBatch(db!);
-    if(blocked)batch.set(this.roomRef("claims",group),{uid:this.uid,seenAt:serverTimestamp(),blocked:true,values:defaults().controls[group]});
-    else batch.delete(this.roomRef("claims",group));
-    await batch.commit();
+    await confirmed(async tx=>{
+      if(blocked)tx.set(this.roomRef("claims",group),{uid:this.uid,seenAt:serverTimestamp(),blocked:true,values:defaults().controls[group]});
+      else tx.delete(this.roomRef("claims",group));
+    });
     return true;
   }
   async publish(state: Pack, force = false) {
     if(this.role!=="professor")return false;
+    if(this.apurando)return !force;
     if(this.publishing){
       if(!force)return true;
       await this.publishing;
@@ -272,14 +312,13 @@ class Room {
     const meta=JSON.stringify([state.phase,p.goal,p.defined,p.occupied]);
     if(!force && state.phase==="running" && meta===this.lastMeta && now-this.lastPublish<SNAPSHOT_MS)return true;
     if(!force && state.phase!=="running" && meta===this.lastMeta && now-this.lastPublish<900)return true;
-    const batch=writeBatch(db!);
     const next = new Map<string,string>();
-    const revision=++this.revision;
+    const expected=this.revision, revision=expected+1;
     const stage=(path:string[],value:unknown)=>{
       const key=path.join("/"), j=JSON.stringify(value);
       if(this.previous.get(key)===j)return;
       next.set(key,j);
-      batch.set(this.roomRef(...path),{j,revision});
+
     };
     stage(["views","display"],p);
     stage(["views","mesa"],state);
@@ -290,12 +329,23 @@ class Room {
     }
     this.lastPublish=now;this.lastMeta=meta;
     if(!next.size)return true;
-    this.publishing=batch.commit().then(()=>{for(const [k,j] of next)this.previous.set(k,j);this.hostPack=state;}).finally(()=>{this.publishing=null;});
+    this.publishing=confirmed(async tx=>{
+      const mesa=this.roomRef("views","mesa"), actual=Number((await tx.get(mesa)).data()?.revision);
+      if(!this.active || actual!==expected)throw Error("A Mesa mudou em outro dispositivo. Recarregue para recuperar o estado mais recente.");
+      for(const [path,j] of next)tx.set(this.roomRef(...path.split("/")),{j,revision});
+      if(!next.has("views/mesa"))tx.set(mesa,serialize(state,revision));
+    }).then(()=>{this.revision=revision;for(const [k,j] of next)this.previous.set(k,j);this.hostPack=state;}).finally(()=>{this.publishing=null;});
     await this.publishing;
     return true;
   }
+  async end() {
+    if(this.role!=="professor")return false;
+    if(this.publishing)await this.publishing;
+    await confirmed(async tx=>{tx.update(this.roomRef(),{closed:true});});
+    return true;
+  }
   async openBallot() {
-    const result=await runTransaction(db!,async tx=>{
+    const result=await confirmed(async tx=>{
       const b=this.roomRef("ballot","current");
       const epoch=Number((await tx.get(b)).data()?.epoch ?? 0)+1;
       tx.set(b,{epoch,open:true});
@@ -306,12 +356,20 @@ class Room {
   }
   async vote(group:GroupId,epoch:number,voto:Voto) {
     if(!this.fresh(this.ownClaim)||group!==this.memberGroup||epoch!==this.ballot.epoch||!this.ballot.open)return false;
-    const batch=writeBatch(db!);
-    batch.set(this.roomRef("votes",group),{uid:this.uid,epoch,...voto}); await batch.commit();
+    await confirmed(async tx=>{tx.set(this.roomRef("votes",group),{uid:this.uid,epoch,...voto});});
     return true;
   }
   async closeBallot() {
-    const decided=await runTransaction(db!,async tx=>{
+    if(this.apurando)return null;
+    this.apurando=true;
+    try {
+      if(this.publishing)await this.publishing;
+      return await this.closeBallotLocked();
+    } finally {this.apurando=false;}
+  }
+  private async closeBallotLocked() {
+    const expected=this.revision;
+    const decided=await confirmed(async tx=>{
       const b=this.roomRef("ballot","current");
       const snap=(await tx.get(b)).data() as Ballot | undefined;
       if(!snap?.open||snap.epoch!==this.ballot.epoch)return null;
@@ -320,19 +378,21 @@ class Room {
       for(const [g,c,v] of pairs)if(v && v.epoch===snap.epoch && v.uid===c?.uid&&!c.blocked)votos[g]={provaId:v.provaId,ritmo:v.ritmo};
       const result=resolveVotos(votos);
       if(!result)return null;
-      tx.set(b,{epoch:snap.epoch,open:false});
       // Persist the decision atomically with the epoch lock, even if the
       // browser closes before the next scheduled snapshot.
+      const current=await tx.get(this.roomRef("views","mesa"));
+      if(!this.active || Number(current.data()?.revision)!==expected)throw Error("A Mesa mudou em outro dispositivo.");
       const p=structuredClone(this.hostPack??defaults());
       p.config.provaId=result.provaId;p.config.ritmoAlvo=result.ritmo;
       p.votacao={aberta:false,definida:true,votos};
       const occupied=GROUP_IDS.filter(g=>this.claims[g]?.blocked||this.fresh(this.claims[g]));
-      tx.set(this.roomRef("views","mesa"),serialize(p,++this.revision));
-      tx.set(this.roomRef("views","display"),serialize(publicView(p,occupied),this.revision));
+      tx.set(b,{epoch:snap.epoch,open:false});
+      tx.set(this.roomRef("views","mesa"),serialize(p,expected+1));
+      tx.set(this.roomRef("views","display"),serialize(publicView(p,occupied),expected+1));
       return {result,votos,state:p,epoch:snap.epoch};
     });
     if(!decided)return null;
-    this.ballot={epoch:decided.epoch,open:false};this.hostPack=decided.state;
+    this.ballot={epoch:decided.epoch,open:false};this.hostPack=decided.state;this.revision=expected+1;
     return {result:decided.result,votos:decided.votos};
   }
 }
@@ -356,15 +416,17 @@ async function enterCorrida(code:string, role:Role, userId:string) {
 }
 export async function createSala({data:{code,state}}:{data:{code:string;state:Pack}}) {
   const user=await identity("professor",true);
-  const approval=await serverGet(ownAllow(user.uid));
-  if(approval.data()?.enabled!==true||!user.emailVerified)throw Error("Esta conta Google não está autorizada a abrir a Mesa.");
-  const batch=writeBatch(db!);
-  batch.set(ref(code),{hostUid:user.uid, createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+ROOM_MS),closed:false});
-  batch.set(ref(code,"views","mesa"),serialize(state,0));
-  batch.set(ref(code,"views","display"),serialize(publicView(state,[]),0));
-  batch.set(ref(code,"ballot","current"),{epoch:0,open:false});
-  for(const g of GROUP_IDS)batch.set(ref(code,"groups",g),serialize(restrictedView(state,g),0));
-  await batch.commit();
+  const email=user.email?.trim().toLowerCase();
+  if(!email || !user.emailVerified)throw Error("Use uma conta Google com e-mail verificado.");
+  const approval=await serverGet(ownAllow(email));
+  if(approval.data()?.enabled!==true)throw Error("Esta conta Google não está autorizada a abrir a Mesa.");
+  await confirmed(async tx=>{
+    tx.set(ref(code),{hostUid:user.uid, createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+ROOM_MS),closed:false});
+    tx.set(ref(code,"views","mesa"),serialize(state,0));
+    tx.set(ref(code,"views","display"),serialize(publicView(state,[]),0));
+    tx.set(ref(code,"ballot","current"),{epoch:0,open:false});
+    for(const g of GROUP_IDS)tx.set(ref(code,"groups",g),serialize(restrictedView(state,g),0));
+  });
   return enterCorrida(code,"professor",user.uid);
 }
 export async function joinCorrida(code:string, role:Role, restore=false) {
@@ -376,7 +438,7 @@ export async function joinCorrida(code:string, role:Role, restore=false) {
     if(old.exists() && old.data()?.role!==role)throw Error("Use outra aba para acessar com outra função.");
     if(!old.exists()){
       if(restore)throw Error("Não foi possível recuperar esta inscrição.");
-      const b=writeBatch(db!);b.set(member,{role,group:null,joinedAt:serverTimestamp()});await b.commit();
+      await confirmed(async tx=>{tx.set(member,{role,group:null,joinedAt:serverTimestamp()});});
     }
   }
   return enterCorrida(code,role,user.uid);
@@ -392,3 +454,4 @@ export async function releaseGrupo({data:{code,group,block}}:{data:{code:string;
 export async function abrirVotacao({data:{code}}:{data:{code:string}}) { return useRoom(code).openBallot(); }
 export async function fecharVotacao({data:{code}}:{data:{code:string}}) { return useRoom(code).closeBallot(); }
 export async function votarSala({data:{code,group,epoch,voto}}:{data:{code:string;group:GroupId;epoch:number;voto:Voto}}) { return useRoom(code).vote(group,epoch,voto); }
+export async function closeCorrida(code:string) { return useRoom(code).end(); }
