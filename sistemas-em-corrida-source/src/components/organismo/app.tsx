@@ -320,21 +320,18 @@ export function App() {
         </div>
         <div className="mt-4 grid gap-3">
           <button className="gbtn gbtn-cyan" disabled={entering} onClick={() => enterLocal("aluno")}>
-            <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
             <span>
               <strong>Sou um grupo</strong>
               <small>Ensaio neste aparelho</small>
             </span>
           </button>
           <button className="gbtn gbtn-amber" disabled={entering} onClick={() => enterLocal("professor")}>
-            <img className="gbtn-ico" src={corridaAsset("/organismo/centro.jpg")} alt="" />
             <span>
               <strong>Mesa do professor</strong>
               <small>Prova, ritmo e som</small>
             </span>
           </button>
           <button className="gbtn gbtn-coral" disabled={entering} onClick={() => enterLocal("telao")}>
-            <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
             <span>
               <strong>Telão</strong>
               <small>O atleta que a sala vê</small>
@@ -346,7 +343,6 @@ export function App() {
           <p className="mt-1 text-sm text-muted">O mesmo código liga os celulares ao mesmo corpo.</p>
           <div className="mt-3 grid gap-2">
             <button className="gbtn gbtn-prova" disabled={entering} onClick={() => void enter(() => openSala("professor"))}>
-              <img className="gbtn-ico ico-prova" src={corridaAsset("/organismo/prova.jpg")} alt="" />
               <span>
                 <strong>Abrir sala</strong>
                 <small>Professor, um código para a turma</small>
@@ -365,14 +361,12 @@ export function App() {
             />
             <div className="grid gap-2">
               <button className="gbtn gbtn-cyan" disabled={entering} onClick={() => void enter(() => joinSala("aluno"))}>
-                <img className="gbtn-ico" src={corridaAsset("/organismo/sensores.jpg")} alt="" />
                 <span>
                   <strong>Entrar como grupo</strong>
                   <small>O código acima</small>
                 </span>
               </button>
               <button className="gbtn gbtn-coral" disabled={entering} onClick={() => void enter(() => joinSala("telao"))}>
-                <img className="gbtn-ico" src={corridaAsset("/organismo/musculo.jpg")} alt="" />
                 <span>
                   <strong>Entrar como telão</strong>
                   <small>O mesmo código, tela da sala</small>
