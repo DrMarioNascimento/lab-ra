@@ -721,3 +721,15 @@ button.btn, button.aba, button.chip, button.link { min-height:44px; min-width:44
 .folha .tabela-curvas { overflow: visible; }
 
 .detalhes-turma > summary { background: var(--papel); border: 1px solid var(--contorno); border-radius: 14px; color: var(--tinta); padding: 10px 14px; }
+
+.registros-barras { display: grid; gap: 10px; }
+.registro-barra { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 10ch; gap: 8px; align-items: center; }
+.registro-barra strong { font-variant-numeric: tabular-nums; }
+.registro-trilho { display: block; min-width: 0; height: 12px; border-radius: 6px; background: var(--petroleo-claro); }
+.registro-trilho i { display: block; height: 100%; border-radius: inherit; background: var(--petroleo); }
+.sem-registro strong { grid-column: 2 / span 2; justify-self: end; }
+@media (max-width: 480px) {
+  .registro-barra { grid-template-columns: minmax(0, 1fr) 10ch; gap: 3px 8px; }
+  .registro-barra > span:first-child { grid-column: 1 / -1; }
+  .sem-registro strong { grid-column: 1 / -1; justify-self: start; }
+}

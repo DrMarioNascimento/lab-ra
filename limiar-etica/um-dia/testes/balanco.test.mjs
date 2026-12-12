@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { registrosDoBalanco, consultaDoBalanco, cenaParaDiscussao } from '../balanco.js';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from '../balanco.js';
 import { graficoLinhas } from '../graficos.js';
 
 test('balanço compara consultas registradas mantendo a ordem das decisões', () => {
@@ -23,12 +23,17 @@ test('zero consultas difere de nenhuma oportunidade e de dado ausente', () => {
   assert.match(consultaDoBalanco(4, 3), /não foi registrada/);
 });
 
-test('a discussão coletiva usa uma cena divergente entre as fornecidas', () => {
-  const consenso = { opcoes: [{ n: 5 }, { n: 0 }] };
-  const divergencia = { opcoes: [{ n: 3 }, { n: 2 }] };
-  assert.equal(cenaParaDiscussao([consenso, divergencia]), divergencia);
-  assert.equal(cenaParaDiscussao([consenso]), consenso);
-  assert.equal(cenaParaDiscussao([]), undefined);
+test('a sessão distingue tempo zero de dado ausente e compara somente pares equivalentes', () => {
+  const pontos = [{tempoS: 0, tinhaInfo: true, abriuInfo: false}, {tempoS: 10, tinhaInfo: false},
+    {tempoS: null, tinhaInfo: true, abriuInfo: true}];
+  const antes = [{par: 0, nivel: 2, escolha: 1, consultou: true},
+    {par: 1, nivel: 0, escolha: 2, consultou: true}];
+  const depois = [{par: 1, nivel: 1, escolha: 2, consultou: true},
+    {par: 0, nivel: 2, escolha: 1, consultou: false}];
+  assert.deepEqual(indicadoresDaSessao(pontos, [antes, [], depois]), {
+    oportunidades: 2, consultas: 1, tempos: [0, 10, null], nTempos: 2, mediana: 5,
+    pares: 1, antes: 1, depois: 0, repetidas: 1
+  });
 });
 
 test('o eixo de decisões preserva a lacuna em uma série coletiva', () => {

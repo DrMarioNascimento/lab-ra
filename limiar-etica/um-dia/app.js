@@ -1,17 +1,15 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.5';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.5';
-import { GLOSSARIO } from './glossario.js?v=2.5';
-import { gerarRetorno } from './retorno.js?v=2.5';
-import { mapaDoDia } from './programa.js?v=2.5';
-import { MANUAL } from './manual.js?v=2.5';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.5';
-import { agregar, enviosDoDia, MIN_TURMA } from './estatistica.js?v=2.5';
-import { conectar, gerarCodigo, limparCodigo, novoId } from './sala.js?v=2.5';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.5';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.6';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.6';
+import { GLOSSARIO } from './glossario.js?v=2.6';
+import { gerarRetorno } from './retorno.js?v=2.6';
+import { mapaDoDia } from './programa.js?v=2.6';
+import { MANUAL } from './manual.js?v=2.6';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.6';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.6';
 
-import { registrosDoBalanco, consultaDoBalanco, cenaParaDiscussao } from './balanco.js?v=2.5';
-import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.5';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.6';
+import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.6';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -68,8 +66,6 @@ function telaEscolhaDia() {
         <div class="opcoes">
           ${ORDEM_DIAS.map((k, n) => `<button class="btn entra" style="--n:${n + 1}" data-acao="dia" data-dia="${k}"><strong>${esc(DIAS[k].nome)}</strong><br><span class="suave pequeno">${esc(DIAS[k].resumo)}</span></button>`).join('')}
         </div>
-        ${sala ? `<p class="suave pequeno sala-aviso">Você está na sala <strong>${esc(sala.codigo)}</strong> como ${esc(sala.avatar)} ${esc(sala.nome)}. <button class="link" data-acao="sair-sala">Sair da sala</button></p>`
-               : `<div class="acoes"><button class="btn secundario" data-acao="tela-sala">Entrar numa sala</button><button class="btn professor" data-acao="tela-prof" title="Abre ou retoma uma sala para a turma"><span class="entrada-prof"><img class="cadeado" src="icones/cadeado-fechado.png" width="40" height="40" alt="" aria-hidden="true">Abrir sala</span><small>Só o Professor tem a chave</small></button></div>`}
       </section>
       <p class="versao entra" style="--n:4">Versão ${esc(VERSAO)}</p>
     </div>`;
@@ -90,7 +86,7 @@ function telaAbertura() {
         ${D().ABERTURA.texto.map(p => `<p>${esc(p)}</p>`).join('')}
         <p>Ao final, você poderá reconhecer padrões nas suas escolhas, comparar sua justificativa com as leituras do percurso e aplicar um conceito em outra situação. Se alguma situação pesar para você, pode só observar ou conversar com quem conduz a atividade. Reserve cerca de 30 minutos para a atividade. As respostas ficam nesta página. Você pode escolher se quer recuperá-las após recarregar a mesma aba.</p>
         <label class="retomar-opcao"><input type="checkbox" id="retomar-nesta-aba"> Permitir retomar este dia nesta aba</label>
-        <div class="acoes"><button class="btn principal" data-acao="comecar">Começar o dia</button>${sala?.diaFixo ? '' : '<button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button>'}</div>
+        <div class="acoes"><button class="btn principal" data-acao="comecar">Começar o dia</button><button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button></div>
       </section>
       <p class="versao entra" style="--n:2">Versão ${esc(VERSAO)}</p>
     </div>`;
@@ -134,7 +130,6 @@ function barraDoDia(cena) {
 }
 
 function telaCena(retomada = null) {
-  sincronizar();
   const cena = cenaAtual(est);
   const prevista = janelaInfo(est, cena);
   const inicio = retomada?.inicio ?? Date.now();
@@ -213,13 +208,13 @@ function telaDesfecho() {
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.5';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.6';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
   const s = [];
   if (p.tinhaInfo) s.push(p.abriuInfo ? 'Conferiu a informação antes de decidir' : 'Decidiu sem conferir a informação');
-  if (p.tempoS != null) s.push(`Decidiu em ${p.tempoS} s`);
+  if (p.tempoS != null) s.push(`Intervalo até escolher: ${p.tempoS} s`);
   return s.map(t => `<span class="sinal">${esc(t)}</span>`).join('');
 }
 
@@ -250,15 +245,14 @@ function cartaoDetalhe(p, E) {
 
 const EIXOS_CURVAS = ['razao', 'emocao', 'impulso'];
 const pesoEmTexto = v => Number.isFinite(v) ? `${Math.round(v * 100)}%` : '—';
-function valoresDasCurvas(pontos, turma = false) {
+function valoresDasCurvas(pontos) {
   if (!pontos.length) return '';
   const linhas = pontos.map(p => `<tr><th scope="row">${esc(p.hora)} · ${esc(p.titulo)}</th>
-    ${turma ? `<td>${p.amostra}</td>` : ''}
     ${[...EIXOS_CURVAS, 'margem', 'certoDesfecho'].map(k => `<td>${pesoEmTexto(p[k])}</td>`).join('')}</tr>`);
   return `<details class="conceito valores-curvas"><summary>Valores dos gráficos em tabela</summary>
     <p class="suave pequeno">Os pesos e a margem vêm da autoria do percurso. Na coluna Dever–Consequência, valores positivos se aproximam do dever e negativos, da consequência.</p>
     <div class="tabela-curvas" tabindex="0" role="region" aria-label="Valores por decisão"><table>
-      <thead><tr><th scope="col">Decisão</th>${turma ? '<th scope="col">Respostas</th>' : ''}
+      <thead><tr><th scope="col">Decisão</th>
       <th scope="col">Razão</th><th scope="col">Emoção</th><th scope="col">Impulso</th><th scope="col">Margem</th><th scope="col">Dever–Consequência</th></tr></thead>
       <tbody>${linhas.join('')}</tbody>
     </table></div></details>`;
@@ -266,8 +260,34 @@ function valoresDasCurvas(pontos, turma = false) {
 function botaoAba(id, texto, classe = 'secundario') {
   return `<button class="btn ${classe}" data-acao="aba" data-aba="${id}">${texto}</button>`;
 }
+function barraRegistro(rotulo, valor, maximo, texto) {
+  return `<li class="registro-barra"><span>${esc(rotulo)}</span>
+    <span class="registro-trilho" aria-hidden="true"><i style="width:${100 * valor / maximo}%"></i></span>
+    <strong>${esc(texto)}</strong></li>`;
+}
+function comparacaoRetomadas(dados) {
+  if (!dados.pares) return '';
+  return `<section class="cartao" aria-labelledby="comparacao-retomadas">
+    <h2 id="comparacao-retomadas">Consulta antes e depois do dia</h2>
+    <p>Informações abertas em ${dados.pares} pares de situações com o mesmo tema e nível de exigência. Cada barra vai de 0 a ${dados.pares} consultas.</p>
+    <ul class="limpa registros-barras">
+      ${barraRegistro('Antes', dados.antes, dados.pares, `${dados.antes} de ${dados.pares}`)}
+      ${barraRegistro('Depois', dados.depois, dados.pares, `${dados.depois} de ${dados.pares}`)}
+    </ul>
+    <p>Você repetiu a estratégia em ${dados.repetidas} de ${dados.pares} pares. As duas situações de cada par são diferentes. Compare o contexto e a informação que você abriu antes de decidir.</p>
+  </section>`;
+}
+function graficoTempo(pontos, dados) {
+  if (!dados.nTempos) return '<p>Os intervalos até as decisões não foram registrados nesta sessão.</p>';
+  const maximo = Math.max(5, Math.ceil(Math.max(...dados.tempos) / 5) * 5);
+  return `<p class="sub">Escala comum: 0 a ${maximo} s. Cada barra vai da abertura da cena à escolha, incluindo pausas e tempo com a aba em segundo plano.</p>
+    <ul class="limpa registros-barras">${pontos.map((p, i) => dados.tempos[i] == null
+      ? `<li class="registro-barra sem-registro"><span>${esc(p.hora)} · ${esc(p.titulo)}</span><strong>Sem registro</strong></li>`
+      : barraRegistro(`${p.hora} · ${p.titulo}`, dados.tempos[i], maximo, `${dados.tempos[i]} s`)).join('')}</ul>`;
+}
 function abaBalanco(E) {
   const r = rev.dados, registros = registrosDoBalanco(r.pontos);
+  const dados = indicadoresDaSessao(r.pontos, retomadas?.registros);
   const ultimo = r.pontos.at(-1), total = r.pontos.length;
   if (!ultimo) return '<section class="cartao estreita"><h2>Sem decisões registradas</h2><p>Este resultado não contém registros suficientes para montar o balanço.</p></section>';
   const totalRetomadas = retomadas?.registros?.flat().length || 0;
@@ -284,7 +304,8 @@ function abaBalanco(E) {
     </section>
     <section class="cartao ${E}" aria-labelledby="evidencias-dia">
       <h2 id="evidencias-dia">Evidências do seu dia</h2>
-      ${consultaDoBalanco(r.conferiu, r.podiaConferir)}
+      <p>${consultaDoBalanco(dados.consultas, dados.oportunidades)}</p>
+      ${dados.nTempos ? `<p>Intervalo mediano até escolher: <strong>${dados.mediana.toLocaleString('pt-BR')} s</strong>, com registro em ${dados.nTempos} de ${total} decisões.</p>` : '<p>Sem registro de tempo de decisão.</p>'}
       <ol class="limpa evidencias-dia">${registros.map(p => `<li>
         <h3>${esc(p.hora)} · ${esc(p.titulo)}</h3>
         <dl><dt>O que você fez</dt><dd>${esc(p.escolha)}</dd>
@@ -293,19 +314,34 @@ function abaBalanco(E) {
         <dt>Uma leitura possível</dt><dd>${esc(p.caracteristica)}</dd></dl>
       </li>`).join('')}</ol>
     </section>
+    ${comparacaoRetomadas(dados)}
+    <section class="cartao ${E}"><details class="conceito"><summary>Como os registros são contados</summary>
+      <dl><dt>Decisões</dt><dd>Uma por cena concluída, em ordem de ocorrência. As retomadas são contadas à parte.</dd>
+      <dt>Consulta</dt><dd>Uma abertura por cena em que a informação estava disponível. Cenas sem informação disponível ficam fora do denominador.</dd>
+      <dt>Intervalo até escolher</dt><dd>Segundos entre abrir a cena e confirmar a escolha. A mediana usa só as cenas com tempo registrado. O intervalo inclui pausas, por isso descreve o uso da atividade.</dd>
+      ${dados.pares ? '<dt>Retomadas comparáveis</dt><dd>Entram somente os pares com registros antes e depois, no mesmo tema e nível de exigência. O par conta como estratégia repetida quando a alternativa equivalente é escolhida nos dois casos.</dd>' : ''}
+      <dt>Privacidade</dt><dd>Os registros são da sessão individual. Você decide se quer salvar uma cópia.</dd></dl>
+    </details></section>
     <section class="cartao ${E}">
       <h2>Para refletir</h2>
       <p>${pergunta}</p>
-      ${rev.professor ? '' : `<div class="acoes">${botaoAba('decisoes', 'Rever decisões')}${botaoAba('aplicar', 'Aplicar a outro caso', 'principal')}${totalRetomadas ? botaoAba('sintese', 'Comparar retomadas') : ''}</div>`}
-      ${rev.professor ? '' : `<div class="acoes"><button class="btn secundario" data-acao="recomecar">Viver o dia de novo</button>
-        ${sala?.diaFixo ? '<button class="btn secundario" data-acao="sair-sala">Sair da sala</button>' : '<button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button>'}</div>`}
+      <div class="acoes">${botaoAba('decisoes', 'Rever decisões')}${botaoAba('aplicar', 'Aplicar a outro caso', 'principal')}${totalRetomadas ? botaoAba('sintese', 'Comparar retomadas') : ''}</div>
+      <div class="acoes"><button class="btn secundario" data-acao="recomecar">Viver o dia de novo</button>
+        <button class="btn secundario" data-acao="escolher-dia">Escolher outro dia</button></div>
     </section>
   </div>`;
 }
 function abaCurvas(E) {
   const r = rev.dados, sel = rev.sel;
+  const dados = indicadoresDaSessao(r.pontos);
   if (!r.pontos.length) return '<p class="cartao estreita">Sem pontos para exibir.</p>';
   return `
+    <section class="cartao painel ${E}">
+      <h2>Intervalo até cada decisão</h2>
+      ${graficoTempo(r.pontos, dados)}
+    </section>
+    <details id="pesos-alternativas" class="cartao ${E}"><summary>Explorar os pesos das alternativas</summary>
+    <p class="sub">Estas curvas vêm da autoria do percurso. Os valores descrevem as alternativas em cada cena.</p>
     <div class="revela-topo">
       <section class="cartao painel ${E}" style="--n:1">
         <div class="bloco-grafico">
@@ -337,7 +373,8 @@ function abaCurvas(E) {
       </div>
       ${blocoPressao(r)}
     </section>
-    <section class="cartao ${E}">${valoresDasCurvas(r.pontos)}</section>`;
+    <section class="cartao ${E}">${valoresDasCurvas(r.pontos)}</section>
+    </details>`;
 }
 
 function abaDecisoes(E) {
@@ -408,7 +445,6 @@ function responderRetomada(escolha) {
     telaCena();
   } else {
     rev = { dados: resumo(est), aba: 'balanco', sel: 0, abertas: {}, respostaAplicacao: '', anima: true, estreia: true };
-    sincronizar({ status: 'Na revelação', progresso: 100 });
     telaRevelacao();
     foco();
   }
@@ -537,14 +573,14 @@ function abaSintese(E) {
     </div>
     <div class="estreita">
       ${D().completo ? `<details class="conceito"><summary>${esc(BASE_ESTRESSE.titulo)}</summary><p>${esc(BASE_ESTRESSE.texto)}</p><ul class="limpa pequeno">${BASE_ESTRESSE.referencias.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-      <p class="aviso">Simulação de aprendizagem. As leituras são interpretações para discutir em aula.${!rev.professor && retomarNaAba ? ' O dia está disponível nesta aba.' : ''}</p>
+      <p class="aviso">Simulação de aprendizagem. As leituras são interpretações para discutir em aula.${retomarNaAba ? ' O dia está disponível nesta aba.' : ''}</p>
 
     </div>`;
 }
 
 const INTRO = {
   balanco: 'O que aconteceu, quais escolhas ajudam a explicar e uma pergunta para levar adiante.',
-  curvas: 'Reveja as suas escolhas pelas lentes propostas no percurso. Tempo de resposta e consulta de informações ajudam a descrever o contexto da decisão.',
+  curvas: 'Veja os intervalos registrados na sessão e explore os pesos das alternativas em separado.',
   decisoes: 'Reveja a ação, o desfecho e o conceito. Se quiser, registre o que pesou para você em cada decisão.',
   sintese: 'O percurso inteiro, para rever e argumentar.',
   aplicar: 'Exercite um conceito do dia em uma nova situação do cotidiano.'
@@ -557,11 +593,11 @@ function abaAplicar(E) {
     <h2>${esc(D().APLICACAO.titulo)}</h2>
     <p>${esc(D().APLICACAO.situacao)}</p>
     <label for="resposta-aplicacao"><strong>${esc(D().APLICACAO.pergunta)}</strong></label>
-    ${rev.professor ? `<p class="resposta-folha">${esc(rev.respostaAplicacao || 'Sem resposta escrita.')}</p>` : `<textarea id="resposta-aplicacao" rows="6" maxlength="2000" aria-describedby="aviso-aplicacao">${esc(rev.respostaAplicacao)}</textarea>
-    <p id="aviso-aplicacao" class="suave pequeno">Escreva a sua decisão e o porquê, com as suas palavras (pelo menos uma ou duas frases). Sem nota. O texto fica nesta aba. Você pode copiar ou baixar para levar à discussão. Só vai ao professor se você entrar numa sala e escolher enviar.</p>`}
-    <div class="acoes" id="acoes-aplicacao"${rev.professor ? ' hidden' : ''}><button class="btn principal" data-acao="copiar-texto" ${ok ? '' : 'disabled'}>Copiar meu texto</button><button class="btn secundario" data-acao="baixar-texto" ${ok ? '' : 'disabled'}>Baixar (.txt)</button></div>
-    ${rev.professor ? '' : '<p id="retorno-texto" class="suave pequeno" role="status"></p>'}
-    <details class="conceito" id="conceito-aplicacao"${ok || rev.professor ? '' : ' hidden'}><summary>Explorar o conceito depois de refletir</summary><p>${esc(D().APLICACAO.leitura)}</p></details>
+    <textarea id="resposta-aplicacao" rows="6" maxlength="2000" aria-describedby="aviso-aplicacao">${esc(rev.respostaAplicacao)}</textarea>
+    <p id="aviso-aplicacao" class="suave pequeno">Escreva a sua decisão e o porquê, com as suas palavras (pelo menos uma ou duas frases). Sem nota. O texto fica nesta aba. Você pode copiar ou baixar para levar à discussão.</p>
+    <div class="acoes" id="acoes-aplicacao"><button class="btn principal" data-acao="copiar-texto" ${ok ? '' : 'disabled'}>Copiar meu texto</button><button class="btn secundario" data-acao="baixar-texto" ${ok ? '' : 'disabled'}>Baixar (.txt)</button></div>
+    <p id="retorno-texto" class="suave pequeno" role="status"></p>
+    <details class="conceito" id="conceito-aplicacao"${ok ? '' : ' hidden'}><summary>Explorar o conceito depois de refletir</summary><p>${esc(D().APLICACAO.leitura)}</p></details>
   </section></div>`;
 }
 function textoDaAplicacao() {
@@ -579,7 +615,7 @@ function telaRevelacao() {
   const abas = [['balanco', 'Balanço'], ['curvas', 'Curvas'], ['decisoes', 'Decisões'], ['sintese', 'Síntese'], ['aplicar', 'Aplicar']];
   ceu('noite');
   topo.hidden = false;
-  topo.innerHTML = barraProfessor() + `<div class="abas abas-revelacao" role="tablist" aria-label="Revelação do dia">
+  topo.innerHTML = `<div class="abas abas-revelacao" role="tablist" aria-label="Revelação do dia">
     ${abas.map(([id, nome]) => `<button class="aba" role="tab" id="aba-${id}" aria-controls="painel-revelacao" tabindex="${rev.aba === id ? 0 : -1}" data-acao="aba" data-aba="${id}" aria-selected="${rev.aba === id}">${nome}</button>`).join('')}
   </div>`;
   const E = rev.anima ? 'entra' : '';
@@ -603,8 +639,12 @@ function telaRevelacao() {
 function mantendoRolagem(f) {
   const yRol = window.scrollY;
   const ativo = document.activeElement?.dataset?.acao ? { ...document.activeElement.dataset } : null;
+  const pesosAbertos = document.querySelector('#pesos-alternativas')?.open;
+  const tabelaAberta = document.querySelector('.valores-curvas')?.open;
   f();
   telaRevelacao();
+  if (pesosAbertos) document.querySelector('#pesos-alternativas').open = true;
+  if (tabelaAberta) document.querySelector('.valores-curvas').open = true;
   if (ativo) {
     const acaoFoco = ativo.acao === 'contestar' ? 'motivo' : ativo.acao;
     const seletor = `[data-acao="${acaoFoco}"][data-i="${ativo.i}"]` + (ativo.k != null ? `[data-k="${ativo.k}"]` : '') + (acaoFoco === 'sel' ? '[tabindex]' : '');
@@ -614,21 +654,15 @@ function mantendoRolagem(f) {
 }
 
 
-/* ---------- Sala ao vivo (aluno) ---------- */
-const EMOJIS = ['⚖️', '🤝', '🧭', '🕊️', '🛡️', '🌱', '🔎', '⚽', '🏐', '🏃', '🥇', '🤸', '🏫', '🎽'];
-// No /simulador várias telas dividem a mesma aba; cada uma guarda o que é seu com um prefixo próprio (?sim=<id>).
-const SIM = new URLSearchParams(location.search).get('sim') || '';
-const PREF = SIM ? 'sim_' + SIM + '_' : '';
-const lerJSON = k => { try { return JSON.parse(sessionStorage.getItem(PREF + k)); } catch (e) { return null; } };
-const gravarJSON = (k, v) => { try { if (v == null) sessionStorage.removeItem(PREF + k); else sessionStorage.setItem(PREF + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } };
-let sala = lerJSON('le_sala');        // { codigo, alunoId, nome, avatar } quando o aluno entrou numa sala
-let emojiEscolhido = sala?.avatar || '';
+/* ---------- Retomada na mesma aba ---------- */
+const lerJSON = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } };
+const gravarJSON = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } };
 const CHAVE_PARTIDA = 'le_partida_v1';
 
 function gravarPartida(tela) {
-  if (!retomarNaAba || !est || rev?.professor) return;
+  if (!retomarNaAba || !est) return;
   const cena = tela === 'cena' && visao ? { ordem: visao.ordem, inicio: visao.inicio, abriuInfo: visao.abriuInfo } : null;
-  gravarJSON(CHAVE_PARTIDA, { dia, alunoId: sala?.alunoId ?? null, est, retomadas, rev, contestacoes, tela, cena });
+  gravarJSON(CHAVE_PARTIDA, { dia, est, retomadas, rev, contestacoes, tela, cena });
 }
 
 function descartarPartida() {
@@ -641,9 +675,7 @@ function descartarPartida() {
 function retomarPartida(params) {
   const partida = lerJSON(CHAVE_PARTIDA);
   if (!partida || !Object.hasOwn(DIAS, partida.dia) || partida.est?.dia !== partida.dia ||
-      partida.alunoId !== (sala?.alunoId ?? null) ||
-      (params.get('dia') && params.get('dia') !== partida.dia) ||
-      (params.get('sala') && limparCodigo(params.get('sala')) !== sala?.codigo)) return false;
+      partida.alunoId != null || (params.get('dia') && params.get('dia') !== partida.dia)) return false;
   const render = {
     cena: () => telaCena(partida.cena), desfecho: telaDesfecho,
     retomada: apresentarRetomada, revelacao: telaRevelacao
@@ -656,76 +688,11 @@ function retomarPartida(params) {
   catch { descartarPartida(); return false; }
 }
 
-async function sincronizar(extra = {}) {
-  if (!sala || rev?.enviado) return;
-  try {
-    const api = await conectar();
-    const total = est ? totalCenas(est) : 0;
-    await api.gravarAluno(sala.codigo, sala.alunoId, { nome: sala.nome, avatar: sala.avatar, dia: est ? dia : '', status: 'Jogando', progresso: total ? Math.round(100 * est.pos / total) : 0, ...extra });
-  } catch (e) { console.warn('sala', e); }
-}
-
-function telaEntrarSala(codigo = '') {
-  ceu('alvorada'); topo.hidden = true; topo.innerHTML = '';
-  app.innerHTML = `<div class="estreita"><section class="cartao capa-dia entra">
-    <p class="rotulo">Sala</p><h1>Entrar na sala</h1>
-    <p>Quem conduz a atividade mostra um código. Entrar na sala só avisa que você está jogando. As suas respostas só vão para o professor se, no fim, você escolher enviar.</p>
-    <label for="sala-nome"><strong>Sua identificação</strong></label>
-    <input id="sala-nome" class="campo" maxlength="40" autocomplete="name" value="${esc(sala?.nome || '')}">
-    <label for="sala-codigo"><strong>Código da sala</strong></label>
-    <input id="sala-codigo" class="campo" maxlength="8" autocapitalize="characters" placeholder="Ex.: LE1234" value="${esc(codigo || sala?.codigo || '')}">
-    <p><strong>Escolha um emoji</strong></p>
-    <div class="emojis">${EMOJIS.map(e => `<button type="button" class="btn emoji" data-acao="emoji" data-e="${e}" aria-pressed="${emojiEscolhido === e}">${e}</button>`).join('')}</div>
-    <p id="erro-sala" class="erro" role="alert"></p>
-    <div class="acoes"><button class="btn principal" data-acao="entrar-sala">Entrar</button><button class="btn secundario" data-acao="escolher-dia">Voltar</button></div>
-  </section></div>`;
-  foco();
-}
-
-async function entrarSala() {
-  const erro = document.querySelector('#erro-sala');
-  const nome = document.querySelector('#sala-nome').value.trim(), codigo = limparCodigo(document.querySelector('#sala-codigo').value);
-  if (nome.length < 2 || codigo.length < 4) { erro.textContent = 'Informe a sua identificação e o código da sala.'; return; }
-  if (!emojiEscolhido) { erro.textContent = 'Escolha um emoji.'; return; }
-  erro.textContent = 'Verificando a sala…';
-  try {
-    const api = await conectar();
-    const info = await api.lerSessao(codigo);
-    if (!info) { erro.textContent = 'Sala não encontrada ou já encerrada.'; return; }
-    const alunoId = sala && sala.codigo === codigo && sala.nome === nome ? sala.alunoId : novoId();
-    sala = { codigo, alunoId, nome, avatar: emojiEscolhido, modo: info.modo, diaFixo: info.modo === 'fixo' && DIAS[info.dia] ? info.dia : '' };
-    gravarJSON('le_sala', sala);
-    await api.gravarAluno(codigo, alunoId, { nome, avatar: emojiEscolhido, dia: sala.diaFixo, status: sala.diaFixo ? 'Na abertura' : 'Escolhendo o dia', progresso: 0, entrouEmMs: Date.now() });
-    irParaInicio();
-  } catch (e) { console.error(e); erro.textContent = 'Não foi possível entrar. Verifique a internet e tente de novo.'; }
-}
-
-function sairDaSala() { descartarPartida(); sala = null; emojiEscolhido = ''; gravarJSON('le_sala', null); telaEscolhaDia(); }
-// Sala com história escolhida pelo professor: todos entram direto nela; no modo livre, cada aluno escolhe o dia.
-function irParaInicio() {
-  if (sala?.diaFixo && DIAS[sala.diaFixo]) { dia = sala.diaFixo; telaAbertura(); } else telaEscolhaDia();
-}
-
-async function enviarAoProfessor() {
-  const api = await conectar();
-  const texto = (rev.respostaAplicacao || '').trim();
-  await api.gravarAluno(sala.codigo, sala.alunoId, {
-    nome: sala.nome, avatar: sala.avatar, dia, status: 'Enviou', progresso: 100, enviado: true, enviadoEmMs: Date.now(),
-    dadosJson: JSON.stringify(rev.dados),
-    extrasJson: JSON.stringify({ registros: retomadas?.registros || null, contestacoes }),
-    aplicacao: texto
-  });
-  rev.enviado = true;
-  gravarPartida('revelacao');
-  return 'Enviado ao professor.';
-}
-
 function cartaoLevar(E) {
-  if (rev.professor) return '';
   return `<div class="estreita"><section class="cartao ${E}">
     <h3>Levar o seu dia</h3>
-    <p class="suave pequeno">Escolha os blocos que quer salvar, em PDF ou em imagem${sala ? ', ou envie tudo ao professor' : ''}.</p>
-    <div class="acoes"><button class="btn principal" data-acao="abrir-salvar">Salvar${sala ? ' ou enviar' : ''}…</button></div>
+    <p class="suave pequeno">Escolha os blocos que quer salvar, em PDF ou em imagem.</p>
+    <div class="acoes"><button class="btn principal" data-acao="abrir-salvar">Salvar…</button></div>
   </section></div>`;
 }
 
@@ -736,257 +703,12 @@ function gruposDaRevelacao() {
 }
 function abrirSalvarRevelacao() {
   abrirSalvar({
-    titulo: rev.professor ? 'Salvar este dia' : 'Salvar o seu dia',
-    cabecalho: D().nome + (rev.professor && !document.body.classList.contains('telao') ? ' · ' + rev.professor.nome : ''),
-    arquivo: `limiar-etico-${dia}${rev.professor ? '-aluno' : ''}`,
-    grupos: gruposDaRevelacao(),
-    enviar: sala && !rev.professor && !rev.enviado ? { rotulo: 'Enviar tudo ao professor', aoClicar: enviarAoProfessor } : null
+    titulo: 'Salvar o seu dia',
+    cabecalho: D().nome,
+    arquivo: `limiar-etico-${dia}`,
+    grupos: gruposDaRevelacao()
   });
 }
-
-/* ---------- Módulo do professor ---------- */
-const P = { modoNovo: 'livre', config: lerJSON('le_prof_cfg') || { modo: 'livre' }, logado: false, codigo: lerJSON('le_prof') || '', alunos: [], unsub: null, vista: 'alunos', diaTurma: null, selId: null, erro: '' };
-const porNome = (a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR');
-const enviados = () => P.alunos.filter(a => a.enviado && a.dadosJson).sort(porNome);
-
-function barraProfessor() {
-  if (!rev?.professor) return '';
-  const lista = enviados(), i = lista.findIndex(a => a.id === rev.professor.id);
-  return `<div class="prof-barra">
-    <button class="btn pequeno-btn" data-acao="prof-voltar">← Turma</button>
-    <button class="btn pequeno-btn" data-acao="prof-ant" ${i <= 0 ? 'disabled' : ''} aria-label="Aluno anterior">‹</button>
-    <span class="prof-quem">${esc(rev.professor.avatar)} ${document.body.classList.contains('telao') ? 'Aluno' : esc(rev.professor.nome)} <small>${i + 1}/${lista.length}</small></span>
-    <button class="btn pequeno-btn" data-acao="prof-prox" ${i < 0 || i >= lista.length - 1 ? 'disabled' : ''} aria-label="Próximo aluno">›</button>
-    <button class="btn pequeno-btn" data-acao="abrir-salvar">Salvar…</button>
-    <button class="btn pequeno-btn" data-acao="telao">Telão</button>
-  </div>`;
-}
-
-// QR gerado aqui mesmo (sem serviço de terceiros), o mesmo codificador do MOSAICO.
-function qrSvg() {
-  try { return window.MosaicoQR ? window.MosaicoQR.svg(linkDaSala(), { rotulo: 'Código QR para entrar na sala ' + P.codigo }) : ''; } catch (e) { return ''; }
-}
-function abrirQR() {
-  if (document.querySelector('#qr-grande')) return;
-  const caixa = document.createElement('div');
-  caixa.className = 'manual-fundo'; caixa.id = 'qr-grande';
-  caixa.innerHTML = `<section class="cartao manual qr-painel" role="dialog" aria-modal="true" aria-label="QR da sala">
-    <p class="rotulo">Entre na sala</p><div class="codigo-sala">${esc(P.codigo)}</div>
-    <div class="qr-grande-img">${qrSvg()}</div>
-    <p class="suave pequeno quebra">${esc(linkDaSala())}</p>
-    <div class="acoes"><button class="btn principal" data-acao="fechar-qr">Fechar</button></div></section>`;
-  caixa.addEventListener('click', e => { if (e.target === caixa) caixa.remove(); });
-  document.body.appendChild(caixa);
-}
-function linkDaSala() { return location.origin + location.pathname + '?sala=' + encodeURIComponent(P.codigo); }
-
-function telaProfessor() {
-  const detalhesAbertos = app.querySelector('.detalhes-turma')?.open;
-  ceu('noite'); topo.hidden = true; topo.innerHTML = '';
-  if (!P.logado) {
-    app.innerHTML = `<div class="estreita"><section class="cartao capa-dia entra">
-      <p class="rotulo">Limiar Ético</p><h1>Módulo do professor</h1>
-      <p>Crie uma sala para a turma, acompanhe em tempo real quem está jogando, veja a revelação de cada aluno que enviou e a estatística da turma.</p>
-      <p id="erro-prof" class="erro" role="alert">${esc(P.erro)}</p>
-      <div class="acoes"><button class="btn principal" data-acao="prof-entrar">Entrar com a conta Google</button><a class="btn secundario" href="simulador/">Simulador da aula</a><button class="btn secundario" data-acao="prof-sair">Voltar à atividade</button></div>
-    </section></div>`;
-    foco(); return;
-  }
-  if (!P.codigo) {
-    app.innerHTML = `<div class="estreita"><section class="cartao capa-dia entra">
-      <p class="rotulo">Limiar Ético</p><h1><img class="cadeado" src="icones/cadeado-aberto.png" width="44" height="44" alt="" aria-hidden="true"> Criar sala</h1>
-      <p>Os alunos entram pelo QR ou pelo código e jogam no próprio celular. Cada um decide se envia o resultado. Escolha como a sala começa:</p>
-      <div class="modos" role="group" aria-label="Como a sala começa">
-        <button class="btn modo" data-acao="prof-modo" data-modo="livre" aria-pressed="${P.modoNovo === 'livre'}"><strong>Modo livre</strong><small>Cada aluno escolhe a história.</small></button>
-        ${ORDEM_DIAS.map(k => `<button class="btn modo" data-acao="prof-modo" data-modo="${k}" aria-pressed="${P.modoNovo === k}"><strong>${esc(DIAS[k].nome)}</strong><small>Todos entram direto nesta história.</small></button>`).join('')}
-      </div>
-      <p id="erro-prof" class="erro" role="alert">${esc(P.erro)}</p>
-      <div class="acoes"><button class="btn principal" data-acao="prof-criar">Criar sala</button><a class="btn secundario" href="simulador/">Simulador da aula</a><button class="btn secundario" data-acao="prof-sair">Voltar à atividade</button></div>
-    </section></div>`;
-    foco(); return;
-  }
-  const envs = enviados();
-  const cab = `<section class="cartao capa-dia">
-    <p class="rotulo">Sala ao vivo</p>
-    ${P.erro ? `<p class="erro" role="alert">${esc(P.erro)}</p>` : ''}
-    <div class="sala-topo"><div><div class="codigo-sala">${esc(P.codigo)}</div>
-      <p class="suave pequeno"><strong>${P.config.modo === 'fixo' && DIAS[P.config.dia] ? 'História: ' + esc(DIAS[P.config.dia].nome) : 'Modo livre: cada aluno escolhe a história'}</strong></p>
-      <p class="suave pequeno">${P.alunos.length} na sala · ${envs.length} enviaram.</p></div>
-      <button class="qr-inline" data-acao="prof-qr" aria-label="Ampliar o QR da sala">${qrSvg()}</button></div>
-    <div class="acoes linha"><button class="btn secundario pequeno-btn" data-acao="prof-qr">QR grande</button><button class="btn secundario pequeno-btn" data-acao="prof-copiar">Copiar link</button><button class="btn secundario pequeno-btn" data-acao="telao">Telão (tela cheia)</button><button class="btn secundario pequeno-btn" data-acao="prof-encerrar">Encerrar sala</button></div>
-    <div class="abas prof-abas" role="tablist"><button class="aba" role="tab" data-acao="prof-vista" data-v="alunos"${document.body.classList.contains('telao') ? ' hidden' : ''} aria-selected="${P.vista === 'alunos'}">Alunos</button><button class="aba" role="tab" data-acao="prof-vista" data-v="turma" aria-selected="${P.vista === 'turma'}">Turma</button></div>
-  </section>`;
-  const corpo = P.vista === 'turma' ? htmlTurma() : cardsAlunos();
-  app.innerHTML = `<div class="prof-tela">${cab}${corpo}</div>`;
-  const detalhes = app.querySelector('.detalhes-turma');
-  if (detalhes && detalhesAbertos) detalhes.open = true;
-}
-
-function cardsAlunos() {
-  const tel = document.body.classList.contains('telao');
-  if (!P.alunos.length) return `<section class="cartao"><p>Ninguém entrou ainda. Mostre o código ou o QR.</p></section>`;
-  return `<div class="alunos-grade">${[...P.alunos].sort(porNome).map(a => `<button class="btn card-aluno ${a.enviado ? 'enviou' : ''}" data-acao="prof-ver" data-id="${esc(a.id)}" ${a.enviado ? '' : 'disabled'}>
-    <span class="av">${esc(a.avatar || '👤')}</span><strong>${tel ? '' : esc(a.nome || 'Aluno')}</strong>
-    <span class="suave pequeno">${a.enviado ? 'Enviou · ' + esc(DIAS[a.dia]?.nome || '') : esc(a.status || 'Entrou') + (a.dia ? ` · ${esc(DIAS[a.dia]?.nome || '')} · ${Math.round(a.progresso || 0)}%` : '')}</span></button>`).join('')}</div>`;
-}
-
-function dadosDoDiaTurma() {
-  const contagem = Object.fromEntries(ORDEM_DIAS.map(k => [k, enviosDoDia(P.alunos, k).length]));
-  if (P.config.modo === 'fixo' && DIAS[P.config.dia]) P.diaTurma = P.config.dia;
-  else if (!P.diaTurma || !contagem[P.diaTurma]) P.diaTurma = ORDEM_DIAS.reduce((m, k) => contagem[k] > (contagem[m] || 0) ? k : m, ORDEM_DIAS.find(k => contagem[k] > 0) || ORDEM_DIAS[0]);
-  return contagem;
-}
-
-function barraOpcao(texto, pct, n) {
-  const p = Math.round(pct * 100);
-  return `<div class="opt"><span class="opt-txt">${esc(texto)}</span><span class="opt-linha"><span class="opt-barra" aria-hidden="true"><i style="width:${Math.max(p, 1)}%"></i></span><b>${p}%</b><span class="suave pequeno">${n}</span></span></div>`;
-}
-const pc = v => Math.round(v * 100) + '%';
-
-function htmlTurma({ exportar = false } = {}) {
-  const tel = document.body.classList.contains('telao');
-  const contagem = dadosDoDiaTurma(), DIA = DIAS[P.diaTurma];
-  const ag = agregar(P.alunos, DIA, P.diaTurma);
-  const abas = P.config.modo === 'fixo' ? '' : `<div class="abas prof-dias">${ORDEM_DIAS.map(k => `<button class="aba" data-acao="prof-dia" data-dia="${k}" aria-selected="${k === P.diaTurma}">${esc(DIAS[k].nome.replace('Um dia ', ''))} · ${contagem[k]}</button>`).join('')}</div>`;
-  if (!ag.liberado) return `${abas}<section class="cartao"><h2>A turma</h2><p>A visão da turma aparece com ${MIN_TURMA} ou mais envios do mesmo dia. Hoje há ${ag.n}. Isso protege quem respondeu: com poucos alunos, qualquer resposta se reconheceria.</p></section>`;
-  const visiveis = ag.cenas.filter(c => !c.oculta);
-  const pts = visiveis.map(c => ({ n: DIA.CENAS.findIndex(x => x.id === c.id) + 1, hora: c.hora, titulo: c.titulo, amostra: c.n, ...c.medias }));
-  const evidencia = cenaParaDiscussao(visiveis);
-  const resumoTurma = evidencia ? `<section class="cartao painel"><h3>Uma cena para discutir</h3>
-    <p><strong>${esc(evidencia.hora)} · ${esc(evidencia.titulo)}</strong> · ${evidencia.n} respostas</p>
-    <ul class="limpa">${evidencia.opcoes.map(o => `<li>${esc(o.texto)} · <strong>${o.n} de ${evidencia.n}</strong></li>`).join('')}</ul>
-    <p>Que elementos da cena ajudam a justificar escolhas diferentes? Que informação vocês verificariam antes de decidir?</p>
-  </section>` : '';
-  const legenda = `<ol class="legenda-cenas pequeno suave">${visiveis.map(c => `<li>${esc(c.hora)} · ${esc(c.titulo)}</li>`).join('')}</ol>`;
-  const tot = ag.niveis.baixo + ag.niveis.medio + ag.niveis.alto;
-  return `${abas}
-  <section class="cartao painel"><h2>A turma neste dia</h2>
-    <p><strong>${ag.n}</strong> alunos concluíram e enviaram esta história.</p>
-    ${ag.conferiu ? `<p>A turma consultou a informação em <strong>${ag.conferiu.abriram} de ${ag.conferiu.podiam} oportunidades</strong> registradas.</p>` : ''}
-  </section>
-  ${resumoTurma}
-  <details class="detalhes-turma"><summary>Ver gráficos e registros da turma</summary>
-    ${tot ? `<p>Nível de pressão nas ${tot} cenas registradas com classificação: ${ag.niveis.baixo} baixo, ${ag.niveis.medio} médio e ${ag.niveis.alto} alto.</p>` : ''}
-    ${pts.length ? `<section class="cartao painel">${valoresDasCurvas(pts, true)}</section>` : '<p class="cartao">Ainda não há uma cena com respostas suficientes para exibir os gráficos.</p>'}
-  ${pts.length ? `<section class="cartao painel"><div class="bloco-grafico"><h3>Razão, emoção e impulso, em média</h3>
-    <p class="sub">Média dos pesos por cena, de 0 a 100%. Mostra apenas cenas com ${MIN_TURMA} ou mais respostas.</p>
-    <div class="legenda">${['razao', 'emocao', 'impulso'].map(s => `<span><i style="background:${COR[s]}"></i>${NOME[s]}</span>`).join('')}</div>
-    ${graficoLinhas(pts, -1, false)}${legenda}</div></section>
-  <section class="cartao painel"><div class="bloco-grafico"><h3>O certo ou o desfecho, em média</h3>
-    <p class="sub">Acima, a turma se aproximou mais do dever ou do princípio. Abaixo, mais das consequências.</p>
-    ${graficoCertoDesfecho(pts, -1, false)}</div></section>
-  <section class="cartao painel"><div class="bloco-grafico"><h3>Margem de escolha, em média</h3>
-    <p class="sub">Barra baixa: pouca liberdade real naquele momento para a maioria.</p>
-    ${graficoMargem(pts, -1, false)}</div></section>` : ''}
-  <section class="cartao painel"><div class="bloco-grafico"><h3>As lentes da turma</h3>
-    <p class="sub">Peso médio de cada corrente ética nas escolhas.</p>
-    ${graficoEscala(ag.escala)}</div></section>
-  <section class="cartao painel"><h3>Como a turma decidiu, cena a cena</h3>
-    <p class="suave pequeno">Percentual de alunos em cada alternativa; o número à direita é a quantidade.</p>
-    ${ag.cenas.map(c => c.oculta ? `<div class="cena-turma"><h4>${esc(c.hora)} · ${esc(c.titulo)}</h4><p class="suave pequeno">Menos de ${MIN_TURMA} respostas (${c.n}).</p></div>`
-      : `<div class="cena-turma"><h4>${esc(c.hora)} · ${esc(c.titulo)} <small class="suave">${c.n} respostas${c.tempoS != null ? ` · tempo mediano ${Math.round(c.tempoS)} s` : ''}</small></h4>${c.opcoes.map(o => barraOpcao(o.texto, o.pct, o.n)).join('')}</div>`).join('')}
-  </section>
-  ${ag.eixos.length ? `<section class="cartao painel"><h3>O que a turma pôs à prova, por competência</h3>
-    <p class="suave pequeno">Em cada competência ética, o quanto a turma pesou razão, emoção e impulso nas cenas que a exercitam.</p>
-    <ul class="limpa">${ag.eixos.map(e => `<li><strong>${esc(e.titulo)}</strong> <span class="suave pequeno">${e.cenas} cena(s)</span>
-      ${['razao', 'emocao', 'impulso'].map(s => `<div class="mini-linha"><span>${NOME[s]}</span><span class="opt-barra"><i style="width:${Math.max(1, Math.round(e[s] * 100))}%;--c:${COR[s]}"></i></span><b>${pc(e[s])}</b></div>`).join('')}</li>`).join('')}</ul></section>` : ''}
-  </details>
-  ${tel || exportar ? '' : `<section class="cartao painel"><h3>O que a turma escreveu na aba Aplicar</h3>
-    <p class="suave pequeno">Sem nome, para discutir em grupo.</p>
-    ${ag.aplicacoes.length ? `<ul class="citacoes">${ag.aplicacoes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p>Ninguém escreveu ainda.</p>'}
-  </section>
-  <section class="cartao"><div class="acoes"><button class="btn principal" data-acao="prof-salvar-turma">Salvar a visão da turma…</button></div></section>`}`;
-}
-
-function salvarTurma() {
-  abrirSalvar({ titulo: 'Salvar a visão da turma', cabecalho: DIAS[P.diaTurma].nome + ' · turma', arquivo: `limiar-etico-${P.diaTurma}-turma`, grupos: [{ nome: 'A turma', blocos: blocosDe(htmlTurma({ exportar: true })) }] });
-}
-
-function redesenharProf() {
-  if (P.vista === 'aluno') telaRevelacao(); else telaProfessor();
-}
-
-async function profEntrar() {
-  try {
-    const api = await conectar();
-    const ok = await api.entrarProfessor();
-    if (!ok) { P.erro = 'Esta conta não tem acesso ao módulo do professor.'; P.logado = false; } else { P.logado = true; P.erro = ''; if (P.codigo) await ouvirSala(); }
-  } catch (e) { console.error(e); P.erro = 'Não foi possível entrar. Verifique a internet e tente de novo.'; }
-  telaProfessor();
-}
-async function ouvirSala() {
-  const api = await conectar();
-  if (P.unsub) P.unsub();
-  P.unsub = api.ouvirAlunos(P.codigo, lista => { P.alunos = lista; if (P.vista !== 'aluno') telaProfessor(); }, () => { P.erro = 'A conexão da sala foi interrompida.'; });
-}
-async function profCriar() {
-  try {
-    const api = await conectar();
-    P.codigo = gerarCodigo(); P.config = P.modoNovo === 'livre' ? { modo: 'livre' } : { modo: 'fixo', dia: P.modoNovo };
-    await api.criarSessao(P.codigo, P.config); gravarJSON('le_prof', P.codigo); gravarJSON('le_prof_cfg', P.config); P.alunos = []; P.vista = 'alunos'; P.diaTurma = P.config.dia || null;
-    await ouvirSala();
-  } catch (e) { console.error(e); P.codigo = ''; P.erro = 'Não consegui criar a sala. Verifique a internet e o acesso da conta.'; }
-  telaProfessor();
-}
-async function profEncerrar() {
-  if (!confirm('Encerrar esta sala? Os alunos não poderão mais entrar. Os envios já feitos somem desta tela.')) return;
-  try {
-    const api = await conectar();
-    await api.encerrarSessao(P.codigo);
-  } catch {
-    P.erro = 'A sala continua aberta. Verifique a conexão e tente encerrar novamente.';
-    telaProfessor();
-    return;
-  }
-  if (P.unsub) P.unsub();
-  P.unsub = null; P.codigo = ''; P.alunos = []; P.erro = ''; P.config = { modo: 'livre' }; gravarJSON('le_prof', null); gravarJSON('le_prof_cfg', null); telaProfessor();
-}
-
-function abrirAluno(id) {
-  if (document.body.classList.contains('telao')) return;
-  const a = P.alunos.find(x => x.id === id);
-  if (!a || !a.enviado || !a.dadosJson) return;
-  let dados, extras = {};
-  try { dados = JSON.parse(a.dadosJson); extras = a.extrasJson ? JSON.parse(a.extrasJson) : {}; } catch (e) { return; }
-  dia = a.dia; est = null;
-  retomadas = extras.registros ? { registros: extras.registros } : null;
-  for (const k of Object.keys(contestacoes)) delete contestacoes[k];
-  Object.assign(contestacoes, extras.contestacoes || {});
-  rev = { dados, aba: 'balanco', sel: 0, abertas: {}, respostaAplicacao: a.aplicacao || '', anima: true, estreia: true, professor: { id: a.id, nome: a.nome || 'Aluno', avatar: a.avatar || '👤' } };
-  P.vista = 'aluno'; P.selId = id;
-  telaRevelacao(); foco();
-}
-function saltar(delta) {
-  const lista = enviados(), i = lista.findIndex(a => a.id === P.selId);
-  const alvo = lista[i + delta];
-  if (alvo) abrirAluno(alvo.id);
-}
-
-/* ---------- Telão ---------- */
-const botaoSairTelao = document.createElement('button');
-botaoSairTelao.className = 'btn botao-sair-telao';
-botaoSairTelao.dataset.acao = 'telao';
-botaoSairTelao.textContent = 'Sair do telão';
-botaoSairTelao.hidden = true;
-document.body.appendChild(botaoSairTelao);
-function alternarTelao(forca) {
-  const on = forca ?? !document.body.classList.contains('telao');
-  document.body.classList.toggle('telao', on);
-  botaoSairTelao.hidden = !on;
-  if (on) {
-    P.vista = 'turma';
-    if (rev?.professor) rev = null;
-    if (forca == null) document.documentElement.requestFullscreen?.().catch(() => {});
-  }
-  else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  if (rev?.professor || P.codigo) redesenharProf();
-}
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('telao')) alternarTelao(false); });
-document.addEventListener('keydown', e => {
-  if (P.vista !== 'aluno' || !rev?.professor || e.target.matches?.('input, textarea')) return;
-  if (e.key === 'ArrowRight') saltar(1);
-  else if (e.key === 'ArrowLeft') saltar(-1);
-});
 
 /* ---------- Manual (abre na entrada; reabre no "i") ---------- */
 let manualAberto = false;
@@ -1016,7 +738,7 @@ botaoI.dataset.acao = 'abrir-manual';
 botaoI.setAttribute('aria-label', 'Como funciona');
 botaoI.textContent = 'i';
 document.body.appendChild(botaoI);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (manualAberto) fecharManual(); document.querySelector('#qr-grande')?.remove(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') if (manualAberto) fecharManual(); });
 
 function acao(alvo) {
   const a = alvo.dataset.acao, i = Number(alvo.dataset.i);
@@ -1031,28 +753,7 @@ function acao(alvo) {
     }
     return;
   }
-  if (a === 'tela-sala') { telaEntrarSala(); return; }
-  if (a === 'tela-prof') { telaProfessor(); return; }
-  if (a === 'emoji') { emojiEscolhido = alvo.dataset.e; document.querySelectorAll('.emojis .emoji').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.e === emojiEscolhido))); return; }
-  if (a === 'entrar-sala') { entrarSala(); return; }
-  if (a === 'sair-sala') { sairDaSala(); return; }
   if (a === 'abrir-salvar') { abrirSalvarRevelacao(); return; }
-  if (a === 'prof-entrar') { profEntrar(); return; }
-  if (a === 'prof-sair') { location.href = location.pathname; return; }
-  if (a === 'prof-criar') { profCriar(); return; }
-  if (a === 'prof-encerrar') { profEncerrar(); return; }
-  if (a === 'prof-copiar') { navigator.clipboard?.writeText(linkDaSala()); return; }
-  if (a === 'prof-qr') { abrirQR(); return; }
-  if (a === 'fechar-qr') { document.querySelector('#qr-grande')?.remove(); return; }
-  if (a === 'prof-modo') { P.modoNovo = alvo.dataset.modo; document.querySelectorAll('.modos .modo').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === P.modoNovo))); return; }
-  if (a === 'prof-vista') { if (document.body.classList.contains('telao') && alvo.dataset.v !== 'turma') return; P.vista = alvo.dataset.v; telaProfessor(); return; }
-  if (a === 'prof-dia') { P.diaTurma = alvo.dataset.dia; telaProfessor(); return; }
-  if (a === 'prof-ver') { abrirAluno(alvo.dataset.id); return; }
-  if (a === 'prof-voltar') { P.vista = 'alunos'; rev = null; telaProfessor(); return; }
-  if (a === 'prof-ant') { saltar(-1); return; }
-  if (a === 'prof-prox') { saltar(1); return; }
-  if (a === 'prof-salvar-turma') { salvarTurma(); return; }
-  if (a === 'telao') { alternarTelao(); return; }
   if (a === 'abrir-manual') { abrirManual(); return; }
   if (a === 'fechar-manual') { fecharManual(); return; }
   if (a === 'comecar' || a === 'recomecar') {
@@ -1091,7 +792,6 @@ function acao(alvo) {
       apresentarRetomada();
     } else {
       rev = { dados: resumo(est), aba: 'balanco', sel: 0, abertas: {}, respostaAplicacao: '', anima: true, estreia: true };
-      sincronizar({ status: 'Na revelação', progresso: 100 });
       telaRevelacao();
       foco();
     }
@@ -1129,8 +829,6 @@ document.addEventListener('keydown', e => {
 // Link direto para um dia: ?dia=escola ou ?dia=bairro (útil para QR code e palestras).
 const params = new URLSearchParams(location.search);
 const diaDoLink = params.get('dia');
-if (params.has('professor')) { telaProfessor(); if (SIM) profEntrar().then(() => { if (params.has('telao')) alternarTelao(true); }); }
-else if (retomarPartida(params)) { /* A recuperação já desenhou a etapa. */ }
-else if (params.get('sala')) { telaEntrarSala(limparCodigo(params.get('sala'))); abrirManual(); }
-else if (diaDoLink && DIAS[diaDoLink] && !sala?.diaFixo) { dia = diaDoLink; telaAbertura(); abrirManual(); }
-else { irParaInicio(); abrirManual(); }
+if (retomarPartida(params)) { /* A recuperação já desenhou a etapa. */ }
+else if (diaDoLink && Object.hasOwn(DIAS, diaDoLink)) { dia = diaDoLink; telaAbertura(); abrirManual(); }
+else { telaEscolhaDia(); abrirManual(); }

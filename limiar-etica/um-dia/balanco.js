@@ -18,6 +18,25 @@ export function consultaDoBalanco(consultas, oportunidades) {
     : 'Nenhuma informação complementar esteve disponível nas decisões registradas.';
 }
 
-export function cenaParaDiscussao(cenasPublicaveis) {
-  return cenasPublicaveis.find(c => c.opcoes.filter(o => o.n > 0).length > 1) || cenasPublicaveis[0];
+export function indicadoresDaSessao(pontos, registros = []) {
+  const oportunidades = pontos.filter(p => p.tinhaInfo === true);
+  const tempos = pontos.map(p => Number.isFinite(p.tempoS) && p.tempoS >= 0 ? p.tempoS : null);
+  const arr = tempos.filter(t => t != null).sort((a, b) => a - b);
+  const meio = Math.floor(arr.length / 2);
+  const mediana = arr.length ? (arr[meio] + arr[Math.ceil(arr.length / 2) - 1]) / 2 : null;
+
+  const fim = new Map((registros[2] || []).map(r => [r.par, r]));
+  const pares = (registros[0] || []).flatMap(antes => {
+    const depois = fim.get(antes.par);
+    return depois?.nivel === antes.nivel && typeof antes.consultou === 'boolean' &&
+      typeof depois.consultou === 'boolean' ? [{ antes, depois }] : [];
+  });
+  return {
+    oportunidades: oportunidades.length,
+    consultas: oportunidades.filter(p => p.abriuInfo === true).length,
+    tempos, nTempos: arr.length, mediana, pares: pares.length,
+    antes: pares.filter(p => p.antes.consultou).length,
+    depois: pares.filter(p => p.depois.consultou).length,
+    repetidas: pares.filter(p => p.antes.escolha === p.depois.escolha).length
+  };
 }
