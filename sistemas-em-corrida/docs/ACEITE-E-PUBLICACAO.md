@@ -29,3 +29,11 @@
 - Netlify: base em `sistemas-em-corrida`, build e publish definidos no arquivo `netlify.toml`; usar a função Node do Nitro, não um site estático. Configurar `DATABASE_URL` em Build e Functions, e `CORRIDA_REQUIRE_POSTGRES=1` em Functions. Não reutilizar um banco de outro jogo ou publicar credenciais.
 - O fallback PGlite é local, descartável e não funciona como banco compartilhado de instâncias de produção. Não ligar o card a uma URL apontando para esse fallback.
 - Nenhum cenário constitui validação clínica ou aplicação em turma. Reservar a primeira turma real como playtest, não como prova de conceito da infraestrutura.
+
+## Evidência local
+
+O pacote de origem foi conferido com o ZIP do Drive e o GLB comparado ao arquivo original. Compilações Node e Netlify concluídas; build Netlify não equivale a deploy. A bateria de Chromium local usou o backend PostgreSQL e as migrações da aplicação, sem simular chamadas HTTP. Abriu oito painéis nos três tamanhos, telão 16:9 com GLB renderizado, duas salas independentes, empate, reabertura da urna, confirmação da meta, largada, pausa, liberação e reassunção do grupo. Também verificou que uma interrupção é exibida no telão. O teste de produção com o host HTTPS e banco compartilhado continua obrigatório antes de habilitar o card.
+
+A suíte genérica herdada do ambiente de autoria não faz parte do aceite do jogo: em uma execução do ZIP original, 13 de 197 verificações genéricas falharam em arquivos/metadados do template, que não vieram no pacote. O motor e o navegador possuem suítes próprias, descritas acima; não foram omitidos testes de produto para esconder falhas do template.
+
+Fontes distribuídas sob OFL: [Figtree](../public/licencas/OFL-Figtree.txt) e [Sora](../public/licencas/OFL-Sora.txt).

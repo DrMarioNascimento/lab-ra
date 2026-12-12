@@ -54,6 +54,19 @@ function durLabel(min: number) {
   return `${fmt(min, 0)} min`;
 }
 
+const ROOM_SESSION_KEY = "sistemas-em-corrida/sessao-v1";
+function saveRoomSession() {
+  try {
+    if (session.mode !== "sala") {
+      window.sessionStorage.removeItem(ROOM_SESSION_KEY);
+      return;
+    }
+    window.sessionStorage.setItem(ROOM_SESSION_KEY, JSON.stringify({
+      code: session.code, token: session.token, role: session.role, group: session.group,
+    }));
+  } catch { /* A sala não depende de armazenamento local. */ }
+}
+
 async function syncSala() {
   if(!session.code)return;
   const code=session.code,token=session.token;
@@ -92,6 +105,39 @@ export function App() {
   const [setup, setSetup] = useState(true);
   const [joinCode, setJoinCode] = useState("");
   const acc = useRef({ ui: 0, sync: 0, busy: false, sim:0 });
+
+  useEffect(() => {
+    let cancelled = false;
+    try {
+      const raw = window.sessionStorage.getItem(ROOM_SESSION_KEY);
+      const record = raw ? JSON.parse(raw) : null;
+      if (!record || !/^[A-Z0-9]{4}$/.test(record.code) || !/^[a-f0-9]{32}$/.test(record.token) ||
+          !["professor", "aluno", "telao"].includes(record.role) || !GROUP_IDS.includes(record.group)) return;
+      void pullSala({ data: { code: record.code, token: record.token } }).then(remote => {
+        if (cancelled || session.screen !== "home" || session.mode !== "local") return;
+        if (!remote || (record.role === "professor" && !remote.isHost)) {
+          saveRoomSession();
+          return;
+        }
+        applyPack(live, remote.state, null);
+        session.code = record.code;
+        session.token = record.token;
+        session.role = record.role;
+        session.group = record.group;
+        session.epoch = remote.epoch;
+        session.occupied = remote.occupied;
+        session.owned = session.role === "aluno" && remote.owned.includes(session.group);
+        session.mode = "sala";
+        session.screen = session.role === "aluno" && !session.owned ? "pick" : "play";
+        if (session.role === "professor" && live.phase === "running") {
+          pauseRace(live);
+          session.note = "Sala recuperada. Confira os controles antes de retomar.";
+        }
+        setTick(n => n + 1);
+      }).catch(() => { /* Sem conexão, mantenha a entrada disponível. */ });
+    } catch { /* Armazenamento indisponível ou inválido. */ }
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(()=>{
     const onHidden=()=>{if(document.hidden&&session.mode==="sala"&&session.role==="professor"&&live.phase==="running"){pauseRace(live);session.note="Mesa em segundo plano: prova pausada.";void pushSala({data:{code:session.code,token:session.token,state:structuredClone(packState(live))}}).catch(()=>undefined);}};
@@ -156,6 +202,7 @@ export function App() {
     }
     if (session.mode === "local" && live.phase === "running") pauseRace(live);
     session.screen = "home";session.mode="local";session.code="";session.owned=false;session.occupied=[];session.hostManual.clear();
+    saveRoomSession();
     refresh();
   }
 
@@ -189,6 +236,7 @@ export function App() {
       session.note = "A sala não abriu. Seguimos no ensaio deste aparelho.";
     }
     session.screen=role==="aluno"?"pick":"play";
+    saveRoomSession();
     refresh();
   }
 
@@ -210,6 +258,7 @@ export function App() {
       session.role = role;
       session.note = "";
       session.screen = role === "aluno" ? "pick" : "play";
+      saveRoomSession();
     } catch {
       session.note = "Não achei essa sala. Confira o código.";
     }
@@ -226,7 +275,7 @@ export function App() {
         session.owned=true;session.note="";
       }catch{session.note="Não foi possível assumir o sistema.";refresh();return;}
     }
-    live.manual[id]=true;session.group=id;session.screen="play";refresh();
+    live.manual[id]=true;session.group=id;session.screen="play";saveRoomSession();refresh();
   }
 
   function toggleSound(which: "somAluno" | "somTelao") {
@@ -431,7 +480,7 @@ function Student() {
   return (
     <div className={`student-panel group-${session.group} mt-3 grid gap-3`}>
       <div className="group-status"><img src={meta.icon} alt=""/><span>{session.mode==="local"?"Ensaio neste aparelho":session.owned?"Controle manual · conectado":"Piloto automático · sem posse"}</span>{(session.mode==="local" || !session.owned) && <button onClick={()=>{session.screen="pick";}}>{session.mode==="local" ? "Trocar grupo" : "Voltar à seleção"}</button>}</div>
-      {live.votacao.aberta && live.phase==="ready" ? <VotePanel/> : null}
+      {live.votacao.aberta && live.phase==="ready" ? <VotePanel key={session.epoch}/> : null}
       <section className="well" aria-label="Monitor do grupo">
         <h3>Monitor</h3>
         <Monitor canais={canaisDoGrupo(session.group)} />

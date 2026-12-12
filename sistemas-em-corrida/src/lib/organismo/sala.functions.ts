@@ -35,7 +35,7 @@ export const pullSala=createServerFn({method:"POST"}).validator((input:{code:str
   const commands:Partial<Record<GroupId,Controls[GroupId]>>={},owned:GroupId[]=[],occupied:GroupId[]=[];
   for(const g of GROUP_IDS){const slot=r.slots?.[g];if(!slot||(!slot.blocked&&now-slot.seen>TTL))continue;occupied.push(g);if(slot.blocked)continue;if(slot.token===data.token)owned.push(g);if(host)commands[g]=slot.controls;}
   state.votacao={...state.votacao,aberta:r.ballot_open,votos:r.votos??{}};
-  return {revision:Number(r.revision),state,commands,owned,occupied,epoch:Number(r.ballot_epoch)};
+  return {revision:Number(r.revision),state,commands,owned,occupied,isHost:host,epoch:Number(r.ballot_epoch)};
 });
 export const createSala=createServerFn({method:"POST"}).validator((input:{code:string;token:string;state:unknown})=>({code:codeOf(input.code),token:tokenOf(input.token),payload:stateOf(input.state)})).handler(async({data})=>{
   const sql=await getSql();const rows=await sql.query<{revision:number}>("insert into salas(code,revision,state,host_token) values($1,1,$2::jsonb,$3) on conflict(code) do update set revision=salas.revision+1,state=excluded.state,host_token=excluded.host_token,slots='{}'::jsonb,votos='{}'::jsonb,ballot_epoch=salas.ballot_epoch+1,ballot_open=false,updated_at=now() where salas.updated_at<now()-interval '8 hours' returning revision",[data.code,data.payload,data.token]);if(!rows.length)throw new Error("Código já utilizado.");return {revision:Number(rows[0].revision)};

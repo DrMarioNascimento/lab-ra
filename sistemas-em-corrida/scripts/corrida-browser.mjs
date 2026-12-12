@@ -88,6 +88,11 @@ try{
   await tv.getByText('Pausada',{exact:true}).waitFor();
   await btn(host,'Retomar').first().waitFor();
   console.log('Largada e pausa espelhadas');
+  await host.reload({waitUntil:'networkidle'});
+  await host.locator('code.sala').waitFor();
+  assert.equal(await host.locator('code.sala').first().textContent(),code);
+  await btn(host,'Retomar').first().waitFor();
+  console.log('Mesa recuperou a mesma sala após recarregar');
   await gs[0].close();
   const re=await join('grupo',mobile[1]);
   await btn(re,/Sensores periféricos/).click({timeout:16000});
@@ -97,14 +102,22 @@ try{
     // A second proof: the eight pilots take over when clients disconnect.
     for(const p of [...gs.slice(1),re]) await p.close();
     await host.bringToFront();
+    for(const n of names) await btn(host,new RegExp(n+'.*Piloto automático')).waitFor({timeout:18000});
+    await btn(host,/^Reiniciar corpo/).click();
+    await host.getByRole('combobox',{name:'Cenário ambiental'}).selectOption('referencia');
+    await btn(host,/^8×/).click();
+    await tv.getByText('Aguardando largada',{exact:true}).waitFor();
     await host.clock.install();
-    await btn(host,/^Retomar/).first().click();
+    await btn(host,/^Largar/).first().click();
     for(let i=0;i<100;i++){
       await host.clock.runFor(10000);
-      if(await host.getByText(/^Chegada$|^Prova interrompida$/).count())break;
+      if(await host.getByText(/^(Chegada|Prova interrompida)$/).count())break;
     }
     await tv.getByText(/^(Chegada|Prova interrompida)$/).waitFor({timeout:15000});
-    console.log('Desfecho no telão:',await tv.locator('.tv-header span').innerText());
+    const outcome=await tv.locator('.tv-header span').innerText();
+    console.log('Desfecho no telão:',outcome);
+    assert.equal(outcome,'Chegada','A corrida nominal no piloto deve completar 10 km.');
+    if (process.env.CORRIDA_SCREENSHOTS) await tv.screenshot({path:process.env.CORRIDA_SCREENSHOTS+"/chegada.png"});
   }
   assert.deepEqual(errors,[]);
 } finally {await browser.close();}
