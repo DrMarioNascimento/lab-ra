@@ -37,3 +37,5 @@ O pacote de origem foi conferido com o ZIP do Drive e o GLB comparado ao arquivo
 A suíte genérica herdada do ambiente de autoria não faz parte do aceite do jogo: em uma execução do ZIP original, 13 de 197 verificações genéricas falharam em arquivos/metadados do template, que não vieram no pacote. O motor e o navegador possuem suítes próprias, descritas acima; não foram omitidos testes de produto para esconder falhas do template.
 
 Fontes distribuídas sob OFL: [Figtree](../public/licencas/OFL-Figtree.txt) e [Sora](../public/licencas/OFL-Sora.txt).
+
+**Chegada nominal reproduzida no navegador:** após a saída dos clientes, a Mesa aguardou os oito pilotos retomarem, reiniciou o corpo, manteve o cenário estável e completou 10,00 km em 54min38s simulados. O telão exibiu 100% e ‘Chegada’. [Captura da chegada](chegada-local.png). O ambiente público segue pendente.
