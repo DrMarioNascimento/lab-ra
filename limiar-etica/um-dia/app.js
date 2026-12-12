@@ -1,15 +1,15 @@
 // Limiar Ético · Um dia — interface.
-import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.6';
-import { DIAS, ORDEM_DIAS } from './dias.js?v=2.6';
-import { GLOSSARIO } from './glossario.js?v=2.6';
-import { gerarRetorno } from './retorno.js?v=2.6';
-import { mapaDoDia } from './programa.js?v=2.6';
-import { MANUAL } from './manual.js?v=2.6';
-import { abrirSalvar, blocosDe } from './salvar.js?v=2.6';
-import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.6';
+import { SINTESE, MOTIVOS, VERSAO, CONDICOES, BASE_ESTRESSE, NOME_NIVEL } from './dados.js?v=2.6.1';
+import { DIAS, ORDEM_DIAS } from './dias.js?v=2.6.1';
+import { GLOSSARIO } from './glossario.js?v=2.6.1';
+import { gerarRetorno } from './retorno.js?v=2.6.1';
+import { mapaDoDia } from './programa.js?v=2.6.1';
+import { MANUAL } from './manual.js?v=2.6.1';
+import { abrirSalvar, blocosDe } from './salvar.js?v=2.6.1';
+import { novoEstado, sortearNiveis, cenaAtual, totalCenas, janelaInfo, decidir, terminou, resumo } from './motor.js?v=2.6.1';
 
-import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.6';
-import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.6';
+import { registrosDoBalanco, consultaDoBalanco, indicadoresDaSessao } from './balanco.js?v=2.6.1';
+import { PARES, EXIGENCIAS, prepararRodadas, cruzarRodadas } from './retomadas.js?v=2.6.1';
 
 const app = document.querySelector('#app');
 const topo = document.querySelector('#topo');
@@ -134,7 +134,7 @@ function telaCena(retomada = null) {
   const prevista = janelaInfo(est, cena);
   const inicio = retomada?.inicio ?? Date.now();
   const janela = Number.isFinite(prevista) ? Math.max(0, prevista - (Date.now() - inicio) / 1000) : prevista;
-  visao = { cena, ordem: retomada?.ordem ?? embaralhar(cena.opcoes.length), inicio, abriuInfo: !!retomada?.abriuInfo, infoDisponivel: janela > 0, relogio: null };
+  visao = { cena, ordem: retomada?.ordem ?? embaralhar(cena.opcoes.length), inicio, abriuInfo: !!retomada?.abriuInfo, teveOportunidade: prevista > 0, relogio: null };
   ceu(faseDe(cena.hora));
   barraDoDia(cena);
   const contado = cena.info && !visao.abriuInfo && Number.isFinite(janela) && janela > 0;
@@ -164,7 +164,6 @@ function telaCena(retomada = null) {
     visao.relogio = setTimeout(() => {
       const zona = document.querySelector('#zona-info');
       if (zona && !visao.abriuInfo) {
-        visao.infoDisponivel = false;
         zona.outerHTML = `<p class="sem-tempo" id="zona-info">Não há mais tempo para conferir isso agora.</p>`;
       }
     }, janela * 1000);
@@ -186,7 +185,7 @@ function escolher(i) {
   decidir(est, i, {
     tempoMs: Date.now() - visao.inicio,
     abriuInfo: visao.abriuInfo,
-    infoDisponivel: visao.infoDisponivel
+    infoDisponivel: visao.teveOportunidade
   });
   telaDesfecho();
 }
@@ -208,7 +207,7 @@ function telaDesfecho() {
   foco();
 }
 
-import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.6';
+import { graficoLinhas, graficoCertoDesfecho, graficoMargem, graficoEscala, COR, NOME, COR_CERTO, COR_DESFECHO } from './graficos.js?v=2.6.1';
 
 /* ---------- Revelação ---------- */
 function sinaisDe(p) {
