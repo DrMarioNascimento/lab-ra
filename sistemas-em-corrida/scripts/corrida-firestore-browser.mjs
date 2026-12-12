@@ -106,6 +106,26 @@ try{
   const stage=await tv.locator('.tv-stage').boundingBox();
   assert.ok(stage&&Math.abs(stage.width/stage.height-16/9)<.02,JSON.stringify(stage));
   console.log('Telão 16:9 com modelo 3D carregado');
+  if (process.env.CORRIDA_BURST_ONLY === '1') {
+    const clients=await Promise.all(names.map((name)=>open(mobile[1],name)));
+    await Promise.all(clients.map(async (p,i)=>{
+      await p.locator('#codigo').fill(code);
+      await btn(p,/Entrar como grupo/).click();
+      await btn(p,new RegExp(names[i])).click({timeout:16000});
+      await p.getByText('Controle manual · conectado',{exact:true}).waitFor({timeout:16000});
+    }));
+    const visitor=await join('grupo',mobile[1],'visitante');
+    for(const n of names){
+      const place=btn(visitor,new RegExp(n));
+      const deadline=Date.now()+9000;
+      await place.waitFor();
+      while(!await place.isDisabled() && Date.now()<deadline) await sleep(250);
+      assert.ok(await place.isDisabled(),n+' não preservou a posse no ingresso simultâneo');
+    }
+    console.log('Oito entradas simultâneas: todos os postos preservados e bloqueados ao 9º participante');
+    assert.deepEqual(errors,[]);
+    process.exitCode=0;
+  } else {
   const gs=[];
   for(const [i,n] of names.entries()){
     const p=await join('grupo',mobile[1],n);
@@ -252,6 +272,7 @@ try{
     if (process.env.CORRIDA_SCREENSHOTS) await tv.screenshot({path:process.env.CORRIDA_SCREENSHOTS+"/chegada.png"});
   }
   assert.deepEqual(errors,[]);
+  }
 } finally {
   console.log('Transporte observado, não operações faturáveis:',JSON.stringify(meter.map(m=>m.stats()),null,2));
   await browser.close();
