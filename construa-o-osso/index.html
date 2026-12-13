@@ -7387,6 +7387,20 @@ window.OsteonNet = (() => {
         : '<p class="muted">Nenhum participante ainda.</p>'
     }</div><small>Retirar não bane o jogador; o mesmo aparelho/identidade pode voltar pelo código e recuperar o grupo. Se houver substituição de função, ela vale apenas nesta rodada.</small>${btn('Encerrar sala', 'end', 'danger')}</section></div>`;
   }
+  function closedBeforeResults(view) {
+    return view?.phase === 'finished' && view.endReason === 'interrupted' &&
+      !view.teams.some(team => team.completedRounds > 0);
+  }
+  function showClosedRoom() {
+    if ($('inspect').open) $('inspect').close();
+    el.classList.remove('play');
+    el.innerHTML = `<section class="section screenintro stack">
+      <div class="stateicon">${A.crest(80)}</div>
+      <h2>Sala encerrada</h2>
+      <p>O professor encerrou a sala antes de concluir a primeira missão. Nenhum resultado foi registrado.</p>
+      ${btn('Voltar à entrada', 'home', 'primary')}
+    </section>`;
+  }
   function renderHost() {
     el.classList.remove('student-layout', 'entry-layout');
     el.classList.add('host-layout');
@@ -7394,6 +7408,7 @@ window.OsteonNet = (() => {
     header();
     let s = host,
       p = E.publicView(s);
+    if (closedBeforeResults(p)) return showClosedRoom();
     if (s.phase === 'lobby') {
       el.innerHTML = lobbyHost(s);
       return;
@@ -7402,7 +7417,7 @@ window.OsteonNet = (() => {
       pt = p.teams[t?.id || 0],
       finish = s.phase === 'finished',
       review = s.phase === 'review';
-    el.innerHTML = `${missionHtml(p)}${s.paused ? '<div class="paused-overlay">Sala pausada · nenhuma decisão será aceita até retomar.</div>' : ''}<section class="section stack host-command"><div class="row spread commandbar"><div><div class="eyebrow">Comando da sala</div><h2>${finish ? 'Resultado final' : phaseName[s.phase]} · ${p.count} participantes</h2></div><div class="row">${btn('Abrir telão', 'opentv')}${btn('Copiar convite', 'copyinvite')}${!finish ? btn(s.paused ? 'Retomar' : 'Pausar', 'pause', '', s.phase !== 'planning') : ''}${!finish && s.phase === 'planning' && s.roundSeconds ? btn('+30 s', 'addTime') : ''}${!finish ? btn(review ? (s.round === s.total - 1 ? 'Concluir expedição' : 'Avançar missão') : 'Resolver rodada', review ? 'advance' : 'resolve', 'primary', s.paused) : ''}</div></div>${teamTiles(p)}${finish && pt ? finishPanel(p, pt) : ''}<div class="notice" id="notice" role="status"></div></section>${
+    el.innerHTML = `${missionHtml(p)}${s.paused ? '<div class="paused-overlay">Sala pausada · nenhuma decisão será aceita até retomar.</div>' : ''}<section class="section stack host-command"><div class="row spread commandbar"><div><div class="eyebrow">Comando da sala</div><h2>${finish ? (s.endReason === 'interrupted' ? 'Resultado parcial' : 'Resultado final') : phaseName[s.phase]} · ${p.count} ${p.count === 1 ? 'participante' : 'participantes'}</h2></div><div class="row">${btn('Abrir telão', 'opentv')}${finish ? '' : btn('Copiar convite', 'copyinvite')}${!finish ? btn(s.paused ? 'Retomar' : 'Pausar', 'pause', '', s.phase !== 'planning') : ''}${!finish && s.phase === 'planning' && s.roundSeconds ? btn('+30 s', 'addTime') : ''}${!finish ? btn(review ? (s.round === s.total - 1 ? 'Concluir expedição' : 'Avançar missão') : 'Resolver rodada', review ? 'advance' : 'resolve', 'primary', s.paused) : ''}</div></div>${teamTiles(p)}${finish && pt ? finishPanel(p, pt) : ''}<div class="notice" id="notice" role="status"></div></section>${
       pt
         ? `<div class="gamegrid"><section class="section stack goldedge"><div class="row spread"><h2 style="color:${pt.color}">${esc(pt.name)} · estrutura</h2><span class="pill">${pt.ready.roles}/4 cartas</span></div>${goalPanel(pt, review || finish)}${revealDeal(pt)}${board(pt, hostZone, !review && !finish && !s.paused, hostPiece)}${!review && !finish ? focusPanel(p, pt) : ''}${!review && !finish ? `<div class="stock"><span class="token stockpiece">${art('matrix', '#dcac72')}<b>${t.osteoid} osteoide</b></span><span class="token stockpiece mineral">${art('kit', '#68dfd0')}<b>${t.kits} kit mineral</b></span></div><div class="eyebrow">Construção pelo representante</div><p class="muted">${esc(s.players[E.representative(t, s)]?.name || 'Sem representante')} pode arrastar uma peça até uma região. O professor também registra o encaixe no painel projetado.</p>${buildChoices(hostPiece, 'hostPiece')}${zoneButtons(hostZone, 'hostZone')}${btn('Registrar encaixe no painel', 'hostBuild', 'gold', s.paused || !E.representative(t, s))}<small>${t.build ? `Plano registrado: ${esc(E.BUILD.find((x) => x[0] === t.build.piece)?.[1])} → ${zoneName(t.build.zone)}` : 'Sem plano de construção.'}</small>` : ''}</section><section class="section stack"><h2>Equipe ${esc(t.name)} · andamento</h2>${E.ROLES.map(
             (r) => {
@@ -7516,6 +7531,14 @@ window.OsteonNet = (() => {
       return;
     }
     header();
+    if (pv.phase === 'finished') {
+      if (closedBeforeResults(pub)) return showClosedRoom();
+      if (!pv.active || !pv.teamData) {
+        el.innerHTML = `<section class="section screenintro stack"><h2>Sala encerrada</h2>
+          ${btn('Voltar à entrada', 'home', 'primary')}</section>`;
+        return;
+      }
+    }
     if (!pv.active) {
       el.innerHTML = `<section class="section screenintro"><h2>Sessão retirada pelo professor</h2><p>Volte com o mesmo aparelho e código para solicitar reentrada; não haverá duplicação de vaga.</p>${btn('Solicitar reentrada', 'reenter', 'primary')}<div id="notice" class="notice"></div></section>`;
       return;
@@ -7942,12 +7965,13 @@ window.OsteonNet = (() => {
     if (!pub) return;
     header();
     let p = pub;
+    if (closedBeforeResults(p)) return showClosedRoom();
     if (p.phase === 'lobby') {
-      el.innerHTML = `<section class="section goldedge stack"><div class="eyebrow goldtext">Telão · sala de espera</div><h1>OSTEON</h1>${invite(code, true)}<h2>${p.count} participantes conectados</h2>${teamTiles(p, false)}</section>`;
+      el.innerHTML = `<section class="section goldedge stack"><div class="eyebrow goldtext">Telão · sala de espera</div><h1>OSTEON</h1>${invite(code, true)}<h2>${p.count} ${p.count === 1 ? 'participante na sala' : 'participantes na sala'}</h2>${teamTiles(p, false)}</section>`;
       return;
     }
     let t = p.teams[hostTeam] || p.teams[0];
-    el.innerHTML = `${missionHtml(p)}${p.paused ? '<div class="paused-overlay">PARTIDA PAUSADA</div>' : ''}<section class="section stack"><div class="row spread"><h2>${p.phase === 'finished' ? 'Resultado da expedição' : 'Equipes em construção'}</h2><span class="pill">${phaseName[p.phase]}</span></div>${teamTiles(p)}</section>${p.phase === 'finished' && t ? finishPanel(p, t) : p.phase === 'review' && t ? roundChange(t) : ''}${t ? `<div class="gamegrid"><section class="section stack"><div class="row spread"><h2 style="color:${t.color}">${esc(t.name)}</h2><span class="pill warm">${t.score.total.toFixed(1)} / 100</span></div>${goalPanel(t, p.phase !== 'planning')}${revealDeal(t)}${board(t)}</section><section class="section stack"><div class="eyebrow">Equilíbrio da estrutura</div><h2>${esc(t.status)}</h2>${scoreBreakdown(t.score)}${chart(t)}${p.phase === 'planning' ? `<p>Cartas: ${t.ready.roles}/4 · Evidências: ${t.ready.answers}/${t.ready.total} · Encaixe: ${t.ready.build ? 'registrado' : 'pendente'}</p>` : ''}<small>Telão somente leitura. Nenhuma resposta individual ou nome é exibido.</small></section></div>` : ''}`;
+    el.innerHTML = `${missionHtml(p)}${p.paused ? '<div class="paused-overlay">PARTIDA PAUSADA</div>' : ''}<section class="section stack"><div class="row spread"><h2>${p.endReason === 'interrupted' ? 'Resultado parcial' : p.phase === 'finished' ? 'Resultado da expedição' : 'Equipes em construção'}</h2><span class="pill">${p.endReason === 'interrupted' ? 'Sala encerrada' : phaseName[p.phase]}</span></div>${teamTiles(p)}</section>${p.phase === 'finished' && t ? finishPanel(p, t) : p.phase === 'review' && t ? roundChange(t) : ''}${t ? `<div class="gamegrid"><section class="section stack"><div class="row spread"><h2 style="color:${t.color}">${esc(t.name)}</h2><span class="pill warm">${t.score.total.toFixed(1)} / 100</span></div>${goalPanel(t, p.phase !== 'planning')}${revealDeal(t)}${board(t)}</section><section class="section stack"><div class="eyebrow">Equilíbrio da estrutura</div><h2>${esc(t.status)}</h2>${scoreBreakdown(t.score)}${chart(t)}${p.phase === 'planning' ? `<p>Cartas: ${t.ready.roles}/4 · Evidências: ${t.ready.answers}/${t.ready.total} · Encaixe: ${t.ready.build ? 'registrado' : 'pendente'}</p>` : ''}<small>Telão somente leitura. Nenhuma resposta individual ou nome é exibido.</small></section></div>` : ''}`;
     tick();
   }
   function tick() {
@@ -8466,7 +8490,7 @@ window.OsteonNet = (() => {
           .catch(() => toast('Tela cheia indisponível neste navegador.'));
     }
     if (b.dataset.do === 'leave') {
-      if (role === 'host' && !confirm('Sair do painel sem encerrar a sala? O professor poderá retomá-la.'))
+      if (role === 'host' && host?.phase !== 'finished' && !confirm('Sair do painel sem encerrar a sala? O professor poderá retomá-la.'))
         return;
       home();
     }

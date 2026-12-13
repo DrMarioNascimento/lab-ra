@@ -45,7 +45,7 @@ async function tab(ctx, nickname, url, mobile = false) {
   if (mobile) await p.setViewportSize({ width: 390, height: 844 });
   p.on('pageerror', (err) => errors.push(nickname + ': ' + err.message));
   p.on('dialog', async (d) => {
-    if (/Retirar esta pessoa/.test(d.message())) await d.accept();
+    if (/Retirar esta pessoa|Encerrar esta sala/.test(d.message())) await d.accept();
     else {
       errors.push(nickname + ': ' + d.message());
       await d.dismiss();
@@ -177,6 +177,24 @@ async function main() {
       })
     );
     await until(tv, () => window.OSTEON_UI.state.pub.count === 6);
+    if (process.env.OSTEON_ENCERRAR === '1') {
+      await press(host, 'end');
+      for (const p of [host, tv, ...students]) {
+        await p.getByRole('heading', { name: 'Sala encerrada' }).waitFor();
+        const view = await p.locator('body').innerText();
+        assert.doesNotMatch(view, /Aguardando equipe|Expedição concluída|Aguarde o início/);
+        assert.equal(await ctl(p, 'home').count(), 1);
+      }
+      await privacy(tv, []);
+      await press(students[0], 'home');
+      await press(host, 'home');
+      await ctl(host, 'login').waitFor();
+      await students[0].locator('#joinForm').waitFor();
+      assert.deepEqual(errors, []);
+      assert.deepEqual(external, []);
+      console.log('✓ Encerramento antes do sorteio confirmado em professor, telão e seis participantes.');
+      return;
+    }
     await press(host, 'sort');
     await until(tv, () => window.OSTEON_UI.state.pub.teams.length === 2);
     await until(host, () => window.OSTEON_UI.state.host.teams.length === 2);

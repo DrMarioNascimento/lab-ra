@@ -100,7 +100,7 @@ O ensaio abaixo usa o Construtor completo com três integrantes, conjuntos de se
 
 O resultado demonstra o efeito da regra de vitória nas estratégias testadas. O acerto mínimo é obrigatório por construção. A estratégia programada conhece o funcionamento do modelo. Estes números não permitem estimar dificuldade percebida, diversão ou aprendizagem de estudantes reais.
 
-Os testes cobrem os 13 percursos com 12 e 35 alunos simulados, rotação, saída e retorno, pausa, privacidade no telão, quórum, controle de interferências, resolução, reparo e a comparação de alternativas. O ensaio de navegador executa cinco missões por modo com professor, telão e seis participantes locais. As transações simultâneas têm um teste separado com documentos simulados. O desempenho de dezenas de celulares na rede da instituição exige observação em aula.
+Os testes cobrem os 13 percursos com 12 e 35 alunos simulados, rotação, saída e retorno, pausa, privacidade no telão, quórum, controle de interferências, resolução, reparo e a comparação de alternativas. O ensaio de navegador executa cinco missões por modo com professor, telão e seis participantes locais. As transações simultâneas têm um teste separado com documentos simulados. No site publicado, o ensaio de acesso confirmou login docente, criação e encerramento da sala, entrada anônima de um participante e contagem no telão sem revelar o apelido. O desempenho de dezenas de celulares na rede da instituição exige observação em aula.
 
 **Para a primeira aplicação**, peça antes e depois que os alunos expliquem, sem apoiar-se no placar, como uma alteração de pH pode mudar o cálcio livre. Registre quantos grupos preveem o sentido da mudança e justificam o mecanismo. Colete separadamente a clareza das ações e a vontade de jogar novamente. Esses dados permitem rever tempo e dificuldade. Até essa etapa, a meta de satisfação permanece em aberto.
 
@@ -113,6 +113,7 @@ node --test tests/osteon.test.mjs
 node tests/osteon-simulacao.cjs
 node tests/osteon-sala.cjs
 OSTEON_ARENA=1 node tests/osteon-sala.cjs
+OSTEON_ENCERRAR=1 node tests/osteon-sala.cjs
 ```
 
 Os ensaios de navegador usam o endereço local de retorno e bloqueiam conexões externas. O serviço em produção usa Google para o docente, a lista compartilhada de mestres do projeto e identidade anônima para os participantes e o telão.
