@@ -1,0 +1,58 @@
+# TR Lab v0.1.0 — Verificação inicial
+
+Data: 14/12/2026. Escopo: versão individual (HTML autossuficiente), não homologação científica ou publicação.
+
+## Resultado dos testes executados
+
+**26 testes automatizados do motor, aprovados.** `node test-engine.js`.
+- Cálculos de mediana, média, quartis, MAD, desvio e IC binomial com amostra de resposta conhecida.
+- Classificação de acerto, erro de escolha, contenção correta, comissão, omissão, antecipação, resposta tardia, falha técnica.
+- 18 combinações do gerador de ciclos para TRS/TRD/TRE × isolada/combinada/alternada × 2/3 sentidos (100 ciclos por bloco). Conferidos estratos, alvo/não alvo e associações.
+- CPT, proporção de alvos por ciclo; adaptativo com amostras consistente, variável, insuficiente ou estrato faltante; tratamento de erros; teste de randomização restrito a ciclos completos; Spearman descritivo.
+
+**Dois roteiros de interface executados em Chromium/Playwright com relógio virtual e respostas sintéticas, aprovados na última rodada.** `python test-ui.py`; `python test-ui-protocols.py`.
+
+| Caso | Resultado observado |
+|---|---|
+| Relatório de demonstração, 390 × 844 | Cinco abas; conteúdo ativo único; sem excesso horizontal; dados simulados identificados, salvamento desabilitado |
+| CSV | Conteúdo gerado e cabeçalho verificado; sem validação física do download pelo navegador hospedado |
+| TRS visual fixo | 10 registros únicos; 1 omissão seguida de toque tardio, 9 acertos; treino separado |
+| Histórico | Salvamento e abertura da sessão conferidos com armazenamento simulado |
+| Pausa | Tentativa interrompida preservada, relatório parcial |
+| TRD visual | 20 registros: 10 acertos e 10 contenções corretas |
+| TRE visual de quatro alternativas | 40 registros e as quatro respostas correspondentes |
+| TRS adaptativo | 20 respostas sintéticas a 250 ms; critério de precisão atingido |
+| CPT | 60 apresentações; 12 alvos corretos, 48 contenções; variação da cadência inferior a 30 ms no relógio virtual |
+| Relatório em 360 × 740 | Todas as cinco abas navegáveis, sem excesso horizontal |
+| Erros JavaScript | Nenhum erro de página nos roteiros aprovados |
+
+### Ciclos de correção
+
+1. Inspeção da interface no viewport 390 × 844; reorganização das ações em uma linha e divisão das camadas de Evolução e Estatística em subabas.
+2. Primeira tentativa de teste de navegador com URL local foi bloqueada pela política de navegação do ambiente. Os roteiros passaram a carregar o HTML diretamente no DOM, com armazenamento local simulado. Não foi contornada nenhuma política de acesso externo.
+3. O teste adaptativo inicial gerava respostas sintéticas com variação decorrente do passo do relógio; atingiu precisão, mas não necessariamente em 20 ensaios. Ajustei o teste para timestamp sintético exatamente 250 ms após o onset, permitindo verificar o caso de referência em 20. Isso não foi alteração do critério estatístico para forçar aprovação.
+
+## Limitações e critérios pendentes
+
+- Testes de navegador foram **simulados**, não de participantes humanos. Não representam latência física de tela, touchscreen, teclado, som ou motor háptico.
+- `localStorage` foi substituído por objeto em memória apenas no teste; precisa ser validado na origem HTTPS publicada. A exportação foi verificada por geração de conteúdo, não por teste de download real em iPhone/Android.
+- Precisa testar áudio e vibração em hardware real, Safari/iOS, Chromium/Android e desktop, incluindo mudança de saída de áudio, suspensão e perda de visibilidade.
+- A apresentação combinada é nominal, não sincronização física certificada.
+- Critério adaptativo é proposta de engenharia/piloto; precisa análise de cobertura, dependência, viés de seleção e teste–reteste. Não é instrumento clínico validado.
+- Modo em Grupo, Firebase, telão, histórico comparativo intersessões e extensões de tarefas listadas no GDD não implementados nesta versão.
+- Escalas oficiais do professor e guia de finalização ainda não anexados nesta conversa. **Não há pontuação oficial atribuída nem declaração de atendimento às metas.**
+- Nenhuma publicação ou alteração de repositório executada. A versão precisa de hospedagem HTTPS para uso prático no iPhone.
+
+## Reproduzir
+
+- Node.js: `node test-engine.js`.
+- Python + Playwright e Chromium no caminho `/usr/bin/chromium`: `python test-ui.py` e `python test-ui-protocols.py` (ajustar caminho do Chromium conforme ambiente). Ambos usam HTML em memória e respostas sintéticas; os dados produzidos não são de alunos.
+- `python build.py` regenera `index.html` a partir do HTML-base, CSS e scripts.
+- Abrir `index.html` em navegador compatível ou hospedá-lo em servidor HTTPS. A opção **Explorar relatório de exemplo** permite conferir o visual sem realizar avaliação.
+
+## Registro de integração no Lab-RA — 14/12/2026
+
+- Os 26 testes de motor foram executados novamente com sucesso; `node --check` passou para o motor e o controlador, e a regeneração do HTML foi concluída.
+- A validação estrutural confirmou um único acesso ao TR Lab dentro do card Sistemas em Corrida, retorno à mesma bancada e ausência de dependências externas para o HTML.
+- Os roteiros Playwright anteriores foram preservados. A reexecução neste ambiente não foi possível porque o executável Chromium apontava para um binário ausente; os resultados anteriores acima não significam nova validação de interface.
+- A corrida existente mantém seu estado de desenvolvimento. O TR Lab individual não usa Firebase. O modo em grupo, verificação física e homologação acadêmica seguem pendentes.
