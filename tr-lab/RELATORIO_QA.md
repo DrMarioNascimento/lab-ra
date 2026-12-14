@@ -63,3 +63,11 @@ Data: 14/12/2026. Escopo: versão individual (HTML autossuficiente), não homolo
 - Teste geométrico `node test-visual.js`: esferas centradas, gradientes independentes por gráfico, barras proporcionais em escala comum e quartis coincidentes sem sobreimpressão.
 - Efeitos de relevo e transições restritos ao estado não experimental. O controlador de coleta foi preservado; apenas a versão e o marcador de tela foram acrescentados antes da seção de relatórios.
 - A captura original permanece como registro da primeira versão; o aprimoramento visual não representa validação física dos estímulos.
+
+
+## v0.1.2 — tela cheia, geometria e progresso
+- Diagnóstico: a barra antiga dividia a menor contagem de acertos por 20; 20 é a primeira verificação, não condição suficiente para encerrar. Os critérios estatísticos permanecem intactos. O indicador agora representa consumo do limite (máximo 80 ciclos ou tempo, no adaptativo), limitado a 96% durante a coleta, sem animação e em tom discreto.
+- 28 testes do motor aprovados, incluindo as novas regressões da amostra mínima e do progresso em protocolos distintos. Teste geométrico de gráficos preservado.
+- Área colorida inteira e círculo central (95 px CSS) são condições distintas, com relevo estático. Geometria CSS e modo de tela registrados por tentativa, sem medição física. Não comparar resultados de versões/apresentações diferentes indiscriminadamente.
+- Tela cheia nativa com modo de foco interno como fallback; ícone replicado do biofeedback. Alteração de modo/tamanho durante a coleta causa pausa. A barra do navegador iPhone não pode ser ocultada à força pela API web; é utilizado o espaço visível.
+- A vibração permanece condicionada ao suporte da API e à confirmação perceptiva. Não simulamos vibração com som ou outras pistas.

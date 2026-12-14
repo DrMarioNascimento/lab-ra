@@ -1,1 +1,1 @@
-{"name":"tr-lab","version":"0.1.1","private":true,"type":"commonjs","scripts":{"test":"node test-engine.js && node test-visual.js"}}
+{"name":"tr-lab","version":"0.1.2","private":true,"type":"commonjs","scripts":{"test":"node test-engine.js && node test-visual.js"}}

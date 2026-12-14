@@ -20,11 +20,16 @@ function describe(rows){let valid=rows.filter(r=>r.outcome==='hit'&&Number.isFin
 // Scheduled looks at valid sample sizes; all planned looks and strata share alpha.
 const LOOKS=[20,30,40,50,60,70,80];
 function checkpoint(rows,conditions,tol=30,previous={}){let alpha=.05/(LOOKS.length*conditions.length),out={};for(let key of conditions){let a=rows.filter(r=>r.stratum===key&&r.outcome==='hit').map(r=>r.rt),n=a.length,look=LOOKS.filter(x=>x<=n).at(-1);let s=stats(a),ci=look?medianCI(a.slice(0,look),alpha):null;let drift=n>=20?Math.abs(median(a.slice(-10))-median(a.slice(-20,-10))):null;let driftLimit=Math.max(15,tol);let width=ci?ci.hi-ci.lo:null;let ok=!!ci&&width<=2*tol&&drift<=driftLimit;out[key]={n,look:look||0,median:s.median??null,ci,drift,driftLimit,ok};}return {conditions:out,ready:conditions.every(x=>out[x].ok)}}
+// Indicador discreto de percurso, não de sucesso estatístico. Nunca exibir 100% durante a coleta.
+function trialProgress({stage,type,protocol,completedCycles=0,attempts=0,cptTrials=60,fixed=20,elapsedMs=0,limitMs=480000}){
+ let f=stage==='train'?attempts/6:type==='CPT'?attempts/Math.max(1,cptTrials):protocol==='fixed'?Math.max(completedCycles/Math.max(1,fixed),elapsedMs/Math.max(1,limitMs)):protocol==='adaptive'?Math.max(completedCycles/80,elapsedMs/Math.max(1,limitMs)):Math.max(elapsedMs/Math.max(1,limitMs),completedCycles/300);
+ return Math.min(.96,Math.max(0,Number.isFinite(f)?f:0));
+}
 // Spearman descriptive (average ranks for ties), not an inferential p-value.
 function spearman(values){if(values.length<3)return null;let rank=values.map((x,i)=>({x,i})).sort((a,b)=>a.x-b.x),r=Array(values.length);for(let i=0;i<rank.length;){let j=i+1;while(j<rank.length&&rank[j].x===rank[i].x)j++;for(let k=i;k<j;k++)r[rank[k].i]=(i+j-1)/2;i=j}let mu=(r.length-1)/2,num=0,a=0,b=0;for(let i=0;i<r.length;i++){num+=(i-mu)*(r[i]-mu);a+=(i-mu)**2;b+=(r[i]-mu)**2}return a*b?num/Math.sqrt(a*b):null}
 function comparePermutation(rows,keys,rng=Math.random,B=1999){ // fixed, complete balanced TRS alternated only; permute labels within cycles
  if(keys.length!==2||!rows.length||rows.some(r=>r.outcome!=='hit'||!keys.includes(r.stratum)))return null;
  let groups=Object.values(rows.reduce((o,r)=>{(o[r.cycle]??=[]).push(r);return o},{}));if(groups.length<8||groups.some(g=>g.length!==2||new Set(g.map(r=>r.stratum)).size!==2))return null;
  let a=groups.map(g=>g.find(r=>r.stratum===keys[0]).rt),b=groups.map(g=>g.find(r=>r.stratum===keys[1]).rt),obs=median(a)-median(b),extreme=0;for(let i=0;i<B;i++){let aa=[],bb=[];for(let j=0;j<a.length;j++){if(rng()<.5){aa.push(a[j]);bb.push(b[j])}else{aa.push(b[j]);bb.push(a[j])}}if(Math.abs(median(aa)-median(bb))>=Math.abs(obs)-1e-9)extreme++}return {difference:obs,p:(extreme+1)/(B+1),B,n:groups.length}}
-const E={MOD,COLORS,SHAPES,TONES,labels,quant,median,mean,stats,medianCI,shuffle,makeBlocks,cycle,classify,describe,checkpoint,spearman,comparePermutation,LOOKS};if(typeof module!=='undefined')module.exports=E;else root.TR=E;
+const E={MOD,COLORS,SHAPES,TONES,labels,quant,median,mean,stats,medianCI,shuffle,makeBlocks,cycle,classify,describe,checkpoint,spearman,comparePermutation,LOOKS,trialProgress};if(typeof module!=='undefined')module.exports=E;else root.TR=E;
 })(typeof globalThis==='object'?globalThis:this);

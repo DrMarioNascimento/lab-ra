@@ -8,4 +8,20 @@ test('adaptativo: consistente vs variável vs insuficiente',()=>{let f=a=>a.map(
 test('erros e omissões não viram TR zero',()=>{let r=E.describe([{expected:0,outcome:'hit',rt:250},{expected:null,outcome:'correct_rejection',rt:null},{expected:0,outcome:'omission',rt:null},{expected:null,outcome:'commission',rt:180},{expected:0,outcome:'anticipation',rt:30}]);assert.equal(r.n,1);assert.equal(r.median,250);assert.equal(r.accuracy,.5);assert.equal(r.hitRate,.5);assert.equal(r.faRate,.5)});
 test('randomização: só ciclos completos, comparação de mediana',()=>{let r=Array.from({length:10},(_,i)=>[{cycle:i,stratum:'A',outcome:'hit',rt:200},{cycle:i,stratum:'B',outcome:'hit',rt:300}]).flat();assert.equal(E.comparePermutation(r,['A','B']).difference,-100);assert.equal(E.comparePermutation(r.slice(1),['A','B']),null);r[1].outcome='omission';assert.equal(E.comparePermutation(r,['A','B']),null)});
 test('Spearman com empates e tendência',()=>{assert.equal(E.spearman([1,2,3,4]),1);assert.equal(E.spearman([4,3,2,1]),-1);assert.equal(E.spearman([1,1,1]),null)});
-console.log(`${cases} testes aprovados.`)
+
+test('Progresso adaptativo não confunde amostra mínima com conclusão',()=>{
+  const cfg={stage:'eval',type:'TRS',protocol:'adaptive',completedCycles:20,attempts:20,elapsedMs:70000,limitMs:480000};
+  assert.equal(E.trialProgress(cfg),.25);
+  assert.ok(E.trialProgress({...cfg,completedCycles:80,attempts:80,elapsedMs:480000})<1);
+  assert.ok(E.trialProgress({...cfg,stage:'train',attempts:6})<1);
+  assert.ok(E.trialProgress({...cfg,protocol:'fixed',fixed:20})<1);
+  assert.ok(E.trialProgress({...cfg,type:'CPT',attempts:60,cptTrials:60})<1);
+  assert.equal(E.trialProgress({...cfg,attempts:0,completedCycles:0,elapsedMs:0}),0);
+});
+test('20 válidas não garantem precisão; séries variáveis seguem avaliadas',()=>{
+  const r=Array.from({length:20},(_,i)=>({outcome:'hit',stratum:'A',rt:i%2===0?170:600}));
+  assert.equal(E.checkpoint(r,['A'],30).ready,false);
+  assert.equal(E.trialProgress({stage:'eval',type:'TRS',protocol:'adaptive',completedCycles:20,attempts:20,elapsedMs:0,limitMs:480000}),.25);
+});
+
+console.log(`${cases} testes aprovados.`);

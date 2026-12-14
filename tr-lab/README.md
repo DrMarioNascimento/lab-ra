@@ -1,4 +1,4 @@
-# TR Lab v0.1.1 · Modo Individual
+# TR Lab v0.1.2 · Modo Individual
 
 Primeira implementação executável para revisão. O arquivo `index.html` é autossuficiente; não precisa instalar dependências de execução nem configurar Firebase. O navegador precisa permitir execução de JavaScript. Para uso em smartphone, especialmente iPhone, hospedar em HTTPS; visualizadores de arquivos podem não executar HTML. O funcionamento da sessão é local, uma vez carregada a página.
 
@@ -20,3 +20,11 @@ Modo em grupo é uma etapa distinta do GDD e ainda não está disponível; não 
 ## v0.1.1 — acabamento visual
 
 Elevação em camadas, superfícies com reflexos, botões pressionáveis, indicadores volumétricos, esferas nos gráficos, preenchimentos de barras e navegação fixa no relatório. A profundidade é exclusivamente visual, sem perspectiva ou alteração de dados; os gráficos mantêm escala frontal. A apresentação experimental durante o teste permanece neutra e sem esses efeitos. Executar `npm test` para os testes de motor e as verificações geométricas dos gráficos. A captura `preview-report.png` corresponde à v0.1.0.
+
+
+## v0.1.2 — refinamento solicitado pelo professor
+* Tela cheia em todas as telas, com o mesmo ícone e a mesma lógica nativa + foco interno do Dilema do Bonde / Biofeedback respiratório. Ver [padrão de tela cheia](../docs/PADRAO-TELA-CHEIA.md). Alterar a tela durante uma tentativa pausa a coleta para preservar as condições de medição; retomar mantém os dados anteriores.
+* Paleta mais variada, especialmente nas escolhas, abas e indicadores; botão RESPONDER com volume estático e sem deslocamento ao toque.
+* Cor em toda a arena ou círculo central de 95 pixels CSS, ambos com relevo estático; geometria e modo de tela registrados por tentativa no JSON/CSV. O tamanho não equivale a uma calibração física por distância/ângulo visual. Formas e letras mantêm apresentação distinta. Alterar aparência/tamanho altera a condição experimental.
+* Barra quase imperceptível, sem animação. No adaptativo representa o percurso em relação ao orçamento máximo (ciclos/tempo), não a precisão. Nunca indica 100% enquanto a coleta continua. Os critérios de encerramento continuam os mesmos.
+* A modalidade vibrotátil fica indisponível e explicada quando a API não existe. A confirmação perceptiva continua obrigatória onde houver suporte.
