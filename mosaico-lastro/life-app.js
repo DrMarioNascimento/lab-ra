@@ -233,7 +233,7 @@ function home() {
           "text-button",
         )
       : "") +
-    '<div class="hero-meta"><span>28 a 365 dias</span><span>Individual ou 4–6 equipes em tela compartilhada</span></div><p class="ponte" style="font-size:13px;color:#a9bfd6;margin-top:8px">Par agudo: <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase (transversal)</a></p></div><div class="hero-calendar" aria-label="Campanhas de até 365 dias"><div class="inner"><small>UM ANO DE ESCOLHAS</small><strong>365</strong><small>DIAS · UM MESMO ORGANISMO</small></div><span class="calendar-tag">Desgaste</span><span class="calendar-tag">Recuperação</span><span class="calendar-tag">Adaptação</span><span class="calendar-tag">Vida cotidiana</span></div></section><section class="hero-lower"><article><b>01 / O dia tem 24 horas.</b><p>As escolhas de todos os setores precisam caber na mesma rotina.</p></article><article><b>02 / O estado tem uma história.</b><p>23 indicadores e processos, com ritmos de mudança distintos.</p></article><article><b>03 / Modo setores.</b><p>4 a 6 equipes cuidam do mesmo personagem em uma tela compartilhada (atividade de sala).</p></article></section><p class="assinatura" style="text-align:center;font-size:12px;color:#a9bfd6;margin:12px">Prof. Mário César Nascimento, PhD ©</p>'
+    '<div class="hero-meta"><span>28 a 365 dias</span><span>Individual ou 4–6 equipes em tela compartilhada</span></div><p class="ponte" style="font-size:13px;color:#a9bfd6;margin-top:8px">Par agudo: <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase (transversal)</a></p></div><div class="hero-calendar" aria-label="Campanhas de até 365 dias"><div class="inner"><small>UM ANO DE ESCOLHAS</small><strong>365</strong><small>DIAS · UM MESMO ORGANISMO</small></div><span class="calendar-tag">Desgaste</span><span class="calendar-tag">Recuperação</span><span class="calendar-tag">Adaptação</span><span class="calendar-tag">Vida cotidiana</span></div></section><section class="hero-lower"><article><b>01 / O dia tem 24 horas.</b><p>As escolhas de todos os setores precisam caber na mesma rotina.</p></article><article><b>02 / O estado tem uma história.</b><p>23 indicadores e processos, com ritmos de mudança distintos.</p></article><article><b>03 / Modo setores.</b><p>4 a 6 equipes cuidam do mesmo personagem em uma tela compartilhada (atividade de sala).</p></article></section><p class="assinatura" style="text-align:center;font-size:12px;color:#a9bfd6;margin:12px">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p>'
   );
 }
 function setup() {
@@ -1420,7 +1420,7 @@ function reportFile() {
     report() +
     "<h2>Registro diário</h2>" +
     dailyTable() +
-    "<p>Prof. Mário César Nascimento · Mosaico Homeodinâmico " +
+    "<p>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa · Mosaico Homeodinâmico " +
     VERSION +
     " · modelo didático experimental.</p></html>"
   );
