@@ -1,0 +1,8 @@
+node_modules/
+bundle/
+entries/
+*-debug.log
+*-report.json
+.firebase/
+screenshots/
+__pycache__/

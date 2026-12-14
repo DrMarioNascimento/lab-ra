@@ -1,0 +1,2062 @@
+{
+  "ok": true,
+  "scope": "motor puro; sem navegador, Firebase, pessoas reais ou aparelhos físicos",
+  "checks": 29272,
+  "independentScenarios": 25,
+  "regularBatteries": {
+    "fourTeams": 10,
+    "eightTeams": 10
+  },
+  "scenarios": [
+    {
+      "teams": 4,
+      "seed": 104,
+      "people": 25,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 4,
+      "accepted": 84,
+      "duplicatesRejected": 84
+    },
+    {
+      "teams": 4,
+      "seed": 123,
+      "people": 26,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 134,
+      "duplicatesRejected": 134
+    },
+    {
+      "teams": 4,
+      "seed": 142,
+      "people": 27,
+      "questions": 2,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 4,
+      "accepted": 93,
+      "duplicatesRejected": 93
+    },
+    {
+      "teams": 4,
+      "seed": 161,
+      "people": 28,
+      "questions": 3,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 144,
+      "duplicatesRejected": 144
+    },
+    {
+      "teams": 4,
+      "seed": 180,
+      "people": 29,
+      "questions": 2,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 4,
+      "accepted": 100,
+      "duplicatesRejected": 100
+    },
+    {
+      "teams": 4,
+      "seed": 199,
+      "people": 30,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 7,
+      "accepted": 181,
+      "duplicatesRejected": 181
+    },
+    {
+      "teams": 4,
+      "seed": 218,
+      "people": 31,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 4,
+      "accepted": 106,
+      "duplicatesRejected": 106
+    },
+    {
+      "teams": 4,
+      "seed": 237,
+      "people": 32,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 163,
+      "duplicatesRejected": 163
+    },
+    {
+      "teams": 4,
+      "seed": 256,
+      "people": 33,
+      "questions": 2,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 5,
+      "accepted": 141,
+      "duplicatesRejected": 141
+    },
+    {
+      "teams": 4,
+      "seed": 275,
+      "people": 35,
+      "questions": 3,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 180,
+      "duplicatesRejected": 180
+    },
+    {
+      "teams": 8,
+      "seed": 108,
+      "people": 25,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 7,
+      "accepted": 149,
+      "duplicatesRejected": 149
+    },
+    {
+      "teams": 8,
+      "seed": 127,
+      "people": 26,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 9,
+      "accepted": 200,
+      "duplicatesRejected": 200
+    },
+    {
+      "teams": 8,
+      "seed": 146,
+      "people": 27,
+      "questions": 2,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 6,
+      "accepted": 139,
+      "duplicatesRejected": 139
+    },
+    {
+      "teams": 8,
+      "seed": 165,
+      "people": 28,
+      "questions": 3,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 9,
+      "accepted": 216,
+      "duplicatesRejected": 216
+    },
+    {
+      "teams": 8,
+      "seed": 184,
+      "people": 29,
+      "questions": 2,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 7,
+      "accepted": 174,
+      "duplicatesRejected": 174
+    },
+    {
+      "teams": 8,
+      "seed": 203,
+      "people": 30,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 9,
+      "accepted": 232,
+      "duplicatesRejected": 232
+    },
+    {
+      "teams": 8,
+      "seed": 222,
+      "people": 31,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 8,
+      "accepted": 213,
+      "duplicatesRejected": 213
+    },
+    {
+      "teams": 8,
+      "seed": 241,
+      "people": 32,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 11,
+      "accepted": 301,
+      "duplicatesRejected": 301
+    },
+    {
+      "teams": 8,
+      "seed": 260,
+      "people": 33,
+      "questions": 2,
+      "tie": "knowledge",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 9,
+      "accepted": 254,
+      "duplicatesRejected": 254
+    },
+    {
+      "teams": 8,
+      "seed": 279,
+      "people": 35,
+      "questions": 3,
+      "tie": "reaction",
+      "mode": "mixed",
+      "stages": 3,
+      "questionsPlayed": 9,
+      "accepted": 270,
+      "duplicatesRejected": 270
+    },
+    {
+      "teams": 8,
+      "seed": 990,
+      "people": 35,
+      "questions": 3,
+      "tie": "knowledge",
+      "mode": "different",
+      "stages": 3,
+      "questionsPlayed": 12,
+      "accepted": 420,
+      "duplicatesRejected": 420
+    },
+    {
+      "teams": 8,
+      "seed": 991,
+      "people": 35,
+      "questions": 3,
+      "tie": "reaction",
+      "mode": "different",
+      "stages": 3,
+      "questionsPlayed": 12,
+      "accepted": 420,
+      "duplicatesRejected": 420
+    },
+    {
+      "teams": 4,
+      "seed": 992,
+      "people": 10,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "equal",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 60,
+      "duplicatesRejected": 60
+    },
+    {
+      "teams": 4,
+      "seed": 993,
+      "people": 10,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "invalid",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 60,
+      "duplicatesRejected": 60
+    },
+    {
+      "teams": 4,
+      "seed": 994,
+      "people": 10,
+      "questions": 2,
+      "tie": "reaction",
+      "mode": "incomplete",
+      "stages": 2,
+      "questionsPlayed": 6,
+      "accepted": 60,
+      "duplicatesRejected": 60
+    }
+  ],
+  "C1_PROTOCOL": {
+    "role": "Participante; professor não é jogador e não recebe C1",
+    "sample": "Dez perfis, cada um em uma sala independente, por tamanho de chave e por bateria.",
+    "criteria": [
+      "Decisão registrada: envios do perfil aceitos / questões abertas a ele.",
+      "Alternativa com efeito: fração das questões em que duas cópias do mesmo estado, variando apenas a resposta do perfil, geram acertos pessoais e proporções da equipe diferentes.",
+      "Ação principal tem efeito: fração das questões em que a resposta efetivamente enviada pelo perfil, comparada com uma alternativa de correção oposta, muda os acertos e a proporção da equipe. Omissão não recebe ponto nesta parcela.",
+      "Variedade: quantidade dos quatro objetivos cognitivos em que o perfil efetivamente respondeu / 4. Não mede quantidade de cliques.",
+      "Devolutiva individual: registros encerrados que identificam a escolha ou a omissão, a correção, a resposta esperada e a explicação / questões abertas."
+    ],
+    "profiles": [
+      {
+        "id": 1,
+        "latencyMs": 800,
+        "choiceRule": "acerta três de quatro",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 2,
+        "latencyMs": 920,
+        "choiceRule": "acerta uma de duas",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 3,
+        "latencyMs": 1040,
+        "choiceRule": "acerta todas",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 4,
+        "latencyMs": 1160,
+        "choiceRule": "acerta três de quatro",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 5,
+        "latencyMs": 1280,
+        "choiceRule": "acerta uma de duas",
+        "omission": "uma omissão programada na segunda questão"
+      },
+      {
+        "id": 6,
+        "latencyMs": 1400,
+        "choiceRule": "acerta todas",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 7,
+        "latencyMs": 1520,
+        "choiceRule": "acerta três de quatro",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 8,
+        "latencyMs": 1640,
+        "choiceRule": "acerta uma de duas",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 9,
+        "latencyMs": 1760,
+        "choiceRule": "acerta todas",
+        "omission": "sem omissão programada"
+      },
+      {
+        "id": 10,
+        "latencyMs": 1880,
+        "choiceRule": "acerta três de quatro",
+        "omission": "uma omissão programada na segunda questão"
+      }
+    ],
+    "threshold": "Média estritamente maior que 4/5; comparação antes de arredondar.",
+    "evidence": "Motor, contrafactuais controlados, visões pessoais e serialização; sem interface ou observação humana.",
+    "c2": "Não avaliada nesta rotina. O motor não demonstra dimensão de toque, foco, leitura ou layout."
+  },
+  "c1": [
+    {
+      "battery": "baseline",
+      "teams": 4,
+      "profiles": [
+        {
+          "profile": 1,
+          "seed": 4600,
+          "people": 25,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 2,
+          "seed": 4631,
+          "people": 26,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 3,
+          "seed": 4662,
+          "people": 27,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 4,
+          "seed": 4693,
+          "people": 28,
+          "questions": 8,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 8,
+            "sent": 8,
+            "alternative": 8,
+            "primary": 8,
+            "feedback": 8
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 5,
+          "seed": 4724,
+          "people": 29,
+          "questions": 8,
+          "components": [
+            0.875,
+            1,
+            0.875,
+            1,
+            1
+          ],
+          "score": 4.75,
+          "counts": {
+            "offered": 8,
+            "sent": 7,
+            "alternative": 8,
+            "primary": 7,
+            "feedback": 8
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        },
+        {
+          "profile": 6,
+          "seed": 4755,
+          "people": 30,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 7,
+          "seed": 4786,
+          "people": 31,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 8,
+          "seed": 4817,
+          "people": 32,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 9,
+          "seed": 4848,
+          "people": 33,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 10,
+          "seed": 4879,
+          "people": 34,
+          "questions": 7,
+          "components": [
+            0.8571428571428571,
+            1,
+            0.8571428571428571,
+            1,
+            1
+          ],
+          "score": 4.714285714285714,
+          "counts": {
+            "offered": 7,
+            "sent": 6,
+            "alternative": 7,
+            "primary": 6,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        }
+      ],
+      "mean": 4.946428571428571,
+      "threshold": 4,
+      "passed": true
+    },
+    {
+      "battery": "baseline",
+      "teams": 8,
+      "profiles": [
+        {
+          "profile": 1,
+          "seed": 5000,
+          "people": 25,
+          "questions": 10,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 10,
+            "sent": 10,
+            "alternative": 10,
+            "primary": 10,
+            "feedback": 10
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 2,
+          "seed": 5031,
+          "people": 26,
+          "questions": 12,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 12,
+            "sent": 12,
+            "alternative": 12,
+            "primary": 12,
+            "feedback": 12
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 3,
+          "seed": 5062,
+          "people": 27,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 4,
+          "seed": 5093,
+          "people": 28,
+          "questions": 10,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 10,
+            "sent": 10,
+            "alternative": 10,
+            "primary": 10,
+            "feedback": 10
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 5,
+          "seed": 5124,
+          "people": 29,
+          "questions": 9,
+          "components": [
+            0.8888888888888888,
+            1,
+            0.8888888888888888,
+            1,
+            1
+          ],
+          "score": 4.777777777777778,
+          "counts": {
+            "offered": 9,
+            "sent": 8,
+            "alternative": 9,
+            "primary": 8,
+            "feedback": 9
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        },
+        {
+          "profile": 6,
+          "seed": 5155,
+          "people": 30,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 7,
+          "seed": 5186,
+          "people": 31,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 8,
+          "seed": 5217,
+          "people": 32,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 9,
+          "seed": 5248,
+          "people": 33,
+          "questions": 10,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 10,
+            "sent": 10,
+            "alternative": 10,
+            "primary": 10,
+            "feedback": 10
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 10,
+          "seed": 5279,
+          "people": 34,
+          "questions": 11,
+          "components": [
+            0.9090909090909091,
+            1,
+            0.9090909090909091,
+            1,
+            1
+          ],
+          "score": 4.818181818181818,
+          "counts": {
+            "offered": 11,
+            "sent": 10,
+            "alternative": 11,
+            "primary": 10,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        }
+      ],
+      "mean": 4.95959595959596,
+      "threshold": 4,
+      "passed": true
+    },
+    {
+      "battery": "retest",
+      "teams": 4,
+      "profiles": [
+        {
+          "profile": 1,
+          "seed": 4600,
+          "people": 25,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 2,
+          "seed": 4631,
+          "people": 26,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 3,
+          "seed": 4662,
+          "people": 27,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 4,
+          "seed": 4693,
+          "people": 28,
+          "questions": 8,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 8,
+            "sent": 8,
+            "alternative": 8,
+            "primary": 8,
+            "feedback": 8
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 5,
+          "seed": 4724,
+          "people": 29,
+          "questions": 8,
+          "components": [
+            0.875,
+            1,
+            0.875,
+            1,
+            1
+          ],
+          "score": 4.75,
+          "counts": {
+            "offered": 8,
+            "sent": 7,
+            "alternative": 8,
+            "primary": 7,
+            "feedback": 8
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        },
+        {
+          "profile": 6,
+          "seed": 4755,
+          "people": 30,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 7,
+          "seed": 4786,
+          "people": 31,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 8,
+          "seed": 4817,
+          "people": 32,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 9,
+          "seed": 4848,
+          "people": 33,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 10,
+          "seed": 4879,
+          "people": 34,
+          "questions": 7,
+          "components": [
+            0.8571428571428571,
+            1,
+            0.8571428571428571,
+            1,
+            1
+          ],
+          "score": 4.714285714285714,
+          "counts": {
+            "offered": 7,
+            "sent": 6,
+            "alternative": 7,
+            "primary": 6,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        }
+      ],
+      "mean": 4.946428571428571,
+      "threshold": 4,
+      "passed": true
+    },
+    {
+      "battery": "retest",
+      "teams": 8,
+      "profiles": [
+        {
+          "profile": 1,
+          "seed": 5000,
+          "people": 25,
+          "questions": 10,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 10,
+            "sent": 10,
+            "alternative": 10,
+            "primary": 10,
+            "feedback": 10
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 2,
+          "seed": 5031,
+          "people": 26,
+          "questions": 12,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 12,
+            "sent": 12,
+            "alternative": 12,
+            "primary": 12,
+            "feedback": 12
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 3,
+          "seed": 5062,
+          "people": 27,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 4,
+          "seed": 5093,
+          "people": 28,
+          "questions": 10,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 10,
+            "sent": 10,
+            "alternative": 10,
+            "primary": 10,
+            "feedback": 10
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 5,
+          "seed": 5124,
+          "people": 29,
+          "questions": 9,
+          "components": [
+            0.8888888888888888,
+            1,
+            0.8888888888888888,
+            1,
+            1
+          ],
+          "score": 4.777777777777778,
+          "counts": {
+            "offered": 9,
+            "sent": 8,
+            "alternative": 9,
+            "primary": 8,
+            "feedback": 9
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        },
+        {
+          "profile": 6,
+          "seed": 5155,
+          "people": 30,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 7,
+          "seed": 5186,
+          "people": 31,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 8,
+          "seed": 5217,
+          "people": 32,
+          "questions": 11,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 11,
+            "sent": 11,
+            "alternative": 11,
+            "primary": 11,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 9,
+          "seed": 5248,
+          "people": 33,
+          "questions": 10,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 10,
+            "sent": 10,
+            "alternative": 10,
+            "primary": 10,
+            "feedback": 10
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 10,
+          "seed": 5279,
+          "people": 34,
+          "questions": 11,
+          "components": [
+            0.9090909090909091,
+            1,
+            0.9090909090909091,
+            1,
+            1
+          ],
+          "score": 4.818181818181818,
+          "counts": {
+            "offered": 11,
+            "sent": 10,
+            "alternative": 11,
+            "primary": 10,
+            "feedback": 11
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        }
+      ],
+      "mean": 4.95959595959596,
+      "threshold": 4,
+      "passed": true
+    },
+    {
+      "battery": "confirmation",
+      "teams": 4,
+      "profiles": [
+        {
+          "profile": 1,
+          "seed": 13600,
+          "people": 25,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 2,
+          "seed": 13631,
+          "people": 26,
+          "questions": 5,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 5,
+            "sent": 5,
+            "alternative": 5,
+            "primary": 5,
+            "feedback": 5
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 3,
+          "seed": 13662,
+          "people": 27,
+          "questions": 5,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 5,
+            "sent": 5,
+            "alternative": 5,
+            "primary": 5,
+            "feedback": 5
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 4,
+          "seed": 13693,
+          "people": 28,
+          "questions": 4,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 4,
+            "sent": 4,
+            "alternative": 4,
+            "primary": 4,
+            "feedback": 4
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 5,
+          "seed": 13724,
+          "people": 29,
+          "questions": 4,
+          "components": [
+            0.75,
+            1,
+            0.75,
+            0.75,
+            1
+          ],
+          "score": 4.25,
+          "counts": {
+            "offered": 4,
+            "sent": 3,
+            "alternative": 4,
+            "primary": 3,
+            "feedback": 4
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 6,
+          "seed": 13755,
+          "people": 30,
+          "questions": 5,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 5,
+            "sent": 5,
+            "alternative": 5,
+            "primary": 5,
+            "feedback": 5
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 7,
+          "seed": 13786,
+          "people": 31,
+          "questions": 5,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 5,
+            "sent": 5,
+            "alternative": 5,
+            "primary": 5,
+            "feedback": 5
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 8,
+          "seed": 13817,
+          "people": 32,
+          "questions": 4,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 4,
+            "sent": 4,
+            "alternative": 4,
+            "primary": 4,
+            "feedback": 4
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 9,
+          "seed": 13848,
+          "people": 33,
+          "questions": 4,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 4,
+            "sent": 4,
+            "alternative": 4,
+            "primary": 4,
+            "feedback": 4
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 10,
+          "seed": 13879,
+          "people": 34,
+          "questions": 4,
+          "components": [
+            0.75,
+            1,
+            0.75,
+            0.75,
+            1
+          ],
+          "score": 4.25,
+          "counts": {
+            "offered": 4,
+            "sent": 3,
+            "alternative": 4,
+            "primary": 3,
+            "feedback": 4
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze"
+          ]
+        }
+      ],
+      "mean": 4.85,
+      "threshold": 4,
+      "passed": true
+    },
+    {
+      "battery": "confirmation",
+      "teams": 8,
+      "profiles": [
+        {
+          "profile": 1,
+          "seed": 14000,
+          "people": 25,
+          "questions": 9,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 9,
+            "sent": 9,
+            "alternative": 9,
+            "primary": 9,
+            "feedback": 9
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 2,
+          "seed": 14031,
+          "people": 26,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 3,
+          "seed": 14062,
+          "people": 27,
+          "questions": 9,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 9,
+            "sent": 9,
+            "alternative": 9,
+            "primary": 9,
+            "feedback": 9
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 4,
+          "seed": 14093,
+          "people": 28,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 5,
+          "seed": 14124,
+          "people": 29,
+          "questions": 7,
+          "components": [
+            0.8571428571428571,
+            1,
+            0.8571428571428571,
+            1,
+            1
+          ],
+          "score": 4.714285714285714,
+          "counts": {
+            "offered": 7,
+            "sent": 6,
+            "alternative": 7,
+            "primary": 6,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        },
+        {
+          "profile": 6,
+          "seed": 14155,
+          "people": 30,
+          "questions": 9,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 9,
+            "sent": 9,
+            "alternative": 9,
+            "primary": 9,
+            "feedback": 9
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 7,
+          "seed": 14186,
+          "people": 31,
+          "questions": 6,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 6,
+            "sent": 6,
+            "alternative": 6,
+            "primary": 6,
+            "feedback": 6
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 8,
+          "seed": 14217,
+          "people": 32,
+          "questions": 9,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 9,
+            "sent": 9,
+            "alternative": 9,
+            "primary": 9,
+            "feedback": 9
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 9,
+          "seed": 14248,
+          "people": 33,
+          "questions": 7,
+          "components": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "score": 5,
+          "counts": {
+            "offered": 7,
+            "sent": 7,
+            "alternative": 7,
+            "primary": 7,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "predict",
+            "apply",
+            "analyze"
+          ]
+        },
+        {
+          "profile": 10,
+          "seed": 14279,
+          "people": 34,
+          "questions": 7,
+          "components": [
+            0.8571428571428571,
+            1,
+            0.8571428571428571,
+            1,
+            1
+          ],
+          "score": 4.714285714285714,
+          "counts": {
+            "offered": 7,
+            "sent": 6,
+            "alternative": 7,
+            "primary": 6,
+            "feedback": 7
+          },
+          "cognitiveKinds": [
+            "recognize",
+            "apply",
+            "analyze",
+            "predict"
+          ]
+        }
+      ],
+      "mean": 4.942857142857143,
+      "threshold": 4,
+      "passed": true
+    }
+  ]
+}

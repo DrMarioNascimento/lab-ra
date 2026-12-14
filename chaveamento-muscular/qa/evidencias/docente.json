@@ -1,0 +1,2831 @@
+{
+  "ok": true,
+  "role": "Professor que conduz e não joga",
+  "scope": "Chromium headless; UI real + transporte Firestore/Auth emulado com regras existentes; quatro estudantes SDK por sessão; sem pessoas reais ou aparelhos físicos",
+  "criteria": [
+    "Comandos principais e estado presentes em entrada, espera, pergunta, explicação, etapa e final.",
+    "Sem rolagem horizontal nas larguras-alvo da sessão.",
+    "Botões e controles principais visíveis com área mínima de44×44px.",
+    "Transições de iniciar, pausar, retomar e avançar são confirmadas no estado e na tela.",
+    "Editar configuração, abrir retirada e abrir encerramento não executam a ação antes de confirmar.",
+    "Recarga e retomada do painel conservam equipes, decisões e fase; retomada pausa a partida.",
+    "Balanço docente corresponde ao livro de envios do ensaio; erro e omissão separados.",
+    "Duplo acionamento da confirmação de avanço produz uma única transição.",
+    "Balanço e histórico permanecem acessíveis após recarga final.",
+    "Salas independentes preservam seu próprio estado enquanto outras sessões são conduzidas."
+  ],
+  "sessions": [
+    {
+      "profile": 1,
+      "width": 320,
+      "code": "CGZZV",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 320,
+          "scroll": 320,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 320,
+          "scroll": 320,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 320,
+          "scroll": 320,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 320,
+          "scroll": 320,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 320,
+          "scroll": 320,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 320,
+          "scroll": 320,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 2,
+      "width": 390,
+      "code": "C2HUE",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 390,
+          "scroll": 390,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 390,
+          "scroll": 390,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 390,
+          "scroll": 390,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 390,
+          "scroll": 390,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 390,
+          "scroll": 390,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 390,
+          "scroll": 390,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 3,
+      "width": 430,
+      "code": "CQJLP",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 430,
+          "scroll": 430,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 430,
+          "scroll": 430,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 430,
+          "scroll": 430,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 430,
+          "scroll": 430,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 430,
+          "scroll": 430,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 430,
+          "scroll": 430,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 4,
+      "width": 1280,
+      "code": "CSMBF",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 6",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 6",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s0t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 6,
+        "hits": 22,
+        "sent": 23,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 5,
+      "width": 1360,
+      "code": "CVMJ2",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 6",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 6",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s0t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 6,
+        "hits": 22,
+        "sent": 23,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 6,
+      "width": 320,
+      "code": "CYXD7",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 320,
+          "scroll": 320,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 320,
+          "scroll": 320,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 320,
+          "scroll": 320,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 320,
+          "scroll": 320,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 320,
+          "scroll": 320,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 320,
+          "scroll": 320,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 320,
+          "scroll": 320,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 7,
+      "width": 390,
+      "code": "CM4Z2",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 390,
+          "scroll": 390,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 390,
+          "scroll": 390,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 390,
+          "scroll": 390,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 390,
+          "scroll": 390,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 390,
+          "scroll": 390,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 390,
+          "scroll": 390,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 390,
+          "scroll": 390,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 8,
+      "width": 430,
+      "code": "CRNQA",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 430,
+          "scroll": 430,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 430,
+          "scroll": 430,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 430,
+          "scroll": 430,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 430,
+          "scroll": 430,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 430,
+          "scroll": 430,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 430,
+          "scroll": 430,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 430,
+          "scroll": 430,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 9,
+      "width": 1280,
+      "code": "CMJRL",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 1280,
+          "scroll": 1280,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    },
+    {
+      "profile": 10,
+      "width": 1360,
+      "code": "CSRCQ",
+      "criteria": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 15,
+          "small": []
+        },
+        {
+          "phase": "confirmação de retirada",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 18,
+          "small": []
+        },
+        {
+          "phase": "pergunta 1",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "retomada após recarga",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 4,
+          "small": []
+        },
+        {
+          "phase": "explicação 1",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 2",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 2",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "intervalo das etapas",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 3",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 3",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 4",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 4",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "pergunta 5",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "explicação 5",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 5,
+          "small": []
+        },
+        {
+          "phase": "balanço final",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 8,
+          "small": []
+        },
+        {
+          "phase": "histórico final após recarga",
+          "width": 1360,
+          "scroll": 1360,
+          "controls": 8,
+          "small": []
+        }
+      ],
+      "ledger": [
+        {
+          "key": "s0q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": false
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s0q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": true,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "key": "s1q0",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1q1",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "key": "s1t",
+          "entries": [
+            {
+              "student": 0,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 1,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 2,
+              "missing": false,
+              "hit": true
+            },
+            {
+              "student": 3,
+              "missing": false,
+              "hit": true
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "expected": {
+        "questions": 5,
+        "hits": 18,
+        "sent": 19,
+        "missing": 1
+      },
+      "score": 10
+    }
+  ],
+  "average": 10,
+  "threshold": 9,
+  "passed": true,
+  "errors": []
+}

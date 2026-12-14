@@ -1,0 +1,54 @@
+{
+  "ok": false,
+  "message": "overflow docente espera {\"viewport\":320,\"scroll\":323,\"controls\":[{\"name\":\"Como jogar\",\"width\":44,\"height\":44},{\"name\":\"Tela cheia\",\"width\":44,\"height\":44},{\"name\":\"Copiar convite\",\"width\":106,\"height\":54.53125},{\"name\":\"Fechar novas entradas\",\"width\":162.390625,\"height\":44},{\"name\":\"Sortear equipes\",\"width\":150.25,\"height\":48},{\"name\":\"Equipe de Equipe 1\",\"width\":228.5625,\"height\":44},{\"name\":\"Retirar Equipe 1 da sessão\",\"width\":44,\"height\":44},{\"name\":\"Equipe de Equipe 2\",\"width\":228.5625,\"height\":44},{\"name\":\"Retirar Equipe 2 da sessão\",\"width\":44,\"height\":44},{\"name\":\"Equipe de Equipe 3\",\"width\":228.5625,\"height\":44},{\"name\":\"Retirar Equipe 3 da sessão\",\"width\":44,\"height\":44},{\"name\":\"Equipe de Equipe 4\",\"width\":228.5625,\"height\":44},{\"name\":\"Retirar Equipe 4 da sessão\",\"width\":44,\"height\":44},{\"name\":\"Sair do painel\",\"width\":107.328125,\"height\":44},{\"name\":\"Encerrar sala\",\"width\":106.03125,\"height\":44}]}",
+  "criteria": [
+    "Comandos principais e estado presentes em entrada, espera, pergunta, explicação, etapa e final.",
+    "Sem rolagem horizontal nas larguras-alvo da sessão.",
+    "Botões e controles principais visíveis com área mínima de44×44px.",
+    "Transições de iniciar, pausar, retomar e avançar são confirmadas no estado e na tela.",
+    "Editar configuração, abrir retirada e abrir encerramento não executam a ação antes de confirmar.",
+    "Recarga e retomada do painel conservam equipes, decisões e fase; retomada pausa a partida.",
+    "Balanço docente corresponde ao livro de envios do ensaio; erro e omissão separados.",
+    "Duplo acionamento da confirmação de avanço produz uma única transição.",
+    "Balanço e histórico permanecem acessíveis após recarga final.",
+    "Salas independentes preservam seu próprio estado enquanto outras sessões são conduzidas."
+  ],
+  "sessions": [
+    {
+      "profile": 1,
+      "width": 320,
+      "code": "CD2ME",
+      "criteria": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 320,
+          "scroll": 320,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 320,
+          "scroll": 323,
+          "controls": 15,
+          "small": []
+        }
+      ],
+      "ledger": [],
+      "errors": []
+    }
+  ],
+  "errors": []
+}

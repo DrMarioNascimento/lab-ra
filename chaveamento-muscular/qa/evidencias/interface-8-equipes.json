@@ -1,0 +1,1559 @@
+{
+  "ok": true,
+  "code": "CF26K",
+  "roles": {
+    "participants": 10,
+    "teachers": 1,
+    "projection": 1
+  },
+  "rounds": 8,
+  "checks": 383,
+  "errors": [],
+  "details": [
+    {
+      "name": "config preserva perguntas",
+      "passed": true,
+      "detail": {
+        "seats": 10,
+        "teams": 8,
+        "questions": 2,
+        "sec": 90,
+        "review": 15,
+        "auto": false,
+        "tie": "knowledge",
+        "stimulus": "both",
+        "minutes": 15,
+        "reactionSeconds": 40
+      }
+    },
+    {
+      "name": "config preserva prazo",
+      "passed": true
+    },
+    {
+      "name": "QR automaticamente visível",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 0",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 1",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 2",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 3",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 4",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 5",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 6",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 7",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 8",
+      "passed": true
+    },
+    {
+      "name": "entrada sem overflow 9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.0",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.1",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.2",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.3",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.4",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.5",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.6",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.7",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.8",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 1.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 1.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 1.9",
+      "passed": true
+    },
+    {
+      "name": "recarga preserva 9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 1",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 1.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 2.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 2.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 2.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 2",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 2.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 3.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 3.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 3.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 3",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 3.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 4.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 4.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 4.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 4",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 4.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 5.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 5.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 5.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 5",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 5.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 6.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 6.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 6.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 6",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 6.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 7.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 7.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 7.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 7",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 7.9",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.0",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.0",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.0",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.1",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.1",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.1",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.2",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.2",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.2",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.3",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.3",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.3",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.4",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.4",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.4",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.5",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.5",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.5",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.6",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.6",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.6",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.7",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.7",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.7",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.8",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.8",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.8",
+      "passed": true
+    },
+    {
+      "name": "questão sem overflow 8.9",
+      "passed": true
+    },
+    {
+      "name": "alvos >=44 8.9",
+      "passed": true
+    },
+    {
+      "name": "rascunho não envia 8.9",
+      "passed": true
+    },
+    {
+      "name": "pausa conserva envios 8",
+      "passed": true
+    },
+    {
+      "name": "avanço exige confirmação 8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.0",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.1",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.2",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.3",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.4",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.5",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.6",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.7",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.8",
+      "passed": true
+    },
+    {
+      "name": "devolutiva corresponde à escolha 8.9",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 0",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 0",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 1",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 1",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 2",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 2",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 3",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 3",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 4",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 4",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 5",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 5",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 6",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 6",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 7",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 7",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 8",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 8",
+      "passed": true
+    },
+    {
+      "name": "histórico completo 9",
+      "passed": true
+    },
+    {
+      "name": "fim recarregável 9",
+      "passed": true
+    },
+    {
+      "name": "classificação completa",
+      "passed": true
+    },
+    {
+      "name": "projeção sem controle docente",
+      "passed": true
+    },
+    {
+      "name": "CSV baixado",
+      "passed": true
+    },
+    {
+      "name": "sem exceções",
+      "passed": true,
+      "detail": []
+    }
+  ]
+}

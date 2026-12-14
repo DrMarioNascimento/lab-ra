@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "checks": [
+    "retoma controle reação 1",
+    "3 tentativas confirmadas 1",
+    "3 tentativas confirmadas 0",
+    "3 tentativas confirmadas 2",
+    "3 tentativas confirmadas 3",
+    "critério reação 1",
+    "retoma controle reação 2",
+    "indisponibilidade não vira zero",
+    "critério reação 2",
+    "2 etapas reação",
+    "sem erros reação"
+  ],
+  "errors": []
+}

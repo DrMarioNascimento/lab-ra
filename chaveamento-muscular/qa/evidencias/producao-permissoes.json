@@ -1,0 +1,40 @@
+{
+  "project": "deriva-32857",
+  "executed_at_utc": "2026-12-14T00:34:40.081070+00:00",
+  "scope": "Production public configuration and negative authorization; no existing rooms read; no rules or config mutations.",
+  "checks": [
+    {
+      "name": "Lab-RA domain in Authentication authorizedDomains",
+      "http_status": 200,
+      "passed": true,
+      "domain": "lab-ra.dragongames.dev.br",
+      "authorized": true
+    },
+    {
+      "name": "Anonymous technical authentication enabled",
+      "http_status": 200,
+      "passed": true
+    },
+    {
+      "name": "Anonymous cannot read teacher authorization list",
+      "http_status": 403,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true
+    },
+    {
+      "name": "Anonymous cannot create a new room",
+      "http_status": 403,
+      "error_code": "PERMISSION_DENIED",
+      "passed": true,
+      "precondition": "exists=false",
+      "payload": "Same metadata as production create: jogo, dono, em=REQUEST_TIME"
+    }
+  ],
+  "cleanup": {
+    "temporary_identity_deleted": true,
+    "unexpected_test_room_deleted": null,
+    "identity_delete_http_status": 200
+  },
+  "passed": 4,
+  "total": 4
+}

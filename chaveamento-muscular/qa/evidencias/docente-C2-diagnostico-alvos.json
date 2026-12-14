@@ -1,0 +1,70 @@
+{
+  "ok": false,
+  "message": "controle docente <44px espera [{\"name\":\"Equipe de Equipe 1\",\"width\":26.28125,\"height\":44},{\"name\":\"Equipe de Equipe 2\",\"width\":26.28125,\"height\":44},{\"name\":\"Equipe de Equipe 3\",\"width\":26.28125,\"height\":44}]\n\n3 !== 0\n",
+  "criteria": [
+    "Comandos principais e estado presentes em entrada, espera, pergunta, explicação, etapa e final.",
+    "Sem rolagem horizontal nas larguras-alvo da sessão.",
+    "Botões e controles principais visíveis com área mínima de44×44px.",
+    "Transições de iniciar, pausar, retomar e avançar são confirmadas no estado e na tela.",
+    "Editar configuração, abrir retirada e abrir encerramento não executam a ação antes de confirmar.",
+    "Recarga e retomada do painel conservam equipes, decisões e fase; retomada pausa a partida.",
+    "Balanço docente corresponde ao livro de envios do ensaio; erro e omissão separados.",
+    "Duplo acionamento da confirmação de avanço produz uma única transição.",
+    "Balanço e histórico permanecem acessíveis após recarga final.",
+    "Salas independentes preservam seu próprio estado enquanto outras sessões são conduzidas."
+  ],
+  "sessions": [
+    {
+      "profile": 1,
+      "width": 320,
+      "code": "CDH3E",
+      "criteria": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "evidence": [
+        {
+          "phase": "preparação",
+          "width": 320,
+          "scroll": 320,
+          "controls": 14,
+          "small": []
+        },
+        {
+          "phase": "espera",
+          "width": 320,
+          "scroll": 320,
+          "controls": 12,
+          "small": [
+            {
+              "name": "Equipe de Equipe 1",
+              "width": 26.28125,
+              "height": 44
+            },
+            {
+              "name": "Equipe de Equipe 2",
+              "width": 26.28125,
+              "height": 44
+            },
+            {
+              "name": "Equipe de Equipe 3",
+              "width": 26.28125,
+              "height": 44
+            }
+          ]
+        }
+      ],
+      "ledger": [],
+      "errors": []
+    }
+  ],
+  "errors": []
+}

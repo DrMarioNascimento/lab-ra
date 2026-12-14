@@ -1,0 +1,185 @@
+{
+  "scope": "C2 participante: UI real Chromium, 10 contextos independentes, confirmação 8 equipes, integração com provas de isolamento/registro único do transporte emulado. Não são pessoas ou aparelhos físicos.",
+  "criteria": [
+    "Ação e sinais presentes; selecionar e confirmar exigidos pelo roteiro.",
+    "Sem rolagem horizontal em cada questão.",
+    "Alvos principais de pelo menos44px em cada questão.",
+    "Envio aceito distinguido; texto de confirmação aguardado antes de cada recarga.",
+    "Seleção não envia: contagem privada idêntica antes/depois.",
+    "Recarga preserva primeira resposta e impede novo envio.",
+    "Devolutiva corresponde à escolha e explicação do registro.",
+    "Histórico completo sem avanço/registro duplicado; prova de duplicidade no transporte.",
+    "Histórico permanece após recarga final.",
+    "Correspondência individual e isolamento de salas/UID no transporte e regras."
+  ],
+  "profiles": [
+    {
+      "profile": 1,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 2,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 3,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 4,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 5,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 6,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 7,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 8,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 9,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    },
+    {
+      "profile": 10,
+      "checks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 10
+    }
+  ],
+  "mean": 10.0,
+  "threshold": 9,
+  "passed": true,
+  "evidence": [
+    "interface-8-equipes.json",
+    "rede-35-clientes.json",
+    "regras-referencia.json"
+  ]
+}

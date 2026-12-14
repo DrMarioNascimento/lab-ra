@@ -1,0 +1,25 @@
+{
+  "name": "chaveamento-muscular-qa",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node rules.mjs && node runtime.mjs\"",
+    "bundle": "node bundle.mjs",
+    "smoke": "npm run bundle && firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node smoke.mjs\"",
+    "ui": "npm run bundle && firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node ui.mjs\"",
+    "teacher": "npm run bundle && firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node teacher.mjs\"",
+    "reaction": "npm run bundle && firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node reaction.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "firebase": "12.19.0",
+    "firebase-tools": "15.39.0",
+    "firebase11": "npm:firebase@11.10.0",
+    "esbuild": "0.27.4",
+    "playwright-core": "1.65.0",
+    "@sparticuz/chromium": "158.0.1"
+  }
+}

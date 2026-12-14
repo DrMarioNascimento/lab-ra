@@ -1,0 +1,82 @@
+{
+  "scope": "Real Firestore SDK + DERIVA source rules in emulator; production transport transformed only to inject emulator identities",
+  "clients": 35,
+  "proofs": 14,
+  "results": [
+    {
+      "name": "Criação isolada e 35 ingressos simultâneos",
+      "passed": true
+    },
+    {
+      "name": "Reentrada usa mesma identidade sem duplicar vaga",
+      "passed": true
+    },
+    {
+      "name": "Turma completa rejeita 36ª pessoa",
+      "passed": true
+    },
+    {
+      "name": "Sorteio preserva 35 pessoas em oito equipes equilibradas",
+      "passed": true
+    },
+    {
+      "name": "Início usa a formação conferida e retira gabarito da projeção",
+      "passed": true
+    },
+    {
+      "name": "Escolhas simultâneas são aceitas uma única vez",
+      "passed": true
+    },
+    {
+      "name": "Pedido pré-pausa entregue por listener atrasado permanece válido",
+      "passed": true
+    },
+    {
+      "name": "Pausa congela prazo e rejeita resposta até retomar",
+      "passed": true
+    },
+    {
+      "name": "Avanço publica devolutiva pessoal e coletiva coerentes",
+      "passed": true
+    },
+    {
+      "name": "Retomada revoga a aba docente anterior e pausa a fase",
+      "passed": true
+    },
+    {
+      "name": "Retirada operacional e retorno preservam equipe e histórico",
+      "passed": true
+    },
+    {
+      "name": "35 participantes atravessam chave e colocações até o fechamento",
+      "passed": true
+    },
+    {
+      "name": "Recarga do professor recupera fim e rejeita novo avanço",
+      "passed": true
+    },
+    {
+      "name": "Outra sala mantém estado independente",
+      "passed": true
+    }
+  ],
+  "expectedLeaseError": [
+    "O painel foi retomado em outra aba."
+  ],
+  "unexpectedErrors": [],
+  "final": {
+    "phase": "end",
+    "questions": 9,
+    "players": 35,
+    "placements": {
+      "t3": 1,
+      "t4": 2,
+      "t7": 3,
+      "t0": 4,
+      "t1": 5,
+      "t6": 6,
+      "t5": 7,
+      "t2": 8
+    }
+  }
+}

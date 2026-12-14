@@ -1,0 +1,150 @@
+{
+  "scope": "Firestore emulator; reference DERIVA rules, no production mutation",
+  "project": "demo-chaveamento-muscular",
+  "source": "deriva-jornada-source/firebase/firestore.rules",
+  "sha256": "982132f6175089dfa600b0af1b8e7ec02bc887e756d56b2dc04d33ea5ffac96d",
+  "passed": 35,
+  "total": 35,
+  "results": [
+    {
+      "name": "Google verificado e autorizado pode criar sala",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não cria sala",
+      "passed": true
+    },
+    {
+      "name": "Google de email não autorizado não cria sala",
+      "passed": true
+    },
+    {
+      "name": "Google sem email verificado não cria sala",
+      "passed": true
+    },
+    {
+      "name": "Email coincidente com provedor diferente não cria sala",
+      "passed": true
+    },
+    {
+      "name": "Dono não pode ser forjado na criação",
+      "passed": true
+    },
+    {
+      "name": "Não autenticado não lê sala",
+      "passed": true
+    },
+    {
+      "name": "Anônimo pode conferir metadado de sala por código",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não enumera salas",
+      "passed": true
+    },
+    {
+      "name": "Dono grava memória privada",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não lê memória privada",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não controla memória",
+      "passed": true
+    },
+    {
+      "name": "Outro professor não lê memória da sala",
+      "passed": true
+    },
+    {
+      "name": "Outro professor não controla memória da sala",
+      "passed": true
+    },
+    {
+      "name": "Dono não transfere propriedade por update",
+      "passed": true
+    },
+    {
+      "name": "Dono publica telão",
+      "passed": true
+    },
+    {
+      "name": "Anônimo lê telão",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não falsifica telão",
+      "passed": true
+    },
+    {
+      "name": "Dono grava visão individual",
+      "passed": true
+    },
+    {
+      "name": "Participante lê própria visão",
+      "passed": true
+    },
+    {
+      "name": "Outro participante não lê visão alheia",
+      "passed": true
+    },
+    {
+      "name": "Participante não altera própria pontuação",
+      "passed": true
+    },
+    {
+      "name": "Pedido próprio com timestamp servidor é aceito",
+      "passed": true
+    },
+    {
+      "name": "Pedido não pode falsificar UID",
+      "passed": true
+    },
+    {
+      "name": "Pedido não pode falsificar horário",
+      "passed": true
+    },
+    {
+      "name": "Pedido não aceita campo extra de autoridade",
+      "passed": true
+    },
+    {
+      "name": "Participante não lê fila de pedidos",
+      "passed": true
+    },
+    {
+      "name": "Participante não altera pedido enviado",
+      "passed": true
+    },
+    {
+      "name": "Participante não apaga pedido enviado",
+      "passed": true
+    },
+    {
+      "name": "Dono lê fila para processar",
+      "passed": true
+    },
+    {
+      "name": "Dono consome pedido",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não lê lista docente",
+      "passed": true
+    },
+    {
+      "name": "Docente autorizado lê lista docente",
+      "passed": true
+    },
+    {
+      "name": "Nenhum cliente modifica autorização docente",
+      "passed": true
+    },
+    {
+      "name": "Anônimo não escreve relógio privado",
+      "passed": true
+    }
+  ]
+}

@@ -64,3 +64,7 @@ A versão mais recente do Mosaico Lastro foi incorporada ao repositório em [mos
 ## Alostase — temporariamente congelado e Limiar Ético — acervo consolidado em 15/11/2026
 
 [Experiências, códigos e documentação](https://lab-ra.dragongames.dev.br/alostase-arquivos/). O pacote original completo da versão 0.5, com 231 arquivos, foi preservado; o GDD recuperado inclui as seções 0.4 e 0.5 ausentes no histórico anterior. As versões atuais de [Alostase — temporariamente congelado](limiar-source/) e [Limiar Ético](limiar-etica/) seguem publicadas nos mesmos endereços. Detalhes e limites da conferência em [alostase-arquivos/README.md](alostase-arquivos/README.md).
+
+## Chaveamento Muscular — Unidade 2 · 13/12/2026
+
+[Atividade](https://lab-ra.dragongames.dev.br/chaveamento-muscular/) no [card Deriva](https://lab-ra.dragongames.dev.br/bancadas.html#chaveamento-muscular), ao lado do Íon Race. Campeonato de quatro ou oito equipes, confrontos simultâneos e classificação completa, com 36 questões de excitabilidade, junção neuromuscular e contração. Código/QR, painel privado, telão e revisão pessoal. Autorização docente e regras Firebase existentes preservadas. [Proposta e uso](chaveamento-muscular/README.md) · [Análise pedagógica](docs/CHAVEAMENTO-MUSCULAR-ANALISE.md) · [Verificação](chaveamento-muscular/VALIDACAO.md).

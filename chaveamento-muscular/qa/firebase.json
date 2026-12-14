@@ -1,0 +1,19 @@
+{
+  "firestore": {
+    "rules": "../../deriva-jornada-source/firebase/firestore.rules"
+  },
+  "emulators": {
+    "ui": {
+      "enabled": false
+    },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8792
+    },
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9098
+    },
+    "singleProjectMode": true
+  }
+}
