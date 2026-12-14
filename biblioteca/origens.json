@@ -3568,6 +3568,210 @@
           "sha256": "fefb62780a3756f90060ab9bbcc353bbf6de4bbeb54257ebc3b3851ce4adef9b"
         }
       ]
+    },
+    {
+      "data": "2026-12-14",
+      "tipo": "adaptacao-local",
+      "fonte": "DrMarioNascimento/lab-ra",
+      "commit_fonte": "f0d040abfb0004f9b65bb0286aac92cf443cfa1c",
+      "criterio": "Padronização exclusivamente da assinatura autoral das interfaces ativas; créditos, origem documental e lógica preservados.",
+      "arquivos": [
+        {
+          "arquivo": "biblioteca/fisiologia/pleura/modelo-aprovado.html",
+          "sha256_anterior": "acafe2a19ee4270234fb700606718f4a076dab8126eaec3c6aa4ae1d70063fef",
+          "sha256": "a8ac44fd2cc646bf4f08ff811ea791c15f9d7800ef10795c6e7674608e9e39a6"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/pleura/pleuras.html",
+          "sha256_anterior": "969059467358b3efe201c2c85300a3f8f99b6961338da2b311781f2871df127f",
+          "sha256": "57da4cedd7ec60abd59e328ef487cb7c0a185139ff3acb84fbd0f8e17c8650cc"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/pleura/vasos.html",
+          "sha256_anterior": "e2c97e14a512c1377f1496a2131ecd39f0acb350cfbee58f3bebcf89ad70ece8",
+          "sha256": "e2c692fdeb7ff58889a7a6582b8ba562931120e9ef0d2ef0bf05ea06f0929f82"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/celula/visualizador/index.html",
+          "sha256_anterior": "16c11f943fe590f81eccebffe20b55f4746931265dc00eaa324e05a04fd8cf59",
+          "sha256": "8f7daa5bf01d41b3997e39a896fa0c67b251035210b6f82c7474272af9de9721"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-ar-ios.html",
+          "sha256_anterior": "69d5a6e7a58ed6b8ef926c19c0e0f9b2b5b07401c1f3ed42dc4e78bfd14bbf2b",
+          "sha256": "951e8de2d2080d8e36332a547bb6a58c7d93d6be16651432fa244c720dcb4988"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-escrivaninha.html",
+          "sha256_anterior": "1a67fbaad2b83319ec56b44e8f443bfbdae38d183f8c165040cf2afee229f57d",
+          "sha256": "1185434cc0db2f2d337b7c36dad9530bae768fda6d01e2bfe63fff126287e745"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-maquete.html",
+          "sha256_anterior": "142b55c7e42aa195288792086fc63b8ca8ff0686b1279f1a60c6bf84c4a91cd2",
+          "sha256": "c9e96ef9241451a0a461537b47a1a62087b0940280360455036ff5af7011f45a"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-papeis.html",
+          "sha256_anterior": "a54d38cf9c47ec209e64daa4290e1139a6e2b613090aa5fe485cf9181a800715",
+          "sha256": "b54ef60b1f66d086a5c33ad141f777201a726de8e0cc89fc277d27a4068a6c88"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-percurso.html",
+          "sha256_anterior": "6fafc8dfc18576cf77f7a5ac7d405ac717bd699aaee9e8702ceeac595afb0674",
+          "sha256": "eebaebfcadabf6600d9752c31d4af50c2ae78256c6570a0e96253b9212b9c63d"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/MOSAICO-26-a-janela-do-norte.html",
+          "sha256_anterior": "30ea1961064a7ae8410ae8940647d498ff482bd75a3c9111bb07930fd1fc76fa",
+          "sha256": "cd3ee0d23c5c95c0e0f30b6cdb04323b061a52c2ca9328d22c6b575c82f57ac7"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/MOSAICO-26-a-sala-as-escuras.html",
+          "sha256_anterior": "eea7020abcad176ae74b7c2eec3171b747808c60005c7d30d15cacfee1c4ef54",
+          "sha256": "f12401fb416fc633f8fe2703f6b2ba30ce460eabf89c0573e354d1b6becf42ef"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/MOSAICO-26-vidro-embacado.html",
+          "sha256_anterior": "a76cc309cc5f2d374329ee91432a188e6e68d34ee5fbcb5ecf6dba1cc9af83e3",
+          "sha256": "e7b1b9edaf6fd80c1c59eebb3169c6641db7191105f6e09ba711493e6d17ec13"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/livro.html",
+          "sha256_anterior": "1144436236f8458a7f39732fa8293091329510cd1a592b8d8a3c8072e54b3efb",
+          "sha256": "e2cd6274e1734219e552fbb15a29da74cdf47efdca2c4b1bd66da8af8bba1a1f"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/maquete/index.html",
+          "sha256_anterior": "c9e0899c05e65873f7e2869de3bebe5202da3ca695e1729f95da766ba72dd011",
+          "sha256": "cc2bc24db24f087d45f3abc2de74acd4e20521c81f152ca5a15fba5cdec359fa"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/fragmentos-em-dupla.html",
+          "sha256_anterior": "c49f381d7a99628b51b58f139d4ad2d9ee49dbe876c6ad59de6ab49715df5914",
+          "sha256": "217fbf0f63e0219680042224217b5269a5dbee7d599e461ab0959f4c9ad299e1"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/janela-do-norte.html",
+          "sha256_anterior": "54a6beead522c3d49ad7a5671a8caf615db740f025652a2bf0424dedeac2995e",
+          "sha256": "fa69ab998da1ad8df23301f950495112308faaec5809db2f14a8b40dde0771dd"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/sala-as-escuras.html",
+          "sha256_anterior": "ff1e47d2f5657c3647588705310a12789eb01695af9afdd1f2ae2dd9133d6b9e",
+          "sha256": "5ca1a71dfca6b68022102a8835e1a60399d909efbebeca7afda678ca90e1f221"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/vidro-embacado.html",
+          "sha256_anterior": "98052b7cdbec966f6d0baade080e7c01ff12d848f4976ab52987dbe57561a628",
+          "sha256": "852ee41866244faf5d5bbb82bb3bed9632b25e2671bd049a7ddd34d22e6fc5b6"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/celula/index.html",
+          "sha256_anterior": "04d6fbe59a2ad15522a70e5733411e892b53ae3f4b9eab627d51af912fc2e4d8",
+          "sha256": "deb3eb3dc22908f771968f8837d1c987e2fa94afb8614ae550bbca0f87e9f1f7"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/celula/laboratorio-membrana.html",
+          "sha256_anterior": "7797c76f7873b96205a6afe09f69462acbb796e91b688a0f0401212f48f6e60c",
+          "sha256": "944a116055f0da440cc272c81d44b12939d0b31c2fab54de6449cc4e1b24a705"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/celula/membrana.html",
+          "sha256_anterior": "49cb5064325e12589ae59ab349e8163757adfdfb8246dec7c23facac894e8201",
+          "sha256": "f5f5be8dd12db2df7d7fba31853b85a57f450152d09cd175fdf4ef3dcb3f9135"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/coracao/index.html",
+          "sha256_anterior": "6844b9a07a7171465cc9f74be8d62760941e58af20083f726044b363b235b8a5",
+          "sha256": "7c0d2d2f4c405550c2001d6ae38e96aa40a91b3de2fa972a287b62f112136065"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/juncao-neuromuscular/index.html",
+          "sha256_anterior": "889967154d127f30e299ccd84528f6e73087eeb6d5dd4dc6e9421530f9d2a953",
+          "sha256": "b00fa13529e4d3801287876c681a84dbfc4e7a8f4ddf24bcbb44d6cfb3de57eb"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/musculo-sarcomero/index.html",
+          "sha256_anterior": "b86eedcebbd72a4b10191eb7da5cfb27e108117bc5f9e3234570f1c2d205888c",
+          "sha256": "db6d7cf50de2dc1954dd451c9930d8a39503c517154879fba2f706eec16261a2"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/osso-vivo/index.html",
+          "sha256_anterior": "558ee45ce43fb499d3ecfa631245e000a3f0095c17041fd5d1db11f23ae53634",
+          "sha256": "17e5d0c0fe285a4defadaea59d9884e83b108f38e8732c9264b50ae1d784fb39"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/pleura/index.html",
+          "sha256_anterior": "a97913dafbbd5528804be78aa2816bf0a233c67e86c5a97e6ddd970e086001f5",
+          "sha256": "20fc982076836c72389c0a7e3340555de6e2df4410ee32bfa0a789713841a1b5"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/potencial-membrana/index.html",
+          "sha256_anterior": "8780f3b269dff99d6587ee1f045c7f96a59e0c4fbcdd8104866c90f538c601bc",
+          "sha256": "c19534665ca3fe214a1402bb28c30b8261f39800196263fd8b8fe4c77410ad81"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/retorno-venoso/index.html",
+          "sha256_anterior": "631ba8772f739333413e416b3b59c6db503e488ba2e5809ad6b99c828dd705d7",
+          "sha256": "3fdfa51ea1918b34fc5bafae381187ff0169c573c0efb1a2ebb7e2a8a363083a"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/starling/index.html",
+          "sha256_anterior": "c23b217e4217517ef548f44e0d3fd8557d89516278d06c41377f80f831cf6580",
+          "sha256": "8be33a397146c5e267ac4a3d0be91662d75dab357e2a30591fa549a084ff9d59"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/bandeja.html",
+          "sha256_anterior": "e4d4029547af85e87bbebb8946dc421435fb3610fe1e1a4406bcf920094b0db9",
+          "sha256": "a580a4686dceb0ae06247869f4547769b73795c98d655bfba306911dd8c3e27f"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/escrivaninha.html",
+          "sha256_anterior": "3b9e48e82044fc05aa3b067c26c0993bd3cf4c1f76318a11c8d7ad1657c70afa",
+          "sha256": "e31b605d63249b39ff9e69a42774c16ea76ac09381ace62e1f6963b9b34c2a1e"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/farol.html",
+          "sha256_anterior": "84af81e0e8ec11abc3aa632534932fe8d586fdf5b7446f01d8f82da3144710fd",
+          "sha256": "fb1b0c77ac02ff3bae8d6eb1a3037ab18bc333cda3876b5151d8f211eca5eb40"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/jardim.html",
+          "sha256_anterior": "253f5bde254e4487249af80de252e6cee1c21fa17934247f28487806d094fa29",
+          "sha256": "574686373b7a25f7023d6db480def3e6669f2492133c199240789685b39b4de0"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/quarto.html",
+          "sha256_anterior": "f42ad7123398211ebd33debc74185dc5cd48244db715085df0c2110501a850b3",
+          "sha256": "d0181378d44fec5b10e432ed97d3284ea924b6f5cdf840393f8584c39659adf5"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/relogio.html",
+          "sha256_anterior": "ac31bfaad0ae14cb89345fcb119dfe6b5afe0c39bebec470f1d764e02163ab4a",
+          "sha256": "598800b643cef038806b1ee5386fae347f7d006bf01d65f0913dcb853da55b14"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/o-impostor/estudo.html",
+          "sha256_anterior": "ae6c2771a6b7aa2be046ea911696fb416e5b32f5b5eb337e235ce330ae580003",
+          "sha256": "98456eae4331334b73b1c7386564b505da91d7dd6109449f6007c0b629554420"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/o-eco-do-amanha/o-impostor/estudo.html",
+          "sha256_anterior": "2f4646392e44f420bbe74d7b10cd634061a15d2cd008cd9db5d9d855b0a9adb1",
+          "sha256": "232198706dfd4417e0521e4e6c89ddc83b226e5f2a428449e255aefa388eae8a"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/o-eco-do-amanha/o-impostor/planta-estudo.html",
+          "sha256_anterior": "61785a69bb14dbe4131fc54e2a49f0f6d7eaff1b7186f1a7928cb31d1b395d75",
+          "sha256": "2674dc840a9e48ac58574bb53b4891ea9f47465441420a3e6ecd528c69ed9f53"
+        },
+        {
+          "arquivo": "biblioteca/fisiologia/biceps-braquial/index.html",
+          "sha256_anterior": "756c993857bd2ec7074b6d1e3b19a2230a423ee21aed1e13103662997a21981d",
+          "sha256": "6b1699056b0a9ac7385ca3c08d336057d7c0d4d6d9da84253a97eca7e4a64ed7"
+        }
+      ]
     }
   ],
   "ultima_sincronizacao_fisiologia": {
