@@ -3,6 +3,10 @@
 
 # Mosaico Loop
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO**. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 Bancada do LAB-RA com cinco voltas, 15 variações de um mistério, pistas temporizadas, caderno, orientações e tela de revelação. A sessão individual e o histórico de variações ficam no navegador. No modo individual, cada uma das 15 variações usa uma de quatro cadeias de retorno: emissão programada, alimentação de reserva, comando da produção ou cartão de referência. A quinta volta dá uma única tentativa de intervir: é preciso deduzir o equipamento (pelo código nos procedimentos e pelos diretórios), o comando e o horário. O desfecho depende do comando executado a tempo. A pontuação é independente da intervenção. Partidas salvas preservam as regras com que foram iniciadas.
 
 O ritmo completo percorre cinco voltas de cinco minutos (25 minutos de relógio), além das escolhas, pausas e conclusão. O ensaio reduz cada volta a 30 segundos e aceita encerramento antecipado. Na conclusão individual, o arquivo permite consultar até dois trechos incompletos. O formulário tem 8 perguntas (O quê, Onde, Quando, Como, Por quê, Quem, Previsão, Intervenção), 100 pontos no total, com meio ponto de proximidade em Onde e Quando, grau de certeza em cada pergunta (Palpite 60%, Provável 80%, Tenho certeza 100%, e errar com certeza tira 30%) e, em Quem e Por quê, a pista do dossiê que sustenta a resposta (sem ela, vale como palpite); o rascunho e os trechos consultados persistem após recarregar.

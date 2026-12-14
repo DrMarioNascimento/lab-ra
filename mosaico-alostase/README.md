@@ -1,5 +1,9 @@
 # Mosaico Alostase
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO** · Fisiologia Interativa. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 Jogo pedagógico de fisiologia da rotina. Terceira versão, criada em 17/11/2026 para o trabalho novo, ao lado dos dois protótipos de origem, que ficam intactos:
 
 - **Alostase** (`limiar/`, fontes em `limiar-source/`): a rede fisiológica hora a hora.

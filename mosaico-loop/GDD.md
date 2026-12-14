@@ -3,6 +3,10 @@
 
 # GDD Mosaico Loop
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO**. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 **Documento de concepção e design de jogo**  
 **Versão:** 1.0 para discussão · 18 de novembro de 2026  
 **Projeto:** Dragon Games · título provisório  

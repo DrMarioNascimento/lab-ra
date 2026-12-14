@@ -1,5 +1,9 @@
 # Mosaico Vila Ética
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO** · Ética Interativa. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 Versão do Mosaico Vila para a disciplina de Ética e Deontologia: o mesmo jogo da vila (famílias, bem público, mata, aluguel, voto da regra, propostas de corrupção, honestidade e confiança), com o vocabulário técnico da ética em cada momento, um glossário no celular e um Momento do Lazer para fixar os conceitos.
 
 - **Base dos conceitos:** os slides de Ética e Deontologia da Educação Física (UDESC/CEFID, 2026/2: Aranha e Martins, Chaui; Sócrates, Aristóteles, Rousseau, Kant, Hegel, Espinosa, Freud, Bergson, MacIntyre, Sartre, Merleau-Ponty) e o texto de apoio (ética × moral, Platão, Hume, ética do afeto); complementos: utilitarismo, Rawls, Hardin, ética do cuidado e o Código de Ética do CONFEF. Os verbetes ficam em `js/content/glossario.js`.

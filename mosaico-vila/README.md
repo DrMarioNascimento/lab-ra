@@ -1,5 +1,9 @@
 # Mosaico Vila · Uma vila, cinco anos, uma regra para votar
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO** · Ética Interativa. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 Protótipo de teste no LAB-RA. A turma vira uma vila: cada grupo é uma família com caixa, lotes e uma parte da renda para decidir. A cada ano entra uma novidade (bem público, mata comum, moradia, mercado de lotes), cada uma com exemplo resolvido no telão e pergunta de controle no celular; a honestidade entra em cartas sorteadas a cada partida (como o impostor do MOSAICO), sempre propostas pelo sistema: uma proposta pequena no ano 2, em que cada um decide por si (somada, faz o estrago de uma grande), uma carta de honestidade ou de confiança no ano 4 (na confiança, cada pessoa recebe uma de quatro situações, e a chance de golpe é a mesma em todas) e uma proposta grande no ano 5, em que vale a resposta de uma pessoa sorteada. Segmento, lado e tamanho mudam de partida para partida. No fim do ano 3, depois de 90 s de conversa, a turma vota se a vila continua no Monopólio (aluguel alto; meta de eficiência: patrimônio médio alto) ou passa à Prosperidade (aluguel baixo, imposto da terra e contribuição por pessoa ao bem público; meta de equidade: ninguém muito atrás). A ideia vem do Landlord's Game de Elizabeth Magie (1904), com mata comum (Ostrom) e jogos de honestidade da economia comportamental.
 
 Cinco anos e fechamento, cerca de 47 a 49 minutos em sala (37,4 a 39,1 simulados, simulação r71; com as conversas curtas, até 48), de 12 a 40 participantes (4 a 8 famílias). R38: de 2 a 11, em teste, com vizinhos automáticos completando a vila (até 8 pessoas, cada uma chefia uma família; ver docs/PROJETO.md).

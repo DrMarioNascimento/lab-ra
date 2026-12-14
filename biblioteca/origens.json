@@ -3772,6 +3772,148 @@
           "sha256": "6b1699056b0a9ac7385ca3c08d336057d7c0d4d6d9da84253a97eca7e4a64ed7"
         }
       ]
+    },
+    {
+      "data": "2026-12-14",
+      "tipo": "adaptacao-local",
+      "fonte": "DrMarioNascimento/carro-forte",
+      "commit_fonte": "8c5e88cdedd0ed21b1f094e13f5b28215f982024",
+      "criterio": "Identidade Studio Dragon Games e Universo MOSAICO; coautoria preservada nos três títulos narrativos. Somente avisos e créditos das cópias locais foram alterados.",
+      "arquivos": [
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/o-impostor/estudo.html",
+          "sha256_anterior": "98456eae4331334b73b1c7386564b505da91d7dd6109449f6007c0b629554420",
+          "sha256": "e05a5955ba219474e59584a61240a3671ef890c498fa6cff10ce509c22a4145f"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/vidro-embacado.html",
+          "sha256_anterior": "852ee41866244faf5d5bbb82bb3bed9632b25e2671bd049a7ddd34d22e6fc5b6",
+          "sha256": "78a30b4414bf9adfcdd46dfd5385e4264e06b7a190778faefa03d6dd17fa81b6"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/fragmentos-em-dupla.html",
+          "sha256_anterior": "217fbf0f63e0219680042224217b5269a5dbee7d599e461ab0959f4c9ad299e1",
+          "sha256": "b22335893e3615b2a4635ff1043dec4fcde4ca058c904fba6f3d73af55b186e6"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/janela-do-norte.html",
+          "sha256_anterior": "fa69ab998da1ad8df23301f950495112308faaec5809db2f14a8b40dde0771dd",
+          "sha256": "31a880827393b8b80d06aef508f8b40c60d6a3eed9a3d5e657f48f47d9c7c2d7"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/a-manha-do-carro-forte/a-mesa/sala-as-escuras.html",
+          "sha256_anterior": "5ca1a71dfca6b68022102a8835e1a60399d909efbebeca7afda678ca90e1f221",
+          "sha256": "04ff8807f5f19b80e20cf50cb3dab600feb3413340dcd5c96ba7219b8c5efe1a"
+        }
+      ]
+    },
+    {
+      "data": "2026-12-14",
+      "tipo": "adaptacao-local",
+      "fonte": "DrMarioNascimento/casa-da-costa",
+      "commit_fonte": "a961a00198d5454e2196f3d9963fa9fa8ff49474",
+      "criterio": "Identidade Studio Dragon Games e Universo MOSAICO; coautoria preservada nos três títulos narrativos. Somente avisos e créditos das cópias locais foram alterados.",
+      "arquivos": [
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-maquete.html",
+          "sha256_anterior": "c9e96ef9241451a0a461537b47a1a62087b0940280360455036ff5af7011f45a",
+          "sha256": "dc507da42a0b31d30b15685ddf640118d3d467666a7edd853dcef2b4f727138a"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-papeis.html",
+          "sha256_anterior": "b54ef60b1f66d086a5c33ad141f777201a726de8e0cc89fc277d27a4068a6c88",
+          "sha256": "5c0c1120ab02896c80d18a8ab2c6a369f2bffe93c4664f0e743b371cd09cb5b8"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/jardim.html",
+          "sha256_anterior": "574686373b7a25f7023d6db480def3e6669f2492133c199240789685b39b4de0",
+          "sha256": "9df260c8f370dacf62c6244782c5a4b2c92d6d4ff4fa6bfb8308d4915ff634ab"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/escrivaninha.html",
+          "sha256_anterior": "e31b605d63249b39ff9e69a42774c16ea76ac09381ace62e1f6963b9b34c2a1e",
+          "sha256": "f39a14ce993d67e5b46a561910119c3039624d2d71462863cc57d89c63fd8eca"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/livro.html",
+          "sha256_anterior": "e2cd6274e1734219e552fbb15a29da74cdf47efdca2c4b1bd66da8af8bba1a1f",
+          "sha256": "daca0ed8bff841aaf83a49a7a006eb61b026db53d5b5c1e4c5c9d50417e88a3f"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/MOSAICO-26-a-sala-as-escuras.html",
+          "sha256_anterior": "f12401fb416fc633f8fe2703f6b2ba30ce460eabf89c0573e354d1b6becf42ef",
+          "sha256": "b3b468a804f5ac2d6d457d13aabf4e9d657d3a2fa84e9a25fb4408f56f2fc571"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-escrivaninha.html",
+          "sha256_anterior": "1185434cc0db2f2d337b7c36dad9530bae768fda6d01e2bfe63fff126287e745",
+          "sha256": "1dad9e74d1af02939e5d699a859d2632c7f79719d0b639450b48635f628a366d"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/farol.html",
+          "sha256_anterior": "fb1b0c77ac02ff3bae8d6eb1a3037ab18bc333cda3876b5151d8f211eca5eb40",
+          "sha256": "671b6b91c2e2b7cfd3b20acd55203b0e55a5579fc760e8969bcaf2c11555635e"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/MOSAICO-26-a-janela-do-norte.html",
+          "sha256_anterior": "cd3ee0d23c5c95c0e0f30b6cdb04323b061a52c2ca9328d22c6b575c82f57ac7",
+          "sha256": "b3b6cddf534ce2d539a8cf650d421cdd04858fc56f178aa74f7dce27f95b1d34"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-percurso.html",
+          "sha256_anterior": "eebaebfcadabf6600d9752c31d4af50c2ae78256c6570a0e96253b9212b9c63d",
+          "sha256": "5d4a6bc0a3e656baa10e916b64c21648bc209937ea53856a072f9dbe8d50cde0"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/bandeja.html",
+          "sha256_anterior": "a580a4686dceb0ae06247869f4547769b73795c98d655bfba306911dd8c3e27f",
+          "sha256": "0d6f7f73ad05552b8e117fd9af815d7cd8a3f4daed97865cc3a5b5d9c2b980ee"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/maquete/index.html",
+          "sha256_anterior": "cc2bc24db24f087d45f3abc2de74acd4e20521c81f152ca5a15fba5cdec359fa",
+          "sha256": "fac6d9b85293d7de0ed4f760bc7bb802d76fb0e16dd8de4c7a8929c337218d41"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/MOSAICO-26-vidro-embacado.html",
+          "sha256_anterior": "e7b1b9edaf6fd80c1c59eebb3169c6641db7191105f6e09ba711493e6d17ec13",
+          "sha256": "13d176ab78a681e7568ccb67d05e5de6180df8970c5fd6378158420cde70b03c"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/a-mesa/AC-ar-ios.html",
+          "sha256_anterior": "951e8de2d2080d8e36332a547bb6a58c7d93d6be16651432fa244c720dcb4988",
+          "sha256": "4d329dc509f27d5b821f18d2a299c29c1c5f11ab8d7df2fa618f409796b1d2b9"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/relogio.html",
+          "sha256_anterior": "598800b643cef038806b1ee5386fae347f7d006bf01d65f0913dcb853da55b14",
+          "sha256": "a032ce1923b4877abd831445fe7dfaee799cbdea0c92cd97772d9f512fd40e80"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/casa-da-costa/o-impostor/quarto.html",
+          "sha256_anterior": "d0181378d44fec5b10e432ed97d3284ea924b6f5cdf840393f8584c39659adf5",
+          "sha256": "95ffd5cca27b45850d05d1e076df26faef05a5a313a366e089a70ddf38ed878a"
+        }
+      ]
+    },
+    {
+      "data": "2026-12-14",
+      "tipo": "adaptacao-local",
+      "fonte": "DrMarioNascimento/eco-do-amanha",
+      "commit_fonte": "b237eadcb9cb798738dcf9fd0f1481846a8e891b",
+      "criterio": "Identidade Studio Dragon Games e Universo MOSAICO; coautoria preservada nos três títulos narrativos. Somente avisos e créditos das cópias locais foram alterados.",
+      "arquivos": [
+        {
+          "arquivo": "biblioteca/dragon/jogos/o-eco-do-amanha/o-impostor/planta-estudo.html",
+          "sha256_anterior": "2674dc840a9e48ac58574bb53b4891ea9f47465441420a3e6ecd528c69ed9f53",
+          "sha256": "5c6482c29b73dd2615ed977b3f5154575b1fc30b8f442d2c6a259e7510baf2c1"
+        },
+        {
+          "arquivo": "biblioteca/dragon/jogos/o-eco-do-amanha/o-impostor/estudo.html",
+          "sha256_anterior": "232198706dfd4417e0521e4e6c89ddc83b226e5f2a428449e255aefa388eae8a",
+          "sha256": "39a0c4416bdf267f6abd5338210806bbcf9b9f64fde1190a9bbea8a858e30017"
+        }
+      ]
     }
   ],
   "ultima_sincronizacao_fisiologia": {

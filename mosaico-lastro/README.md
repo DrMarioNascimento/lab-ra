@@ -1,5 +1,9 @@
 # Mosaico Homeodinâmico — a vida em processo ao longo do tempo
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO** · Fisiologia Interativa. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 Versão funcional 0.6.0 (a 0.3.0 foi recuperada da publicação 4 em 15/11/2026 e incorporada ao repositório Lab-RA).
 
 - [Abrir jogo](https://lab-ra.dragongames.dev.br/mosaico-lastro/)

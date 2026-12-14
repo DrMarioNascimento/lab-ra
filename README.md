@@ -1,5 +1,11 @@
 # LAB-RA — biblioteca e experimentação
 
+## Identidade editorial — 14/12/2026
+
+**Assinatura institucional:** © Prof. Mário César Nascimento, PhD · Lab-RA. Nos jogos expressamente vinculados ao **Universo MOSAICO**, acrescenta-se a identidade **Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento**, mantendo a identificação disciplinar e a autoria específica de cada obra. O selo não se aplica automaticamente a outros simuladores ou jogos.
+
+As titularidades, autorizações, restrições, referências e créditos existentes permanecem inalterados.
+
 ## Disponibilidade e novidades — 24 de outubro de 2026
 
 **Biblioteca de experimentação**, com entradas em [bancadas.html](https://lab-ra.dragongames.dev.br/bancadas.html). As nove bancadas de Fisiologia usam os caminhos atuais em `biblioteca/fisiologia/`: célula, potencial de membrana, Starling, junção neuromuscular, músculo/sarcômero, osso vivo, coração, retorno venoso e pleura.

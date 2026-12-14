@@ -1,5 +1,9 @@
 # GDD · Mosaico Alostase
 
+## Identidade editorial — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO** · Fisiologia Interativa. Criação e Desenvolvimento: Prof. Mário César Nascimento, PhD. Identidade de família; esta identificação não altera a autoria ou as permissões previamente registradas.
+
 Jogo pedagógico de fisiologia da rotina
 
 Versão 0.5 · 19/11/2026 · documento de projeto (não é conteúdo para o aluno)

@@ -2,6 +2,13 @@
 
 Copyright © 2026 Mário César Nascimento. Todos os direitos reservados.
 
+
+## Identidade editorial — 14/12/2026
+
+**Assinatura institucional:** © Prof. Mário César Nascimento, PhD · Lab-RA. Nos jogos expressamente vinculados ao **Universo MOSAICO**, acrescenta-se a identidade **Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento**, mantendo a identificação disciplinar e a autoria específica de cada obra. O selo não se aplica automaticamente a outros simuladores ou jogos.
+
+As titularidades, autorizações, restrições, referências e créditos existentes permanecem inalterados.
+
 ## Titularidade
 
 O projeto **Laboratório do Pesquisar RA**, incluindo seu código-fonte, modelos originais, elementos visuais, textos, experiências de realidade aumentada, organização didática e demais componentes originais, é criação intelectual de **Mário César Nascimento**.

@@ -5,9 +5,16 @@ Padrão aprovado pelo professor: **© Prof. Mário César Nascimento, PhD**. A t
 - Fisiologia: **© Prof. Mário César Nascimento, PhD · Fisiologia Interativa**
 - Ética: **© Prof. Mário César Nascimento, PhD · Ética Interativa**
 - Biblioteca geral: **© Prof. Mário César Nascimento, PhD · Lab-RA**
-- Jogos autorais não disciplinares: **© Prof. Mário César Nascimento, PhD · Dragon Games**
+- Jogos não disciplinares da Dragon Games: **© Studio Dragon Games · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD**.
+- Jogos do Universo MOSAICO: **© Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD**; nos projetos de autoria conjunta, manter **Osana Melo Nascimento**. Nas edições de Fisiologia ou Ética, manter igualmente o identificador disciplinar.
 
 Não substituir citações bibliográficas, créditos/licenças de terceiros ou avisos educacionais. Não alterar arquivos históricos ou redirecionamentos que não apresentam conteúdo próprio. Em avaliações sensoriais cronometradas, manter a assinatura fora da área ativa de estímulo (nas telas de entrada/relatório). Não fixar rodapés sobre controles. Atualizar a fonte e a página publicada quando coexistirem.
+
+## Identidade editorial — 14/12/2026
+
+**Assinatura institucional:** © Prof. Mário César Nascimento, PhD · Lab-RA. Nos jogos expressamente vinculados ao **Universo MOSAICO**, acrescenta-se a identidade **Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento**, mantendo a identificação disciplinar e a autoria específica de cada obra. O selo não se aplica automaticamente a outros simuladores ou jogos.
+
+As titularidades, autorizações, restrições, referências e créditos existentes permanecem inalterados.
 
 ## Rastreabilidade desta revisão
 
