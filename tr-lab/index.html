@@ -3,7 +3,296 @@
 .report .stickyactions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex-shrink:0}.report .stickyactions button{min-width:0;padding:8px 3px;font-size:.82rem}.report .topline select{max-width:53%}.subtabs{display:flex;gap:5px;margin-bottom:10px}.subtabs button{flex:1;font-size:.78rem;min-height:37px;padding:6px 4px}.subpane{display:none}.subpane.show{display:block}.report #reportMsg{min-height:15px;flex-shrink:0;color:var(--muted)}.report .tabpage>div{min-width:0}.report .subpane .metric strong{font-size:clamp(19px,5vw,30px)}@media print{.subtabs{display:none!important}.subpane{display:block!important;margin-bottom:12px}}
 
 .back-lab{align-self:center;color:var(--accent);text-decoration:none;font-weight:700;padding:12px 16px;text-align:center}.back-lab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-</style></head><body><main class="shell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">TR</div><div><strong>TR Lab</strong><div class="eyebrow">Laboratório de tempo de reação</div></div></div><button class="ghost" id="full" aria-label="Tela cheia" title="Tela cheia">⛶</button></header>
+
+/* ACABAMENTO PREMIUM · TR LAB
+   O relevo é reservado à configuração e aos relatórios.
+   A arena e os controles de resposta mantêm o estilo original durante a coleta. */
+body:not([data-screen="test"]){
+  background:
+    radial-gradient(ellipse at 14% -8%,#17405c 0%,transparent 43%),
+    radial-gradient(ellipse at 88% 22%,#113a465c 0%,transparent 46%),
+    linear-gradient(155deg,#0d1b2b 0%,#07101c 45%,#050b14 100%);
+  background-attachment:fixed;
+}
+body:not([data-screen="test"]) .top{
+  padding:8px 9px 10px;
+  border-bottom:1px solid #718da634;
+  box-shadow:0 1px 0 #02070d;
+}
+body:not([data-screen="test"]) .brand{gap:12px}
+body:not([data-screen="test"]) .brand strong{font-size:1.25rem;letter-spacing:-.04em;text-shadow:0 2px 2px #030810}
+body:not([data-screen="test"]) .logo{
+  width:46px;height:46px;flex-shrink:0;border-radius:15px;
+  color:#07222b;
+  background:radial-gradient(ellipse at 29% 18%,#ffffff 0%,#c8fff4 14%,#62e7dd 34%,#208b9e 68%,#103e54 100%);
+  border:1px solid #8bf0e4;
+  box-shadow:inset 0 2px 2px #ffffffad,inset 0 -5px 7px #063b55b3,0 4px 0 #071421,0 8px 16px #0007,0 0 14px #45c8c82a;
+  text-shadow:0 1px 1px #b9ffef;
+}
+body:not([data-screen="test"]) button{
+  border-color:#486984;border-radius:13px;
+  background:linear-gradient(180deg,#ffffff16 0%,transparent 44%),linear-gradient(155deg,#345675,#203950 48%,#14283c 100%);
+  box-shadow:inset 0 1px 1px #ccf1ff3b,inset 0 -2px 1px #091a2a99,0 3px 0 #0a1827,0 5px 0 #03080f,0 8px 12px #0005;
+  text-shadow:0 1px 2px #051020;
+  transition:background .16s ease,box-shadow .16s ease,border-color .16s ease,transform .12s ease;
+}
+body:not([data-screen="test"]) button.primary{
+  color:#072d32;border-color:#9af9e6;
+  background:linear-gradient(180deg,#dbfff5 0%,#96f5df 28%,#4accc6 64%,#2c99aa 100%);
+  box-shadow:inset 0 2px 1px #ffffffbd,inset 0 -2px 2px #267f93,0 4px 0 #17515c,0 6px 0 #062d38,0 9px 20px #39e2cd24;
+  text-shadow:0 1px 0 #d4ffedb3;
+}
+body:not([data-screen="test"]) button.ghost{
+  background:linear-gradient(155deg,#23394b,#101e2f);
+  border-color:#3e596f;
+  box-shadow:inset 0 1px 0 #a5c6d425,0 3px 0 #060d17,0 6px 10px #0003;
+}
+body:not([data-screen="test"]) button.active,
+body:not([data-screen="test"]) button[aria-selected="true"],
+body:not([data-screen="test"]) button[aria-pressed="true"]:not(.hide){
+  color:#d6fff7;border-color:#85eadd;
+  background:linear-gradient(180deg,#5fcbcb2b,transparent 55%),linear-gradient(150deg,#246477,#143c4c 48%,#102c3d 100%);
+  box-shadow:inset 0 1px 1px #b4fff27a,inset 0 -2px 1px #091b2a,0 3px 0 #0a303e,0 5px 0 #06121c,0 0 13px #60e6d32a;
+}
+@media(hover:hover){
+  body:not([data-screen="test"]) button:not(:disabled):hover{
+    border-color:#a0e8e5;filter:brightness(1.09);
+  }
+}
+body:not([data-screen="test"]) button:not(:disabled):active{
+  transform:translateY(3px);
+  box-shadow:inset 0 1px 1px #c9fcff45,inset 0 -1px 1px #0005,0 1px 0 #06121b;
+}
+body:not([data-screen="test"]) button:disabled{
+  color:#a0b3c6;opacity:.62;background:linear-gradient(150deg,#263847,#182330);
+  border-color:#405362;box-shadow:inset 0 1px 0 #ffffff13,0 2px 0 #08111b;
+}
+body:not([data-screen="test"]) input:not([type="checkbox"]),
+body:not([data-screen="test"]) select{
+  background:linear-gradient(150deg,#06111f,#112638);
+  border-color:#46647e;box-shadow:inset 0 3px 5px #0208109c,inset 0 -1px 0 #b4d9ef24,0 1px 0 #050c15;
+}
+body:not([data-screen="test"]) input:focus-visible,
+body:not([data-screen="test"]) select:focus-visible,
+body:not([data-screen="test"]) button:focus-visible{outline:2px solid #b5fff0;outline-offset:3px}
+body:not([data-screen="test"]) .panel{
+  border-radius:20px;border-color:#3b5871;
+  background:linear-gradient(145deg,#263f59 0%,#162d43 22%,#12243a 62%,#0b1829 100%);
+  box-shadow:inset 0 1px 1px #b8ddf037,inset 0 -2px 2px #06111c8a,0 4px 0 #071320,0 7px 0 #040a12,0 14px 22px #0006;
+}
+body:not([data-screen="test"]) .hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 96% 0%,#3e8b9c80,transparent 52%),linear-gradient(137deg,#294b65 0%,#193b50 37%,#102639 68%,#0a1a2a 100%);
+  border-color:#5a9ba9;
+  box-shadow:inset 0 1px 1px #c7ffff58,inset 0 -3px 5px #06121e99,0 5px 0 #0a2433,0 8px 0 #040a12,0 14px 28px #0006;
+}
+body:not([data-screen="test"]) .hero h1{color:#f3feff;text-shadow:0 3px 4px #030e18ad}
+body:not([data-screen="test"]) .hero .tag{
+  color:#d7f8ff;background:linear-gradient(#235263,#143545);
+  box-shadow:inset 0 1px 0 #b6faff28,0 2px 0 #0b2131;
+  border-color:#4b8191;
+}
+body:not([data-screen="test"]) .mode{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+body:not([data-screen="test"]) .mode b{font-size:1.45rem;font-weight:830;color:#e3f5ff;text-shadow:0 2px 2px #061221}
+body:not([data-screen="test"]) .mode.active b{color:#adffea}
+body:not([data-screen="test"]) .mode small{color:#c8d9e8}
+body:not([data-screen="test"]) .mode.active small{color:#c5f7f0}
+body:not([data-screen="test"]) .chip{
+  border-color:#3c586e;background:linear-gradient(157deg,#20394d,#102638);
+  box-shadow:inset 0 1px 0 #c1ebfb22,0 3px 0 #061321;
+  min-height:44px;
+}
+body:not([data-screen="test"]) .chip:has(input:checked){
+  background:linear-gradient(150deg,#235a6a,#12384a);
+  border-color:#71cfc8;box-shadow:inset 0 1px 0 #c6fff65c,0 3px 0 #071d2a;
+}
+body:not([data-screen="test"]) .hint{
+  background:linear-gradient(145deg,#19394a,#112a3b);
+  border-left-color:#6cded7;box-shadow:inset 1px 1px 0 #a2e0e51c,0 3px 9px #0003;
+}
+body:not([data-screen="test"]) .back-lab{
+  color:#b1efe9;font-size:.9rem;min-height:44px;display:flex;align-items:center;justify-content:center;
+}
+body:not([data-screen="test"]) .footer{color:#a1b7ca}
+#home .panel h2{display:flex;align-items:center;gap:8px}
+#home .panel h2::before{
+  content:"";display:block;flex:0 0 9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 28% 24%,#e8fffa,#69dacd 33%,#278399 74%,#103d55);
+  box-shadow:inset 0 1px 1px #ffffff84,0 2px 4px #00121b,0 0 7px #5edcd477;
+}
+#home .panel{padding-bottom:17px}
+#home .hero{padding-bottom:20px}
+#home .actions2{margin:4px 0}
+
+/* Relatórios: métricas em relevo, navegação fixa e gráficos frontais (sem perspectiva). */
+.report .topline{
+  border:1px solid #36516c;border-radius:16px;padding:8px 10px;
+  background:linear-gradient(145deg,#284059,#13273b);
+  box-shadow:inset 0 1px 0 #c0e3f12d,0 3px 0 #070f1a,0 7px 12px #0004;
+}
+.report .topline h2{font-weight:800;letter-spacing:-.025em}
+.report .tabs{gap:6px;padding:2px 1px 5px}
+.report .tabs button{border-radius:11px;font-weight:750;line-height:1.15}
+.report .subtabs{gap:6px;padding:2px 1px 5px}
+.report .subtabs button{min-width:0;line-height:1.2}
+.report .reportbody .tabpage{
+  border-radius:18px;
+  background:linear-gradient(155deg,#1a344c 0%,#142a40 32%,#0d1d2e 100%);
+  scrollbar-width:thin;scrollbar-color:#54758b #111f30;
+  padding:13px;
+}
+.report .tabpage h2{font-size:clamp(1.05rem,4.6vw,1.36rem);letter-spacing:-.025em;text-shadow:0 2px 2px #061323}
+.report .tabpage .panel{
+  background:linear-gradient(155deg,#203b52,#11283a 59%,#0c1a29);
+  box-shadow:inset 0 1px 0 #b5d9ed24,0 3px 0 #071522,0 7px 12px #0003;
+  border-radius:15px;
+}
+.report .metric{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:15px;border:1px solid #53758b;
+  background:radial-gradient(ellipse at 20% 0%,#2b71806b,transparent 67%),linear-gradient(155deg,#2a4b63 0%,#1a344b 48%,#112338 100%);
+  box-shadow:inset 0 1px 1px #c5eaf153,inset 0 -2px 2px #0715229c,0 3px 0 #0b1e2e,0 5px 0 #050d18,0 8px 13px #0005;
+  padding:12px;min-height:82px;
+}
+.report .metric::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  left:10%;right:10%;height:1px;top:0;
+  background:linear-gradient(90deg,transparent,#b5fff277,transparent);
+}
+.report .metric strong{
+  font-size:clamp(24px,6.4vw,37px);font-weight:850;line-height:1.12;letter-spacing:-.045em;margin:3px 0 2px;
+  color:#c6fff3;text-shadow:0 2px 0 #216475,0 4px 8px #0007,0 0 13px #77efe021;
+}
+.report .metric small:first-child{font-size:.79rem;font-weight:650;color:#d0e4f1}
+.report .metric small:last-child:not(:first-child){font-size:.7rem;color:#afc6d9}
+.report .subpane .metric strong{font-size:clamp(23px,5.8vw,34px)}
+.report .subpane .metric{min-height:74px}
+.report #tab-overview .grid2{gap:12px}
+.report .progress.report-progress{
+  height:16px!important;border-radius:8px;background:linear-gradient(180deg,#050d18,#183448);
+  border:1px solid #517083;box-shadow:inset 0 2px 6px #000a,0 1px 0 #adc7dc2e;
+}
+.report .progress.report-progress>i{
+  border-radius:0;background:linear-gradient(180deg,#ffffff8c 0%,#ffffff1c 27%,transparent 54%,#0006 100%),var(--segment)!important;
+  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #0006;
+}
+.report .progress.report-progress>i:first-child{border-radius:7px 0 0 7px}
+.report .progress.report-progress>i:last-child{border-radius:0 7px 7px 0}
+.report .progress.report-progress>i:only-child{border-radius:7px}
+.report .legend{gap:9px 13px;color:#d3e1ec;font-size:.77rem}
+.report .legend i{
+  width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid #ffffff47;
+  background:radial-gradient(circle at 30% 24%,#ffffffda 0%,var(--c) 36%,var(--c) 60%,#16394c 100%);
+  box-shadow:0 2px 4px #0008;
+}
+.report .chart-frame{
+  border:1px solid #45647d;border-radius:15px;padding:7px 5px 5px;
+  background:radial-gradient(ellipse at 40% 0%,#2142579c,transparent 68%),linear-gradient(160deg,#102739,#081727);
+  box-shadow:inset 0 2px 5px #020a13aa,inset 0 -1px 0 #a6d4e52d,0 4px 0 #081722,0 7px 14px #0005;
+  min-width:0;
+}
+.report .chart{max-height:360px;overflow:visible}
+.report .chart text{fill:#d2e4f2;font:10.5px system-ui;font-variant-numeric:tabular-nums}
+.report .chart .axis{stroke:#8ca9c1;stroke-width:1}
+.report .chart .gridline{stroke:#56748a;stroke-opacity:.56;stroke-width:.8;stroke-dasharray:2.5 3}
+.report .chart .data-sphere{stroke:#adfff1;stroke-width:.43;filter:drop-shadow(0 1px 1px #00121b9a)}
+.report .chart .median-line{stroke:#ffe09b;filter:drop-shadow(0 1px 1px #4e2f1390)}
+.report .chart .bar-volume{stroke:#99f7e4;stroke-width:.45;filter:drop-shadow(0 1px 1px #00131cab)}
+.report .chart .interval-line{filter:drop-shadow(0 1px 1px #00131c)}
+.report .compare-track{
+  position:relative;width:100%;height:20px;border:1px solid #496780;border-radius:7px;
+  background:linear-gradient(180deg,#060f1a,#132b3d);
+  box-shadow:inset 0 2px 5px #000a,0 2px 0 #061522;
+}
+.report .compare-fill{
+  display:block;height:100%;border-radius:6px;
+  background:linear-gradient(180deg,#ffffff80,#ffffff10 30%,transparent 52%,#0006),var(--bar-color);
+  box-shadow:inset 0 1px 0 #ffffff80,inset 0 -1px 0 #0a17279e;
+}
+.report .compare-iqr{
+  position:absolute;top:calc(50% - 1.5px);height:3px;background:#fff;border-radius:1px;
+  box-shadow:0 0 0 1px #102c40bb;
+}
+.report .compare-row{gap:5px;margin-bottom:5px}
+.report .compare-row b{font-variant-numeric:tabular-nums;color:#dcfff8;font-size:1.06rem}
+.report .stickyactions{gap:6px;padding:2px 1px 5px}
+.report .tablewrap{border:1px solid #3c5870;border-radius:10px;background:#0b1f31;box-shadow:inset 0 2px 4px #0006}
+.report th{color:#deeffa;background:linear-gradient(180deg,#31516a,#1c334b)}
+.report tbody tr:nth-child(even){background:#1b344b65}
+@media(min-width:800px){
+  #home{
+    display:none;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:start;gap:15px;
+  }
+  #home.show{display:grid}
+  #home>.hero,#home>.actions2,#home>#helpBtn,#home>.back-lab{grid-column:1/-1}
+  #home>.panel:nth-of-type(4),#home>.panel:nth-child(4){grid-column:1/-1}
+  #home .hero{padding:23px 25px}
+  #home .hero p{max-width:75ch}
+  .report .reportbody .tabpage{padding:18px 20px}
+  .report .chart-frame{max-width:800px;margin-inline:auto;width:100%}
+  .report .metric strong{font-size:35px}
+  .report .metric{min-height:94px}
+  .report .subpane .metric strong{font-size:31px}
+  .report .tabs button{font-size:.89rem}
+}
+@media(max-width:600px){
+  body:not([data-screen="test"]) .top{padding:5px 3px 7px}
+  body:not([data-screen="test"]) .logo{width:42px;height:42px;border-radius:13px}
+  body:not([data-screen="test"]) .brand{gap:9px}
+  body:not([data-screen="test"]) .brand strong{font-size:1.1rem}
+  body:not([data-screen="test"]) .brand .eyebrow{font-size:.61rem;letter-spacing:.12em}
+  body:not([data-screen="test"]) .screen.show:not(.report){gap:12px}
+  body:not([data-screen="test"]) .mode b{font-size:1.2rem}
+  .report .topline{padding:7px 8px;gap:6px}
+  .report .topline select{max-width:50%;min-height:40px}
+  .report .tabs{gap:4px}
+  .report .tabs button{padding:6px 2px;font-size:clamp(9.5px,2.65vw,12px);min-height:43px}
+  .report .reportbody .tabpage{padding:11px}
+  .report .metric{padding:9px;min-height:76px}
+  .report .metric strong{font-size:clamp(22px,6.5vw,31px)}
+  .report .chart{max-height:265px}
+  .report .chart-frame{padding:5px 3px 3px}
+  .report .stickyactions{gap:4px}
+  .report .stickyactions button{font-size:.74rem;padding-inline:2px}
+  .report #tab-overview .grid2{gap:9px}
+}
+@media(max-width:350px){
+  .report .metric strong{font-size:clamp(19px,6.1vw,22px)}
+  .report .metric small:first-child{font-size:.73rem}
+  .report .subpane .metric strong{font-size:21px}
+  body:not([data-screen="test"]) .mode small{font-size:.66rem}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not([data-screen="test"]) button{transition:none}
+}
+@media print{
+  body:not([data-screen="test"]),.report .topline,.report .reportbody .tabpage,.report .tabpage .panel,.report .metric,.report .chart-frame{
+    background:white!important;color:#111!important;box-shadow:none!important;border-color:#b7c2cc!important;
+  }
+  .report .metric strong,.report .metric small,.report .tabpage h2,.report .compare-row b,.report .legend{color:#16364a!important;text-shadow:none!important}
+  .report .chart text{fill:#123!important}
+  .report .chart .gridline{stroke:#a5b3bf}
+  .report .chart .data-sphere,.report .chart .bar-volume,.report .chart .median-line,.report .chart .interval-line{filter:none}
+  .report .chart-frame{break-inside:avoid}
+  .report .hint{background:#eef4f7!important;color:#123!important;box-shadow:none!important}
+  .report .tablewrap,.report th,.report tbody tr:nth-child(even){background:#f3f5f7!important;color:#111!important;box-shadow:none!important}
+  .report .compare-track{background:#eee!important;border-color:#777}
+  .report .compare-fill,.report .progress.report-progress>i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .report .metric::after{display:none}
+}
+
+/* Altura real do relatório: o cabeçalho e ações ficam à vista; somente o miolo rola. */
+@media screen and (min-height:460px){
+  body[data-screen="report"]{overflow:hidden}
+  body[data-screen="report"] .shell{height:100dvh;min-height:0}
+  body[data-screen="report"] .top,body[data-screen="report"] .footer{flex:none}
+  body[data-screen="report"] .footer{margin-top:0}
+  body[data-screen="report"] #report.show{height:auto;min-height:0;flex:1;overflow:hidden}
+  .report .topline,.report .tabs,.report .stickyactions,.report #reportMsg{flex-shrink:0}
+}
+</style></head><body data-screen="home"><main class="shell"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">TR</div><div><strong>TR Lab</strong><div class="eyebrow">Laboratório de tempo de reação</div></div></div><button class="ghost" id="full" aria-label="Tela cheia" title="Tela cheia">⛶</button></header>
 <section id="home" class="screen show"><div class="panel hero stack"><div class="eyebrow">Fisiologia · experimentação sensório-motora</div><h1>Modo Individual</h1><p>Investigue a velocidade, a precisão e a variabilidade das suas respostas. O estímulo e o cronômetro funcionam neste aparelho.</p><div class="row"><span class="tag">TR em milissegundos</span><span class="tag">Sem cadastro</span><span class="tag">Processamento local</span></div></div><div class="panel stack"><h2>1 · Tipo de tarefa</h2><div class="modes" id="types"><button class="mode active" data-type="TRS"><b>TRS</b><small>Reação simples</small></button><button class="mode" data-type="TRD"><b>TRD</b><small>Discriminação</small></button><button class="mode" data-type="TRE"><b>TRE</b><small>Escolha múltipla</small></button></div><button class="ghost" data-type="CPT">Atenção sustentada · protocolo complementar</button><p class="muted compact" id="typeDesc"></p></div><div class="panel stack" id="sensorPanel"><h2>2 · Apresentação sensorial</h2><div class="modalrow"><label class="chip"><input type="checkbox" name="mod" value="v" checked>Visual</label><label class="chip"><input type="checkbox" name="mod" value="a">Auditiva</label><label class="chip"><input type="checkbox" name="mod" value="t" id="tactile">Vibrotátil</label></div><div class="grid3" id="presentation"><button class="active" data-p="isolada">Isolada</button><button data-p="combinada">Combinada</button><button data-p="alternada">Alternada</button></div><p class="muted compact" id="presentationDesc"></p><div class="grid2" id="options"><label id="focusLabel" class="hide">Modalidade-alvo<select id="focus"></select></label><label id="choiceLabel" class="hide">Alternativas<select id="choices"><option value="2">2 respostas</option><option value="3">3 respostas</option><option value="4">4 respostas</option></select></label><label id="visualLabel">Estímulo visual<select id="visual"><option value="shape">Formas</option><option value="color">Cores</option></select></label></div><div id="tactileHint" class="warnbox hide"></div></div><div class="panel stack"><h2>3 · Protocolo</h2><div class="grid3" id="protocols"><button class="active" data-protocol="adaptive">Adaptativo</button><button data-protocol="fixed">Fixo</button><button data-protocol="duration">Por tempo</button></div><div class="grid2"><label id="fixedLabel" class="hide">Ciclos por bloco<select id="fixed"><option>10</option><option selected>20</option><option>30</option><option>40</option><option>60</option><option>80</option></select></label><label id="tolLabel">Semilargura-alvo do IC<select id="tolerance"><option value="20">20 ms</option><option value="30" selected>30 ms</option><option value="40">40 ms</option></select></label><label id="limitLabel">Limite de tempo por bloco<select id="limit"><option value="120">2 min</option><option value="240">4 min</option><option value="480" selected>8 min</option><option value="720">12 min</option></select></label><label id="cptLabel" class="hide">Duração da vigilância<select id="cptDuration"><option value="60">2 min</option><option value="120" selected>4 min</option><option value="180">6 min</option></select></label><label id="inputLabel">Forma de resposta<select id="inputMethod"><option value="pointer">Toque / mouse</option><option value="keyboard">Teclado</option></select></label><label>Código do participante (opcional)<input id="participant" maxlength="48" placeholder="Ex.: P023" autocomplete="off"></label></div><p id="protocolDesc" class="muted compact"></p><label class="row"><input type="checkbox" id="saveOption"> Salvar sessão ao final (neste navegador)</label><button class="primary" id="prepare">Preparar avaliação →</button><div id="configError" role="alert" class="bad compact"></div></div><div class="actions2"><button id="historyBtn">Histórico local</button><button id="demoBtn">Explorar relatório de exemplo</button></div><button class="ghost" id="helpBtn">Orientações e metodologia</button><a class="back-lab" href="../bancadas.html#sistemas-em-corrida">← Voltar ao Lab-RA</a></section>
 <section id="prep" class="screen"><div class="panel stack"><div class="eyebrow">Antes de começar</div><h1>Preparação</h1><p class="muted">Ajuste a posição da mão. Use o mesmo aparelho e a mesma forma de resposta para comparar condições.</p><div id="preflight" class="stack"></div><div id="prepError" role="alert" class="bad compact"></div><button id="start" class="primary">Continuar para as instruções</button><button class="ghost" id="backPrep">Voltar à configuração</button></div></section>
 <section id="intro" class="screen"><div class="panel hero stack"><div class="eyebrow" id="blockIndex"></div><h1 id="blockTitle"></h1><p class="rule" id="blockRule"></p><div id="mapping" class="stack"></div><p class="hint">Primeiro, pratique a regra. As tentativas de treino ficam separadas dos dados avaliativos. Na avaliação, responda com rapidez sem sacrificar a precisão.</p><button id="train" class="primary">Iniciar familiarização</button><button id="evalStart" class="primary hide">Iniciar avaliação</button><button id="skipBlock" class="ghost">Encerrar sessão</button></div></section>
@@ -12,7 +301,7 @@
 <section id="between" class="screen"><div class="panel stack"><div class="eyebrow">Bloco concluído</div><h1 id="betweenTitle"></h1><p id="betweenText"></p><button class="primary" id="nextBlock">Próximo bloco</button><button id="finishEarly" class="ghost">Finalizar sessão</button></div></section>
 <section id="report" class="screen report"><div class="topline"><div><div class="eyebrow" id="reportKind">Resultado individual</div><h2>Relatório estatístico</h2></div><select id="reportBlock" aria-label="Condição do relatório"></select></div><div class="tabs" role="tablist" aria-label="Relatório"><button role="tab" aria-selected="true" data-tab="overview">Visão geral</button><button role="tab" aria-selected="false" data-tab="evolution">Evolução</button><button role="tab" aria-selected="false" data-tab="stats">Estatística</button><button role="tab" aria-selected="false" data-tab="compare">Comparar</button><button role="tab" aria-selected="false" data-tab="data">Dados</button></div><div class="reportbody"><section class="panel tabpage show" role="tabpanel" id="tab-overview"></section><section class="panel tabpage" role="tabpanel" id="tab-evolution"></section><section class="panel tabpage" role="tabpanel" id="tab-stats"></section><section class="panel tabpage" role="tabpanel" id="tab-compare"></section><section class="panel tabpage" role="tabpanel" id="tab-data"></section></div><div class="stickyactions"><button id="saveReport">Salvar</button><button id="csv">CSV</button><button id="json">JSON</button><button id="print">Imprimir</button><button id="homeReport" class="ghost">Início</button></div><p id="reportMsg" class="tiny" role="status"></p></section>
 <section id="history" class="screen"><div class="panel stack"><h1>Histórico local</h1><p class="muted compact">As sessões permanecem apenas neste navegador. Exporte os dados antes de limpar o armazenamento.</p><div id="historyList"></div><button id="historyBack">Voltar</button></div></section>
-<section id="help" class="screen"><div class="panel stack help"><h1>Orientações</h1><details open><summary>O que está sendo medido?</summary><p>Intervalo local estimado entre apresentação do estímulo e início do toque ou tecla. Não é velocidade de condução nervosa, tempo de movimento nem diagnóstico. O equipamento acrescenta latência; comparações no mesmo aparelho são preferíveis.</p></details><details><summary>TRS, TRD e TRE</summary><p>TRS: um sinal conhecido, uma resposta. TRD: responder ao alvo e inibir a resposta aos distratores (go/no-go). TRE: cada alternativa tem uma resposta distinta. Combinada: estímulos simultâneos. Alternada: modalidades intercaladas com ordem imprevisível.</p></details><details><summary>Protocolo adaptativo</summary><p>Mediana e intervalo não paramétrico por estatísticas de ordem, com ajuste para as verificações planejadas de 20, 30, …, 80 respostas válidas por condição. O intervalo deve ter largura ≤ duas vezes a semilargura escolhida; a diferença entre as medianas das duas últimas janelas de dez respostas deve ser ≤ o maior entre 15 ms e a semilargura escolhida. Não demonstra estabilidade fisiológica. Pressupõe observações aproximadamente independentes e distribuição estável; critérios provisórios para piloto. Atingir limite não equivale a atingir precisão.</p></details><details><summary>Precisão e segurança de dados</summary><p>Use fones com fio ou alto-falante em ambiente silencioso; mantenha as condições iguais. Vibração requer suporte real do aparelho. Não há classificação diagnóstica. Antecipações abaixo de 80 ms são sinalizadas por regra operacional, não por norma fisiológica universal. Os dados brutos preservam a classificação e a estimativa de latência; exporte CSV/JSON para análise externa.</p></details><details><summary>Referências técnicas</summary><p><a href="https://arxiv.org/abs/1906.09712" target="_blank" rel="noopener">Howard e Ramdas — inferência sequencial de quantis</a><br><a href="https://doi.org/10.3758/s13428-020-01501-5" target="_blank" rel="noopener">Anwyl-Irvine et al. — precisão temporal em navegadores</a><br><a href="https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API" target="_blank" rel="noopener">MDN — suporte a vibração</a></p></details><button id="helpBack">Voltar</button></div></section><footer class="footer">TR Lab · instrumento experimental educacional · v0.1.0</footer></main><script>/* TR Lab — núcleo independente de interface e rede. v0.1.0 */
+<section id="help" class="screen"><div class="panel stack help"><h1>Orientações</h1><details open><summary>O que está sendo medido?</summary><p>Intervalo local estimado entre apresentação do estímulo e início do toque ou tecla. Não é velocidade de condução nervosa, tempo de movimento nem diagnóstico. O equipamento acrescenta latência; comparações no mesmo aparelho são preferíveis.</p></details><details><summary>TRS, TRD e TRE</summary><p>TRS: um sinal conhecido, uma resposta. TRD: responder ao alvo e inibir a resposta aos distratores (go/no-go). TRE: cada alternativa tem uma resposta distinta. Combinada: estímulos simultâneos. Alternada: modalidades intercaladas com ordem imprevisível.</p></details><details><summary>Protocolo adaptativo</summary><p>Mediana e intervalo não paramétrico por estatísticas de ordem, com ajuste para as verificações planejadas de 20, 30, …, 80 respostas válidas por condição. O intervalo deve ter largura ≤ duas vezes a semilargura escolhida; a diferença entre as medianas das duas últimas janelas de dez respostas deve ser ≤ o maior entre 15 ms e a semilargura escolhida. Não demonstra estabilidade fisiológica. Pressupõe observações aproximadamente independentes e distribuição estável; critérios provisórios para piloto. Atingir limite não equivale a atingir precisão.</p></details><details><summary>Precisão e segurança de dados</summary><p>Use fones com fio ou alto-falante em ambiente silencioso; mantenha as condições iguais. Vibração requer suporte real do aparelho. Não há classificação diagnóstica. Antecipações abaixo de 80 ms são sinalizadas por regra operacional, não por norma fisiológica universal. Os dados brutos preservam a classificação e a estimativa de latência; exporte CSV/JSON para análise externa.</p></details><details><summary>Referências técnicas</summary><p><a href="https://arxiv.org/abs/1906.09712" target="_blank" rel="noopener">Howard e Ramdas — inferência sequencial de quantis</a><br><a href="https://doi.org/10.3758/s13428-020-01501-5" target="_blank" rel="noopener">Anwyl-Irvine et al. — precisão temporal em navegadores</a><br><a href="https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API" target="_blank" rel="noopener">MDN — suporte a vibração</a></p></details><button id="helpBack">Voltar</button></div></section><footer class="footer">TR Lab · instrumento experimental educacional · v0.1.1</footer></main><script>/* TR Lab — núcleo independente de interface e rede. v0.1.0 */
 (function(root){'use strict';
 const MOD={v:'Visual',a:'Auditiva',t:'Vibrotátil'}, COLORS=['#ef4444','#3b82f6','#22c55e','#eab308'], SHAPES=['círculo','quadrado','triângulo','losango'], TONES=[500,850,1250,1750];
 const labels={hit:'Acerto',correct_rejection:'Contenção correta',commission:'Comissão',omission:'Omissão',choice_error:'Erro de escolha',anticipation:'Antecipação',late:'Resposta tardia',interrupted:'Interrompida',technical:'Falha técnica'};
@@ -44,10 +333,10 @@ const E={MOD,COLORS,SHAPES,TONES,labels,quant,median,mean,stats,medianCI,shuffle
 })(typeof globalThis==='object'?globalThis:this);
 </script><script>'use strict';
 const E=TR,$=id=>document.getElementById(id),$$=s=>Array.from(document.querySelectorAll(s)), on=(id,fn)=>$(id).addEventListener('click',fn);
-const VERSION='0.1.0', STORAGE='tr-lab:sessions:v1', NS='http://www.w3.org/2000/svg';
+const VERSION='0.1.1', STORAGE='tr-lab:sessions:v1', NS='http://www.w3.org/2000/svg';
 let type='TRS',presentation='isolada',protocol='adaptive',config,session,blockIndex=0,phase='idle',stage='train',queue=[],current=null,cycleNo=0,t0=null,blockStart=0,pausedTotal=0,pausedAt=0,timers=new Set(),frames=new Set(),token=0,ctx=null,audioNodes=[],soundOK=false,touchOK=false,route='alto-falante',activeReport=null,reportDemo=false,screen='home',completedCycles=0,lastFeedback='',blockStartISO=null;
 const fmt=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—', pct=v=>v==null?'—':fmt(v*100,1)+'%', ms=v=>v==null?'—':fmt(v)+' ms', esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), now=()=>performance.now(), date=()=>new Date().toISOString(), id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2), selectedMods=()=>$$('input[name=mod]:checked').map(x=>x.value);
-function screenTo(x){screen=x;$$('.screen').forEach(s=>s.classList.toggle('show',s.id===x));window.scrollTo(0,0)}
+function screenTo(x){screen=x;document.body.dataset.screen=x;$$('.screen').forEach(s=>s.classList.toggle('show',s.id===x));window.scrollTo(0,0)}
 function toggle(id,yes){$(id).classList.toggle('hide',!yes)}
 function activeButtons(s,attr,value){$$(s).forEach(b=>{let on=b.dataset[attr]===value;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)})}
 function update(){let mods=selectedMods(),cpt=type==='CPT';activeButtons('[data-type]','type',type);activeButtons('[data-p]','p',presentation);activeButtons('[data-protocol]','protocol',protocol);$('typeDesc').textContent={TRS:'Uma resposta ao estímulo esperado. Na alternância, qualquer modalidade é alvo.',TRD:'Uma resposta apenas ao alvo. Ignore os distratores (go/no-go).',TRE:'Selecione a resposta correspondente a cada alternativa; não é apenas responder ou inibir.',CPT:'Vigilância contínua: responda à letra X, apresentada em 20% dos ensaios.'}[type];toggle('sensorPanel',!cpt);$('protocols').classList.toggle('hide',cpt);toggle('fixedLabel',!cpt&&protocol==='fixed');toggle('tolLabel',!cpt&&protocol==='adaptive');toggle('limitLabel',!cpt);toggle('cptLabel',cpt);toggle('focusLabel',type==='TRD'&&presentation==='alternada');toggle('choiceLabel',type==='TRE'&&presentation!=='alternada');toggle('visualLabel',mods.includes('v')&&presentation!=='alternada');toggle('inputLabel',true);let old=$('focus').value;$('focus').innerHTML=mods.map(m=>`<option value="${m}">${E.MOD[m]}</option>`).join('');if(mods.includes(old))$('focus').value=old;let hasT=mods.includes('t');if(type==='TRE'&&hasT&&presentation!=='alternada'){$('choices').value='2';$('choices').querySelectorAll('option').forEach(o=>o.disabled=+o.value>2)}else $('choices').querySelectorAll('option').forEach(o=>o.disabled=false);$('presentationDesc').textContent={isolada:'Cada modalidade selecionada terá seu próprio bloco.',combinada:'Os sinais são apresentados juntos. No TRD, todos os componentes devem corresponder ao alvo.',alternada:'Os sinais são intercalados em ordem aleatória dentro de ciclos equilibrados.'}[presentation];toggle('tactileHint',!cpt&&hasT);$('tactileHint').textContent=typeof navigator.vibrate!=='function'?'Vibração não disponível neste navegador. Retire a modalidade vibrotátil.':type!=='TRS'&&presentation!=='alternada'?'Exploratório: distinguir um de dois pulsos inclui o tempo para reconhecer o padrão; não equivale a detectar uma vibração simples.':'Será necessário confirmar a percepção da vibração antes da coleta.';$('protocolDesc').textContent=cpt?'Sequência de duração fixa, intervalo de 2 s entre estímulos; o protocolo não encerra por estabilidade.':protocol==='adaptive'?'Coleta de 20–80 respostas válidas por condição; termina ao atender à precisão e à regra de tendência, ou ao atingir o limite.':protocol==='fixed'?'Cada ciclo contém uma exposição de cada alternativa/modalidade-alvo; o número total de tentativas inclui os distratores.':'A avaliação encerra ao atingir a duração definida, após a tentativa em andamento.';if(cpt)$('inputMethod').value=$('inputMethod').value||'pointer'}
@@ -95,22 +384,44 @@ function finishSession(reason){cancel();session.endAt=date();session.durationMs=
 // ====== Relatórios (sem efeitos sobre o motor de coleta) ======
 const C=['#69e1d6','#80aaff','#ffd17a','#ca9df7','#f79ba8'];
 function metric(name,value,sub=''){return `<div class="metric"><small>${esc(name)}</small><strong>${esc(value)}</strong>${sub?`<small>${esc(sub)}</small>`:''}</div>`}
-function svgChart(content,label){return `<svg class="chart" viewBox="0 0 360 210" role="img" aria-label="${esc(label)}"><defs><radialGradient id="sphere"><stop offset="0" stop-color="#ecffff"/><stop offset=".35" stop-color="#8af5e7"/><stop offset="1" stop-color="#1c8c9b"/></radialGradient><linearGradient id="barshade" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#b0fff3"/><stop offset=".45" stop-color="#4cc3c9"/><stop offset="1" stop-color="#1b657e"/></linearGradient></defs>${content}</svg>`}
+let chartSerial=0;
+function chartSurface(content,label,viewBox='0 0 360 210'){
+  const id='trc'+(++chartSerial);
+  const defs=`<defs>
+    <radialGradient id="${id}-sphere" cx="29%" cy="23%" r="78%">
+      <stop offset="0" stop-color="#faffff"/><stop offset=".19" stop-color="#dbfff5"/><stop offset=".43" stop-color="#6ce8d9"/><stop offset=".71" stop-color="#22a3b3"/><stop offset="1" stop-color="#15536f"/>
+    </radialGradient>
+    <linearGradient id="${id}-barshade" x1="0%" x2="100%" y1="0%" y2="0%">
+      <stop offset="0" stop-color="#206a83"/><stop offset=".16" stop-color="#52c7cd"/><stop offset=".29" stop-color="#c4fff2"/><stop offset=".49" stop-color="#79e2d7"/><stop offset=".78" stop-color="#2fa6b0"/><stop offset="1" stop-color="#155674"/>
+    </linearGradient>
+    <linearGradient id="${id}-boxshade" x1="0%" x2="0%" y1="0%" y2="100%">
+      <stop offset="0" stop-color="#96eadd"/><stop offset=".23" stop-color="#4cbcc3"/><stop offset=".6" stop-color="#276f83"/><stop offset="1" stop-color="#16485f"/>
+    </linearGradient>
+  </defs>`;
+  return `<div class="chart-frame"><svg class="chart" viewBox="${viewBox}" role="img" aria-label="${esc(label)}">${defs}${content.replaceAll('url(#sphere)','url(#'+id+'-sphere)').replaceAll('url(#barshade)','url(#'+id+'-barshade)').replaceAll('url(#boxshade)','url(#'+id+'-boxshade)')}</svg></div>`;
+}
+function svgChart(content,label){return chartSurface(content,label)}
 function range(a){if(!a.length)return [0,1];let lo=Math.min(...a),hi=Math.max(...a);if(hi===lo){lo-=20;hi+=20}let pad=(hi-lo)*.08;return [Math.max(0,lo-pad),hi+pad]}
 function gridY(lo,hi,y,suffix=''){return Array.from({length:5},(_,i)=>{let v=lo+(hi-lo)*i/4;return `<line class="gridline" x1="42" x2="350" y1="${y(v)}" y2="${y(v)}"/><text x="36" y="${y(v)+4}" text-anchor="end">${fmt(v)}${suffix}</text>`}).join('')}
-function linePlot(r){let good=r.filter(q=>q.outcome==='hit'&&Number.isFinite(q.rt));if(!good.length)return '<p class="no-data">Sem respostas válidas para representar.</p>';let [lo,hi]=range(good.map(x=>x.rt)),x=i=>43+307*(i-1)/Math.max(1,r.length-1),y=v=>173-153*(v-lo)/(hi-lo),cum=[],pts=good.map(q=>{cum.push(q.rt);return [x(q.trial),y(E.median(cum))]});let c=gridY(lo,hi,y)+`<line class="axis" x1="42" x2="350" y1="174" y2="174"/><polyline fill="none" stroke="#ffd17a" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;c+=good.map(q=>`<circle cx="${x(q.trial)}" cy="${y(q.rt)}" r="${r.length>130?2:3.4}" fill="url(#sphere)"><title>Tentativa ${q.trial}: ${ms(q.rt)}</title></circle>`).join('');c+=r.filter(q=>q.outcome!=='hit'&&q.outcome!=='correct_rejection').map(q=>`<path d="M${x(q.trial)-2} 180 l4 4 m-4 0 l4 -4" stroke="#ff9a9a" stroke-width="1.5"><title>${esc(E.labels[q.outcome])}</title></path>`).join('');c+=`<text x="42" y="198">1</text><text x="350" y="198" text-anchor="end">${r.length}</text><text x="196" y="207" text-anchor="middle">Tentativas · TR em ms</text>`;return svgChart(c,'Tempo de reação por tentativa e mediana acumulada')}
-function histogram(a){if(!a.length)return '<p class="no-data">Sem dados de distribuição.</p>';let lo=Math.floor(Math.min(...a)/20)*20,hi=Math.max(lo+20,Math.ceil(Math.max(...a)/20)*20),bins=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(a.length)))),step=(hi-lo)/bins,count=Array(bins).fill(0);a.forEach(v=>count[Math.min(bins-1,Math.floor((v-lo)/step))]++);let max=Math.max(...count,1),y=v=>175-150*v/max,c=gridY(0,max,y);for(let i=0;i<bins;i++){let w=306/bins,xx=44+i*w;c+=`<rect x="${xx+2}" y="${y(count[i])}" width="${Math.max(1,w-4)}" height="${175-y(count[i])}" rx="3" fill="url(#barshade)"><title>${fmt(lo+step*i)} a ${fmt(lo+step*(i+1))} ms: ${count[i]} respostas</title></rect>`}c+=`<text x="43" y="195">${fmt(lo)}</text><text x="350" y="195" text-anchor="end">${fmt(hi)}</text><text x="196" y="207" text-anchor="middle">Tempo de reação (ms)</text>`;return svgChart(c,'Histograma dos tempos válidos')}
-function boxplot(a){if(!a.length)return '';let s=E.stats(a),[lo,hi]=range(a),x=v=>35+310*(v-lo)/(hi-lo);let c=`<svg class="chart" viewBox="0 0 360 82" role="img" aria-label="Diagrama dos cinco números, mínimo, quartis, mediana e máximo"><line x1="${x(s.min)}" x2="${x(s.max)}" y1="32" y2="32" stroke="#8bb2ce" stroke-width="2"/><rect x="${x(s.q1)}" y="16" width="${Math.max(1,x(s.q3)-x(s.q1))}" height="32" rx="4" fill="#285b6b" stroke="#70e1d4"/><line x1="${x(s.median)}" x2="${x(s.median)}" y1="13" y2="51" stroke="#ffe0a1" stroke-width="3"/>`;for(let v of [s.min,s.max])c+=`<line x1="${x(v)}" x2="${x(v)}" y1="22" y2="42" stroke="#b0c9e1" stroke-width="2"/>`;c+=`<text x="${x(s.min)}" y="66" text-anchor="middle">${fmt(s.min)}</text><text x="${x(s.max)}" y="66" text-anchor="middle">${fmt(s.max)}</text><text x="${x(s.median)}" y="10" text-anchor="middle">${fmt(s.median)}</text></svg>`;return c}
-function stability(b,key){let h=b.checks.map(c=>({cycle:c.cycle,...c.conditions[key]})).filter(c=>c.ci);if(!h.length)return '<p class="no-data">Ainda não há intervalo em um ponto de verificação. São necessárias pelo menos 20 respostas válidas nesta condição.</p>';let [lo,hi]=range(h.flatMap(c=>[c.ci.lo,c.ci.hi])),x=v=>80+(v-lo)/(hi-lo)*270,step=Math.min(32,146/Math.max(1,h.length-1)),y=i=>18+i*step,c='';h.forEach((d,i)=>{let yy=y(i),mid=E.median(b.records.filter(r=>r.stratum===key&&r.outcome==='hit').slice(0,d.look).map(r=>r.rt));c+=`<text x="3" y="${yy+4}">${d.look} vál.</text><line x1="${x(d.ci.lo)}" x2="${x(d.ci.hi)}" y1="${yy}" y2="${yy}" stroke="${d.ok?'#80e7b2':'#90acc9'}" stroke-width="3" stroke-linecap="round"/><circle cx="${x(mid)}" cy="${yy}" r="4.5" fill="url(#sphere)"/><title>${d.look}: ${ms(d.ci.lo)} – ${ms(d.ci.hi)}</title>`});for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;c+=`<text x="${x(v)}" y="193" text-anchor="middle">${fmt(v)}</text>`}c+='<text x="220" y="207" text-anchor="middle">IC sequencial da mediana (ms)</text>';return svgChart(c,'Intervalos não paramétricos nos pontos de verificação')}
+function linePlot(r){let good=r.filter(q=>q.outcome==='hit'&&Number.isFinite(q.rt));if(!good.length)return '<p class="no-data">Sem respostas válidas para representar.</p>';let [lo,hi]=range(good.map(x=>x.rt)),x=i=>43+307*(i-1)/Math.max(1,r.length-1),y=v=>173-153*(v-lo)/(hi-lo),cum=[],pts=good.map(q=>{cum.push(q.rt);return [x(q.trial),y(E.median(cum))]});let c=gridY(lo,hi,y)+`<line class="axis" x1="42" x2="350" y1="174" y2="174"/><polyline class="median-line" fill="none" stroke="#ffd17a" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;c+=good.map(q=>`<circle class="data-sphere" cx="${x(q.trial)}" cy="${y(q.rt)}" r="${r.length>130?2.2:4.1}" fill="url(#sphere)"><title>Tentativa ${q.trial}: ${ms(q.rt)}</title></circle>`).join('');c+=r.filter(q=>q.outcome!=='hit'&&q.outcome!=='correct_rejection').map(q=>`<path d="M${x(q.trial)-2} 180 l4 4 m-4 0 l4 -4" stroke="#ff9a9a" stroke-width="1.5"><title>${esc(E.labels[q.outcome])}</title></path>`).join('');c+=`<text x="42" y="198">1</text><text x="350" y="198" text-anchor="end">${r.length}</text><text x="196" y="207" text-anchor="middle">Tentativas · TR em ms</text>`;return svgChart(c,'Tempo de reação por tentativa e mediana acumulada')}
+function histogram(a){if(!a.length)return '<p class="no-data">Sem dados de distribuição.</p>';let lo=Math.floor(Math.min(...a)/20)*20,hi=Math.max(lo+20,Math.ceil(Math.max(...a)/20)*20),bins=Math.min(12,Math.max(1,Math.ceil(Math.sqrt(a.length)))),step=(hi-lo)/bins,count=Array(bins).fill(0);a.forEach(v=>count[Math.min(bins-1,Math.floor((v-lo)/step))]++);let max=Math.max(...count,1),y=v=>175-150*v/max,c=gridY(0,max,y);for(let i=0;i<bins;i++){if(!count[i])continue;let w=306/bins,xx=44+i*w;c+=`<rect class="bar-volume" x="${xx+2}" y="${y(count[i])}" width="${Math.max(1,w-4)}" height="${175-y(count[i])}" rx="3" fill="url(#barshade)"><title>${fmt(lo+step*i)} a ${fmt(lo+step*(i+1))} ms: ${count[i]} respostas</title></rect>`}c+=`<text x="43" y="195">${fmt(lo)}</text><text x="350" y="195" text-anchor="end">${fmt(hi)}</text><text x="196" y="207" text-anchor="middle">Tempo de reação (ms)</text>`;return svgChart(c,'Histograma dos tempos válidos')}
+function boxplot(a){if(!a.length)return '';let s=E.stats(a),[lo,hi]=range(a),x=v=>35+310*(v-lo)/(hi-lo);
+let c=`<line class="interval-line" x1="${x(s.min)}" x2="${x(s.max)}" y1="32" y2="32" stroke="#9fc5dd" stroke-width="2"/><rect class="bar-volume" x="${x(s.q1)}" y="16" width="${Math.max(0,x(s.q3)-x(s.q1))}" height="32" rx="3" fill="url(#boxshade)" stroke="#a0f5e1"/><line class="median-line" x1="${x(s.median)}" x2="${x(s.median)}" y1="13" y2="51" stroke="#ffe0a1" stroke-width="3"/>`;
+for(let v of [s.min,s.max])c+=`<line x1="${x(v)}" x2="${x(v)}" y1="22" y2="42" stroke="#cee2ef" stroke-width="2"/>`;
+// Values that coincide are not overprinted. The six exact statistics remain in the cards below.
+if(s.min!==s.max){c+=`<text x="${x(s.min)}" y="67" text-anchor="middle">${fmt(s.min)}</text><text x="${x(s.max)}" y="${x(s.max)-x(s.min)<42?80:67}" text-anchor="middle">${fmt(s.max)}</text>`;}
+c+=`<text x="${x(s.median)}" y="10" text-anchor="middle">${fmt(s.median)}</text>`;
+return chartSurface(c,'Diagrama dos cinco números, mínimo, quartis, mediana e máximo','0 0 360 86')}
+function stability(b,key){let h=b.checks.map(c=>({cycle:c.cycle,...c.conditions[key]})).filter(c=>c.ci);if(!h.length)return '<p class="no-data">Ainda não há intervalo em um ponto de verificação. São necessárias pelo menos 20 respostas válidas nesta condição.</p>';let [lo,hi]=range(h.flatMap(c=>[c.ci.lo,c.ci.hi])),x=v=>80+(v-lo)/(hi-lo)*270,step=Math.min(32,146/Math.max(1,h.length-1)),y=i=>18+i*step,c='';h.forEach((d,i)=>{let yy=y(i),mid=E.median(b.records.filter(r=>r.stratum===key&&r.outcome==='hit').slice(0,d.look).map(r=>r.rt));c+=`<text x="3" y="${yy+4}">${d.look} vál.</text><line class="interval-line" x1="${x(d.ci.lo)}" x2="${x(d.ci.hi)}" y1="${yy}" y2="${yy}" stroke="${d.ok?'#80e7b2':'#90acc9'}" stroke-width="3" stroke-linecap="round"/><circle class="data-sphere" cx="${x(mid)}" cy="${yy}" r="5" fill="url(#sphere)"/><title>${d.look}: ${ms(d.ci.lo)} – ${ms(d.ci.hi)}</title>`});for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4;c+=`<text x="${x(v)}" y="193" text-anchor="middle">${fmt(v)}</text>`}c+='<text x="220" y="207" text-anchor="middle">IC sequencial da mediana (ms)</text>';return svgChart(c,'Intervalos não paramétricos nos pontos de verificação')}
 function allConditions(s){return s.blocks.flatMap(b=>b.conditions.map(k=>{let a=b.records.filter(r=>r.outcome==='hit'&&r.stratum===k).map(r=>r.rt);return {name:(b.conditions.length===1?b.title:b.title+' · '+k),block:b,key:k,...E.stats(a)}}))}
-function comparisonChart(c){let v=c.filter(x=>x.n);if(!v.length)return '<p class="no-data">Sem resultados válidos.</p>';let max=Math.max(...v.map(d=>d.q3))*1.12;return `<div class="stack">${v.map((d,i)=>`<div class="stack" style="gap:3px"><div class="row between"><small>${esc(d.name)} · n=${d.n}</small><b>${ms(d.median)}</b></div><div style="height:16px;background:#0a1422;border-radius:5px;position:relative;border:1px solid #253b50"><span style="display:block;height:100%;width:${d.median/max*100}%;border-radius:4px;background:linear-gradient(180deg,${C[i%C.length]},#226879);box-shadow:inset 0 1px #ffffff55"></span><span style="position:absolute;top:6px;left:${d.q1/max*100}%;width:${(d.q3-d.q1)/max*100}%;height:3px;background:#fff;opacity:.9"></span></div></div>`).join('')}</div><p class="muted tiny">Barras a partir de zero: mediana; linha branca: Q1–Q3. Escala comum, sem perspectiva.</p>`}
+function comparisonChart(c){let v=c.filter(x=>x.n);if(!v.length)return '<p class="no-data">Sem resultados válidos.</p>';let max=Math.max(...v.map(d=>d.q3))*1.12;return `<div class="stack">${v.map((d,i)=>`<div class="stack compare-row"><div class="row between"><small>${esc(d.name)} · n=${d.n}</small><b>${ms(d.median)}</b></div><div class="compare-track"><span class="compare-fill" style="width:${d.median/max*100}%;--bar-color:${C[i%C.length]}"></span><span class="compare-iqr" style="left:${d.q1/max*100}%;width:${(d.q3-d.q1)/max*100}%"></span></div></div>`).join('')}</div><p class="muted tiny">Barras a partir de zero: mediana; linha branca: Q1–Q3. Escala comum, sem perspectiva.</p>`}
 function subtabs(panel,items){let host=$(panel);host.innerHTML='<div class="subtabs" role="group" aria-label="Detalhamento">'+items.map((it,i)=>`<button class="${i===0?'active':''}" data-sub="${i}" aria-pressed="${i===0}">${esc(it[0])}</button>`).join('')+'</div>'+items.map((it,i)=>`<div class="subpane ${i===0?'show':''}">${it[1]}</div>`).join('');host.querySelectorAll('[data-sub]').forEach(btn=>btn.onclick=()=>{host.querySelectorAll('[data-sub]').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',b===btn)});host.querySelectorAll('.subpane').forEach((p,i)=>p.classList.toggle('show',i===+btn.dataset.sub));host.scrollTop=0})}
 function selectedBlock(){return activeReport.blocks.find(b=>b.id===$('reportBlock').value)||activeReport.blocks[0]}
 function setTab(tab){$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$$('.tabpage').forEach(p=>{p.classList.toggle('show',p.id==='tab-'+tab);if(p.id==='tab-'+tab)p.scrollTop=0})}
 $$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));$('reportBlock').onchange=renderReport;
 function showReport(s,demo=false){activeReport=s;reportDemo=demo;$('reportKind').textContent=demo?'DADOS SIMULADOS · EXEMPLO':'Resultado individual';$('reportBlock').innerHTML=s.blocks.map(b=>`<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');$('saveReport').disabled=demo;$('reportMsg').textContent=demo?'Demonstração: dados sintéticos, sem valor avaliativo.':'';screenTo('report');setTab('overview');renderReport()}
 function renderReport(){let s=activeReport,b=selectedBlock(),r=b.records,st=E.describe(r),a=r.filter(q=>q.outcome==='hit').map(q=>q.rt),check=b.finalCheck,reason=reasonLabel(b.endReason);let counts=st.counts;let med=st.median??null;
-$('tab-overview').innerHTML=`<div class="stack"><div><div class="eyebrow">${esc(b.title)}</div><h2>${s.config.participant?esc(s.config.participant)+' · ':''}${esc(reason)}</h2><p class="muted compact">${new Date(s.createdAt).toLocaleString('pt-BR')} · ${fmt((b.durationMs||0)/1000)} s de coleta ativa</p></div><div class="grid2">${metric('Mediana do TR',ms(med),'Respostas corretas válidas')}${metric('Acurácia',pct(st.accuracy),'Entre tentativas elegíveis')}${metric('Intervalo interquartil',ms(st.iqr),'Q3 − Q1')}${metric('Válidas / total',st.n+' / '+st.total,'Inclui registros de erros')}</div><div class="panel stack"><div class="row between"><b>Desfechos</b><span class="tag">${st.total} ensaios</span></div><div class="progress" style="height:12px;display:flex">${Object.entries(counts).filter(([k,v])=>v).map(([k,v],i)=>`<i style="background:${k==='hit'?'#73ead8':k==='correct_rejection'?'#80aaff':k==='omission'?'#ffd17a':'#ed9a9a'};width:${100*v/Math.max(st.total,1)}%" title="${esc(E.labels[k])}: ${v}"></i>`).join('')}</div><div class="grid2 compact">${Object.entries(counts).filter(([k,v])=>v||['hit','omission','commission','anticipation'].includes(k)).map(([k,v])=>`<span>${esc(E.labels[k])}: <b>${v}</b></span>`).join('')}</div></div><p class="hint">${check?check.ready?'O protocolo atingiu os critérios operacionais de precisão e tendência. Isso não prova estabilidade fisiológica.':'O critério adaptativo não foi atingido; os resultados foram preservados.':b.endReason?'O bloco terminou pelo critério de duração, quantidade ou interrupção configurado.':'Condição não realizada.'} ${st.n?`Mediana de ${ms(med)} com IIQ de ${ms(st.iqr)}. Analise os erros junto da velocidade.`:''}</p></div>`;
+$('tab-overview').innerHTML=`<div class="stack"><div><div class="eyebrow">${esc(b.title)}</div><h2>${s.config.participant?esc(s.config.participant)+' · ':''}${esc(reason)}</h2><p class="muted compact">${new Date(s.createdAt).toLocaleString('pt-BR')} · ${fmt((b.durationMs||0)/1000)} s de coleta ativa</p></div><div class="grid2">${metric('Mediana do TR',ms(med),'Respostas corretas válidas')}${metric('Acurácia',pct(st.accuracy),'Entre tentativas elegíveis')}${metric('Intervalo interquartil',ms(st.iqr),'Q3 − Q1')}${metric('Válidas / total',st.n+' / '+st.total,'Inclui registros de erros')}</div><div class="panel stack"><div class="row between"><b>Desfechos</b><span class="tag">${st.total} ensaios</span></div><div class="progress report-progress" style="display:flex">${Object.entries(counts).filter(([k,v])=>v).map(([k,v],i)=>`<i style="--segment:${k==='hit'?'#73ead8':k==='correct_rejection'?'#80aaff':k==='omission'?'#ffd17a':'#ed9a9a'};width:${100*v/Math.max(st.total,1)}%" title="${esc(E.labels[k])}: ${v}"></i>`).join('')}</div><div class="grid2 compact">${Object.entries(counts).filter(([k,v])=>v||['hit','omission','commission','anticipation'].includes(k)).map(([k,v])=>`<span>${esc(E.labels[k])}: <b>${v}</b></span>`).join('')}</div></div><p class="hint">${check?check.ready?'O protocolo atingiu os critérios operacionais de precisão e tendência. Isso não prova estabilidade fisiológica.':'O critério adaptativo não foi atingido; os resultados foram preservados.':b.endReason?'O bloco terminou pelo critério de duração, quantidade ou interrupção configurado.':'Condição não realizada.'} ${st.n?`Mediana de ${ms(med)} com IIQ de ${ms(st.iqr)}. Analise os erros junto da velocidade.`:''}</p></div>`;
 $('tab-evolution').innerHTML=`<div class="stack"><h2>Evolução das respostas</h2><div class="legend"><span><i style="--c:#69e1d6"></i>TR válido</span><span><i style="--c:#ffd17a"></i>Mediana acumulada</span><span><i style="--c:#ff9a9a"></i>Erros / exclusões</span></div>${linePlot(r)}<h3>Distribuição</h3>${histogram(a)}${boxplot(a)}<small>Diagrama: caixa Q1–Q3, linha central mediana e hastes mín.–máx. Não é um boxplot de Tukey. Tendência visual não identifica causa (fadiga, prática ou distração).</small></div>`;
 let items=[['Média',ms(st.mean)],['Q1',ms(st.q1)],['Q3',ms(st.q3)],['MAD',ms(st.mad)],['DP amostral',ms(st.sd)],['P10',ms(st.p10)],['P90',ms(st.p90)],['Mínimo',ms(st.min)],['Máximo',ms(st.max)],['Taxa de alvo correto',pct(st.hitRate)],['Falsos alarmes',pct(st.faRate)],['Spearman ρ · ordem dos acertos',fmt(E.spearman(a),2)]];
 $('tab-stats').innerHTML=`<div class="stack"><h2>Estatística não paramétrica</h2><div class="grid2">${items.map(([k,v])=>metric(k,v)).join('')}</div><h3>Precisão da estimativa</h3>${b.conditions.map(k=>{let d=check?.conditions[k];let arr=r.filter(q=>q.stratum===k&&q.outcome==='hit').map(q=>q.rt),ci=d?.ci??(!check&&b.endReason==='protocolo'?E.medianCI(arr,.05):null);return `<div class="panel stack"><b>${esc(k)}</b><div class="row between"><span>Mediana: <b>${ms(E.median(arr))}</b></span><span class="tag">n=${arr.length}</span></div>${ci?`<p>IC ${check?'ajustado por verificações e condições':'nominal'}: <b>${ms(ci.lo)} – ${ms(ci.hi)}</b> · n=${ci.n}</p>`:'<p class="muted compact">Intervalo indisponível (amostra insuficiente ou encerramento não planejado).</p>'}${d?`<small>Diferença das medianas das duas últimas janelas: ${ms(d.drift)} · limite: ${ms(d.driftLimit)}. ${d.ok?'Critério atingido':'Critério não atingido'}.</small>${stability(b,k)}`:''}</div>`}).join('')}<p class="hint">Quartis por interpolação linear; MAD sem fator de escala. IC por postos binomiais. No adaptativo, α global de 0,05 dentro de cada bloco dividido entre condições e sete verificações por condição. O IC usa o n indicado, não necessariamente todas as respostas finais. A interpretação inferencial depende de independência e estabilidade aproximadas. ρ é exploratório, sem p-valor.</p></div>`;

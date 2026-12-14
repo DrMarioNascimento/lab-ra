@@ -1,0 +1,28 @@
+/* TR Lab: geometric regression of reports. No physical timing or browser test. */
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const E=require('./engine.js');
+const source=fs.readFileSync(path.join(__dirname,'app.js'),'utf8');
+const c={E,Math,Number,esc:String,fmt:String,ms:n=>n+' ms'};
+vm.createContext(c);
+vm.runInContext(source.slice(source.indexOf('const C=['),source.indexOf('function subtabs(')),c);
+const samples=[{trial:1,outcome:'hit',rt:200},{trial:2,outcome:'hit',rt:300}];
+const line=c.linePlot(samples),line2=c.linePlot(samples);
+assert.match(line,/class="data-sphere" cx="43"/);
+assert.match(line,/class="data-sphere" cx="350"/);
+assert.equal((line.match(/class="data-sphere"/g)||[]).length,2);
+assert.notEqual(line.match(/id="(trc\d+)-sphere"/)[1],line2.match(/id="(trc\d+)-sphere"/)[1]);
+const hist=c.histogram([200,220,240,290]);
+assert.match(hist,/class="bar-volume"/);
+assert.match(hist,/url\(#trc\d+-barshade\)/);
+const box=c.boxplot([250,250,250]);
+assert.match(box,/width="0"/);
+assert.equal((box.match(/>250<\/text>/g)||[]).length,1);
+const comp=c.comparisonChart([{name:'A',n:5,median:200,q1:180,q3:220},{name:'B',n:5,median:300,q1:280,q3:320}]);
+const widths=[...comp.matchAll(/class="compare-fill" style="width:([\d.]+)%/g)].map(m=>Number(m[1]));
+assert.equal(widths.length,2);
+assert.ok(Math.abs(widths[0]/widths[1]-2/3)<1e-12,'Comparação deve usar escala comum linear');
+assert.ok(Math.abs(widths[1]-(300/(320*1.12))*100)<1e-10);
+console.log('PASS: pontos centrados nos dados, gradientes únicos, barras em escala linear e quartis coincidentes sem sobreposição.');

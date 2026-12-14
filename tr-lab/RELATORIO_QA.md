@@ -56,3 +56,10 @@ Data: 14/12/2026. Escopo: versão individual (HTML autossuficiente), não homolo
 - A validação estrutural confirmou um único acesso ao TR Lab dentro do card Sistemas em Corrida, retorno à mesma bancada e ausência de dependências externas para o HTML.
 - Os roteiros Playwright anteriores foram preservados. A reexecução neste ambiente não foi possível porque o executável Chromium apontava para um binário ausente; os resultados anteriores acima não significam nova validação de interface.
 - A corrida existente mantém seu estado de desenvolvimento. O TR Lab individual não usa Firebase. O modo em grupo, verificação física e homologação acadêmica seguem pendentes.
+
+## v0.1.1 — refinamento visual
+
+- Motor intacto: 26 testes aprovados novamente; verificação de sintaxe do controlador e do motor.
+- Teste geométrico `node test-visual.js`: esferas centradas, gradientes independentes por gráfico, barras proporcionais em escala comum e quartis coincidentes sem sobreimpressão.
+- Efeitos de relevo e transições restritos ao estado não experimental. O controlador de coleta foi preservado; apenas a versão e o marcador de tela foram acrescentados antes da seção de relatórios.
+- A captura original permanece como registro da primeira versão; o aprimoramento visual não representa validação física dos estímulos.
