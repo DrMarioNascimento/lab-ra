@@ -1,6 +1,6 @@
 {
   "firestore": {
-    "rules": "../../deriva-jornada-source/firebase/firestore.rules"
+    "rules": ".emulator/firestore.rules"
   },
   "emulators": {
     "ui": {

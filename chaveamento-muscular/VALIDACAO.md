@@ -1,10 +1,58 @@
-# Verificação do Chaveamento Muscular 1.0.0
+# Verificação do Chaveamento Muscular
+
+## Revisão 1.1.0 — tamanho desejado e repescagem
+
+**14/12/2026.** Esta revisão aplica a formação dos esquadrões do Eita: o professor informa o tamanho desejado, o sistema calcula o número de equipes a partir dos inscritos presentes e os distribui equilibradamente. Acrescenta repescagem por dupla eliminação e amplia a classificação completa para quantidades variáveis de equipes.
+
+### Resultados executados nesta revisão
+
+| Escopo | Resultado | Evidência |
+|---|---|---|
+| Motor 1.1 | 105 campeonatos completos; 179.767 verificações; de 2 a 32 equipes nos dois formatos | [Motor](qa/evidencias/repescagem-motor-1.1.json) |
+| Oportunidades reais | 1.431 questões abertas; 28.688 respostas aceitas; 25.503 tentativas de observadores rejeitadas | [Motor](qa/evidencias/repescagem-motor-1.1.json) |
+| Rede e regras de referência | Nove cenários; 35 identidades; sete equipes de cinco; sete rodadas e 14 questões até a final adicional | [Rede](qa/evidencias/repescagem-rede-1.1.json) |
+| Entrada depois do sorteio | Quatro verificações: invalidação da formação, atualização de todas as visões, novo sorteio e reentrada da mesma identidade | [Formação](qa/evidencias/formacao-entrada-1.1.json) |
+| Interface real em Chromium | 35 participantes, professor e telão; 319 verificações; 260 respostas; zero omissões e zero exceções JavaScript | [Interface](qa/evidencias/repescagem-interface-1.1.json) |
+| Compatibilidade 1.0 | 29.272 regressões do formato anterior; fixture da revisão publicada continuada com estado, ranking, estatísticas e CSV equivalentes ao motor original | [Roteiro do motor](repescagem.mjs) e [fixture](qa/fixtures/sala-v1.0.json) |
+
+O percurso do navegador criou uma sala com **40 vagas e 35 inscritos**. Os tamanhos 4, 6 e 5 produziram nove, seis e sete equipes, demonstrando que o cálculo usa quem entrou, não a capacidade informada. Alterar uma formação já sorteada pediu confirmação. Iniciar manteve a distribuição conferida.
+
+A mesma sessão testou seleção e confirmação, recarga do aluno, retomada docente pelo fluxo de entrada, pausa, primeira derrota, segunda derrota, observação, final adicional e balanços após recarga. A participação pessoal variou de quatro a doze questões em um campeonato com quatorze questões globais; as demais foram corretamente excluídas do denominador. A revisão visual usou as capturas dessa sessão: configuração, formação, espera e eliminação em 320 px; repescagem, final adicional e resultado em 390 px. Não se trata de observação de pessoas reais nem de teste em aparelhos físicos.
+
+### Regras verificadas
+
+- Nenhum inscrito é excluído para completar grupos; os tamanhos diferem no máximo em uma pessoa.
+- Uma equipe apenas impede o início e pede ajuste; uma equipe individual resultante da distribuição é permitida, com aviso.
+- A primeira derrota leva à repescagem e a segunda encerra a disputa. Se a equipe da repescagem vencer a primeira final, é realizada a final decisiva.
+- Esperas, eliminação e desempates de outros confrontos não geram pontos, erros ou omissões. A rede rejeita o envio de quem não foi convocado.
+- Equipes eliminadas na mesma rodada compartilham a colocação, sem um desempate inventado.
+- Encerrar cedo preserva somente as colocações confirmadas; não promove uma equipe a campeã sem concluir a chave.
+- A composição elegível permanece fixa durante os confrontos. Resposta repetida, pausa, retomada e timestamp anterior à pausa mantêm as garantias anteriores.
+- O banco não repete questões reveladas. Foram executados os limites de 32 equipes com duas questões por rodada (30 itens, contando extras e final decisiva) e 18 equipes com três (todos os 36 itens). A configuração de 32 equipes com três questões é recusada por exigir uma reserva de 40 itens.
+
+### Ajustes encontrados durante a conferência
+
+Uma nova entrada depois do sorteio invalida a formação. A revisão encontrou que os colegas podiam conservar temporariamente o identificador da equipe na visão privada. O transporte passou a publicar todas as visões quando a formação deixa de estar confirmada; a interface também consulta esse estado antes de afirmar que a equipe está definida. A prova específica confirmou a limpeza e a recuperação após novo sorteio, sem repetir a distribuição na reentrada do mesmo participante.
+
+A primeira tentativa do roteiro de navegador precisou ser corrigida para usar o fluxo real de retomada: após recarregar o painel, entrar como professor e selecionar **Retomar sala**. A sessão completa seguinte executou esse fluxo e preservou as respostas. Não houve alteração da autorização para contornar o login.
+
+### Escopo, reprodução e limites
+
+Os ensaios de rede e interface usam SDK real, emuladores e as regras de referência do Deriva. O preparo copia essas regras sem modificação para um diretório temporário e registra seu hash. Nenhuma configuração de produção ou regra de acesso foi alterada.
+
+O motor pode ser conferido com `node chaveamento-muscular/repescagem.mjs`. A comparação histórica requer o commit `d520d20fe1bbc2d68ccde24110ddd82766c7d99c` disponível no clone; em um clone raso, recupere-o com `git fetch origin d520d20fe1bbc2d68ccde24110ddd82766c7d99c`. Os comandos de emulador e navegador estão no [guia de QA](qa/README.md).
+
+As notas C1/C2 abaixo pertencem ao formato 1.0. **Não foram transferidas como notas de participação, usabilidade ou aprendizagem da repescagem 1.1.** Esta revisão documenta os comportamentos efetivamente exercitados e suas evidências. O login Google docente real, a rede da universidade e aparelhos físicos não foram testados nesta rodada. A publicação estática é conferida separadamente no endereço público.
+
+---
+
+## Histórico — verificação da versão 1.0.0
 
 **13/12/2026 · evidências separadas por escopo.**
 
 Esta versão passou pelas baterias abaixo. Simulação não representa experiência de pessoas, aprendizagem medida ou certificação clínica. As notas do GDD original não foram reutilizadas como resultado do código atual.
 
-## Resultados executados
+### Resultados executados
 
 | Escopo | Resultado | Evidência |
 |---|---:|---|
@@ -20,7 +68,7 @@ Esta versão passou pelas baterias abaixo. Simulação não representa experiên
 
 Os ensaios completos da interface terminaram sem exceções JavaScript. O prazo de noventa segundos nas baterias instrumentadas permite conferir cada passo, com fechamento manual. O transporte também testa a condução automática e os limites temporais do motor.
 
-## C1 — jogador
+### C1 — jogador
 
 Cinco parcelas fixadas antes da bateria: envio aceito; alternativa que muda o acerto pessoal e a proporção do time; efeito da resposta efetivamente enviada; quatro tipos cognitivos respondidos; devolutiva que identifica escolha ou ausência. O contrafactual duplica o estado e altera somente a resposta do perfil.
 
@@ -41,7 +89,7 @@ Notas individuais, na ordem dos dez perfis:
 
 Comparações de corte usam valores sem arredondamento. A rotina verificar.mjs gera também os rastros por questão.
 
-## C2 — participante e professor separados
+### C2 — participante e professor separados
 
 | Papel | Notas individuais | Média exata | Corte |
 |---|---|---:|---|
@@ -54,7 +102,7 @@ A ficha [docente](qa/DOCENTE-C2.md) usa dez contextos/salas próprios, cada um c
 
 Telão é uma superfície pública, não um jogador. Sua apresentação foi conferida, inclusive ausência de controles docentes, convite, questões, confrontos e balanço. Não recebe uma nota fictícia de participação.
 
-## Correções durante a execução
+### Correções durante a execução
 
 1. Configuração: uma alteração tardia do campo de alunos podia reaplicar a sugestão e substituir perguntas/prazo escolhidos. A adaptação automática ficou vinculada à mudança do tempo disponível; a escolha explícita foi preservada e retestada.
 2. Percurso de dez minutos: acrescentados vinte segundos ao seletor e alinhados cálculo e devolutiva.
@@ -66,7 +114,7 @@ Telão é uma superfície pública, não um jogador. Sua apresentação foi conf
 
 Os dois diagnósticos docentes interrompidos estão preservados em qa/evidencias. Itens ainda não executados nesses diagnósticos ficaram pendentes, sem nota inventada.
 
-## Segurança, privacidade e finalização
+### Segurança, privacidade e finalização
 
 As regras testadas impedem que um aluno crie a sala, altere pontuação/estado, leia a memória privada, consulte a visão alheia ou modifique a lista docente. Requisições usam UID próprio e timestamp atribuído pelo servidor. A retomada revoga a aba docente anterior.
 
@@ -74,7 +122,7 @@ Na verificação real, a tentativa anônima usou os mesmos campos da aplicação
 
 O fechamento identifica motivo, dados e limites; separa erro de omissão; preserva respostas após recarga; não cria campeão para chave incompleta; mostra equipes no telão e histórico pessoal no aparelho. O CSV funciona e omite apelidos/UIDs. A reflexão opcional não bloqueia a saída.
 
-## Limites precisos
+### Limites precisos
 
 - As partidas multicliente e o login Google docente foram exercitados no emulador com SDK real e identidades fictícias. Não foi feito login Google docente de produção.
 - Em produção foram conferidos domínio, autenticação anônima e negativas de permissão, além da publicação estática registrada na entrega.

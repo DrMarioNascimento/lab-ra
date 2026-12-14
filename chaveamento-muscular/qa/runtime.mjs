@@ -7,7 +7,7 @@ import * as E from '../engine.js'
 const rules=await readFile(new URL('../../deriva-jornada-source/firebase/firestore.rules',import.meta.url),'utf8')
 const env=await initializeTestEnvironment({projectId:'demo-chaveamento-muscular',firestore:{host:'127.0.0.1',port:8792,rules}})
 const source=await readFile(new URL('../network.js',import.meta.url),'utf8')
-const factory=Function('E','fs','db','auth',source.replace("import * as E from './engine.js'",'')
+const factory=Function('E','fs','db','auth',source.replace(/^import \* as E from ['"]\.\/engine\.js(?:\?[^'"]*)?['"];?\s*$/m,'')
   .replace('let fs, db, au, auth, ready','let au={}, ready=Promise.resolve()').replaceAll('export ','')+
   '\nreturn {boot,teacher,identify,check,create,request,watch,pub,view,host};')
 const token={email:'docente@example.test',email_verified:true,firebase:{sign_in_provider:'google.com'}}

@@ -1,8 +1,8 @@
 # Chaveamento Muscular — análise pedagógica e proposta revisada
 
-**Data:** 13/12/2026 · **Banco:** 36 questões autorais · **Público:** graduação em Educação Física e Fisioterapia · **Conteúdo:** Unidade 2, excitabilidade neuromuscular e contração esquelética.
+**Base:** 13/12/2026 · **Atualização:** 1.1, formação por tamanho desejado e repescagem · **Banco:** 36 questões autorais · **Público:** graduação em Educação Física e Fisioterapia · **Conteúdo:** Unidade 2, excitabilidade neuromuscular e contração esquelética.
 
-Este documento registra a revisão do `GDD_Chaveamento_Unidade2.md` recebido, em conjunto com `Tela de entrada — v2.0`, `Guia de Finalização v1.1` e `Réguas, fichas e escalas de avaliação v1.0`. É uma análise de conteúdo e desenho. Não atribui satisfação, aprendizagem ou respostas pessoais a alunos que não participaram de um estudo. A verificação da implementação e da publicação deve ser consultada no relatório técnico da versão.
+Este documento registra a revisão do `GDD_Chaveamento_Unidade2.md` recebido, em conjunto com `Tela de entrada — v2.0`, `Guia de Finalização v1.1` e `Réguas, fichas e escalas de avaliação v1.0`. É uma análise de conteúdo e desenho. Não atribui satisfação, aprendizagem ou respostas pessoais a alunos que não participaram de um estudo. A verificação da implementação e da publicação deve ser consultada no relatório técnico da versão. A atualização 1.1 mantém a revisão fisiológica e substitui a formação fixa de quatro/oito equipes por cálculo a partir dos presentes; acrescenta dupla eliminação e distingue oportunidades competitivas de observação. A seção 10 registra as decisões e os casos que precisam ser verificados nessa ampliação.
 
 ## 1. O que precisava mudar
 
@@ -10,8 +10,8 @@ A ideia central é adequada ao fechamento de uma aula: perguntas curtas, identid
 
 | Ponto do GDD inicial | Problema encontrado | Decisão da revisão |
 |---|---|---|
-| Oito times de três para uma turma de aproximadamente trinta | Essa distribuição atende apenas 24 participantes. | Oito equipes equilibradas, com diferença máxima de uma pessoa. Em turmas de 25–35, os grupos têm três a cinco integrantes. Quatro equipes continuam possíveis quando escolhidas pelo professor. |
-| Quartas, semifinais e final como confrontos sucessivos | O tempo é subestimado e equipes eliminadas podem ficar sem tarefa. | Confrontos simultâneos com a mesma pergunta por etapa. Quem sai da disputa pelo título continua em disputas de colocação. Todos têm questões, registro pessoal e devolutiva até o fim. |
+| Oito times de três para uma turma de aproximadamente trinta | Essa distribuição atende apenas 24 participantes. | Na versão 1.0, quatro ou oito equipes equilibradas resolveram a exclusão. Na 1.1, o professor escolhe tamanho desejado de 2–15; o sistema calcula e equilibra as equipes a partir dos presentes, sem exigir potência de dois. |
+| Quartas, semifinais e final como confrontos sucessivos | O tempo é subestimado e equipes eliminadas podem ficar sem tarefa. | Confrontos simultâneos quando compatíveis com a chave. A versão 1.1 oferece repescagem com observação nas esperas e após eliminação; a classificação completa preserva a disputa das outras colocações. A espera é explícita e não vira omissão. |
 | Soma de acertos do time | Equipes maiores recebem vantagem mecânica. | Usar proporção de acertos por oportunidades da equipe, com denominador congelado. Mostrar acertos, respostas e ausências separadamente. |
 | Quatorze questões declaradas prontas | Predominam reconhecimento e formulações com distratores evidentes. Onze das quatorze respostas originais ficam na letra B. | Banco de 36: nove questões por operação cognitiva, nove respostas em cada posição original e embaralhamento consistente por sessão. Distratores recebem explicações específicas. |
 | Questão 7: hidrólise do ATP “depois de se soltar” ou “antes de se ligar” | As duas alternativas descrevem momentos compatíveis do ciclo básico. | Separar ligação de ATP, desprendimento e hidrólise/reposicionamento; criar itens distintos de reconhecimento e sequência. |
@@ -31,9 +31,9 @@ A ideia central é adequada ao fechamento de uma aula: perguntas curtas, identid
 | Unidade de participação | Cada pessoa usa seu aparelho e registra sua resposta; os resultados alimentam sua equipe. |
 | Quem conduz | Professor não joga; controla preparação, início, pausa, retomada e encerramento. |
 | Identificação | Apelido curto e figurinha. Sem pergunta sobre forma de tratamento. |
-| Formação | Número previsto de participantes e quatro ou oito equipes; distribuição equilibrada antes de começar. |
+| Formação | Professor escolhe tamanho desejado de 2–15; quantidade de equipes calculada sobre os presentes, embaralhamento e distribuição equilibrada. Chave de 2–32 equipes. Um único grupo exige reduzir o tamanho antes de iniciar; grupos com um integrante são permitidos com aviso. |
 | Telão | Projeção coletiva, com código/QR, pergunta e situação das equipes; dados individuais permanecem no aparelho próprio e no acompanhamento docente pertinente. |
-| Duração | Configurável, com estimativa baseada em número de etapas, perguntas, tempo de resposta e devolutiva. |
+| Duração | Configurável, com estimativa baseada em presentes, tamanho, formato de chave, rodadas, perguntas, resposta e devolutiva. A repescagem inclui a possibilidade de final adicional. |
 | Card | Um acesso à atividade com cadeado que comunica condução restrita, mantendo a entrada do aluno por código. |
 | Sala durante a partida | Controle docente continua acessível; retirada técnica não deve virar punição nem impedir o retorno autorizado da identidade já inscrita. |
 
@@ -41,17 +41,19 @@ O card no Lab‑RA situa a atividade no mesmo acervo que inclui DERIVA, preserva
 
 ## 3. Mecânica revisada
 
-### 3.1. A turma inteira permanece ativa
+### 3.1. Disputar, aguardar e observar têm funções diferentes
 
-Em oito equipes, há três etapas. Na primeira, quatro confrontos acontecem ao mesmo tempo; na segunda, os vencedores disputam as melhores colocações e os demais continuam em confrontos próprios; na terceira, os resultados completam a classificação. Em quatro equipes, bastam duas etapas.
+Na versão 1.1, o professor escolhe **Repescagem** ou **Classificação completa**. Repescagem é a opção inicial da configuração nova: a primeira derrota leva à chave de repescagem, e a segunda encerra a disputa pelo título. A equipe eliminada pode observar o andamento e acompanhar as explicações; seu histórico permanece disponível no balanço final. Na classificação completa, a derrota muda a faixa de colocação, preservando novos confrontos de classificação.
 
-Cada etapa apresenta duas ou três questões principais. A pergunta e a ordem das alternativas precisam combinar entre telão e aparelhos. A escolha é pessoal e só conta depois do envio confirmado. Ler uma opção ou revisá-la antes da confirmação não pode lançar uma resposta.
+A quantidade variável de equipes pode gerar folgas e esperas. Nesses momentos, a tela precisa comunicar que a equipe está observando ou aguardando. A observação permite acompanhar outra resolução e discutir o mecanismo; não equivale a registrar uma escolha própria. Não contar a equipe como ausente nem fabricar decisões que ela não podia enviar.
 
-O professor pode abrir espaço para discussão curta entre integrantes, conforme a finalidade da aula. O registro individual permite que cada pessoa tome posição e receba sua própria devolutiva. Essa organização favorece uma oportunidade de colaboração; não prova que houve discussão, participação equilibrada ou aprendizagem coletiva.
+Cada confronto apresenta duas ou três questões principais. Quando vários confrontos acontecem ao mesmo tempo, a pergunta e a ordem das alternativas precisam combinar entre telão e aparelhos. A escolha é pessoal e só conta depois do envio confirmado. Ler uma opção ou revisá-la antes da confirmação não pode lançar uma resposta.
+
+O professor pode abrir espaço para discussão curta entre integrantes. O registro individual permite que cada pessoa tome posição e receba sua própria devolutiva. Essa organização oferece uma oportunidade de colaboração; não prova que houve discussão, participação equilibrada ou aprendizagem coletiva. Períodos de observação devem ser identificados separadamente na avaliação do ritmo da sessão.
 
 ### 3.2. Acerto, participação e ausência são informações diferentes
 
-Para uma equipe com **N integrantes elegíveis** e **Q questões contabilizadas**, a proporção competitiva é:
+Para uma equipe com **N integrantes elegíveis** e **Q questões-base efetivamente destinadas a ela no confronto**, a proporção competitiva é:
 
 \[
 \text{proporção da equipe} = \frac{\text{respostas corretas}}{N \times Q}.
@@ -61,38 +63,44 @@ Exemplo didático: 6 acertos em 8 oportunidades e 9 em 12 correspondem a 75%. A 
 
 A coorte elegível é congelada ao iniciar a partida. Retirar uma pessoa depois de ver seus resultados não reduz retroativamente o denominador. O retorno da mesma identidade restaura o acesso sem duplicar respostas. Ingressos novos precisam respeitar o estado da sala.
 
-Uma ausência reduz a proporção de acertos sobre oportunidades, mas **não é registrada como uma alternativa errada**. A apresentação precisa distinguir, por exemplo, “6 acertos, 1 erro, 1 sem resposta; 8 oportunidades”. Já uma taxa de acertos entre respostas enviadas usa outro denominador e deve ser nomeada de outra forma. Não misturar as duas taxas.
+Uma ausência em questão para a qual a equipe estava convocada reduz a proporção de acertos sobre oportunidades, mas **não é registrada como uma alternativa errada**. Folga, espera, eliminação e desempate de outro confronto não são oportunidades de resposta; ficam fora dos denominadores e do histórico pessoal de omissões. A apresentação precisa distinguir, por exemplo, “6 acertos, 1 erro, 1 sem resposta; 8 oportunidades”. Já uma taxa de acertos entre respostas enviadas usa outro denominador e deve ser nomeada de outra forma. Não misturar as duas taxas.
 
 ### 3.3. Desempate e significado do resultado
 
 A ordem recomendada e adotada no desenho é:
 
 1. Proporção de acertos nas questões principais da etapa.
-2. Uma questão conceitual adicional para os confrontos empatados. A turma pode continuar respondendo e recebendo devolutiva.
+2. Uma questão conceitual adicional para os confrontos empatados. Somente as equipes desses confrontos respondem; as demais observam e podem acompanhar a explicação, sem registro competitivo fictício.
 3. Se habilitado previamente pelo professor, desafio recreativo de reação com condições comuns à sala.
 4. Sorteio registrado quando o empate persistir ou a comparação de reação não tiver cobertura suficiente.
 
 O sorteio final permite encerrar dentro do orçamento de aula sem transformar rapidez de leitura ou conexão em critério oculto. Seu uso deve aparecer junto ao confronto. O vencedor do campeonato é o vencedor segundo essas regras; isso não estabelece quem aprendeu mais nem constitui nota acadêmica automática.
 
-No desafio opcional, três tentativas por pessoa permitem resumir sua série antes de calcular o resultado da equipe. Antecipações, interrupções e ausência de sinal ficam identificadas. A plataforma só pode comparar a métrica quando todos os integrantes elegíveis dos dois times tiverem uma série utilizável. A necessidade de duas respostas válidas em três, adotada pelo motor, deve ser visível nas instruções.
+No desafio opcional, três tentativas por pessoa permitem resumir sua série antes de calcular o resultado da equipe. Antecipações, interrupções e ausência de sinal ficam identificadas. A plataforma só pode comparar a métrica quando todos os integrantes elegíveis dos dois times envolvidos tiverem uma série utilizável. Equipes observadoras não entram nessa cobertura nem precisam produzir tentativas. A necessidade de duas respostas válidas em três, adotada pelo motor, deve ser visível nas instruções.
 
 **Limite da medida:** tempo até o toque depende também de tela, navegador, entrada e dispositivo. Uma mediana reduz a influência de uma tentativa extrema, mas não elimina atraso sistemático do aparelho. Um estudo experimental com 26 smartphones documentou diferenças de latência de tela e toque; por isso a reação fica separada dos acertos e não é apresentada como diagnóstico, capacidade neural ou medida de aprendizagem. [Estudo experimental sobre latência de aparelhos](https://pmc.ncbi.nlm.nih.gov/articles/PMC9918597/).
 
 ## 4. Tempo de aula: orçamento explícito
 
-O desenho simultâneo limita o número de blocos pela profundidade da chave. Em oito equipes com três questões por etapa, são nove questões principais, e não 21 questões distribuídas em sete confrontos sequenciais. Desempates acrescentam tempo.
+A formação e o formato precisam entrar na estimativa. A versão 1.0 usava até três etapas de classificação, com duas ou três questões por etapa. Esse orçamento não pode ser repetido como garantia para qualquer chave da versão 1.1.
 
-| Componente | Exemplo para aproximadamente 15 minutos |
-|---|---:|
-| Entrada, identificação e formação | 2 min |
-| Nove questões, 30 s de resposta + 15 s de devolutiva | 6 min 45 s |
-| Reserva de transição/desempate, até 1 min por etapa | 3 min |
-| Fechamento e reflexão | 2 min |
-| **Estimativa de referência** | **13 min 45 s** |
+Na dupla eliminação, cada equipe eliminada acumula duas derrotas. Com **N equipes**, um torneio completo sem desistências tem **2N−2 confrontos** quando a invicta vence a primeira final, ou **2N−1** quando há final adicional. Folgas não são confrontos com resultado e não acrescentam derrotas.
 
-Esse orçamento é uma decisão de projeto, não resultado de observação com turma. Login, conexão, acessibilidade, explicações e pausas podem aumentá-lo. O professor precisa ver a estimativa antes de criar a sala. Se a soma ultrapassar o tempo escolhido, a configuração deve reduzir itens/tempos de maneira coerente ou avisar o excedente.
+| Equipes | Confrontos sem final adicional | Confrontos com final adicional |
+|---:|---:|---:|
+| 3 | 4 | 5 |
+| 6 | 10 | 11 |
+| 7 | 12 | 13 |
+| 9 | 16 | 17 |
+| 32 | 62 | 63 |
 
-Para sessões curtas, duas questões por etapa e devolutivas concisas reduzem a carga. Não é adequado tentar encaixar a mesma sessão apenas acelerando a leitura dos estudantes. Questões de análise com dados ou sequência podem exigir mais tempo; o controle de pausa e a escolha de um intervalo maior são recursos pedagógicos úteis. A interface não deve prometer um tempo exato quando o professor conduz manualmente.
+Essas quantidades decorrem das regras; não são duração observada com alunos. Confrontos simultâneos compartilham o tempo de pergunta. A estimativa deve usar as rodadas efetivamente programadas e incluir entrada, explicações, transições, desempates e fechamento. O número de rodadas pode variar quando uma chave precisa aguardar a outra.
+
+Como referência histórica, a sessão de classificação da versão 1.0 com oito equipes e três questões por etapa usava nove perguntas: 6min45s para resposta/devolutiva, mais dois minutos de entrada, três de reserva e dois de fechamento, totalizando 13min45s. Essa conta ilustra um orçamento; não é a promessa da repescagem com sete, nove ou 32 equipes.
+
+O professor precisa ver a estimativa antes de iniciar e rever a configuração quando o tempo disponível for insuficiente. Não é adequado encaixar uma chave maior apenas acelerando a leitura dos estudantes. Menos questões por confronto, grupos maiores ou classificação completa podem alterar o planejamento, conforme a finalidade da aula. O tempo informado não deve interromper a sessão automaticamente sem uma regra de encerramento escolhida.
+
+O banco de 36 questões também impõe um orçamento: número máximo de rodadas previstas × (questões-base por rodada + 1) precisa ser no máximo 36, reservando uma questão extra para cada rodada. A previsão do formato inclui eventual final adicional. A configuração que exceder esse orçamento precisa ser ajustada antes de iniciar. Reapresentar uma pergunta cuja resposta já foi revelada aos observadores exige identificação de revisão; não pode ser tratado como disputa inédita sem explicação. A verificação do orçamento e do comportamento no limite faz parte da bateria da versão 1.1.
 
 ## 5. Revisão fisiológica
 
@@ -139,19 +147,19 @@ A posição inicial do gabarito está balanceada: nove respostas em cada índice
 
 ### Telão
 
-Apresentar o resultado das equipes, a condição de encerramento e os critérios usados nos empates. Mostrar o número de questões registradas, o total de oportunidades e o que ficou sem resposta. Os três itens com maior proporção de erro ajudam a organizar a retomada coletiva, desde que haja erros e denominadores suficientes.
+Apresentar o resultado das equipes, a condição de encerramento e os critérios usados nos empates. Mostrar o número de questões registradas, o total de oportunidades efetivas e o que ficou sem resposta. Em cada questão, a base inclui somente os integrantes das equipes que estavam disputando; observadores não são adicionados como omissões. Os três itens com maior proporção de erro ajudam a organizar a retomada coletiva, desde que haja erros e denominadores suficientes.
 
 Se todas as respostas enviadas estiverem corretas, dizer isso e mostrar eventuais ausências separadas. Não fabricar “três maiores dificuldades” a partir de dados sem erro. Uma questão com mais erros não demonstra, sozinha, falta de aprendizagem: dificuldade do item, leitura, tempo e comunicação também podem contribuir.
 
 ### Aparelho do participante
 
-Exibir equipe, acertos pessoais, respostas dadas e explicações. Uma ausência aparece como “sem resposta”, sem alternativa inventada. O histórico precisa continuar legível depois do fim e da recarga, com o contexto da sessão. Não expor ranking individual de pessoas no telão.
+Exibir equipe, acertos pessoais, respostas dadas e explicações somente para as questões em que a equipe estava convocada. Nelas, uma ausência aparece como “sem resposta”, sem alternativa inventada. Questões acompanhadas como observador não geram erro nem omissão pessoal; uma revisão coletiva pode apresentá-las separadamente, sem fingir que houve escolha. O histórico precisa continuar legível depois do fim e da recarga, com o contexto da sessão. Não expor ranking individual de pessoas no telão.
 
 ### Reflexão
 
 > Escolha uma questão da sessão: que estrutura e mecanismo explicam a resposta, e qual registro sustenta sua explicação?
 
-A pergunta não pressupõe que houve erro. Pode ser respondida oralmente, usada em duplas ou levada ao fechamento da aula, sem bloquear a saída. Ela segue a sequência **estrutura → mecanismo → significado para a tarefa** e exige retomar uma evidência concreta.
+A pergunta não pressupõe que houve erro. Pode ser respondida oralmente, usada em duplas ou levada ao fechamento da aula, sem bloquear a saída. Quem observou um confronto pode discutir seu registro coletivo, distinguindo-o de uma resposta própria. Ela segue a sequência **estrutura → mecanismo → significado para a tarefa** e exige retomar uma evidência concreta.
 
 ## 8. Como avaliar sem fabricar validação
 
@@ -168,11 +176,11 @@ O documento inicial não fornece a execução que permitiria reproduzir suas not
 
 Para C1 e C2, o guia pede dez simulados independentes por função aplicável e médias separadas. Nesta implementação, C1 avalia o participante. O professor não é um papel jogável; C1 é registrada como não aplicável à condução, cuja organização, controles e recuperação são verificados na C2. Telão é uma superfície de apresentação, não um jogador fictício. As notas efetivamente executadas e seus limites estão no relatório técnico da versão.
 
-No participante, a variedade de decisões pode ser definida previamente pelas quatro operações cognitivas do banco. A decisão alternativa precisa alterar o registro e a devolutiva, não apenas a cor de um botão. A confirmação e o retorno após a rodada devem ser verificáveis. Para o docente, formação de equipes, condução, recuperação de acesso e encerramento são famílias de tarefas distintas.
+No participante, a variedade de decisões pode ser definida previamente pelas quatro operações cognitivas do banco. As proporções de decisão usam oportunidades reais; observar não conta como decidir nem como omitir. O tempo de espera é registrado em separado para que essa exclusão do denominador não esconda um fluxo com longos períodos sem ação útil. A decisão alternativa precisa alterar o registro e a devolutiva, não apenas a cor de um botão. A confirmação e o retorno após a rodada devem ser verificáveis. Para o docente, formação de equipes, condução, recuperação de acesso e encerramento são famílias de tarefas distintas.
 
 Os cortes são **mais de 4/5 e mais de 9/10**, comparados sem arredondamento. Um item pendente não é sucesso. Não fazer a média global ocultar um papel abaixo do corte. Também não converter essa escala em nota de aprendizagem.
 
-O ensaio deve incluir: 25, 30 e 35 participantes; equipes de tamanhos diferentes; todos acertando; todos errando; ausências; empate persistente; retirada e retorno; pausa durante resposta e reação; recarga do condutor; respostas duplicadas; encerramento antecipado; sessão sem resultado completo. As verificações técnicas dependem de execução efetiva e ficam no relatório da versão.
+O ensaio da base inclui: 25, 30 e 35 participantes; equipes de tamanhos diferentes; todos acertando; todos errando; ausências; empate persistente; retirada e retorno; pausa durante resposta e reação; recarga do condutor; respostas duplicadas; encerramento antecipado; sessão sem resultado completo. As verificações técnicas dependem de execução efetiva e ficam no relatório da versão. A ampliação 1.1 exige ainda os casos específicos da seção 10; sucesso anterior não comprova um fluxo novo.
 
 ## 9. Limites e critérios de melhoria após a publicação
 
@@ -185,4 +193,85 @@ Os resultados do campeonato e as estatísticas são registros da atividade. Seu 
 - [Henneman, 1957 — Relation between size of neurons and their susceptibility to discharge](https://pubmed.ncbi.nlm.nih.gov/13495469/): apoio histórico ao recrutamento de unidades motoras; os modelos numéricos do banco são exemplos próprios.
 - [Mental chronometry in the pocket? — estudo da temporização em navegadores](https://pmc.ncbi.nlm.nih.gov/articles/PMC7280355/): sustenta manter explícitos os limites técnicos da medida de reação em aparelhos e navegadores diversos.
 
-**Estado deste documento:** revisão pedagógica concluída; validação editorial e estrutural do banco executada. Notas de jogabilidade, testes de interface, autenticação, rede e publicação pertencem ao relatório técnico e não são antecipadas aqui.
+**Estado da base 1.0:** revisão pedagógica e validação editorial/estrutural do banco concluídas. A seção seguinte descreve a ampliação 1.1; testes de seus fluxos, notas, autenticação, rede e publicação dependem do relatório técnico e não são antecipados aqui.
+
+
+## 10. Adendo 1.1 — formação variável e repescagem
+
+### 10.1. Contrato de formação
+
+A referência ao Eita é funcional: o professor escolhe **tamanho desejado**, o sistema calcula o número de equipes sobre os **presentes**, embaralha e equilibra. Não se afirma uma cópia integral de sua interface ou de seus demais modos.
+
+\[
+K = \left\lceil \frac{P}{T} \right\rceil,
+\qquad T \in \{2,3,\ldots,15\}.
+\]
+
+P é a quantidade de participantes inscritos e não retirados no momento do sorteio; T é o tamanho desejado; K é a quantidade calculada de equipes. Esse uso operacional de “presentes” não comprova presença física: o professor precisa conferir a lista e os avisos de conexão. A chave suporta 2–32 equipes, dentro da capacidade de 64 participantes. Se K for um, o professor reduz T antes de iniciar; o sistema não altera silenciosamente a regra para fabricar duas equipes. O padrão inicial de T é cinco, com Repescagem, duas questões por confronto, 25 minutos disponíveis e 30 segundos por resposta. O tempo disponível pode ser escolhido entre 10, 15, 20, 25, 30 e 40 minutos; trata-se de planejamento, sem encerramento automático.
+
+| Presentes | Tamanho desejado | Equipes | Composição após balanceamento |
+|---:|---:|---:|---|
+| 35 | 4 | 9 | Oito grupos de 4 e um de 3. |
+| 35 | 5 | 7 | Sete grupos de 5. |
+| 35 | 6 | 6 | Cinco grupos de 6 e um de 5. |
+| 3 | 2 | 2 | Um grupo de 2 e um individual; aviso, sem impedimento automático. |
+| 10 | 15 | 1 | Configuração ainda sem adversário; reduzir o tamanho. |
+| 64 | 2 | 32 | Trinta e dois grupos de 2. |
+
+A formação usa todos os inscritos presentes, com diferença máxima de uma pessoa entre equipes. A expressão “máximo desejado” importa: 35 pessoas com referência 15 geram três grupos de 12, 12 e 11, em vez de dois de 15 e um de 5. O objetivo é equilibrar contribuições e oportunidades.
+
+Uma equipe individual não oferece a mesma interação entre colegas, por isso merece aviso. A proporção de acertos corrige a diferença de contagem bruta, mas equipes de tamanhos diferentes ainda têm distinta variabilidade de resultado; não é uma garantia de condições estatísticas idênticas. Contudo, a equipe individual pode resultar legitimamente da distribuição. Impedi-la excluiria alunos ou alteraria a configuração sem necessidade; não é uma condição de erro técnico por si só.
+
+### 10.2. Perdas, finais e colocações
+
+No formato `repechage`, todos começam com zero derrotas. Perder um confronto, inclusive um confronto decidido pelos critérios de desempate publicados, acrescenta uma derrota. Folga e espera não acrescentam derrota. A primeira derrota leva à repescagem; a segunda elimina da disputa do título.
+
+A equipe vencedora da repescagem chega à final com uma derrota. Sua adversária da chave principal chega invicta. Se a invicta vence, a outra recebe a segunda derrota e o título está decidido. Se a invicta perde, ambas ficam com uma derrota: a **final adicional** é obrigatória para preservar a dupla eliminação. A vitória da repescagem na primeira final, sozinha, ainda não define campeã.
+
+Esse comportamento deve ser visível no telão e no celular. Uma mensagem como “As duas equipes têm uma derrota; haverá outra final” é mais clara do que apenas um rótulo técnico de reset. A contagem de derrotas precisa permanecer após recarga e nunca ser aplicada duas vezes pela repetição de um pedido.
+
+Equipes eliminadas na mesma rodada podem compartilhar a colocação. Somar acertos de trajetórias com números distintos de questões para desempatar silenciosamente produziria um critério novo. A colocação compartilhada é preferível a fingir que houve um confronto classificatório que não aconteceu.
+
+No formato `placement`, a derrota direciona a equipe para outra faixa de posições. Esse formato continua disponível para a finalidade original de manter disputas de colocação. A palavra “repescagem” fica reservada à possibilidade real de voltar à decisão do título, não a uma simples disputa das posições inferiores.
+
+### 10.3. Oportunidades registradas por questão
+
+Cada questão precisa preservar **quais equipes podiam responder naquele momento**. A lista de participantes elegíveis da sala, isoladamente, não basta para corrigir o histórico em uma chave com espera ou eliminação.
+
+Para o participante, a base contém as questões encerradas em que sua equipe foi convocada. Nessa base, há acerto, erro ou omissão. Fora dela, há observação ou espera; nenhuma dessas condições vira uma resposta em branco. A distinção vale para o resumo, os detalhes, a comparação da turma e o CSV.
+
+O mesmo cuidado vale para desempates. Quando apenas um par está empatado, as outras equipes acompanham a questão extra e a reação sem obrigação de enviar. A cobertura de tentativas válidas da reação é verificada apenas nos times do desempate. Não exigir uma resposta de um observador para liberar a rodada.
+
+A observação pode ter propósito pedagógico: comparar sua hipótese com a resolução e discutir a explicação. Porém, não se pode atribuir participação decisória, aprendizagem ou uma escolha específica a quem apenas teve a tela disponível. No relatório de experiência, registrar quanto tempo cada equipe disputou e quanto aguardou, além da disponibilidade de uma atividade de observação compreensível.
+
+### 10.4. Compatibilidade e estados de interface
+
+Salas novas registram `teamSize` e `format`. A configuração inicial usa `repechage`; `placement` é a alternativa de classificação. Salas antigas sem `teamSize`, com quatro ou oito equipes explícitas, preservam o modo de classificação legado. A retomada não transforma uma partida iniciada em outro formato.
+
+| Estado da equipe | Informação que a interface precisa transmitir |
+|---|---|
+| Disputando | Confronto atual, adversária, perguntas e confirmação de envio. |
+| Na repescagem | Uma derrota; ainda disputa o título. |
+| Aguardando ou de folga | Por que não responde agora; pode acompanhar; a espera não conta como omissão. |
+| Eliminada | Segunda derrota, posição quando definida, acesso à observação e respostas preservadas para o balanço final. |
+| Final adicional | Ambas têm uma derrota; o próximo confronto define o título. |
+| Sala interrompida | Motivo real e balanço parcial; sem campeão presumido a partir do placar. |
+
+### 10.5. Casos de verificação da ampliação
+
+Os seguintes casos são critérios, não resultados já executados. Devem integrar os ensaios do motor e da interface, com evidências no relatório técnico da versão:
+
+- Formações de 35 pessoas com tamanhos 4, 5 e 6, correspondendo a 9, 7 e 6 equipes equilibradas.
+- Equipe individual permitida com aviso; uma única equipe impedindo o início com orientação para reduzir o tamanho.
+- Chaves não binárias, incluindo 3, 5, 6, 7 e 9 equipes; limite de 32 equipes com 64 participantes.
+- Folga sem acerto, derrota ou omissão; espera claramente identificada antes e depois da recarga.
+- Primeira derrota seguida de retorno efetivo à disputa do título; segunda derrota convertendo a equipe em observadora.
+- Vitória da invicta na primeira final encerrando a chave; derrota da invicta exigindo final adicional.
+- Equipes eliminadas na mesma rodada com colocação compartilhada, sem critério oculto por acertos acumulados.
+- Questão extra e reação exclusivas dos confrontos empatados; observadores fora da cobertura e dos denominadores.
+- Relatório pessoal e CSV com bases idênticas de oportunidades reais, sem transformar observação em omissão.
+- Encerramento antecipado durante espera, repescagem e primeira final; nenhum campeão ou resultado completo inventado.
+- Recarga, pausa e retomada preservando formação, derrotas, convocação por questão e histórico sem duplicações.
+- Estimativa e banco de perguntas suficientes para a configuração, considerando desempates e final adicional.
+
+A avaliação C1 do participante mantém decisões reais como base; a C2 verifica estados, acessibilidade, persistência e cálculos. A observação deve aparecer no diagnóstico de ritmo, sem receber pontos por uma escolha que não existiu. Nenhuma nota da versão anterior é atribuída automaticamente a esta revisão.

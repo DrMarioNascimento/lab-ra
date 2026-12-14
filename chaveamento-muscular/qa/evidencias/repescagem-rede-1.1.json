@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "version": "1.1.0",
+  "scope": "Focused 1.1 integration: real Firestore SDK and reference rules in emulator; no production access",
+  "participants": 35,
+  "requestedTeamSize": 5,
+  "format": "repechage",
+  "checks": [
+    {
+      "name": "35 identities enter once and form seven teams of five",
+      "passed": true
+    },
+    {
+      "name": "Start preserves the reviewed team assignment and bye players observe",
+      "passed": true
+    },
+    {
+      "name": "Observer cannot submit a competitive answer and has no omission",
+      "passed": true
+    },
+    {
+      "name": "Active answers are unique; a pre-pause timestamp survives delayed delivery",
+      "passed": true
+    },
+    {
+      "name": "Round totals and personal histories count only the active thirty",
+      "passed": true
+    },
+    {
+      "name": "Teacher takeover keeps the tournament and pauses the exact state",
+      "passed": true
+    },
+    {
+      "name": "Double elimination reaches a second grand final and complete classification",
+      "passed": true
+    },
+    {
+      "name": "End recovery and a new room preserve isolation",
+      "passed": true
+    },
+    {
+      "name": "Authentic 1.0 room resumes unchanged with its original championship",
+      "passed": true
+    }
+  ],
+  "expectedTeacherTransfers": 1,
+  "unexpectedErrors": [],
+  "final": {
+    "phase": "end",
+    "teamCount": 7,
+    "rounds": 7,
+    "questions": 14,
+    "placements": {
+      "t4": 7,
+      "t6": 5,
+      "t0": 5,
+      "t5": 4,
+      "t1": 3,
+      "t2": 2,
+      "t3": 1
+    }
+  },
+  "grandFinals": [
+    {
+      "stage": 5,
+      "losses": [
+        1,
+        0
+      ],
+      "selectedWinner": "t2"
+    },
+    {
+      "stage": 6,
+      "losses": [
+        1,
+        1
+      ],
+      "selectedWinner": "t3"
+    }
+  ]
+}

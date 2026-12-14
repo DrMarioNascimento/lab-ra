@@ -1,4 +1,4 @@
-import * as E from './engine.js'
+import * as E from './engine.js?v=1.1.0'
 
 // O professor é a autoridade da partida. Os aparelhos enviam pedidos; só o
 // proprietário autorizado grava o estado, a projeção e as visões individuais.
@@ -191,9 +191,16 @@ export async function host(code, uid, onState, fail) {
           if (!message || typeof message !== 'object') continue
           const key = E.idFor(id), person = current.people[key]
           if (message.cmd === 'enter') {
+            const wasAssigned = current.assigned
             const error = E.enter(current, id, message, at)
             views.set(id, error ? { error } : personal(current, current.people[key]))
-            if (!error) { changed = true; shared = true }
+            if (!error) {
+              changed = true; shared = true
+              // Uma nova entrada pode invalidar o sorteio. Atualize os aparelhos
+              // já presentes apenas nessa transição, sem regravar toda a turma
+              // para cada entrada inicial.
+              if (wasAssigned && !current.assigned) allViews = true
+            }
           } else if (message.cmd === 'ping' && person && !person.out) {
             person.last = Math.max(person.last, at); changed = true
           } else if (['pick', 'reaction'].includes(message.cmd) && person && !person.out) {

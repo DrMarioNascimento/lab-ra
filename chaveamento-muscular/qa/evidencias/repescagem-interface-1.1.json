@@ -1,0 +1,1664 @@
+{
+  "ok": true,
+  "version": "1.1.0",
+  "scope": "Browser 1.1, app.js real, SDK 11.10.0 real, Firestore/Auth emulators and unchanged reference rules",
+  "roles": {
+    "participants": 35,
+    "teachers": 1,
+    "projection": 1
+  },
+  "capacity": 40,
+  "requestedTeamSize": 5,
+  "teams": 7,
+  "format": "repechage",
+  "questions": 14,
+  "rounds": 7,
+  "grandFinals": [
+    {
+      "stage": 5,
+      "label": "Grande final · invicta × repescagem",
+      "losses": [
+        1,
+        0
+      ],
+      "selectedWinner": "t4"
+    },
+    {
+      "stage": 6,
+      "label": "Final decisiva · uma derrota para cada equipe",
+      "losses": [
+        1,
+        1
+      ],
+      "selectedWinner": "t4"
+    }
+  ],
+  "placements": {
+    "t6": 7,
+    "t5": 5,
+    "t0": 5,
+    "t1": 4,
+    "t3": 3,
+    "t2": 2,
+    "t4": 1
+  },
+  "coverage": [
+    {
+      "name": "Aluno 3",
+      "team": "t2",
+      "opportunities": 10,
+      "answered": 10,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 2",
+      "team": "t0",
+      "opportunities": 6,
+      "answered": 6,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 1",
+      "team": "t2",
+      "opportunities": 10,
+      "answered": 10,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 5",
+      "team": "t1",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 4",
+      "team": "t6",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 7",
+      "team": "t6",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 6",
+      "team": "t3",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 8",
+      "team": "t1",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 10",
+      "team": "t3",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 9",
+      "team": "t5",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 12",
+      "team": "t0",
+      "opportunities": 6,
+      "answered": 6,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 11",
+      "team": "t2",
+      "opportunities": 10,
+      "answered": 10,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 13",
+      "team": "t0",
+      "opportunities": 6,
+      "answered": 6,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 14",
+      "team": "t1",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 16",
+      "team": "t5",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 17",
+      "team": "t4",
+      "opportunities": 12,
+      "answered": 12,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 15",
+      "team": "t5",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 18",
+      "team": "t0",
+      "opportunities": 6,
+      "answered": 6,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 22",
+      "team": "t4",
+      "opportunities": 12,
+      "answered": 12,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 19",
+      "team": "t1",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 20",
+      "team": "t3",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 21",
+      "team": "t3",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 25",
+      "team": "t4",
+      "opportunities": 12,
+      "answered": 12,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 27",
+      "team": "t3",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 24",
+      "team": "t1",
+      "opportunities": 8,
+      "answered": 8,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 26",
+      "team": "t5",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 23",
+      "team": "t2",
+      "opportunities": 10,
+      "answered": 10,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 28",
+      "team": "t5",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 31",
+      "team": "t6",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 29",
+      "team": "t6",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 30",
+      "team": "t2",
+      "opportunities": 10,
+      "answered": 10,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 32",
+      "team": "t4",
+      "opportunities": 12,
+      "answered": 12,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 33",
+      "team": "t6",
+      "opportunities": 4,
+      "answered": 4,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 34",
+      "team": "t0",
+      "opportunities": 6,
+      "answered": 6,
+      "missing": 0
+    },
+    {
+      "name": "Aluno 35",
+      "team": "t4",
+      "opportunities": 12,
+      "answered": 12,
+      "missing": 0
+    }
+  ],
+  "checks": 319,
+  "details": [
+    {
+      "name": "configuração padrão: 35 vagas, tamanho 5 e repescagem",
+      "passed": true
+    },
+    {
+      "name": "configuração 320 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "configuração 320 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "configuração permite tamanho 4",
+      "passed": true
+    },
+    {
+      "name": "configuração permite tamanho 6",
+      "passed": true
+    },
+    {
+      "name": "sala preserva configuração escolhida",
+      "passed": true
+    },
+    {
+      "name": "formação 4 usa 35 presentes e não 40 vagas",
+      "passed": true,
+      "detail": {
+        "teams": 9,
+        "seats": 40,
+        "present": 35
+      }
+    },
+    {
+      "name": "formação 6 usa 35 presentes e não 40 vagas",
+      "passed": true,
+      "detail": {
+        "teams": 6,
+        "seats": 40,
+        "present": 35
+      }
+    },
+    {
+      "name": "formação 5 usa 35 presentes e não 40 vagas",
+      "passed": true,
+      "detail": {
+        "teams": 7,
+        "seats": 40,
+        "present": 35
+      }
+    },
+    {
+      "name": "sete equipes com cinco integrantes",
+      "passed": true
+    },
+    {
+      "name": "alterar formação sorteada aguarda confirmação",
+      "passed": true
+    },
+    {
+      "name": "alterar tamanho exige novo sorteio",
+      "passed": true
+    },
+    {
+      "name": "sala 320 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "sala 320 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "início mantém exatamente o sorteio revisado",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q0 Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q0 Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q0 Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q0 Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q0 Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "primeira rodada: 30 respondem e cinco aguardam",
+      "passed": true
+    },
+    {
+      "name": "observador 320 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "observador 320 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "observador recarrega sem receber controles",
+      "passed": true
+    },
+    {
+      "name": "resposta confirmada sobrevive à recarga",
+      "passed": true
+    },
+    {
+      "name": "retomada docente preserva equipe, questão e respostas",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s0q0",
+      "passed": true,
+      "detail": 30
+    },
+    {
+      "name": "observador sem envio s0q1 Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q1 Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q1 Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q1 Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s0q1 Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s0q1",
+      "passed": true,
+      "detail": 30
+    },
+    {
+      "name": "repescagem 390 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "small": []
+      }
+    },
+    {
+      "name": "repescagem 390 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "observador sem envio s1q0 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q0 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q0 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q0 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q0 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s1q0",
+      "passed": true,
+      "detail": 30
+    },
+    {
+      "name": "observador sem envio s1q1 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q1 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q1 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q1 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s1q1 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s1q1",
+      "passed": true,
+      "detail": 30
+    },
+    {
+      "name": "observador sem envio s2q0 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q0 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q0 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q0 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q0 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "eliminado observando 320 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "eliminado observando 320 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "só participantes em disputa contam s2q0",
+      "passed": true,
+      "detail": 30
+    },
+    {
+      "name": "observador sem envio s2q1 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q1 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q1 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q1 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s2q1 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s2q1",
+      "passed": true,
+      "detail": 30
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 1",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 3",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 11",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 17",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 22",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 23",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 25",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 30",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 32",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q0 Aluno 35",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s3q0",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 1",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 3",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 11",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 17",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 22",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 23",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 25",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 30",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 32",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s3q1 Aluno 35",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s3q1",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 1",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 3",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 11",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 23",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 30",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q0 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s4q0",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 3",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 1",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 11",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 23",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 30",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s4q1 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s4q1",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q0 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s5q0",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s5q1 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s5q1",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q0 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "final adicional 390 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "small": []
+      }
+    },
+    {
+      "name": "final adicional 390 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "só participantes em disputa contam s6q0",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "observador sem envio s6q1 Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "só participantes em disputa contam s6q1",
+      "passed": true,
+      "detail": 10
+    },
+    {
+      "name": "repescagem exibida após a primeira derrota",
+      "passed": true
+    },
+    {
+      "name": "segunda derrota converte equipe em observadora",
+      "passed": true
+    },
+    {
+      "name": "vitória da repescagem provoca final adicional",
+      "passed": true,
+      "detail": [
+        {
+          "stage": 5,
+          "label": "Grande final · invicta × repescagem",
+          "losses": [
+            1,
+            0
+          ],
+          "selectedWinner": "t4"
+        },
+        {
+          "stage": 6,
+          "label": "Final decisiva · uma derrota para cada equipe",
+          "losses": [
+            1,
+            1
+          ],
+          "selectedWinner": "t4"
+        }
+      ]
+    },
+    {
+      "name": "sete equipes classificadas e um campeão",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 3",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 2",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 1",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 5",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 7",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 6",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 8",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 10",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 9",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 12",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 11",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 13",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 14",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 16",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 17",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 15",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 18",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 22",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 19",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 20",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 21",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 25",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 27",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 24",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 26",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 23",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 28",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 31",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 29",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 30",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 32",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 33",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 34",
+      "passed": true
+    },
+    {
+      "name": "histórico só de oportunidades reais Aluno 35",
+      "passed": true
+    },
+    {
+      "name": "balanço individual exclui observação Aluno 17",
+      "passed": true
+    },
+    {
+      "name": "balanço recuperável Aluno 17",
+      "passed": true
+    },
+    {
+      "name": "balanço individual exclui observação Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "balanço recuperável Aluno 4",
+      "passed": true
+    },
+    {
+      "name": "resultado 390 sem transbordamento horizontal",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "small": []
+      }
+    },
+    {
+      "name": "resultado 390 controles de pelo menos 44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "telão permanece sem controles docentes",
+      "passed": true
+    },
+    {
+      "name": "fechamento docente recuperável",
+      "passed": true
+    },
+    {
+      "name": "nenhuma exceção JavaScript",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

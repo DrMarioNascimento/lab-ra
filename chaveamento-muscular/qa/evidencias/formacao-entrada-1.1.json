@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "version": "1.1.0",
+  "scope": "Focused late entrant regression; real SDK and unchanged reference rules in local emulator",
+  "participants": 5,
+  "checks": [
+    "Quatro participantes recebem o sorteio de duas equipes.",
+    "Entrada após sorteio invalida a formação pública e limpa a equipe nas cinco visões privadas.",
+    "Novo sorteio distribui cinco presentes em três equipes e atualiza cada visão.",
+    "Reentrada da mesma identidade preserva o sorteio já conferido."
+  ],
+  "errors": []
+}

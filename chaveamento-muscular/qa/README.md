@@ -8,6 +8,28 @@ Requer Node 22 ou superior e Java 21 ou superior. No diretório deste arquivo:
 
 ```sh
 npm ci
+npm run revision:network
+npm run revision:formation
+npm run revision:ui
+```
+
+Os comandos de revisão são os ensaios focados da versão **1.1.0**. `revision:network` cobre o transporte; `revision:formation` verifica a chegada após o sorteio; `revision:ui` percorre a interface real com 35 participantes, professor e telão em contextos isolados do Chromium.
+
+O preparo copia, sem modificações, `../../deriva-jornada-source/firebase/firestore.rules` para `.emulator/firestore.rules` e registra o SHA-256. A cópia temporária, as dependências, os logs e as capturas locais são ignorados pelo Git. A cópia é necessária porque a CLI exige que o arquivo de regras esteja dentro do diretório de sua configuração. Em um checkout parcial, inclua `deriva-jornada-source/firebase` antes de executar os comandos.
+
+### Cenários da revisão 1.1
+
+- `revision-network.mjs`: 35 identidades, sete equipes de cinco, observação sem resposta competitiva ou omissão, primeira resposta única, envio anterior à pausa entregue durante a pausa, retomada docente, repescagem com final adicional, classificação de todas as equipes, recuperação do fechamento e isolamento de salas. Também retoma uma sala 1.0 produzida pelo motor do commit publicado `d520d20`, preservando o estado e as respostas anteriores. A fixture contém somente nomes e identidades sintéticas.
+- `formation-network.mjs`: chegada de uma quinta pessoa após o sorteio de quatro. Confirma a invalidação da formação na projeção e em todas as visões individuais, o novo sorteio com três equipes de tamanhos 2, 2 e 1 e a reentrada da mesma identidade sem desfazer a formação.
+- `revision-ui.mjs`: configuração padrão com tamanho cinco; alterações para quatro, seis e cinco; formação baseada nos 35 presentes em uma sala de 40 vagas; confirmação de alteração de uma formação já sorteada; novo sorteio obrigatório; início preservando a formação revisada. Percorre um campeonato inteiro com 35 aparelhos emulados, sete equipes, repescagem e final adicional. Verifica observadores sem botões de envio, ausência de omissões artificiais, recarga do aluno e do professor, balanço individual e telão sem controles docentes. Confere os estados novos em 320 e 390 px.
+
+Os ensaios usam o SDK real e as regras de referência. A interface usa Firebase 11.10.0, a mesma versão do aplicativo publicado. Os relatórios locais são `revision-network-report.json`, `formation-network-report.json` e `revision-ui-report.json`; as capturas ficam em `screenshots/revision/`. As evidências aprovadas da revisão são preservadas separadamente em `evidencias/repescagem-rede-1.1.json`, `evidencias/formacao-entrada-1.1.json` e `evidencias/repescagem-interface-1.1.json`, sem substituir os registros históricos de 1.0. Os testes do motor ficam registrados em `evidencias/repescagem-motor-1.1.json`.
+
+Na execução registrada da interface, as 319 verificações passaram: sete equipes, sete rodadas, 14 questões e final adicional, com 260 respostas e nenhuma omissão. As oportunidades individuais variaram de quatro a 12 questões, pois a observação não entra no denominador. Não houve exceção JavaScript. A rede passou nos nove cenários focados; a regressão de chegada após o sorteio passou nas quatro verificações. São evidências locais com identidades sintéticas, sem criar uma nova sessão no serviço de produção.
+
+### Regressão do protocolo anterior
+
+```sh
 npm test
 ```
 
@@ -44,8 +66,8 @@ O registro sanitizado está em `evidencias/producao-permissoes.json`: domínio d
 
 Para repetir essa prova autorizada, execute `python production-probe.py` neste diretório. Ela extrai a configuração pública de `network.js`, mantém as credenciais temporárias somente na memória e grava um novo relatório local ignorado pelo Git.
 
-## Baterias completas de interface
+## Baterias históricas de interface da versão 1.0
 
-Após npm ci, os comandos npm run ui, npm run teacher e npm run reaction executam, respectivamente, dez participantes com telão e professor; dez sessões docentes independentes; e o desempate recreativo com toque/teclado, pausa, retomada e amostra indisponível. Para a confirmação de oito equipes, use CHAVE_TEAMS=8 npm run ui. Os resultados desta execução estão em evidencias/. Os testes usam contas fictícias e emuladores.
+Os scripts `ui.mjs`, `teacher.mjs` e `reaction.mjs` e suas evidências registram a avaliação da interface **1.0**, no commit `d520d20`: dez participantes com quatro ou oito equipes, dez sessões docentes independentes e o desempate recreativo. Esses roteiros usam seletores da configuração antiga e devem ser reproduzidos nesse commit. Não são evidência de uma nova execução da versão 1.1. Para a interface atual, use `npm run revision:ui`.
 
 O protocolo docente e seus dois ciclos de correção estão em [DOCENTE-C2.md](DOCENTE-C2.md). A avaliação consolidada está em [VALIDACAO.md](../VALIDACAO.md).

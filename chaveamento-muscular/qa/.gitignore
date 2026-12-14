@@ -3,6 +3,8 @@ bundle/
 entries/
 *-debug.log
 *-report.json
+*-failure.json
 .firebase/
+.emulator/
 screenshots/
 __pycache__/

@@ -1,5 +1,5 @@
-import * as E from './engine.js'
-import * as N from './network.js'
+import * as E from './engine.js?v=1.1.0'
+import * as N from './network.js?v=1.1.0'
 import {SOURCES} from './questions.js'
 import {codeSVG} from './qr.js'
 
@@ -48,9 +48,11 @@ function modal(title,content){if(pop.open)pop.close();pop.innerHTML=`<div class=
 pop.addEventListener('click',e=>{if(e.target===pop&&e.clientX&&!(e.clientX>=pop.getBoundingClientRect().left&&e.clientX<=pop.getBoundingClientRect().right&&e.clientY>=pop.getBoundingClientRect().top&&e.clientY<=pop.getBoundingClientRect().bottom))pop.close()})
 function rules(){
  modal('Como jogar',`<p><strong>Pense com sua equipe. A resposta é sua.</strong> Cada aluno entra pelo código, escolhe apelido e figurinha e responde no próprio aparelho.</p>
- <div class="rule-note">A turma joga em 4 ou 8 equipes. Todos seguem até o fim: quem perde um confronto disputa as próximas colocações.</div>
+ <div class="rule-note">O professor define o tamanho desejado das equipes. O sorteio distribui quem entrou, de maneira equilibrada, sem deixar ninguém de fora.</div>
+ <p><strong>Com repescagem:</strong> a primeira derrota leva à repescagem; a segunda encerra a disputa pelo título. Quem aguarda acompanha os outros confrontos. Se a equipe da repescagem vencer a primeira final, há uma final decisiva.</p>
+ <p><strong>Classificação completa:</strong> quem perde segue disputando as demais colocações. Quando a chave tem um número ímpar de equipes, uma delas pode avançar sem confronto naquela rodada, sem ganhar pontos por isso.</p>
  <p>Marque uma alternativa e toque em <strong>Confirmar resposta</strong>. Selecionar ainda não envia. A primeira resposta aceita vale; velocidade de resposta conceitual não dá ponto extra.</p>
- <p>Vence cada confronto a maior proporção de acertos sobre as oportunidades da equipe. O tamanho do time é fixado no início. Erros e respostas não enviadas ficam separados no relatório.</p>
+ <p>Vence cada confronto a maior proporção de acertos sobre as oportunidades da equipe. O tamanho do time é fixado no início. Erros e respostas não enviadas ficam separados no relatório. <strong>Aguardar ou observar não conta como erro nem omissão.</strong> Só responde quem está disputando o confronto ou desempate daquela questão.</p>
  <p>Empate: questão extra. Se permanecer, sorteio registrado. O professor pode habilitar antes da aula o desempate recreativo de reação: treino e três tentativas, mesmo estímulo para a sala. Aparelhos influenciam os tempos; o resultado não é medida clínica nem nota de aprendizagem.</p>
  <p class="small">Alunos não precisam de conta Google. O professor autorizado cria e conduz; seu painel precisa permanecer aberto. Use apelidos sem informações pessoais. O telão mostra equipes e dados coletivos. Suas respostas ficam no seu aparelho e no painel privado do professor.</p>
  ${button('sources','Fontes e fundamentos','ghost')}`)
@@ -64,7 +66,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)abortReacti
 const circuit=`<svg class="circuit" viewBox="0 0 450 180" aria-hidden="true"><defs><linearGradient id="wire"><stop stop-color="#ffc38a"/><stop offset="1" stop-color="#80ead2"/></linearGradient><radialGradient id="sphere" cx=".3" cy=".22"><stop stop-color="#d9fff4"/><stop offset=".5" stop-color="#80ead2"/><stop offset="1" stop-color="#2d746b"/></radialGradient></defs><g fill="none" stroke="#ffd3a5" stroke-width="3" opacity=".7"><path d="M25 30h60v40h65v20h57M25 150h60v-40h65V90M425 30h-60v40h-65v20h-57M425 150h-60v-40h-65V90"/></g><g fill="#223747" stroke="#90b7c8" stroke-width="2"><circle cx="25" cy="30" r="10"/><circle cx="25" cy="150" r="10"/><circle cx="425" cy="30" r="10"/><circle cx="425" cy="150" r="10"/></g><circle cx="225" cy="94" r="34" fill="#050e1a55"/><circle class="pulse" cx="225" cy="88" r="30" fill="url(#sphere)" stroke="#baffeb" stroke-width="2"/><path d="M212 88h26M225 75v26" stroke="#1c514e" stroke-width="4" stroke-linecap="round"/></svg>`
 function home(){
  mode='home';context.textContent='Unidade 2'
- page('home',`<section class="hero">${eyebrow('Fisiologia Humana · Campeonato em sala')}<h1 class="wordmark" aria-label="Chaveamento Muscular"><span>CHAVEAMENTO</span> <em>MUSCULAR</em></h1><p class="lead">Pense em equipe.<br>Decida por você.</p>${circuit}<div class="hero-tags">${pill('Unidade 2')}${pill('4 ou 8 equipes')}${pill('10–25 min')}</div></section>
+ page('home',`<section class="hero">${eyebrow('Fisiologia Humana · Campeonato em sala')}<h1 class="wordmark" aria-label="Chaveamento Muscular"><span>CHAVEAMENTO</span> <em>MUSCULAR</em></h1><p class="lead">Pense em equipe.<br>Decida por você.</p>${circuit}<div class="hero-tags">${pill('Unidade 2')}${pill('Equipes flexíveis')}${pill('Com repescagem')}</div></section>
  <div class="doors"><section class="panel stack door"><h2><span class="num">01</span> Participar</h2><form id="join" class="stack tight"><label for="room-code">Entrar com o código</label><div class="code-row"><input id="room-code" class="code" maxlength="5" placeholder="ABCDE" aria-label="Código da sala" autocapitalize="characters" autocomplete="off" required><button class="primary">Entrar <span aria-hidden="true">→</span></button></div><small>Seu professor compartilha o código ou QR.</small></form></section>
  <section class="panel stack door"><h2><span class="num">02</span> Conduzir</h2>${button('teacher','Entrar como professor 🔒','wide')}${button('screen','Abrir telão ↗','ghost wide')}</section></div>`,'home')
  N.boot().catch(()=>{})
@@ -73,19 +75,28 @@ function setup(){
  mode='setup';context.textContent='Condução privada'
  const saved=E.norm(save('host'))
  page('mid panel stack',`<div class="between">${eyebrow('Professor · Unidade 2')}${button('logout','Sair da conta','ghost small')}</div><h1>Prepare o campeonato</h1>
- <form id="setup" class="stack"><div class="field-grid"><label>Alunos previstos<input id="seats" type="number" min="4" max="64" value="35" required></label><label>Tempo disponível<select id="minutes"><option value="10">10 minutos</option><option value="15" selected>15 minutos</option><option value="20">20 minutos</option><option value="25">25 minutos</option></select></label>
- <label>Número de equipes<select id="teams"><option value="8">8 equipes</option><option value="4">4 equipes</option></select></label><label>Questões por etapa<select id="questions"><option value="3">3 questões</option><option value="2">2 questões</option></select></label>
- <label>Tempo para responder<select id="sec"><option value="30">30 segundos</option><option value="20">20 segundos</option><option value="40">40 segundos</option><option value="45">45 segundos</option><option value="60">60 segundos</option><option value="90">90 segundos</option></select></label><label>Após a explicação<select id="auto"><option value="0">Eu avanço</option><option value="1">Avançar após a devolutiva</option></select></label></div>
+ <form id="setup" class="stack"><div class="field-grid"><label>Alunos previstos<input id="seats" type="number" min="4" max="64" value="35" required></label><label>Tempo disponível<select id="minutes"><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="25" selected>25 minutos</option><option value="30">30 minutos</option><option value="40">40 minutos</option></select></label>
+ <label>Tamanho desejado da equipe<input id="team-size" type="number" min="2" max="15" step="1" value="5" required aria-describedby="size-help"></label><label>Formato do campeonato<select id="format"><option value="repechage">Com repescagem</option><option value="placement">Classificação completa</option></select></label>
+ <label>Questões por rodada<select id="questions"><option value="2" selected>2 questões</option><option value="3">3 questões</option></select></label><label>Tempo para responder<select id="sec"><option value="30">30 segundos</option><option value="20">20 segundos</option><option value="40">40 segundos</option><option value="45">45 segundos</option><option value="60">60 segundos</option><option value="90">90 segundos</option></select></label>
+ <label>Após a explicação<select id="auto"><option value="0">Eu avanço</option><option value="1">Avançar após a devolutiva</option></select></label></div>
+ <p class="small" id="size-help">O tamanho funciona como máximo desejado: os alunos são distribuídos entre grupos equilibrados. O número de equipes depende de quem entrar.</p><div class="banner" id="format-help"></div>
  <details data-key="tie"><summary>Desempate e acessibilidade</summary><div class="stack"><label>Se a questão extra não resolver<select id="tie"><option value="knowledge">Sorteio registrado</option><option value="reaction">Reação recreativa e, se necessário, sorteio</option></select></label><label>Estímulo comum da reação<select id="stimulus"><option value="both">Visual + som</option><option value="visual">Somente visual</option><option value="audio">Somente som</option></select></label><p class="small">A reação é opcional. Use o mesmo estímulo para todos; considere acesso ao som, visão e mobilidade. O alvo fica fixo. A latência dos aparelhos influencia os milissegundos. Se faltar medida válida de alguém, o empate segue para sorteio.</p></div></details>
- <div class="rule-note" id="estimate"></div><p class="small">Um aparelho por aluno. As equipes serão equilibradas com quem efetivamente entrar. Seu painel conduz a sessão e precisa permanecer aberto.</p><button class="primary">Criar sala <span aria-hidden="true">→</span></button></form>
+ <div class="rule-note" id="estimate" role="status"></div><p class="small">Um aparelho por aluno. Na sala, você pode ajustar o tamanho, sortear e conferir os grupos. Seu painel conduz a sessão e precisa permanecer aberto.</p><button class="primary">Criar sala <span aria-hidden="true">→</span></button></form>
  <details data-key="resume" ${saved?'open':''}><summary>Retomar sala existente</summary><form id="resume" class="code-row"><input id="resume-code" class="code" aria-label="Código para retomar" maxlength="5" value="${saved}" required><button>Retomar</button></form></details>`,'setup')
  estimate()
 }
-function estimate(adapt=false){
- const seats=Number($('#seats')?.value||35),minutes=Number($('#minutes')?.value||15),plan=E.plan(minutes,seats)
- if(adapt){$('#teams').value=String(plan.teams);$('#questions').value=String(plan.questions);$('#sec').value=String(plan.sec)}
- const teams=Number($('#teams').value),questions=Number($('#questions').value),sec=Number($('#sec').value),n=Math.log2(teams),review=minutes<=10?10:15,seconds=240+n*(questions*(sec+review)+60)
- $('#estimate').textContent=`${teams} equipes de aproximadamente ${Math.floor(seats/teams)}–${Math.ceil(seats/teams)} alunos; ${n} etapas e ${n*questions} questões-base, além dos desempates. Estimativa: ${Math.ceil(seconds/60)} minutos, incluindo entrada, comentários curtos e fechamento. Pausas e reação podem ampliar a duração.`
+function sizeDescription(sizes){
+ const counts=new Map();for(const n of sizes)counts.set(n,(counts.get(n)||0)+1)
+ return [...counts].sort((a,b)=>b[0]-a[0]).map(([size,count])=>`${count} ${count===1?'equipe':'equipes'} de ${size}`).join(' e ')
+}
+function formatName(cfg){return cfg.format==='repechage'?'Com repescagem':'Classificação completa'}
+function estimate(){
+ const seats=Number($('#seats')?.value||35),minutes=Number($('#minutes')?.value||25),size=Number($('#team-size')?.value||5),format=$('#format').value
+ const formation=E.formation(seats,size),questions=Number($('#questions').value),sec=Number($('#sec').value),n=E.roundsFor(formation.teams,format),review=minutes<=10?10:15,seconds=240+n*((questions+1)*(sec+review)+15+($('#tie').value==='reaction'?40:0)),estimated=Math.ceil(seconds/60),bank=n*(questions+1)
+ const extra=bank>36?'Com esta formação, escolha 2 questões por rodada ou aumente o tamanho das equipes para caber no banco de questões.':formation.warning||''
+ $('#estimate').textContent=formation.error?formation.error:`Previsão com ${seats} alunos: ${sizeDescription(formation.sizes)} alunos. Até ${n} rodadas e ${n*questions} questões-base, além dos desempates. Estimativa de até ${estimated} minutos, incluindo entrada, transições e fechamento.${estimated>minutes?' A estimativa supera o tempo escolhido. Reduza as questões ou ajuste o tempo disponível.':''}${extra?' '+extra:''} Pausas e comentários podem ampliar a duração.`
+ $('#format-help').textContent=format==='repechage'?'Primeira derrota: repescagem. Segunda derrota: acompanhar os colegas. Se a equipe da repescagem vencer a primeira final, haverá uma final decisiva.':'Todas seguem disputando suas colocações. Com número ímpar de equipes, pode haver avanço sem confronto, sem pontos ou omissões nessa rodada.'
+ const create=$('#setup button:not([type])');if(create)create.disabled=!!formation.error||bank>36
 }
 function waitPage(text){page('narrow panel stack',`<h1>Chaveamento Muscular</h1><p role="status">${h(text)}</p>${back()}`,'waiting')}
 async function lead(c){
@@ -142,6 +153,22 @@ async function join(name,returning=false){
 function projection(){return mode==='host'?E.project(S):S}
 function team(id){return S.teams.find(t=>t.id===id)}
 function teamTag(id){const t=team(id);return t?`<span class="team-tag" style="--team:${t.color}"><i class="team-dot"></i>${h(t.name)}</span>`:'<span class="pill">Equipe em formação</span>'}
+function participating(s=projection()){
+ return mode!=='player'||!Array.isArray(s.playingTeams)||s.playingTeams.includes(P?.team)
+}
+function observation(s=projection()){
+ if(mode!=='player'||participating(s))return ''
+ const t=s.teams.find(t=>t.id===P?.team),eliminated=t?.eliminated||t?.losses>=2,classified=s.cfg.format==='placement'&&t?.place!=null
+ const title=eliminated?'Agora, acompanhe a disputa':classified?'Sua colocação está definida':s.current?.tie?'Acompanhe o desempate':'Sua equipe aguarda esta rodada'
+ const reason=eliminated?'Sua equipe teve a segunda derrota. As respostas que você já deu continuam no seu balanço.':classified?'Sua equipe concluiu seus confrontos. Acompanhe as decisões dos colegas até o fechamento.':s.current?.tie?'Seu confronto não está neste desempate. Observe as escolhas e a explicação.':s.cfg.format==='repechage'?'Enquanto aguarda o próximo confronto, observe a questão e torça pelas equipes.':'Sua equipe não tem confronto agora. Acompanhe as decisões dos colegas.'
+ return `<aside class="banner spectator" role="status"><strong>${title}</strong><p>${reason}</p><small>Esta questão não entra na sua pontuação nem conta como omissão.</small></aside>`
+}
+function teamsOverview(s=projection()){
+ return `<details data-key="team-overview"><summary>Equipes e situação · ${s.teams.length}</summary><div class="team-overview">${s.teams.map(t=>`<div class="team-summary">${teamTag(t.id)}<span class="small">${t.size??t.members?.length??0} ${(t.size??t.members?.length??0)===1?'participante':'participantes'}${s.cfg.format==='repechage'&&s.phase!=='lobby'?' · '+(t.eliminated||t.losses>=2?'Disputa encerrada':t.losses===1?'Repescagem':'Chave principal'):''}</span></div>`).join('')}</div></details>`
+}
+function waitsHTML(ids){
+ return ids?.length?`<div class="rule-note"><strong>Aguardaram esta rodada:</strong> ${ids.map(id=>h(team(typeof id==='string'?id:id.id)?.name||id)).join(', ')}. Sem pontos ou omissões por aguardar.</div>`:''
+}
 function link(screen=false){const u=new URL('./',location.href);u.search=screen?'telao='+code:'sala='+code;return u.href}
 function invite(screen=false){
  qr||=codeSVG(link()).replace('<svg','<svg class="qr" role="img" aria-label="QR de entrada da sala"')
@@ -151,11 +178,12 @@ function rosterHTML(){
  return `<div class="roster" data-scroll="roster">${Object.entries(S.people).map(([id,p])=>`<div class="person-row"><div class="person-name">${avatar(p)}<div class="online ${clock()-p.last>60000?'absent':''}">${p.out?'Retirado · pode retornar':clock()-p.last>60000?'Sem sinal recente':'Na sala'}</div></div>${S.phase==='lobby'&&!p.out?`<select aria-label="Equipe de ${h(p.name)}" data-person="${id}"><option value="">A sortear</option>${S.teams.map(t=>`<option value="${t.id}" ${t.id===p.team?'selected':''}>${h(t.name)}</option>`).join('')}</select>`:teamTag(p.team)}${!p.out?button('remove','×','icon-button',`data-key="${id}" aria-label="Retirar ${h(p.name)} da sessão"`):''}</div>`).join('')||'<p class="small">Os alunos aparecerão aqui após entrar.</p>'}</div>`
 }
 function lobby(){
- const s=projection(),teacher=mode==='host'
- if(mode==='player')return `<section class="panel stack"><div class="between">${eyebrow('Sala '+code)}${pill(s.size+' / '+s.cfg.seats)}</div><h1>Você entrou!</h1><p>${avatar(P)}</p>${teamTag(P.team)}<div class="banner">Aguarde o início. ${P.team?'Sua equipe está definida; confira os colegas com o professor.':'O professor vai sortear as equipes.'}</div><p>${s.cfg.teams} equipes · ${s.cfg.questions} perguntas por etapa · ${s.cfg.sec} segundos para decidir.</p><p class="small">Todos jogam até o fim. Converse com seu time e confirme sua própria resposta no aparelho.</p>${button('rules','Regras do campeonato','ghost')}${back('Sair da tela')}</section>`
+ const s=projection(),teacher=mode==='host',formation=s.cfg.teamSize?E.formation(s.size,s.cfg.teamSize):null
+ const formationText=formation?`${s.cfg.teamSize} por equipe, no máximo desejado · ${s.size?sizeDescription(formation.sizes):'aguardando alunos'}`:`${s.cfg.teams} equipes`
+ if(mode==='player')return `<section class="panel stack"><div class="between">${eyebrow('Sala '+code)}${pill(s.size+' / '+s.cfg.seats)}</div><h1>Você entrou!</h1><p>${avatar(P)}</p>${teamTag(s.assigned?P.team:null)}<div class="banner">Aguarde o início. ${s.assigned&&P.team?'Sua equipe está definida; confira os colegas com o professor.':'O professor vai sortear as equipes.'}</div><p>${h(formatName(s.cfg))} · ${s.cfg.questions} perguntas por rodada · ${s.cfg.sec} segundos para decidir.</p><p class="small">${s.cfg.format==='repechage'?'Sua equipe volta pela repescagem após a primeira derrota. Nos intervalos, acompanhe os confrontos.':'As equipes disputam o título e as demais colocações.'} Converse com seu time e confirme sua própria resposta no aparelho quando for sua vez.</p>${button('rules','Regras do campeonato','ghost')}${back('Sair da tela')}</section>`
  const cannot=teacher?E.canStart(S):''
- return `<div class="lobby"><section class="panel">${invite(!teacher)}</section><section class="stack"><div class="between"><div>${eyebrow('Campeonato · sala '+code)}<h1>${s.size} alunos na sala</h1></div>${pill(s.cfg.seats-s.size+' vagas')}</div><p class="small">${s.open?'Entradas abertas':'Entradas fechadas'} · ${s.cfg.teams} equipes · ${s.cfg.questions} questões por etapa</p>
- ${teacher?`<div class="row">${button('gate',S.open?'Fechar novas entradas':'Reabrir entradas','ghost small')}${button('draw',S.draw?'Sortear de novo':'Sortear equipes','',s.size>=s.cfg.teams?'':'disabled')}</div>${button('start','Iniciar campeonato →','primary',cannot?'disabled':'')}<p class="small">${h(cannot||'Confira a formação abaixo. Iniciar utiliza exatamente estas equipes.')}</p>${rosterHTML()}<div class="row">${button('leave','Sair do painel','ghost small')}${button('finish','Encerrar sala','ghost danger small')}</div>`:
+ return `<div class="lobby"><section class="panel">${invite(!teacher)}</section><section class="stack"><div class="between"><div>${eyebrow('Campeonato · sala '+code)}<h1>${s.size} alunos na sala</h1></div>${pill(s.cfg.seats-s.size+' vagas')}</div><p class="small">${s.open?'Entradas abertas':'Entradas fechadas'} · ${h(formatName(s.cfg))} · ${s.cfg.questions} questões por rodada</p><div class="rule-note">${h(formationText)}${formation?.warning?'<br>'+h(formation.warning):''}</div>
+ ${teacher?`${s.cfg.teamSize?`<div class="formation-control"><label>Tamanho desejado da equipe<input id="lobby-team-size" type="number" min="2" max="15" step="1" value="${s.cfg.teamSize}"></label>${button('formation','Aplicar tamanho','ghost small')}</div><p class="small" id="lobby-preview">A distribuição usa quem entrou na sala. Aplicar outro tamanho pede um novo sorteio.</p>`:''}<div class="row">${button('gate',S.open?'Fechar novas entradas':'Reabrir entradas','ghost small')}${button('draw',S.draw?'Sortear de novo':'Sortear equipes','',formation?(formation.error?'disabled':''):(s.size>=s.cfg.teams?'':'disabled'))}</div>${button('start','Iniciar campeonato →','primary',cannot?'disabled':'')}<p class="small">${h(cannot||'Confira a formação abaixo. Iniciar utiliza exatamente estas equipes.')}</p>${s.assigned?teamsOverview(s):''}${rosterHTML()}<div class="row">${button('leave','Sair do painel','ghost small')}${button('finish','Encerrar sala','ghost danger small')}</div>`:
  `<div class="banner">Entre pelo QR. Escolha seu apelido e uma figurinha; depois aguarde o professor.</div><div class="row">${s.list?.map(p=>`<span class="pill">${avatar(p)}${p.team?' · '+h(team(p.team)?.name):''}</span>`).join('')||'Aguardando participantes.'}</div>`}
  </section></div>`
 }
@@ -163,34 +191,33 @@ function matchesHTML(matches=projection().matches){
  if(!matches?.length)return ''
  return `<div class="match-grid ${mode==='player'?'compact':''}">${matches.map(m=>{
  const a=team(m.a),b=team(m.b),score=(v)=>v?percent(v.correct,v.opportunities):'—'
- return `<div class="match"><small>${m.from===1&&m.to===2?'Disputa do título':m.from===m.to-1?'Disputa de '+m.from+'º–'+m.to+'º':'Faixa '+m.from+'º–'+m.to+'º'}</small><div class="pair ${m.winner===m.a?'win':''}"><span>${h(a?.name)} ${m.winner===m.a?'✓':''}</span><span class="score">${score(m.scoreA)}</span></div><div class="vs">VERSUS</div><div class="pair ${m.winner===m.b?'win':''}"><span>${h(b?.name)} ${m.winner===m.b?'✓':''}</span><span class="score">${score(m.scoreB)}</span></div>${m.reason?`<small>${h(m.reason)}${m.reactionA?.complete&&m.reactionB?.complete?'<br>'+ms(m.reactionA.mean)+' × '+ms(m.reactionB.mean):''}</small>`:''}</div>`
+ return `<div class="match"><small>${h(m.label||(m.from===1&&m.to===2?'Disputa do título':m.from===m.to-1?'Disputa de '+m.from+'º–'+m.to+'º':'Faixa '+m.from+'º–'+m.to+'º'))}</small><div class="pair ${m.winner===m.a?'win':''}"><span>${h(a?.name)} ${m.winner===m.a?'✓':''}</span><span class="score">${score(m.scoreA)}</span></div>${b?`<div class="vs">VERSUS</div><div class="pair ${m.winner===m.b?'win':''}"><span>${h(b.name)} ${m.winner===m.b?'✓':''}</span><span class="score">${score(m.scoreB)}</span></div>`:`<p class="small">${m.winner?'Avanço sem confronto':'Aguarda esta rodada'} · sem pontos ou omissões.</p>`}${m.reason?`<small>${h(m.reason)}${m.reactionA?.complete&&m.reactionB?.complete?'<br>'+ms(m.reactionA.mean)+' × '+ms(m.reactionB.mean):''}</small>`:''}</div>`
  }).join('')}</div>`
 }
 function controls(){
- return `<section class="tools panel stack"><div class="between">${eyebrow('Professor')}${button('room','Sala','small')}</div><div class="stack tight">${button(S.paused?'resume':'pause',S.paused?'Retomar':'Pausar','ghost')}${button('next',S.phase==='stage'?'Iniciar próxima etapa →':S.phase==='feedback'?'Continuar →':'Encerrar esta fase →','primary',S.paused?'disabled':'')}</div><small>${S.phase==='question'?'Encerrar a fase fecha o envio das respostas.':S.phase==='stage'?'Todos continuam na disputa de colocação.':'Acompanhe as explicações antes de avançar.'}</small></section>`
+ return `<section class="tools panel stack"><div class="between">${eyebrow('Professor')}${button('room','Sala','small')}</div><div class="stack tight">${button(S.paused?'resume':'pause',S.paused?'Retomar':'Pausar','ghost')}${button('next',S.phase==='stage'?'Iniciar próxima rodada →':S.phase==='feedback'?'Continuar →':'Encerrar esta fase →','primary',S.paused?'disabled':'')}</div><small>${S.phase==='question'?'Encerrar a fase fecha o envio de quem está disputando.':S.phase==='stage'?'Confira os resultados e inicie os próximos confrontos.':'Acompanhe as explicações antes de avançar.'}</small></section>`
 }
 function bar(stat){
  const total=stat.total||0
  return `<div class="stat-bar" role="img" aria-label="${stat.hits} acertos, ${stat.errors} erros e ${stat.missing} sem resposta, em ${total} participantes"><span class="hits" style="width:${total?stat.hits/total*100:0}%"></span><span class="errors" style="width:${total?stat.errors/total*100:0}%"></span><span class="missing" style="width:${total?stat.missing/total*100:0}%"></span></div><div class="legend"><span><i style="background:var(--teal)"></i>${stat.hits} acertos</span><span><i style="background:#f7aa80"></i>${stat.errors} erros</span><span><i style="background:#758492"></i>${stat.missing} sem resposta</span></div>`
 }
 function questionHTML(){
- const q=E.question(S),feedback=S.phase==='feedback',personal=P?.personal?.records.find(r=>r.key===q.key),selection=P?.log?.[q.key]?.pick,sent=Number.isInteger(selection),player=mode==='player'
+ const s=projection(),q=E.question(S),feedback=S.phase==='feedback',personal=P?.personal?.records.find(r=>r.key===q.key),selection=P?.log?.[q.key]?.pick,sent=Number.isInteger(selection),player=mode==='player',plays=participating(s)
  const options=q.options.map((option,i)=>{
  const selected=staged===i,correct=feedback&&q.correct===i,wrong=feedback&&selection===i&&!correct
- return player&&!feedback?button('pick',`<span class="letter">${'ABCD'[i]}</span><span>${h(option)}</span>`,`option ${(sent?selection===i:selected)?'selected':''}`,`data-key="${i}" aria-pressed="${sent?selection===i:selected}" ${sent||pending||S.paused?'disabled':''}`):
+ return player&&plays&&!feedback?button('pick',`<span class="letter">${'ABCD'[i]}</span><span>${h(option)}</span>`,`option ${(sent?selection===i:selected)?'selected':''}`,`data-key="${i}" aria-pressed="${sent?selection===i:selected}" ${sent||pending||S.paused?'disabled':''}`):
  `<div class="option static ${correct?'correct':wrong?'wrong':''}"><span class="letter">${correct?'✓':'ABCD'[i]}</span><span>${h(option)}</span></div>`
  }).join('')
  let response=''
- if(player&&!feedback)response=`<div class="answer-actions"><span class="answer-state ${sent?'accepted':''}" role="status">${sent?'✓ Resposta confirmada. Aguarde a explicação.':pending?'Enviando… aguarde a confirmação.':S.paused?'Partida pausada pelo professor.':staged>=0?'Alternativa marcada. Confirme para enviar.':'Marque uma alternativa.'}</span>${!sent?button('confirm','Confirmar resposta','primary',staged<0||pending||S.paused?'disabled':''):''}</div>`
- if(feedback)response=`<div class="explanation"><strong>${player?(personal?.missing?'Sem resposta registrada':personal?.hit?'Você acertou':'Vamos rever o mecanismo'):'O mecanismo por trás da resposta'}</strong><p>${h(q.explanation)}</p>${personal&&!personal.hit&&!personal.missing?`<p class="small">Sua escolha: ${h(personal.choice)}. ${h(personal.why)}</p>`:''}</div>`
- const stat=projection().stats.find(a=>a.key===q.key)
- const progress=mode==='host'?E.roster(S).filter(p=>p.eligible&&p.log[q.key]).length:0
- return `<section class="panel question-panel"><div class="question-meta"><span>${h(q.topic)} · ${h(kinds[q.kind])}</span><span>${q.tie?'Questão de desempate':`Questão ${S.q+1} / ${S.cfg.questions}`}</span></div><h1 class="question-title">${h(q.prompt)}</h1><div class="options">${options}</div>${response}
- ${feedback&&stat?`<div style="margin-top:18px">${bar(stat)}<p class="small" style="margin-top:10px">${stat.hits} acertos em ${stat.n} respostas enviadas (${percent(stat.hits,stat.n)}). Base total: ${stat.total} participantes.</p></div>`:mode==='host'?`<p class="small" style="margin:16px 0 0">${progress} de ${E.roster(S).filter(p=>p.eligible).length} respostas confirmadas.</p>`:''}</section>`
+ if(player&&plays&&!feedback)response=`<div class="answer-actions"><span class="answer-state ${sent?'accepted':''}" role="status">${sent?'✓ Resposta confirmada. Aguarde a explicação.':pending?'Enviando… aguarde a confirmação.':S.paused?'Partida pausada pelo professor.':staged>=0?'Alternativa marcada. Confirme para enviar.':'Marque uma alternativa.'}</span>${!sent?button('confirm','Confirmar resposta','primary',staged<0||pending||S.paused?'disabled':''):''}</div>`
+ if(feedback)response=`<div class="explanation"><strong>${player&&plays?(personal?.missing?'Sem resposta registrada':personal?.hit?'Você acertou':'Vamos rever o mecanismo'):'O mecanismo por trás da resposta'}</strong><p>${h(q.explanation)}</p>${personal&&!personal.hit&&!personal.missing?`<p class="small">Sua escolha: ${h(personal.choice)}. ${h(personal.why)}</p>`:''}</div>`
+ const stat=s.stats.find(a=>a.key===q.key),eligible=mode==='host'?E.roster(S).filter(p=>p.eligible&&(!Array.isArray(s.playingTeams)||s.playingTeams.includes(p.team))):[],progress=eligible.filter(p=>p.log[q.key]).length
+ return `<section class="panel question-panel">${observation(s)}<div class="question-meta"><span>${h(q.topic)} · ${h(kinds[q.kind])}</span><span>${q.tie?'Questão de desempate':`Questão ${S.q+1} / ${S.cfg.questions}`}</span></div><h1 class="question-title">${h(q.prompt)}</h1><div class="options">${options}</div>${response}
+ ${feedback&&stat?`<div style="margin-top:18px">${bar(stat)}<p class="small" style="margin-top:10px">${stat.hits} acertos em ${stat.n} respostas enviadas (${percent(stat.hits,stat.n)}). Base: ${stat.total} participantes em disputa nesta questão.</p></div>`:mode==='host'?`<p class="small" style="margin:16px 0 0">${progress} de ${eligible.length} respostas confirmadas. Quem acompanha não entra nessa contagem.</p>`:''}</section>`
 }
 function stageHTML(){
  const s=projection(),n=s.stage+1
- return `<section class="panel stack"><div class="between">${eyebrow('Etapa '+n+' concluída')}<span class="trophy" aria-hidden="true">✦</span></div><h1>O campeonato continua</h1><p>Os confrontos foram resolvidos. Todos seguem: as equipes disputam o título e as demais colocações.</p>${matchesHTML()}<p class="small">Acertos e oportunidades da etapa definem a proporção. A questão extra e o critério efetivamente usado aparecem nos confrontos.</p>${mode!=='host'?'<div class="banner">Aguarde o professor iniciar a próxima etapa.</div>':''}</section>`
+ return `<section class="panel stack"><div class="between">${eyebrow('Rodada '+n+' concluída')}<span class="trophy" aria-hidden="true">✦</span></div><h1>O campeonato continua</h1><p>${s.cfg.format==='repechage'?'A primeira derrota leva à repescagem; a segunda encerra a disputa pelo título. Acompanhe abaixo o caminho das equipes.':'As equipes seguem disputando o título e as demais colocações.'}</p>${matchesHTML()}${waitsHTML(s.stages.at(-1)?.waits)}${teamsOverview(s)}<p class="small">Acertos e oportunidades da rodada definem a proporção. A questão extra e o critério efetivamente usado aparecem nos confrontos.</p>${mode!=='host'?'<div class="banner">Aguarde o professor iniciar a próxima rodada.</div>':''}</section>`
 }
 function summaryMetrics(p){return `<div class="metric-grid"><div class="metric"><strong>${p.hits}</strong><span>acertos em ${p.answered} envios</span></div><div class="metric"><strong>${p.answered-p.hits}</strong><span>respostas incorretas</span></div><div class="metric"><strong>${p.missing}</strong><span>sem resposta · ${p.total} questões</span></div></div>`}
 function recordHTML(r){
@@ -199,7 +226,7 @@ function recordHTML(r){
 function rankingHTML(){
  const rows=projection().ranking
  if(!rows.some(r=>r.place!==null))return '<p class="rule-note">A classificação final não foi definida. Os dados abaixo se referem somente às questões encerradas.</p>'
- return `<div class="rank-list">${rows.map(r=>`<div class="rank-row"><strong class="place">${r.place??'—'}º</strong><span class="rank-name">${teamTag(r.id)}</span><span class="small">${r.correct} / ${r.opportunities}<br>${percent(r.correct,r.opportunities)} nas questões-base</span></div>`).join('')}</div><small>A colocação vem dos confrontos. Os acertos acumulados descrevem a sessão e não refazem a chave.</small>`
+ return `<div class="rank-list">${rows.map(r=>`<div class="rank-row"><strong class="place">${r.place==null?'—':r.place+'º'}</strong><span class="rank-name">${teamTag(r.id)}</span><span class="small">${r.correct} / ${r.opportunities}<br>${percent(r.correct,r.opportunities)} nas questões-base</span></div>`).join('')}</div><small>A colocação vem dos confrontos. ${S.cfg.format==='repechage'?'Equipes eliminadas na mesma rodada compartilham a colocação. ':''}Os acertos consideram somente oportunidades de participação e não refazem a chave.</small>`
 }
 function hardestHTML(){
  const rows=[...projection().stats].filter(a=>a.errors>0&&a.n>0).sort((a,b)=>b.errors/b.n-a.errors/a.n||b.errors-a.errors).slice(0,3)
@@ -211,26 +238,26 @@ function endHTML(){
  const total=s.stats.reduce((a,r)=>a+r.total,0),n=s.stats.reduce((a,r)=>a+r.n,0),hits=s.stats.reduce((a,r)=>a+r.hits,0)
  let content=''
  if(tab==='summary')content=`<div class="stack">${p?summaryMetrics(p):`<div class="metric-grid"><div class="metric"><strong>${s.done.length}</strong><span>questões encerradas</span></div><div class="metric"><strong>${hits} / ${n}</strong><span>acertos / respostas</span></div><div class="metric"><strong>${total-n}</strong><span>omissões / ${total} oportunidades</span></div></div>`}<h2>${mode==='player'?'Leve uma evidência para a conversa':'Três pontos para retomar'}</h2>${hardestHTML()}<div class="rule-note"><strong>Para conversar:</strong> escolha uma questão da sessão. Que estrutura e mecanismo explicam a resposta, e qual registro sustenta sua explicação?</div>${mode==='player'?`<label>Sua reflexão (opcional, só neste aparelho)<textarea id="reflection" rows="3" maxlength="1000" placeholder="O que você observou e o que investigaria?">${h(save('reflection.'+code+'.'+uid))}</textarea></label>`:''}${rankingHTML()}</div>`
- if(tab==='bracket')content=`<div class="stack">${s.stages.map(stage=>`<section class="stack"><h2>${h(stage.label)}</h2>${matchesHTML(stage.matches)}</section>`).join('')||'<p>Nenhuma etapa foi concluída.</p>'}${rankingHTML()}</div>`
+ if(tab==='bracket')content=`<div class="stack">${s.stages.map(stage=>`<section class="stack"><h2>${h(stage.label)}</h2>${matchesHTML(stage.matches)}${waitsHTML(stage.waits)}</section>`).join('')||'<p>Nenhuma rodada foi concluída.</p>'}${rankingHTML()}</div>`
  if(tab==='review')content=mode==='player'?`<div class="stack">${summaryMetrics(p||{hits:0,answered:0,missing:0,total:0})}<div class="details-list">${p?.records.map(recordHTML).join('')||'<p>Sem decisões registradas nesta sessão.</p>'}</div></div>`:
  `<div class="details-list">${s.stats.map(a=>`<details data-key="${a.key}"><summary>${h(a.topic)} · etapa ${a.stage+1} · ${a.hits}/${a.n} acertos</summary><div><h3 style="line-height:1.35">${h(a.prompt)}</h3>${bar(a)}<p style="margin-top:15px">${h(a.explanation)}</p></div></details>`).join('')||'<p>Sem questões encerradas.</p>'}</div>`
- return `<section class="panel stack"><div class="end-hero"><div>${eyebrow(s.reason)}<h1>${rank?'Equipe '+h(rank.name):'Sessão encerrada'}</h1><p>${rank?'Campeã desta sala. Todos tiveram lugar até a última etapa.':'A partida foi encerrada sem completar a classificação.'}</p></div><div class="badge"><span class="trophy" aria-hidden="true">${rank?'🏆':'◷'}</span></div></div><div class="tabs" role="group" aria-label="Consultar resultados">${tabs.map(([id,title])=>button('tab',title,'ghost',`data-key="${id}" aria-pressed="${tab===id}"`)).join('')}</div>${content}
+ return `<section class="panel stack"><div class="end-hero"><div>${eyebrow(s.reason)}<h1>${rank?'Equipe '+h(rank.name):'Sessão encerrada'}</h1><p>${rank?'Campeã desta sala. Consulte os confrontos e as decisões que construíram o resultado.':'A partida foi encerrada sem completar a classificação.'}</p></div><div class="badge"><span class="trophy" aria-hidden="true">${rank?'🏆':'◷'}</span></div></div><div class="tabs" role="group" aria-label="Consultar resultados">${tabs.map(([id,title])=>button('tab',title,'ghost',`data-key="${id}" aria-pressed="${tab===id}"`)).join('')}</div>${content}
  <div class="row">${mode==='host'?button('csv','Exportar resultados (.csv)')+button('new','Nova sala','primary'):''}${back()}${button('sources','Fontes','ghost small')}</div><small>Resultados da sessão: não são nota automática, diagnóstico ou medida isolada de aprendizagem.</small></section>`
 }
 function render(force=false){
  if(!S||!['host','player','screen'].includes(mode))return
  const key=mode+':'+S.phase+':'+S.seq+':'+(S.phase==='end'?tab:'')
- if(S.phase==='reaction'&&mode==='player'&&!force&&lastKey===key&&reaction&&!P?.reaction?.[S.reactionKey]){
+ if(S.phase==='reaction'&&mode==='player'&&participating()&&!force&&lastKey===key&&reaction&&!P?.reaction?.[S.reactionKey]){
   if(S.paused)abortReaction()
   displayReaction()
   const status=$('#reaction-status');if(status)status.textContent=P?.reaction?.[S.reactionKey]?'✓ Tentativas confirmadas. Aguarde a turma.':S.paused?'Partida pausada. Aguarde o professor.':pending?'Enviando tentativas…':reaction.status||''
   tick();return
  }
- if(S.phase!=='reaction')clearReaction()
- const s=projection(),head=`<div class="arena-top"><div><div class="phase-tag">Etapa <strong>${s.stage+1} / ${Math.log2(s.cfg.teams)}</strong> · ${h(s.stageLabel)}</div>${mode==='player'?teamTag(P.team):eyebrow(mode==='host'?'Painel privado':'Telão da turma')}</div><div class="row">${S.paused?pill('Pausado'):''}${S.limit?'<span class="clock" id="clock" aria-label="Tempo restante"></span>':''}</div></div>${S.limit?'<div class="timebar" aria-hidden="true"><span id="timefill"></span></div>':''}`
+ if(S.phase!=='reaction'||!participating())clearReaction()
+ const s=projection(),head=`<div class="arena-top"><div><div class="phase-tag">Rodada <strong>${s.stage+1}</strong> · ${h(String(s.stageLabel).replace(/^Rodada \d+ · /,''))}</div>${mode==='player'?teamTag(P.team):eyebrow(mode==='host'?'Painel privado':'Telão da turma')}</div><div class="row">${S.paused?pill('Pausado'):''}${S.limit?'<span class="clock" id="clock" aria-label="Tempo restante"></span>':''}</div></div>${S.limit?'<div class="timebar" aria-hidden="true"><span id="timefill"></span></div>':''}`
  let body=S.phase==='lobby'?lobby():S.phase==='end'?endHTML():`<div class="game">${head}${S.phase==='stage'?stageHTML():S.phase==='reaction'?reactionHTML():questionHTML()}<div class="arena-bottom">${S.phase==='stage'?'':`<details data-key="matches" ${mode==='screen'?'open':''}><summary>Confrontos da etapa</summary><div>${matchesHTML()}</div></details>`}${mode==='host'?controls():''}</div></div>`
  page((S.phase==='lobby'&&mode==='player'?'narrow':S.phase==='end'?'mid':'')+(mode==='screen'?' projection':''),body,key)
- if(S.phase==='reaction'&&mode==='player')restoreReaction()
+ if(S.phase==='reaction'&&mode==='player'&&participating())restoreReaction()
 }
 function room(){
  modal('Sala '+code,`<div class="grid2"><div>${invite()}</div><div class="stack"><p class="small">Sair do painel não encerra a partida. Pause antes de trocar de aparelho. Quem retorna deve usar a mesma conta ou identidade anônima.</p>${button('leave','Sair do painel','ghost')}${button('finish','Encerrar sala','danger')}</div></div><h3>Participantes</h3>${rosterHTML()}`)
@@ -253,6 +280,7 @@ setInterval(()=>{if(joined&&S?.phase!=='end'&&!document.hidden)N.request(code,ui
 
 function reactionHTML(){
  const s=projection(),stimulus={visual:'visual',audio:'auditivo',both:'visual e auditivo'}[s.cfg.stimulus]
+ if(mode==='player'&&!participating(s))return `<section class="panel stack">${observation(s)}<h1>Desempate de reação</h1><p>Somente as equipes empatadas fazem as tentativas. Acompanhe os confrontos enquanto a rodada é resolvida.</p>${matchesHTML()}</section>`
  if(mode!=='player')return `<section class="panel stack"><div class="between">${eyebrow('Desempate opcional')}<span class="trophy" aria-hidden="true">⚡</span></div><h1>Pênaltis de reação</h1><p>Treino e três tentativas, com estímulo ${stimulus} e alvo fixo em cada aparelho.</p><div class="rule-note">A menor média das medianas pessoais decide os confrontos ainda empatados. É preciso haver medida válida de todos os integrantes dos dois times. Se faltar, o motor registra um sorteio.</div><div class="row">${s.reactionReady?.map(r=>pill(h(team(r.id)?.name)+': '+r.submitted+' / '+r.total+' envios')).join('')}</div><p class="small">Os tempos dependem do aparelho. Esta é uma brincadeira de desempate, sem interpretação clínica. Só os confrontos ainda empatados usam a reação para a classificação.</p></section>`
  const submitted=P.reaction?.[s.reactionKey]
  return `<section class="panel stack"><div class="between">${eyebrow('Pênaltis de reação')}${teamTag(P.team)}</div><h1>Espere o sinal</h1><p class="small">Estímulo ${stimulus}. Mantenha o dedo perto do alvo. Um treino e três tentativas; não toque antes do sinal.</p>
@@ -287,7 +315,7 @@ function tone(){
  osc.start();osc.stop(ac.currentTime+.21)
 }
 async function startReaction(){
- if(!reaction||reaction.running||S.paused||S.phase!=='reaction'||pending||document.hidden||!navigator.onLine)return
+ if(!reaction||reaction.running||S.paused||S.phase!=='reaction'||!participating()||pending||document.hidden||!navigator.onLine)return
  if(reaction.attempts.length===3)return sendReaction()
  const session=reaction
  if(S.cfg.stimulus!=='visual')try{await audioReady()}catch{notify('Não foi possível emitir som. Use a opção de indisponibilidade e avise o professor.');return}
@@ -327,7 +355,7 @@ function abortReaction(){
  displayReaction()
 }
 async function sendReaction(){
- if(!reaction||S.phase!=='reaction'||P.reaction?.[reaction.key])return
+ if(!reaction||S.phase!=='reaction'||!participating()||P.reaction?.[reaction.key])return
  const session=reaction;pending=session.key
  try{await N.request(code,uid,{cmd:'reaction',key:session.key,attempts:session.attempts});if(reaction!==session)return;reaction.status='Tentativas enviadas. Aguardando confirmação.';displayReaction()}
  catch(e){if(reaction===session){pending='';reaction.status='Envio não confirmado. Use Continuar tentativas para tentar novamente.';displayReaction()}throw e}
@@ -363,6 +391,14 @@ document.addEventListener('click',async event=>{
   else if(act==='return'){await join('',true)}
   else if(act==='copy'){await copyLink()}
   else if(act==='room'){room()}
+  else if(act==='formation'){
+   const size=Number($('#lobby-team-size').value)
+   if(!Number.isInteger(size)||size<2||size>15)throw Error('Escolha um tamanho inteiro entre 2 e 15 participantes.')
+   if(size===S.cfg.teamSize){notify('Este tamanho já está aplicado. Use Sortear equipes para distribuir os participantes.');return}
+   if(S.assigned)modal('Alterar o tamanho das equipes?',`<p>O tamanho desejado passará a ser ${size}. Depois, use Sortear equipes e confira a nova distribuição antes de iniciar.</p>${button('formationConfirmed','Aplicar novo tamanho','primary',`data-key="${size}"`)}`)
+   else host.command('formation',{teamSize:size})
+  }
+  else if(act==='formationConfirmed'){pop.close();host.command('formation',{teamSize:Number(key)})}
   else if(act==='draw'){
    if(S.draw)modal('Sortear novamente?',`<p>As equipes atuais serão substituídas. Confira a nova formação antes de iniciar.</p>${button('redraw','Confirmar novo sorteio','primary')}`)
    else host.command('draw')
@@ -383,9 +419,9 @@ document.addEventListener('click',async event=>{
   else if(act==='finishConfirmed'){pop.close();host.command('finish')}
   else if(act==='leave')modal('Sair do painel',`<p>A partida será pausada e preservada. Para continuar, entre como professor com a mesma conta e retome a sala <strong>${code}</strong>.</p>${button('leaveConfirmed','Pausar e sair','primary')}`)
   else if(act==='leaveConfirmed'){pop.close();if(S.phase!=='end'&&S.phase!=='lobby'&&!S.paused){leaving=true;notify('Aguardando a confirmação da pausa para sair…');host.command('pause')}else{host?.close();location.href='./'}}
-  else if(act==='pick'){staged=Number(key);choiceKey=S.current.key;render()}
+  else if(act==='pick'){if(!participating())return;staged=Number(key);choiceKey=S.current.key;render()}
   else if(act==='confirm'){
-   if(staged<0||pending||S.paused||S.phase!=='question')return
+   if(staged<0||pending||S.paused||S.phase!=='question'||!participating())return
    pending=S.current.key;const pick=staged;render()
    try{await N.request(code,uid,{cmd:'pick',key:pending,pick})}catch(e){pending='';render();throw e}
   }
@@ -395,6 +431,7 @@ document.addEventListener('click',async event=>{
   else if(act==='soundTest'){await audioReady();tone();notify('O som de teste foi acionado. Se não ouviu, confira o volume ou avise o professor.')}
   else if(act==='reactStart'){await startReaction()}
   else if(act==='reactSkip'){
+   if(!reaction||!participating())return
    abortReaction();reaction.attempts=[0,1,2].map(()=>({ms:null,reason:'interrompido'}));reaction.trained=true;await sendReaction()
   }
  }catch(e){fail(e)}
@@ -411,9 +448,10 @@ document.addEventListener('submit',async event=>{
   else if(form.id==='identity')await join($('#nickname').value)
   else if(form.id==='resume')await lead(E.norm($('#resume-code').value))
   else if(form.id==='setup'){
-   const seats=Number($('#seats').value),teams=Number($('#teams').value)
-   if(seats<teams)throw Error('O número de alunos previsto precisa comportar pelo menos uma pessoa por equipe.')
-   const cfg={seats,teams,minutes:Number($('#minutes').value),questions:Number($('#questions').value),sec:Number($('#sec').value),review:Number($('#minutes').value)<=10?10:15,auto:$('#auto').value==='1',tie:$('#tie').value,stimulus:$('#stimulus').value}
+   const seats=Number($('#seats').value),teamSize=Number($('#team-size').value),format=$('#format').value,formation=E.formation(seats,teamSize)
+   if(formation.error)throw Error(formation.error)
+   const cfg={seats,teamSize,format,minutes:Number($('#minutes').value),questions:Number($('#questions').value),sec:Number($('#sec').value),review:Number($('#minutes').value)<=10?10:15,auto:$('#auto').value==='1',tie:$('#tie').value,stimulus:$('#stimulus').value}
+   if(E.roundsFor(formation.teams,format)*(cfg.questions+1)>36)throw Error('Para esta quantidade de equipes, escolha 2 questões por rodada ou aumente o tamanho das equipes.')
    const c=await N.create(cfg,uid);await lead(c)
   }
  }catch(e){fail(e)}finally{if(submit?.isConnected)submit.disabled=false}
@@ -422,9 +460,16 @@ document.addEventListener('change',event=>{
  const el=event.target
  if(el.matches('[data-person]')){
   if(el.value)host?.command('swap',{id:el.dataset.person,team:el.value})
- }else if(mode==='setup'&&el.closest('#setup'))estimate(el.id==='minutes')
+ }else if(mode==='setup'&&el.closest('#setup'))estimate()
 })
-document.addEventListener('input',event=>{if(event.target.id==='reflection')save('reflection.'+code+'.'+uid,event.target.value)})
+document.addEventListener('input',event=>{
+ if(event.target.id==='reflection')save('reflection.'+code+'.'+uid,event.target.value)
+ if(mode==='setup'&&event.target.closest('#setup'))estimate()
+ if(event.target.id==='lobby-team-size'){
+  const size=Number(event.target.value),preview=E.formation(projection().size,size),el=$('#lobby-preview')
+  if(el)el.textContent=preview.error||`Após aplicar e sortear: ${sizeDescription(preview.sizes)} alunos.${preview.warning?' '+preview.warning:''}`
+ }
+})
 window.addEventListener('pagehide',()=>{clearReaction();host?.close()})
 const initial=E.norm(params.get('sala')||params.get('codigo')||params.get('telao'))
 if(params.has('professor')){home();save('host',E.norm(params.get('professor')));notify('Entre como professor e use Retomar sala para recuperar a condução.')}

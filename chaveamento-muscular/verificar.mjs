@@ -316,5 +316,5 @@ for(const battery of ['baseline','retest','confirmation'])for(const teams of [4,
 }
 for(const teams of [4,8])same(c1.find(b=>b.battery==='baseline'&&b.teams===teams).profiles,c1.find(b=>b.battery==='retest'&&b.teams===teams).profiles,'reteste C1 repete condições e resultados da linha de base')
 
-console.log(JSON.stringify({ok:true,scope:'motor puro; sem navegador, Firebase, pessoas reais ou aparelhos físicos',checks,
+console.log(JSON.stringify({ok:true,engineVersion:E.VERSION,exercisedRoomVersion:'1.0.0',scope:'Regressão do adaptador de salas 1.0; motor puro, sem navegador, Firebase, pessoas reais ou aparelhos físicos. Os resultados C1 abaixo referem-se ao formato original de 4/8 equipes.',checks,
   independentScenarios:scenarios.length,regularBatteries:{fourTeams:10,eightTeams:10},scenarios,C1_PROTOCOL,c1},null,2))
