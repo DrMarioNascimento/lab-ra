@@ -22,7 +22,13 @@
     "prerevision:network": "node prepare-emulator.mjs",
     "prerevision:ui": "node prepare-emulator.mjs",
     "prerevision:formation": "node prepare-emulator.mjs",
-    "revision:formation": "firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node formation-network.mjs\""
+    "revision:formation": "firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node formation-network.mjs\"",
+    "pretime:network": "node prepare-emulator.mjs",
+    "time:network": "firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node time-network.mjs\"",
+    "pretime:ui": "node prepare-emulator.mjs",
+    "time:ui": "npm run bundle && firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node time-ui.mjs\"",
+    "pretime:pause": "node prepare-emulator.mjs",
+    "time:pause": "npm run bundle && firebase emulators:exec --only firestore,auth --project demo-chaveamento-muscular --config firebase.json \"node pause-ui.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",

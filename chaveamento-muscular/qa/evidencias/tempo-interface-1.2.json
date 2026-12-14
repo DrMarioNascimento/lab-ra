@@ -1,0 +1,221 @@
+{
+  "ok": true,
+  "version": "1.2.0",
+  "scope": "One real minute through app.js, real browser SDK 11.10.0, emulator Auth/Firestore; no time acceleration or production access",
+  "roles": {
+    "participants": 4,
+    "teachers": 1,
+    "projection": 1
+  },
+  "timeLimitMs": 60000,
+  "elapsedAtCloseMs": 60929,
+  "graceMs": 929,
+  "phaseAtCutoff": "question-paused",
+  "questions": 2,
+  "stats": [
+    {
+      "key": "s0q0",
+      "answered": 1,
+      "opportunities": 4,
+      "missing": 3,
+      "interrupted": 0
+    },
+    {
+      "key": "s0q1",
+      "answered": 1,
+      "opportunities": 1,
+      "missing": 0,
+      "interrupted": 3
+    }
+  ],
+  "checks": 37,
+  "details": [
+    {
+      "name": "tempo configurável de 1 a 120 minutos",
+      "passed": true
+    },
+    {
+      "name": "estimativa maior não bloqueia a configuração escolhida",
+      "passed": true
+    },
+    {
+      "name": "configuração de tempo 320 sem overflow",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "configuração de tempo 320 controles >=44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "duração 2 mantém formação",
+      "passed": true
+    },
+    {
+      "name": "duração 1 mantém formação",
+      "passed": true
+    },
+    {
+      "name": "tempo no lobby 320 sem overflow",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "tempo no lobby 320 controles >=44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "um minuto real inicia somente em Iniciar",
+      "passed": true
+    },
+    {
+      "name": "dois relógios visíveis para professor",
+      "passed": true
+    },
+    {
+      "name": "dois relógios visíveis para aluno",
+      "passed": true
+    },
+    {
+      "name": "dois relógios visíveis para telão",
+      "passed": true
+    },
+    {
+      "name": "dois relógios 390 sem overflow",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "small": []
+      }
+    },
+    {
+      "name": "dois relógios 390 controles >=44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "omissões anteriores são registradas antes do corte",
+      "passed": true
+    },
+    {
+      "name": "explicação manual consome tempo global",
+      "passed": true
+    },
+    {
+      "name": "pausa congela a fase e mantém o relógio global correndo",
+      "passed": true
+    },
+    {
+      "name": "pausa 320 sem overflow",
+      "passed": true,
+      "detail": {
+        "width": 320,
+        "scroll": 320,
+        "small": []
+      }
+    },
+    {
+      "name": "pausa 320 controles >=44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "recarga do participante preserva prazo",
+      "passed": true
+    },
+    {
+      "name": "retomada docente mantém prazo absoluto e respostas",
+      "passed": true
+    },
+    {
+      "name": "painel com relógios desktop sem overflow",
+      "passed": true,
+      "detail": {
+        "width": 1360,
+        "scroll": 1360,
+        "small": []
+      }
+    },
+    {
+      "name": "painel com relógios desktop controles >=44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "avanço e retomada bloqueados ao zerar",
+      "passed": true
+    },
+    {
+      "name": "aluno vê o corte antes do balanço",
+      "passed": true
+    },
+    {
+      "name": "o limite fecha modal e revela o balanço",
+      "passed": true
+    },
+    {
+      "name": "encerramento é por tempo, sem terceira pergunta",
+      "passed": true
+    },
+    {
+      "name": "corte preserva resposta aceita e separa interrupções",
+      "passed": true
+    },
+    {
+      "name": "omissão anterior permanece separada",
+      "passed": true
+    },
+    {
+      "name": "rodada incompleta não fabrica campeão",
+      "passed": true
+    },
+    {
+      "name": "balanço interrompido 390 sem overflow",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scroll": 390,
+        "small": []
+      }
+    },
+    {
+      "name": "balanço interrompido 390 controles >=44 px",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "histórico diferencia omissão e interrupção",
+      "passed": true
+    },
+    {
+      "name": "balanço individual sobrevive à recarga",
+      "passed": true
+    },
+    {
+      "name": "balanço docente sobrevive à retomada",
+      "passed": true
+    },
+    {
+      "name": "CSV contém prazo global e interrupções",
+      "passed": true
+    },
+    {
+      "name": "nenhuma exceção JavaScript",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "reproduce": "npm ci && npm run time:ui"
+}

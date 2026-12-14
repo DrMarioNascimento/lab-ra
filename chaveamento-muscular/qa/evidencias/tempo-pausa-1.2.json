@@ -1,0 +1,171 @@
+{
+  "ok": true,
+  "scope": "Targeted pause-clock visual correction only; real UI/SDK with local emulators, stopped before expiry; separate from the previous 37-check one-minute session",
+  "version": "1.2.0",
+  "roles": {
+    "participants": 4,
+    "teacher": 1
+  },
+  "checks": 12,
+  "details": [
+    {
+      "name": "configuração usa singular 1 minuto",
+      "passed": true
+    },
+    {
+      "name": "lobby confirma singular 1 minuto",
+      "passed": true
+    },
+    {
+      "name": "segundos numéricos congelados em 320",
+      "passed": true,
+      "detail": {
+        "before": "90s",
+        "after": "90s"
+      }
+    },
+    {
+      "name": "relógio global diminui durante pausa em 320",
+      "passed": true,
+      "detail": {
+        "before": "1:00",
+        "after": "0:59"
+      }
+    },
+    {
+      "name": "contador e selo Pausado visíveis em 320",
+      "passed": true
+    },
+    {
+      "name": "sem overflow em 320",
+      "passed": true
+    },
+    {
+      "name": "segundos numéricos congelados em 1360",
+      "passed": true,
+      "detail": {
+        "before": "90s",
+        "after": "90s"
+      }
+    },
+    {
+      "name": "relógio global diminui durante pausa em 1360",
+      "passed": true,
+      "detail": {
+        "before": "0:59",
+        "after": "0:57"
+      }
+    },
+    {
+      "name": "contador e selo Pausado visíveis em 1360",
+      "passed": true
+    },
+    {
+      "name": "sem overflow em 1360",
+      "passed": true
+    },
+    {
+      "name": "prova termina antes do limite",
+      "passed": true
+    },
+    {
+      "name": "nenhuma exceção JavaScript",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "samples": [
+    {
+      "width": 320,
+      "before": {
+        "phase": "90s",
+        "total": "1:00",
+        "width": 320,
+        "scroll": 320,
+        "phaseRect": {
+          "x": 182.3125,
+          "y": -91.9375,
+          "width": 63.28125,
+          "height": 32,
+          "top": -91.9375,
+          "right": 245.59375,
+          "bottom": -59.9375,
+          "left": 182.3125
+        },
+        "activeElement": {
+          "tag": "BODY",
+          "id": "",
+          "className": ""
+        }
+      },
+      "after": {
+        "phase": "90s",
+        "total": "0:59",
+        "width": 320,
+        "scroll": 320,
+        "phaseRect": {
+          "x": 182.3125,
+          "y": -91.9375,
+          "width": 63.28125,
+          "height": 32,
+          "top": -91.9375,
+          "right": 245.59375,
+          "bottom": -59.9375,
+          "left": 182.3125
+        },
+        "activeElement": {
+          "tag": "BODY",
+          "id": "",
+          "className": ""
+        }
+      }
+    },
+    {
+      "width": 1360,
+      "before": {
+        "phase": "90s",
+        "total": "0:59",
+        "width": 1360,
+        "scroll": 1360,
+        "phaseRect": {
+          "x": 1230.34375,
+          "y": 9.96875,
+          "width": 74.65625,
+          "height": 43.203125,
+          "top": 9.96875,
+          "right": 1305,
+          "bottom": 53.171875,
+          "left": 1230.34375
+        },
+        "activeElement": {
+          "tag": "BODY",
+          "id": "",
+          "className": ""
+        }
+      },
+      "after": {
+        "phase": "90s",
+        "total": "0:57",
+        "width": 1360,
+        "scroll": 1360,
+        "phaseRect": {
+          "x": 1230.34375,
+          "y": 9.96875,
+          "width": 74.65625,
+          "height": 43.203125,
+          "top": 9.96875,
+          "right": 1305,
+          "bottom": 53.171875,
+          "left": 1230.34375
+        },
+        "activeElement": {
+          "tag": "BODY",
+          "id": "",
+          "className": ""
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "reproduce": "npm ci && npm run time:pause"
+}

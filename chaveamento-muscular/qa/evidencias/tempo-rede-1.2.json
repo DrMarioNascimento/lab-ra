@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "version": "1.2.0",
+  "scope": "Focused 1.2 SDK/rules emulator tests; near-deadline synthetic rooms, with actual server-stamped delayed and late requests and explicit admin boundary fixtures",
+  "checks": [
+    {
+      "name": "Duration changes in the lobby preserve the reviewed teams and start once",
+      "passed": true
+    },
+    {
+      "name": "Global deadline closes question without opening another question",
+      "passed": true
+    },
+    {
+      "name": "Global deadline closes paused without opening another question",
+      "passed": true
+    },
+    {
+      "name": "Global deadline closes feedback without opening another question",
+      "passed": true
+    },
+    {
+      "name": "Global deadline closes stage without opening another question",
+      "passed": true
+    },
+    {
+      "name": "More than 80 pending requests drain before timeout; strict server timestamp boundary and old omissions survive",
+      "passed": true
+    },
+    {
+      "name": "Returning after the deadline drains earlier requests and preserves the absolute cutoff",
+      "passed": true
+    },
+    {
+      "name": "Existing 1.0 and 1.1 rooms retain their original clocks without migration",
+      "passed": true
+    }
+  ],
+  "phaseEvidence": [
+    {
+      "phase": "question",
+      "finishKind": "time",
+      "overshootMs": 844,
+      "questionsBefore": 1,
+      "questionsAfter": 1
+    },
+    {
+      "phase": "paused",
+      "finishKind": "time",
+      "overshootMs": 883,
+      "questionsBefore": 1,
+      "questionsAfter": 1
+    },
+    {
+      "phase": "feedback",
+      "finishKind": "time",
+      "overshootMs": 926,
+      "questionsBefore": 1,
+      "questionsAfter": 1
+    },
+    {
+      "phase": "stage",
+      "finishKind": "time",
+      "overshootMs": 948,
+      "questionsBefore": 2,
+      "questionsAfter": 2
+    }
+  ],
+  "boundaryEvidence": {
+    "queuedBeforeDeadline": 91,
+    "acceptedAfterCutoff": 2,
+    "serverStampedActualAccepted": true,
+    "equalDeadlineRejected": true,
+    "lateServerStampRejected": true,
+    "clientForgedStampRejected": true,
+    "previousOmissions": 1,
+    "currentOmissions": 0,
+    "currentInterruptions": 6,
+    "currentOpportunities": 2,
+    "overshootMs": 1069
+  },
+  "errors": [],
+  "reproduce": "npm ci && npm run time:network",
+  "transportCorrection": {
+    "observed": "In the held-listener fixture, a query shaped like the active listener sometimes returned its earlier server-marked snapshot immediately after another client confirmed the last write.",
+    "change": "Closure reads use orderBy(em), a target distinct from the arrival listener, for next, finish and timeout.",
+    "ruleInvariant": "Existing create rule requires em == request.time; missing or forged timestamps are denied.",
+    "scope": "Observed emulator integration behavior; not a blanket claim about Firebase."
+  }
+}

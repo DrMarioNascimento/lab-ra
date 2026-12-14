@@ -334,7 +334,7 @@ return {VERSION,icons,labels,teamNames,teamIcons,teamColors,norm,clean,okName,id
 
 // Salas 1.0 continuam usando o algoritmo original abaixo do adaptador. O novo
 // estado é explícito: formação por tamanho, convocações por questão e duas vidas.
-export const VERSION = '1.1.0'
+export const VERSION = '1.2.0'
 export const icons = Legacy.icons
 export const labels = Legacy.labels
 export const teamNames = [...Legacy.teamNames,'Tropomiosina','Retículo','Sarcolema','Túbulo T','Acetilcolina','Receptor','Motoneurônio','Placa motora','Miofibrila','Filamento','Ponte cruzada','Citosol','Mitocôndria','Glicogênio','Fosfato','Sódio','Potássio','Cloreto','Frequência','Recrutamento','Unidade motora','Tensão','Comprimento','Movimento']
@@ -351,6 +351,17 @@ export const elapsedAt = Legacy.elapsedAt
 export const left = Legacy.left
 export const isLegacy = s => s?.version === '1.0.0'
 const {clamp,shuffled,hash,phase,fullQuestion,questionRecord,closeQuestion,eligible,compare,resolve,lottery} = Legacy
+
+// O prazo global é absoluto: pausas suspendem somente o relógio da fase.
+// A ausência destes campos mantém as salas 1.0/1.1 no comportamento original.
+export const hasTimeLimit = s => Number.isFinite(s?.timeLimitMs)&&s.timeLimitMs>0
+export function durationLeft(s,t) {
+  if(!hasTimeLimit(s))return null
+  if(!Number.isFinite(s.deadlineAt))return s.timeLimitMs
+  const at=s.phase==='end'&&Number.isFinite(s.endedAt)?s.endedAt:t
+  return Number.isFinite(at)?Math.max(0,Math.min(s.timeLimitMs,s.deadlineAt-at)):null
+}
+export const durationExpired = (s,t) => hasTimeLimit(s)&&Number.isFinite(s.deadlineAt)&&durationLeft(s,t)===0
 
 export function formation(total,size=5) {
   const n=Number(total),target=Number(size)
@@ -374,10 +385,10 @@ export function roundsFor(teams,format='repechage') {
 export function plan(minutes=25,seats=35,input={}) {
   const teamSize=Math.round(clamp(input.teamSize,2,15,5)),format=input.format==='placement'?'placement':'repechage'
   const teams=formation(seats,teamSize).teams,questions=input.questions===3?3:2
-  const sec=Math.round(clamp(input.sec,15,90,minutes<=12?20:30)),review=Math.round(clamp(input.review,8,60,minutes<=12?10:15))
-  const roundCount=roundsFor(teams,format),seconds=240+roundCount*((questions+1)*(sec+review)+15+(input.tie==='reaction'?40:0))
+  const sec=Math.round(clamp(input.sec,15,90,30)),review=Math.round(clamp(input.review,8,60,15))
+  const roundCount=roundsFor(teams,format),seconds=roundCount*((questions+1)*(sec+review)+15+(input.tie==='reaction'?40:0))
   return {teamSize,format,teams,questions,sec,review,roundCount,bankNeeded:roundCount*(questions+1),estimatedMinutes:Math.round(seconds/6)/10,
-    assumptions:`Estimativa: 2 min de entrada, ${review} s de devolutiva por questão, uma questão extra e 15 s de transição por rodada${input.tie==='reaction'?', mais 40 s para reação':''}, e 2 min de fechamento. Inclui o máximo de rodadas e a possibilidade de final decisiva. Pausas e comentários podem ampliar a duração.`}
+    assumptions:`Estimativa orientativa após Iniciar: ${review} s de devolutiva por questão, uma questão extra e 15 s de transição por rodada${input.tie==='reaction'?', mais 40 s para reação':''}. Inclui o máximo de rodadas e a possibilidade de final decisiva. As escolhas são preservadas; o tempo máximo encerra a atividade. Pausas e comentários consomem esse mesmo limite.`}
 }
 
 function bankOrder(seed) {
@@ -396,13 +407,14 @@ export function fresh(input={},seed=1) {
     format:input.format==='placement'?'placement':'repechage',questions:input.questions===3?3:2,
     sec:Math.round(clamp(input.sec,15,90,30)),review:Math.round(clamp(input.review,8,60,15)),auto:input.auto===true,
     tie:input.tie==='reaction'?'reaction':'knowledge',stimulus:['visual','audio','both'].includes(input.stimulus)?input.stimulus:'both',
-    minutes:Math.round(clamp(input.minutes,10,40,25)),reactionSeconds:40}
+    minutes:Math.round(clamp(input.minutes,1,120,25)),reactionSeconds:40}
   cfg.teams=formation(cfg.seats,cfg.teamSize).teams
   const stableSeed=seed>>>0
   return {version:VERSION,cfg,seed:stableSeed,people:{},teams:makeTeams(cfg.teams),questionOrder:bankOrder(stableSeed),cursor:0,
     phase:'lobby',stage:0,q:-1,current:null,seq:0,rev:0,open:true,draw:0,assigned:false,
     paused:false,began:0,spent:0,limit:0,periods:[],reason:'',done:[],questions:[],groups:[],matches:[],stages:[],placements:{},
-    reactionKey:null,startedAt:null,playingTeams:[],waitingTeams:[],roundCount:roundsFor(cfg.teams,cfg.format),roundKind:null,finalReset:false,champion:null}
+    reactionKey:null,startedAt:null,playingTeams:[],waitingTeams:[],roundCount:roundsFor(cfg.teams,cfg.format),roundKind:null,finalReset:false,champion:null,
+    timeLimitMs:cfg.minutes*60000,deadlineAt:null,finishKind:null,endedAt:null}
 }
 function syncTeams(s) {
   for(const t of s.teams)t.members=Object.entries(s.people).filter(([,p])=>!p.out&&p.team===t.id).map(([id])=>id)
@@ -500,8 +512,18 @@ function openQuestion(s,now,tie=false) {
   if(s.cursor>=s.questionOrder.length)throw Error('Banco esgotado. Não é possível repetir uma questão já revelada.')
   const activeTeams=liveMatches(s).filter(m=>!tie||m.status==='tied').flatMap(m=>[m.a,m.b])
   const item={key:`s${s.stage}${tie?'t':'q'+s.q}`,index:s.questionOrder[s.cursor++],stage:s.stage,tie,number:s.q+1,activeTeams}
+  if(hasTimeLimit(s))Object.assign(item,{openedAt:now,closedAt:null,interrupted:false})
   s.current=item;s.questions.push(item);s.playingTeams=[...activeTeams]
   phase(s,'question',now,s.cfg.sec)
+}
+function closeCurrentQuestion(s,at,interrupted=false,closedBy='advance') {
+  if(hasTimeLimit(s)&&s.current&&!s.done.includes(s.current.key)){
+    const fields={closedAt:at,interrupted,closedBy}
+    Object.assign(questionRecord(s,s.current.key),fields)
+    // Após JSON/recarga, current e questions já não compartilham a referência.
+    Object.assign(s.current,fields)
+  }
+  closeQuestion(s)
 }
 function hasOpportunity(s,team,key) {
   return questionRecord(s,key)?.activeTeams?.includes(team)===true
@@ -509,15 +531,19 @@ function hasOpportunity(s,team,key) {
 export function question(s,key=s.current?.key) {
   const q=Legacy.question(s,key)
   if(!q||isLegacy(s)||!s.questions)return q
-  return {...q,activeTeams:[...(questionRecord(s,key)?.activeTeams||[])]}
+  const item=questionRecord(s,key),result={...q,activeTeams:[...(item?.activeTeams||[])]}
+  if(hasTimeLimit(s))Object.assign(result,{interrupted:item?.interrupted===true,openedAt:item?.openedAt??null,closedAt:item?.closedAt??null})
+  return result
 }
 export function teamScore(s,team,keys=s.done) {
   if(isLegacy(s))return Legacy.teamScore(s,team,keys)
   const people=eligible(s).filter(p=>p.team===team),offered=keys.filter(key=>hasOpportunity(s,team,key))
-  let correct=0,answered=0
-  for(const key of offered){const q=fullQuestion(s,key);for(const p of people){const a=p.log[key];if(a){answered++;if(a.pick===q.correct)correct++}}}
-  const opportunities=people.length*offered.length
-  return {correct,answered,missing:opportunities-answered,eligible:people.length,questions:offered.length,opportunities,ratio:opportunities?correct/opportunities:0}
+  let correct=0,answered=0,interrupted=0
+  for(const key of offered){const q=fullQuestion(s,key),cut=hasTimeLimit(s)&&questionRecord(s,key)?.interrupted;for(const p of people){const a=p.log[key];if(a){answered++;if(a.pick===q.correct)correct++}else if(cut)interrupted++}}
+  const opportunities=people.length*offered.length-interrupted
+  const result={correct,answered,missing:opportunities-answered,eligible:people.length,questions:offered.length,opportunities,ratio:opportunities?correct/opportunities:0}
+  if(hasTimeLimit(s))Object.assign(result,{interrupted,convoked:people.length*offered.length})
+  return result
 }
 const stageKeys=(s,tie=false)=>s.questions.filter(q=>q.stage===s.stage&&q.tie===tie&&s.done.includes(q.key)).map(q=>q.key)
 function judgeMain(s) {
@@ -557,7 +583,7 @@ function finishStage(s,now) {
     if(alive.length===1){s.placements[alive[0].id]=1;s.champion=alive[0].id;completed=true}
   }
   s.stages.push(stage);s.playingTeams=[]
-  if(completed){s.champion=s.teams.find(t=>s.placements[t.id]===1)?.id??null;s.reason='Campeonato concluído';s.open=false;phase(s,'end',now)}
+  if(completed){s.champion=s.teams.find(t=>s.placements[t.id]===1)?.id??null;s.reason='Campeonato concluído';s.open=false;if(hasTimeLimit(s)){s.finishKind='complete';s.endedAt=now}phase(s,'end',now)}
   else phase(s,'stage',now)
 }
 function resolveStage(s,now) {
@@ -571,8 +597,51 @@ function resolveStage(s,now) {
   }
   finishStage(s,now)
 }
+
+function settleCompletedRound(s,now) {
+  // Só confirma uma rodada inteira com janelas de resposta já concluídas.
+  // O limite não abre perguntas, não abre reação e não impõe sorteio de empate.
+  const base=s.questions.filter(q=>q.stage===s.stage&&!q.tie)
+  if(base.length!==s.cfg.questions||base.some(q=>!s.done.includes(q.key)||q.interrupted))return false
+  judgeMain(s)
+  const extra=s.questions.find(q=>q.stage===s.stage&&q.tie)
+  if(extra&&s.done.includes(extra.key)&&!extra.interrupted)judgeExtra(s)
+  if(s.phase==='reaction'&&elapsed(s,s.deadlineAt)>=s.limit){
+    for(const m of liveMatches(s).filter(m=>m.status==='tied')){
+      m.reactionA=reactionScore(s,m.a);m.reactionB=reactionScore(s,m.b)
+      if(m.reactionA.complete&&m.reactionB.complete&&m.reactionA.mean!==m.reactionB.mean)
+        resolve(m,m.reactionB.mean-m.reactionA.mean,'Reação recreativa concluída: menor média das medianas pessoais')
+    }
+  }
+  if(liveMatches(s).some(m=>m.status!=='done'))return false
+  finishStage(s,now)
+  return true
+}
+function interruptRound(s) {
+  // Uma rodada incompleta não aplica derrotas, avanço por bye ou classificação.
+  // Os acertos continuam nos registros descritivos, sem definir confrontos.
+  for(const m of s.matches){
+    m.winner=null;m.loser=null;m.draw=null;m.interrupted=true
+    if(m.b){m.status='interrupted';m.reason='Rodada interrompida pelo limite; confronto sem resultado confirmado.'}
+    else m.reason='Espera registrada; rodada interrompida pelo limite, sem pontos.'
+  }
+  s.stages.push({stage:s.stage,label:stageLabel(s),kind:s.roundKind,interrupted:true,reason:'Limite de tempo atingido',
+    matches:structuredClone(s.matches),waits:[...s.waitingTeams],playingTeams:liveMatches(s).flatMap(m=>[m.a,m.b]),eliminated:[]})
+}
+function finishByTime(s,now) {
+  if(s.phase==='question')closeCurrentQuestion(s,s.deadlineAt,elapsed(s,s.deadlineAt)<s.limit,'time')
+  if(s.phase!=='stage'&&!s.stages.some(r=>r.stage===s.stage)){
+    if(!settleCompletedRound(s,now))interruptRound(s)
+  }
+  // finishStage pode ter determinado um campeão legítimo a partir da última
+  // rodada completa. Se ainda falta qualquer rodada/reset, ele continua null.
+  s.reason='Limite de tempo atingido';s.finishKind='time';s.endedAt=now;s.open=false;s.playingTeams=[]
+  if(s.phase!=='end')phase(s,'end',now)
+  return true
+}
 export function answer(s,uid,msg={},at=0) {
   if(isLegacy(s))return Legacy.answer(s,uid,msg,at)
+  if(hasTimeLimit(s)&&Number.isFinite(s.deadlineAt)&&(!Number.isFinite(at)||at>=s.deadlineAt))return false
   const p=s.people[idFor(uid)]
   if(!p||!s.playingTeams.includes(p.team))return false
   return Legacy.answer(s,uid,msg,at)
@@ -580,8 +649,16 @@ export function answer(s,uid,msg={},at=0) {
 export function control(s,cmd,now=0,arg=null) {
   if(isLegacy(s))return Legacy.control(s,cmd,now,arg)
   if(s.phase==='end'||!Number.isFinite(now))return false
+  if(cmd==='timeout')return durationExpired(s,now)?finishByTime(s,now):false
+  // A rede drena os pedidos confirmados antes de enviar timeout. Não encerramos
+  // aqui, para que a chegada tardia de um pedido no prazo não se perca.
+  if(durationExpired(s,now))return false
   const lobby=s.phase==='lobby'
   if(cmd==='gate'&&lobby){s.open=!s.open;return true}
+  if(cmd==='duration'&&lobby&&hasTimeLimit(s)&&arg){
+    if(!Number.isInteger(arg.minutes)||arg.minutes<1||arg.minutes>120||arg.minutes===s.cfg.minutes)return false
+    s.cfg.minutes=arg.minutes;s.timeLimitMs=arg.minutes*60000;return true
+  }
   if(cmd==='formation'&&lobby&&arg){
     if(!Number.isInteger(arg.teamSize)||arg.teamSize<2||arg.teamSize>15||arg.format&&!['placement','repechage'].includes(arg.format))return false
     const format=arg.format||s.cfg.format
@@ -601,20 +678,21 @@ export function control(s,cmd,now=0,arg=null) {
   }
   if(cmd==='out'&&s.people[arg]&&!s.people[arg].out){s.people[arg].out=true;if(lobby)invalidateFormation(s);return true}
   if(cmd==='finish'){
-    if(s.phase==='question')closeQuestion(s)
-    s.reason=lobby?'Sala encerrada antes do início':'Encerrada pelo professor';s.open=false;s.champion=null;s.playingTeams=[];phase(s,'end',now);return true
+    if(s.phase==='question')closeCurrentQuestion(s,now)
+    s.reason=lobby?'Sala encerrada antes do início':'Encerrada pelo professor';s.open=false;s.champion=null;s.playingTeams=[]
+    if(hasTimeLimit(s)){s.finishKind='teacher';s.endedAt=now}phase(s,'end',now);return true
   }
   if(lobby){
     if(cmd!=='start'||canStart(s))return false
     for(const p of roster(s))p.eligible=!p.out
     syncTeams(s);s.cfg.teams=s.teams.length;s.roundCount=roundsFor(s.teams.length,s.cfg.format)
     s.groups=s.cfg.format==='placement'?[{ids:s.teams.map(t=>t.id),from:1,to:s.teams.length}]:[]
-    s.open=false;s.q=0;s.startedAt=now;setMatches(s);openQuestion(s,now);return true
+    s.open=false;s.q=0;s.startedAt=now;if(hasTimeLimit(s))s.deadlineAt=now+s.timeLimitMs;setMatches(s);openQuestion(s,now);return true
   }
   if(cmd==='pause'&&!s.paused){s.spent=elapsed(s,now);s.paused=true;if(s.periods.length)s.periods.at(-1).end=now;return true}
   if(cmd==='resume'&&s.paused){s.began=now;s.paused=false;s.periods.push({start:now,end:null});return true}
   if(cmd!=='next'||s.paused)return false
-  if(s.phase==='question'){closeQuestion(s);phase(s,'feedback',now,s.cfg.review)}
+  if(s.phase==='question'){closeCurrentQuestion(s,now);phase(s,'feedback',now,s.cfg.review)}
   else if(s.phase==='feedback'){if(!s.current.tie&&s.q+1<s.cfg.questions){s.q++;openQuestion(s,now)}else resolveStage(s,now)}
   else if(s.phase==='reaction'){judgeReaction(s);finishStage(s,now)}
   else if(s.phase==='stage'){s.stage++;s.q=0;setMatches(s);openQuestion(s,now)}
@@ -631,12 +709,19 @@ export function stageLabel(s,stage=s.stage) {
 }
 export function record(s,p,key) {
   if(isLegacy(s))return Legacy.record(s,p,key)
-  return p.eligible&&hasOpportunity(s,p.team,key)?Legacy.record(s,p,key):null
+  const result=p.eligible&&hasOpportunity(s,p.team,key)?Legacy.record(s,p,key):null
+  if(!result||!hasTimeLimit(s))return result
+  const questionInterrupted=questionRecord(s,key)?.interrupted===true,interrupted=questionInterrupted&&result.pick===null
+  return {...result,questionInterrupted,interrupted,opportunity:!interrupted,missing:result.missing&&!interrupted,
+    choice:interrupted?'Interrompida pelo limite':result.choice,
+    why:interrupted?'O limite global encerrou a atividade antes de terminar o prazo desta questão. Este corte não conta como omissão.':result.why}
 }
 export function personal(s,p) {
   if(isLegacy(s))return Legacy.personal(s,p)
-  const records=p.eligible?s.done.map(key=>record(s,p,key)).filter(Boolean):[],answered=records.filter(r=>!r.missing),hits=answered.filter(r=>r.hit).length
-  return {hits,answered:answered.length,total:records.length,missing:records.length-answered.length,records,team:p.team,place:s.placements[p.team]??null}
+  const records=p.eligible?s.done.map(key=>record(s,p,key)).filter(Boolean):[],answered=records.filter(r=>r.pick!==null),hits=answered.filter(r=>r.hit).length,interrupted=records.filter(r=>r.interrupted).length
+  const result={hits,answered:answered.length,total:records.length-interrupted,missing:records.filter(r=>r.missing).length,records,team:p.team,place:s.placements[p.team]??null}
+  if(hasTimeLimit(s))Object.assign(result,{interrupted,convoked:records.length})
+  return result
 }
 export function personView(s,p) {
   if(!p)return {out:true}
@@ -647,9 +732,12 @@ export function stats(s) {
   if(isLegacy(s))return Legacy.stats(s)
   return s.done.map(key=>{
     const q=fullQuestion(s,key),people=eligible(s).filter(p=>hasOpportunity(s,p.team,key)),answers=people.map(p=>p.log[key]).filter(Boolean),hits=answers.filter(a=>a.pick===q.correct).length
-    return {key,stage:q.stage,tie:q.tie,id:q.id,topic:q.topic,prompt:q.prompt,options:q.options,correct:q.correct,right:q.options[q.correct],
-      activeTeams:[...questionRecord(s,key).activeTeams],explanation:q.explanation,sourceIds:q.sourceIds,hits,n:answers.length,errors:answers.length-hits,missing:people.length-answers.length,total:people.length,
+    const questionInterrupted=hasTimeLimit(s)&&questionRecord(s,key)?.interrupted===true,interrupted=questionInterrupted?people.length-answers.length:0
+    const result={key,stage:q.stage,tie:q.tie,id:q.id,topic:q.topic,prompt:q.prompt,options:q.options,correct:q.correct,right:q.options[q.correct],
+      activeTeams:[...questionRecord(s,key).activeTeams],explanation:q.explanation,sourceIds:q.sourceIds,hits,n:answers.length,errors:answers.length-hits,missing:people.length-answers.length-interrupted,total:people.length-interrupted,
       distribution:q.options.map((_,i)=>answers.filter(a=>a.pick===i).length)}
+    if(hasTimeLimit(s))Object.assign(result,{questionInterrupted,interrupted,convoked:people.length})
+    return result
   })
 }
 export function rank(s) {
@@ -671,6 +759,10 @@ export function project(s) {
     current:s.current?{key:s.current.key,tie:s.current.tie,number:s.current.number,stage:s.current.stage,activeTeams:[...s.current.activeTeams]}:null,
     question:question(s),teams,size:roster(s).filter(p=>!p.out).length,eligible:eligible(s).length,stageLabel:label,roundLabel:label,
     playingTeams:[...s.playingTeams],waitingTeams:[...s.waitingTeams],matches:structuredClone(s.matches),stages:structuredClone(s.stages),ranking:rank(s),stats:stats(s)}
+  if(hasTimeLimit(s)){
+    Object.assign(state,{timeLimitMs:s.timeLimitMs,deadlineAt:s.deadlineAt,finishKind:s.finishKind,endedAt:s.endedAt,interruptedCount:state.stats.reduce((n,q)=>n+q.interrupted,0)})
+    if(state.current)Object.assign(state.current,{interrupted:s.current.interrupted===true,openedAt:s.current.openedAt??null,closedAt:s.current.closedAt??null})
+  }
   if(phase==='lobby')state.list=roster(s).filter(p=>!p.out).map(({name,icon,team})=>({name,icon,team}))
   if(phase==='reaction')state.reactionReady=s.playingTeams.map(id=>({id,submitted:eligible(s).filter(p=>p.team===id&&p.reaction[reactionKey]).length,total:eligible(s).filter(p=>p.team===id).length}))
   return state
@@ -678,13 +770,18 @@ export function project(s) {
 export function csv(s) {
   if(isLegacy(s))return Legacy.csv(s)
   const row=a=>a.map(v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,"'$&").replaceAll('"','""')+'"').join(';')
-  const lines=[row(['CHAVEAMENTO MUSCULAR',s.version,'Formato',s.cfg.format,'Tamanho desejado',s.cfg.teamSize,'Semente',s.seed,'Motivo',s.reason]),'',
-    row(['Rodada','Pergunta','Tipo','Acertos','Erros','Sem resposta','Respostas','Convocados','Equipes convocadas'])]
-  for(const a of stats(s))lines.push(row([a.stage+1,a.prompt,a.tie?'Desempate':'Base',a.hits,a.errors,a.missing,a.n,a.total,a.activeTeams.join(', ')]))
-  lines.push('',row(['Equipe','Colocação confirmada','Derrotas','Eliminada','Rodadas de espera','Acertos base','Oportunidades base','Proporção']))
-  for(const t of rank(s))lines.push(row([t.name,t.place??'Não definida',t.losses,t.eliminated?'Sim':'Não',t.waits,t.correct,t.opportunities,t.opportunities?t.ratio:'']))
-  lines.push('',row(['Participante','Equipe','Rodada','Pergunta convocada','Escolha','Esperado','Acerto','Sem resposta','Tempo de resposta (ms)']))
-  for(const p of eligible(s))for(const a of personal(s,p).records)lines.push(row(['P'+(p.lane+1),teamById(s,p.team)?.name,a.stage+1,a.prompt,a.choice,a.right,a.missing?'':Number(a.hit),a.missing?'Sim':'Não',a.ms??'']))
+  const timed=hasTimeLimit(s)
+  const lines=[row(['CHAVEAMENTO MUSCULAR',s.version,'Formato',s.cfg.format,'Tamanho desejado',s.cfg.teamSize,'Semente',s.seed,'Motivo',s.reason,
+    ...(timed?['Tempo máximo (min)',s.cfg.minutes,'Início (ms)',s.startedAt,'Prazo global (ms)',s.deadlineAt,'Encerramento (ms)',s.endedAt,'Tipo de encerramento',s.finishKind]:[])]),'',
+    row(['Rodada','Pergunta','Tipo','Acertos','Erros','Sem resposta','Respostas',timed?'Oportunidades válidas':'Convocados',
+      ...(timed?['Convocados','Interrompidas pelo limite','Questão interrompida']:[]),'Equipes convocadas'])]
+  for(const a of stats(s))lines.push(row([a.stage+1,a.prompt,a.tie?'Desempate':'Base',a.hits,a.errors,a.missing,a.n,a.total,
+    ...(timed?[a.convoked,a.interrupted,a.questionInterrupted?'Sim':'Não']:[]),a.activeTeams.join(', ')]))
+  lines.push('',row(['Equipe','Colocação confirmada','Derrotas','Eliminada','Rodadas de espera','Acertos base','Oportunidades base','Proporção',...(timed?['Interrupções por tempo']:[])]))
+  for(const t of rank(s))lines.push(row([t.name,t.place??'Não definida',t.losses,t.eliminated?'Sim':'Não',t.waits,t.correct,t.opportunities,t.opportunities?t.ratio:'',...(timed?[t.interrupted]:[])]))
+  lines.push('',row(['Participante','Equipe','Rodada','Pergunta convocada','Escolha','Esperado','Acerto','Sem resposta',...(timed?['Interrompida pelo limite','Questão interrompida']:[]),'Tempo de resposta (ms)']))
+  for(const p of eligible(s))for(const a of personal(s,p).records)lines.push(row(['P'+(p.lane+1),teamById(s,p.team)?.name,a.stage+1,a.prompt,a.choice,a.right,a.missing||a.interrupted?'':Number(a.hit),a.missing?'Sim':'Não',
+    ...(timed?[a.interrupted?'Sim':'Não',a.questionInterrupted?'Sim':'Não']:[]),a.ms??'']))
   lines.push('',row(['Rodada','Equipe A','Equipe B','Vencedora','Critério','Valor do sorteio']))
   for(const stage of s.stages)for(const m of stage.matches)lines.push(row([stage.stage+1,m.a,m.b??'Espera',m.winner,m.reason,m.draw?.value??'']))
   return '\ufeff'+lines.join('\r\n')

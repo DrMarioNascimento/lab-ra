@@ -1,0 +1,103 @@
+{
+  "ok": true,
+  "version": "1.2.0",
+  "scope": "Regressão funcional do motor 1.2; timestamps simulados e fixtures históricas. Sem navegador, Firebase, participantes humanos ou notas C1/C2.",
+  "method": "Inscrições, respostas e comandos públicos; relógio absoluto testado em fronteiras antes/igual/depois, pausas e processamento tardio. Resultados completos comparados ao fluxo real, sem forçar perdas/colocações. Fixture 1.1 comparada à revisão publicada em cada transição.",
+  "checks": 988,
+  "independentCases": 17,
+  "cases": [
+    {
+      "name": "Configuração livre, 1–120 minutos, relógio só depois de Iniciar e orçamento do banco",
+      "checks": 131,
+      "passed": true
+    },
+    {
+      "name": "Pausa não suspende teto; entrega pré-pausa atrasada; interrupções fora do denominador",
+      "checks": 52,
+      "passed": true
+    },
+    {
+      "name": "Fronteira estrita do timestamp: antes aceita; igual/depois rejeita; timeout só após drenagem",
+      "checks": 26,
+      "passed": true
+    },
+    {
+      "name": "Prazo próprio já vencido, inclusive igualdade: ausência permanece omissão",
+      "checks": 40,
+      "passed": true
+    },
+    {
+      "name": "Feedback pausado expira sem criar oportunidades para perguntas ainda não abertas",
+      "checks": 27,
+      "passed": true
+    },
+    {
+      "name": "Timeout em transição conserva rodada concluída e aguarda final sem inventar campeão",
+      "checks": 32,
+      "passed": true
+    },
+    {
+      "name": "Última base já encerrada: timeout na devolutiva pode confirmar resultado legítimo",
+      "checks": 30,
+      "passed": true
+    },
+    {
+      "name": "Última base com janela integral esgotada: tick tardio conserva resultado legítimo",
+      "checks": 27,
+      "passed": true
+    },
+    {
+      "name": "Todos responderam, mas janela da última base foi cortada: contexto interrompido sem amostra decisiva",
+      "checks": 31,
+      "passed": true
+    },
+    {
+      "name": "Questão extra cortada não decide pelo subconjunto que conseguiu responder",
+      "checks": 35,
+      "passed": true
+    },
+    {
+      "name": "Extra concluído pode resolver; empate ainda pendente não recebe sorteio por causa do teto",
+      "checks": 72,
+      "passed": true
+    },
+    {
+      "name": "Reação cortada antes de 40 segundos preserva tentativas e não força classificação",
+      "checks": 47,
+      "passed": true
+    },
+    {
+      "name": "Reação com janela completa só decide com cobertura integral e diferença real",
+      "checks": 84,
+      "passed": true
+    },
+    {
+      "name": "Repescagem vence grande final: teto confirma rodada, mas exige reset e não declara campeão",
+      "checks": 47,
+      "passed": true
+    },
+    {
+      "name": "Final com segunda derrota confirmada: campeão legítimo preservado ao atingir o limite",
+      "checks": 101,
+      "passed": true
+    },
+    {
+      "name": "Conclusão ou encerramento docente antes do prazo congela relógio e metadados reais",
+      "checks": 37,
+      "passed": true
+    },
+    {
+      "name": "Fixture autêntica 1.1: retomada, projeção, registros, resultados e CSV sem migração",
+      "checks": 169,
+      "passed": true
+    }
+  ],
+  "reproduce": {
+    "cwd": "Raiz do repositório lab-ra",
+    "command": "node chaveamento-muscular/tempo.mjs",
+    "fixture": {
+      "path": "chaveamento-muscular/qa/fixtures/sala-v1.1.json",
+      "sourceCommit": "8f08f4836f18369b6dc2b8c24ab2df03dc54df10"
+    }
+  }
+}

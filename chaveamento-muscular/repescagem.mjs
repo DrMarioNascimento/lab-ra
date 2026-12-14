@@ -143,7 +143,7 @@ function run(s,{reset=false,tieMode='none',reaction='valid'}={}) {
 // Formação real, sobras, mínimo e mudança explícita na ante-sala.
 {
   const p=E.plan(40,35,{teamSize:5,format:'repechage',questions:2,sec:90,review:15,tie:'reaction'})
-  eq(p.estimatedMinutes,Math.round((240+7*(3*105+15+40))/6)/10,'estimativa reserva extra, reação e transição em cada rodada')
+  eq(p.estimatedMinutes,Math.round((7*(3*105+15+40))/6)/10,'estimativa desde Iniciar reserva extra, reação e transição em cada rodada')
   eq([p.teamSize,p.format],[5,'repechage'],'planejamento conserva formação e formato escolhidos')
 }
 for(const [size,teams,sizes] of [[4,9,[4,4,4,4,4,4,4,4,3]],[5,7,[5,5,5,5,5,5,5]],[6,6,[6,6,6,6,6,5]]]){
@@ -290,7 +290,7 @@ for(const [teams,questions,expected] of [[32,2,30],[18,3,36]]){
   }
   eq(E.csv(s),Old.csv(old),'CSV legado preservado integralmente')
   eq(E.fresh({teams:4},10).version,'1.0.0','API explícita 4/8 sem teamSize mantém compatibilidade')
-  eq(E.fresh({teamSize:5},10).version,'1.1.0','nova API cria versão 1.1')
+  eq(E.fresh({teamSize:5},10).version,'1.2.0','nova API cria versão 1.2 com limite global')
 }
 
 const report={ok:true,version:E.VERSION,scope:'Motor puro e fixture histórica; sem navegador, Firebase, avaliações humanas ou C2.',checks,

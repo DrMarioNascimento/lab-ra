@@ -1,6 +1,50 @@
 # Verificação do Chaveamento Muscular
 
-## Revisão 1.1.0 — tamanho desejado e repescagem
+## Revisão 1.2.0 — escolhas do professor e tempo como limite
+
+**14/12/2026.** A configuração mantém tamanho das equipes, formato e quantidade de perguntas escolhidos pelo professor. A estimativa orienta sem impor ajustes nem bloquear uma partida por duração prevista. O tempo máximo, de 1 a 120 minutos, passa a contar somente em **Iniciar campeonato** e inclui explicações, transições e pausas. Pode ser ajustado no lobby sem refazer a formação.
+
+### Resultados executados nesta revisão
+
+| Escopo | Resultado | Evidência |
+|---|---|---|
+| Motor 1.2 | 988 verificações em 17 casos focados: fronteiras de prazo, pausa, pergunta, explicação, transição, reação, final e reset | [Motor](qa/evidencias/tempo-motor-1.2.json) |
+| Rede e regras de referência | Oito cenários com SDK real e emuladores; fila de 91 pedidos drenada antes de encerrar; confirmação anterior preservada; timestamp igual/posterior e tentativa de forjar horário rejeitados | [Rede](qa/evidencias/tempo-rede-1.2.json) |
+| Interface 1.2 | 37 verificações em um minuto real, com quatro participantes, professor e telão; configuração, pausa, retomada, corte, balanço e CSV; zero exceções JavaScript | [Interface](qa/evidencias/tempo-interface-1.2.json) |
+| Contador durante a pausa | 12 verificações adicionais em um percurso curto: segundos da fase visíveis e congelados em 320 px e desktop, enquanto o total diminui; singular de “1 minuto” conferido | [Pausa](qa/evidencias/tempo-pausa-1.2.json) |
+| Compatibilidade | Fixture 1.1 autêntica comparada ao motor original em cada transição, com estado, projeção, visão pessoal, classificação, estatísticas e CSV equivalentes; 29.272 verificações legadas 1.0 aprovadas | [Motor](qa/evidencias/tempo-motor-1.2.json), [fixture 1.1](qa/fixtures/sala-v1.1.json) e `verificar.mjs` |
+
+### Fronteira de encerramento e resultados parciais
+
+O prazo global é absoluto e permanece após recarga ou retomada. O relógio da fase é separado: pausar impede novos envios e conserva o tempo da pergunta, mas não amplia o limite total. O encerramento funciona inclusive durante uma explicação com avanço manual ou enquanto o professor confere a rodada anterior.
+
+O horário aceito é o carimbo atribuído pelo servidor, estritamente anterior ao vencimento. A margem de 800 ms do transporte serve para processar pedidos já confirmados; não amplia o prazo de resposta. Nos quatro cenários de fase, o balanço foi publicado de 844 a 948 ms depois do corte. A fila extensa fechou em 1.069 ms, conservando o mesmo prazo de validade dos envios.
+
+Na pergunta cortada, as respostas válidas permanecem no balanço. Quem ainda não respondeu recebe **Interrompida pelo limite**, fora da contagem de erro, omissão e oportunidade. Omissões de questões cujo prazo terminou normalmente continuam registradas. No ensaio da fila extensa, uma omissão anterior permaneceu; a questão interrompida teve duas respostas válidas, seis interrupções e nenhuma nova omissão.
+
+O percurso de navegador não acelerou o relógio: usou um limite real de 60.000 ms, com encerramento publicado em 60.929 ms após a drenagem. A primeira questão manteve três omissões anteriores; na segunda, cortada enquanto pausada, uma resposta foi preservada e três participações ficaram marcadas como interrompidas. Nenhuma terceira pergunta foi aberta, nenhum campeão foi fabricado e a janela de ajuda aberta foi fechada para revelar o balanço. Recargas do aluno e do professor preservaram os dados, e a exportação incluiu o prazo e as interrupções.
+
+As telas de configuração, preparação, dois relógios, pausa e balanço foram conferidas em larguras de 320, 390 e 1.360 px. Os estados exercitados não apresentaram transbordamento horizontal; os controles ativos medidos tinham pelo menos 44 px. A revisão visual também separou os rótulos dos dois relógios e o registro de interrupção no histórico pessoal.
+
+O glifo inicialmente usado para indicar a pausa não aparecia na fonte do contador. Foi substituído pelos segundos restantes congelados, ao lado do selo **Pausado**. Uma prova curta posterior, encerrada antes do limite, confirmou `90s` constantes enquanto o total caía de `1:00` para `0:59` em 320 px e de `0:59` para `0:57` no desktop. As 12 verificações dessa correção estão separadas das 37 da sessão completa; não houve repetição da bateria de motor ou de rede.
+
+Uma rodada incompleta fica no histórico sem novos vencedores, derrotas ou colocações. O tempo não cria um sorteio para decidir empate pendente. Uma final efetivamente concluída pode confirmar o título; se ainda falta a final adicional da repescagem, não há campeão. Respostas parciais são dados para discussão, sem substituir a conclusão dos confrontos.
+
+### Ajuste encontrado no transporte
+
+No teste com o listener de chegada deliberadamente atrasado, a consulta com a mesma forma do listener podia observar uma fotografia anterior à última resposta já confirmada por outro cliente. O fechamento passou a consultar a fila ordenada pelo carimbo `em`, separadamente do listener, antes de `next`, `finish` ou `timeout`. Esse campo já é obrigatório nas regras de referência. A consulta e a drenagem em lotes preservaram a resposta colocada após os primeiros 80 pedidos, sem conceder validade a respostas posteriores ao corte.
+
+### Reprodução e alcance
+
+Na raiz do repositório, execute `node chaveamento-muscular/tempo.mjs`. A comparação histórica requer a revisão `8f08f4836f18369b6dc2b8c24ab2df03dc54df10` disponível no clone. Os comandos `npm run time:network` e `npm run time:ui`, no diretório `chaveamento-muscular/qa`, estão documentados no [guia de QA](qa/README.md).
+
+Os ensaios usam identidades sintéticas e emuladores; nenhuma nova sala, conta docente, regra ou configuração de produção foi necessária. Esta revisão não repete os 105 campeonatos da 1.1 nem transfere suas evidências como se fossem uma nova execução. Não foram atribuídas notas C1/C2, aprendizagem ou satisfação. A publicação estática é conferida separadamente no endereço público.
+
+Salas criadas nas versões 1.0 e 1.1 continuam com o comportamento original, sem receber retroativamente um teto. **Uma nova sala usa o limite efetivo da versão 1.2.**
+
+---
+
+## Histórico — revisão 1.1.0: tamanho desejado e repescagem
 
 **14/12/2026.** Esta revisão aplica a formação dos esquadrões do Eita: o professor informa o tamanho desejado, o sistema calcula o número de equipes a partir dos inscritos presentes e os distribui equilibradamente. Acrescenta repescagem por dupla eliminação e amplia a classificação completa para quantidades variáveis de equipes.
 

@@ -1,4 +1,4 @@
-import * as E from './engine.js?v=1.1.0'
+import * as E from './engine.js?v=1.2.0'
 
 // O professor é a autoridade da partida. Os aparelhos enviam pedidos; só o
 // proprietário autorizado grava o estado, a projeção e as visões individuais.
@@ -145,11 +145,29 @@ export async function host(code, uid, onState, fail) {
   const inbox = new Map(), commands = []
   const report = () => onState(state, clock)
   const collection = fs.collection(db, root(code) + '/pedidos')
+  // A leitura de fechamento usa um alvo distinto do listener de chegada, para
+  // obter uma consulta ao servidor, sem reutilizar sua última fotografia.
+  const confirmedRequests = fs.query(collection, fs.orderBy('em'))
   function schedule(milliseconds = 80) {
     if (!wakeup && !closed) wakeup = setTimeout(() => { wakeup = null; flush() }, milliseconds)
   }
+  function prioritizeTimeout() {
+    const now = clock()
+    if (state.phase === 'end' || !E.durationExpired(state, now)) return false
+    // O limite global não pausa com a rodada. Desde o corte, nenhum comando
+    // abre outra fase. Os 800 ms servem só para receber pedidos já confirmados;
+    // o motor continua rejeitando timestamps iguais ou posteriores ao limite.
+    const pending = commands.find(item => item.cmd === 'timeout')
+    commands.length = 0
+    if (now >= state.deadlineAt + 800) commands.push(pending || {
+      cmd: 'timeout', arg: null, seq: state.seq, automatic: true,
+      fingerprint: JSON.stringify(['timeout', null, state.seq]),
+    })
+    return true
+  }
   function command(cmd, arg = null, automatic = false) {
     if (closed) return
+    if (prioritizeTimeout()) { if (commands.length) schedule(0); return }
     const fingerprint = JSON.stringify([cmd, arg, state.seq])
     if (commands.some(item => item.fingerprint === fingerprint)) return
     commands.push({ cmd, arg, seq: state.seq, automatic, fingerprint })
@@ -162,13 +180,15 @@ export async function host(code, uid, onState, fail) {
     }
   }
   async function flush() {
-    if (closed || running || (!commands.length && !inbox.size)) return
+    if (closed || running) return
+    prioritizeTimeout()
+    if (!commands.length && !inbox.size) return
     running = true
     let packets = [], action
     try {
       // Antes de fechar uma pergunta, leia a fila já confirmada pelo servidor.
       // Assim um listener lento não transforma uma resposta no prazo em omissão.
-      if (commands[0]?.cmd === 'next' || commands[0]?.cmd === 'finish') remember(await fs.getDocsFromServer(collection))
+      if (['next', 'finish', 'timeout'].includes(commands[0]?.cmd)) remember(await fs.getDocsFromServer(confirmedRequests))
       packets = [...inbox.values()].sort((a, b) => a.at - b.at).slice(0, 80)
       // Lotes maiores são drenados antes de aplicar avanço/encerramento.
       action = inbox.size <= 80 ? commands[0] : null
@@ -209,10 +229,12 @@ export async function host(code, uid, onState, fail) {
             views.set(id, accepted ? personal(current, person) : { ...personal(current, person), rejected: String(message.key).slice(0,80) })
           }
         }
-        if (action && action.seq === current.seq) {
+        if (action && (action.cmd === 'timeout' || action.seq === current.seq)) {
           const { cmd, arg, automatic } = action
           if (cmd === '_heartbeat') shared = true
-          else if (!(automatic && (current.paused || E.left(current, clock()) > 0))) {
+          else if (cmd === 'timeout') {
+            if (clock() >= current.deadlineAt + 800 && E.control(current, cmd, clock(), arg)) changed = shared = allViews = true
+          } else if (!E.durationExpired(current, clock()) && !(automatic && (current.paused || E.left(current, clock()) > 0))) {
             if (E.control(current, cmd, clock(), arg)) changed = shared = allViews = true
           }
         }
@@ -233,7 +255,10 @@ export async function host(code, uid, onState, fail) {
       state = updated
       if (published) lastPublic = clock()
       for (const packet of packets) inbox.delete(packet.ref.id)
-      if (action) commands.shift()
+      if (action) {
+        const index = commands.indexOf(action)
+        if (index >= 0) commands.splice(index, 1)
+      }
       report()
     } catch (error) {
       if (/outra aba/.test(error.message) || error.code === 'permission-denied') {
@@ -261,6 +286,7 @@ export async function host(code, uid, onState, fail) {
   }, fail)
   const tick = setInterval(() => {
     if (closed || running) return
+    if (prioritizeTimeout()) { if (commands.length) schedule(0); return }
     if (clock() - lastPublic > 12000 && state.phase !== 'end') command('_heartbeat')
     if (state.paused || ['end', 'lobby', 'stage'].includes(state.phase)) return
     if (state.phase === 'feedback' && !state.cfg.auto) return
