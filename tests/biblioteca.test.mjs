@@ -5,12 +5,12 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const root=new URL('../',import.meta.url);
 const page=readFileSync(new URL('bancadas.html',root),'utf8');
-test('biblioteca apresenta quatorze cards e duas ilustrações sem links',()=>{
- assert.equal((page.match(/class="card"/g)||[]).length,14);
+test('biblioteca apresenta doze cards e duas ilustrações sem links',()=>{
+ assert.equal((page.match(/class="card"/g)||[]).length,12);
  assert.equal((page.match(/class="emblema"/g)||[]).length,2);
  const emblemas=page.slice(page.indexOf('<div class="emblemas"'),page.indexOf('<div class="cards"'));
  assert.doesNotMatch(emblemas,/<a\b/);
- const osteon=page.split('<article id="osteon"')[1]?.split('</article>')[0]||'';
+ const osteon=page.split('<section id="osteon"')[1]?.split('</section>')[0]||'';
  assert.equal((osteon.match(/<a href=/g)||[]).length,1);
  assert.match(osteon,/href="construa-o-osso\/">Abrir OSTEON 🔒/);
  assert.match(osteon,/Construtor/);

@@ -13,7 +13,7 @@ No aplicativo, selecione **Explorar relatório de exemplo** para visualizar as o
 
 ## Integração com o Lab-RA
 
-Acesso individual no card **Sistemas em Corrida**, em `bancadas.html#sistemas-em-corrida`. O TR Lab é um aplicativo independente em `/tr-lab/`, sem Firebase. O retorno à bancada aparece na tela de configuração. A corrida existente e seus serviços não foram alterados. O uso educacional segue a [licença proprietária do Lab-RA](../LICENSE.md).
+Acesso individual no card **Fisiologia por Unidade**, em `bancadas.html#tr-lab`. O TR Lab é um aplicativo independente em `/tr-lab/`, sem Firebase. O retorno à bancada aparece na tela de configuração. A corrida existente e seus serviços não foram alterados. O uso educacional segue a [licença proprietária do Lab-RA](../LICENSE.md).
 
 Modo em grupo é uma etapa distinta do GDD e ainda não está disponível; não usar dados de alunos antes dos procedimentos de piloto e validação previstos no GDD.
 
