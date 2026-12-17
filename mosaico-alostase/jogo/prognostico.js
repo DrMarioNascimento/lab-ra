@@ -134,8 +134,8 @@ export function novaPartidaSemana(semana, nPerguntas, semente = 1) {
   for (const d of diasDiv) {
     const r = sem.resumo[d], antes = d ? sem.resumo[d - 1].dividaAcumulada : 0;
     perguntas.push({ tipo: 'divida', variavel: 'divida', dia: d, ordem: d * 100 + 99, valor: r.dividaAcumulada, faixa: faixaDivida(r.dividaAcumulada, d + 1),
-      raciocinio: [`Neste dia foram ${f(r.horasAcordado)} h acordado: ${r.saldo >= 0 ? `${f(r.saldo)} h a mais` : `${f(-r.saldo)} h a menos`} que o limite de ${f(critica, 2)} h.`,
-        d ? `Somando à dívida de ${f(antes)} h que vinha de antes, fica ${f(r.dividaAcumulada)} h.` : `É o primeiro dia: a dívida começa do zero e fica em ${f(r.dividaAcumulada)} h.`,
+      raciocinio: [`Neste dia foram ${f(r.horasAcordado)} h acordado: ${r.saldo >= 0 ? `${f(r.saldo, 2)} h a mais` : `${f(-r.saldo, 2)} h a menos`} que a referência do modelo de ${f(critica, 2)} h.`,
+        d ? `Somando à dívida de ${f(antes, 2)} h que vinha de antes, fica ${f(r.dividaAcumulada, 2)} h.` : `É o primeiro dia: a dívida começa do zero e fica em ${f(r.dividaAcumulada, 2)} h.`,
         r.saldo < 0 && antes > 0 ? 'Dia mais curto abate a dívida. Na vida real a recuperação costuma ser mais lenta do que esta conta.' : null].filter(Boolean) });
   }
   for (let i = 0; i < nHora; i++) {

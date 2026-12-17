@@ -87,9 +87,10 @@ export function residuoSono(rotina, dia = simularDia(rotina)) {
 
 /** O que este dia custa em sono: horas acordado, horas de sono e o saldo contra o limite de 15,84 h. */
 export function custoDoDia(rotina, dia = simularDia(rotina)) {
-  const sono = dia.sonoQualidade.horas, acordado = 24 - sono, saldo = acordado - 15.84, f = (v, c = 1) => v.toFixed(c).replace('.', ',');
-  const frase = saldo < 0.25 ? `Com ${f(acordado)} horas acordado, este dia cabe no limite de 15,84 horas: repetido a semana toda, não deixa dívida de sono.`
-    : `São ${f(acordado)} horas acordado e ${f(sono)} de sono. Este dia sozinho deixa ${f(saldo)} horas de dívida; cinco dias iguais somam ${f(saldo * 5)} horas.`;
+  const sono = dia.sonoQualidade.horas, acordado = 24 - sono, saldo = acordado - P.dividaSono.vigiliaCriticaH.valor, f = (v, c = 1) => v.toFixed(c).replace('.', ',');
+  const referencia = f(P.dividaSono.vigiliaCriticaH.valor, 2);
+  const frase = saldo <= 0 ? `Com ${f(acordado)} h acordado, a vigília ficou dentro da referência de ${referencia} h do modelo. Este dia não acrescenta dívida de sono.`
+    : `Neste dia, ${f(acordado)} h de vigília superam em ${f(saldo, 2)} h a referência de ${referencia} h do modelo. Cinco dias iguais acrescentariam ${f(saldo * 5, 2)} h de dívida.`;
   // Compromisso de trabalho ou estudo: conta de horas, não fisiologia. Mostra quanto do dia acordado ele toma.
   const trab = rotina.jornadas.filter((j) => j.tipo === 'trabalho' || j.tipo === 'trabalho-noturno').reduce((t, j) => t + (mod24(j.fim - j.inicio) || 24), 0);
   const fraseTrab = trab > 0 ? ` ${f(trab)} h desse tempo são de ${(rotina.jornadas.find((j) => j.tipo.startsWith('trabalho'))?.nome || 'trabalho ou estudo').toLowerCase()}: sobram ${f(Math.max(0, acordado - trab))} h acordado para o resto.` : '';
@@ -99,7 +100,7 @@ export function custoDoDia(rotina, dia = simularDia(rotina)) {
   // Exercício: a hora em que termina importa para a curva do cortisol do horário (valor de base do modelo, sem somar efeito do exercício).
   const fraseEx = rotina.jornadas.filter((x) => x.tipo === 'exercicio').map((j) => { const pos = mod24(j.fim) * 60 / PASSO_MIN, a0 = dia.pontos[Math.floor(pos)], d0 = dia.pontos[Math.ceil(pos) % dia.pontos.length], base = a0.cortisolBase + (d0.cortisolBase - a0.cortisolBase) * (pos - Math.floor(pos)); return ` O ${j.nome.toLowerCase()} termina às ${hm(j.fim)}, quando a curva do cortisol do horário está em ${f(base)} µg/dL.`; }).join('');
   return { sono, acordado, saldo, trab, rem, frase: frase + fraseTrab + fraseRem + fraseEx,
-    numeros: [{ valor: `${f(acordado)} h`, rotulo: 'acordado' }, { valor: `${f(sono)} h`, rotulo: 'de sono' }, { valor: `${saldo > 0 ? '+' : ''}${f(Math.max(0, saldo))} h`, rotulo: 'de dívida neste dia', deve: saldo >= 0.25 }, ...(trab > 0 ? [{ valor: `${f(trab)} h`, rotulo: 'de trabalho ou estudo' }] : []), ...(rem > 0 ? [{ valor: `−${f(rem, 0)} min`, rotulo: 'de sono REM (álcool)', deve: true }] : [])] };
+    numeros: [{ valor: `${f(acordado)} h`, rotulo: 'acordado' }, { valor: `${f(sono)} h`, rotulo: 'de sono' }, { valor: `${saldo > 0 ? '+' : ''}${f(Math.max(0, saldo), 2)} h`, rotulo: 'de dívida neste dia', deve: saldo > 0 }, ...(trab > 0 ? [{ valor: `${f(trab)} h`, rotulo: 'de trabalho ou estudo' }] : []), ...(rem > 0 ? [{ valor: `−${f(rem, 0)} min`, rotulo: 'de sono REM (álcool)', deve: true }] : [])] };
 }
 
 /** O que a rotina mostra: só fatos que saem do motor. */

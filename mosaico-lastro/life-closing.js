@@ -30,7 +30,7 @@ export function fieldChanges(run, key) {
   return { start, final: prev, changes: out };
 }
 
-/** De 1 a 3 evidências: os indicadores com mecanismo descrito que mais mudaram (fração da faixa), com duas leituras comparáveis. */
+/** Até três evidências. Primeiro, as mudanças lentas. Em cada conjunto, ordem de variação proporcional à faixa. */
 export function closingEvidence(run, max = 3) {
   if (!run.day) return [];
   const cands = Object.keys(MECHANISMS).map((k) => {

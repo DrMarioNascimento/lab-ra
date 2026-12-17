@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jogo/estilo.css?v=13">
+<link rel="stylesheet" href="jogo/estilo.css?v=14">
 </head>
 <body>
 <div class="ceu" aria-hidden="true"><span class="f-alvorada"></span><span class="f-manha"></span><span class="f-tarde"></span><span class="f-poente"></span><span class="f-noite"></span></div>
@@ -23,9 +23,9 @@
 <dialog id="manual" aria-labelledby="manual-t">
   <h2 id="manual-t">Seu corpo tem hora marcada</h2>
   <p>O mesmo treino, de manhã e à noite, encontra um corpo diferente. Você consegue dizer onde ele está agora?</p>
-  <p><b>Prognóstico:</b> o jogo dá a rotina e o valor ao acordar. A cada hora sorteada, arraste o controle até o valor que você espera e veja o esperado, a faixa aceita e o porquê. Vale para um dia ou para a semana.</p>
-  <p><b>Diagnóstico:</b> você monta sono, refeições, estudo, treino e noite, e o jogo mostra o que essa rotina custa, hora a hora e ao longo da semana. No desafio, o dia já vem com compromissos e uma meta.</p>
-  <p><b>Dívida de sono:</b> o corpo aguenta cerca de 16 horas acordado por dia. O que passa disso soma de um dia para o outro.</p>
+  <p>No <b>Prognóstico</b>, estime cada leitura e escolha o fator que guiou a primeira previsão. Os pontos medem a proximidade da estimativa. Você também pode comparar duas rotinas variando um fator de cada vez.</p>
+  <p>No <b>Diagnóstico</b>, monte a rotina e preveja o que vai mudar. Confira os dados do dia e da semana. No balanço, você pode revisar seu raciocínio em particular.</p>
+  <p>Na <b>dívida de sono</b>, o modelo usa 15,84 h de vigília como referência diária. O excesso soma ao saldo anterior. Dias com menos vigília podem diminuir o saldo até zero. Compare o pico da semana com o saldo de domingo.</p>
   <p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico.</p>
   <button class="btn ok block" id="fecha-manual">Entendi</button>
   <button class="link" id="abre-refs">Autoria e referências</button>
@@ -57,6 +57,6 @@
   </details>
   <button class="btn sec block" id="fecha-refs">Fechar</button>
 </dialog>
-<script type="module" src="jogo/app.js?v=30"></script>
+<script type="module" src="jogo/app.js?v=31"></script>
 </body>
 </html>

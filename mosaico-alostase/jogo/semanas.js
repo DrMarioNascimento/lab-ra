@@ -6,9 +6,9 @@ const plantao = { nome: 'Plantão noturno', sono: [{ inicio: 8, fim: 15 }], refe
 const festa = (nome, dormir, acordar) => ({ ...dia(nome, dormir, acordar), jornadas: [{ tipo: 'estudo', nome: 'Aulas e estudo', inicio: 9, fim: 17 }, { tipo: 'noite-ativa', nome: 'Festa', inicio: 22, fim: dormir - 0.5 }], alcoolGkg: 0.75 });
 
 export const SEMANAS = [
-  { id: 'regular', nome: 'Semana regular', resumo: 'Oito horas de sono todas as noites.',
+  { id: 'regular', nome: 'Semana regular', resumo: 'Nos dias de aula, sono das 23h às 7h. Nos dias livres, das 23h30 às 8h.',
     dias: [...Array(5).fill(dia('Dia de aula', 23, 7)), livre('Dia livre', 23.5, 8), livre('Dia livre', 23.5, 8)] },
-  { id: 'provas', nome: 'Semana de provas', resumo: 'Cinco noites de 5 horas e um fim de semana para compensar.',
+  { id: 'provas', nome: 'Semana de provas', resumo: 'Cinco noites de 5 horas seguidas de duas noites mais longas.',
     dias: [...Array(5).fill(dia('Dia de aula, estudo até tarde', 2, 7)), livre('Dia livre', 0, 9), livre('Dia livre', 23, 9)] },
   { id: 'festas', nome: 'Semana com duas festas', resumo: 'Quinta e sexta até tarde, com álcool.',
     dias: [dia('Dia de aula', 23, 7), dia('Dia de aula', 23, 7), dia('Dia de aula', 23, 7), festa('Dia de aula e festa', 3, 7), festa('Dia de aula e festa', 3.5, 8), livre('Dia livre', 0.5, 10), livre('Dia livre', 23, 9)] },

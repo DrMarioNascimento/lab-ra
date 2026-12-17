@@ -10,3 +10,28 @@
 .life .closing-fields dt{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:12px}.life .closing-fields dd{margin:4px 0 0;font-size:13px;line-height:1.6}.life .closing-reading{font-size:15px}.life .closing-evidence{min-width:0;overflow-wrap:anywhere}.life .closing-question{border-color:var(--accent)}.life .chart-legend span.dashed:before{background:repeating-linear-gradient(90deg,var(--series) 0 5px,transparent 5px 9px)}.life a.text-button{display:inline-flex;align-items:center;min-height:44px}
 .life .closing .micro,.life .closing dd{font-size:13px}.life .closing .events-list li{font-size:13px}
 .life .strategy-context table th,.life .strategy-context table td{font-size:12px;vertical-align:top;padding:8px}.life .strategy-context td.chosen{background:#49402d55;border-left:2px solid var(--accent)}
+
+/* Projeção, evidência e transferência. A leitura do aluno não entra no relatório. */
+.life dialog:has(.think-input){max-width:640px;overflow-wrap:anywhere;padding:clamp(18px,4vw,32px)}
+.life .think-input,.life .think-result{min-width:0;overflow-wrap:anywhere}
+.life .think-result{border-top:3px solid var(--green)}
+.life .think-input label,.life .think-result label{display:block;font-size:15px;color:var(--ink);margin:12px 0}
+.life .think-input select,.life .think-result select{max-width:100%;min-height:46px;font-size:16px;text-overflow:ellipsis}
+.life .think-input h3,.life .think-result h3{margin:12px 0 6px;line-height:1.25}
+.life .think-input p,.life .think-result p{margin:10px 0}
+.life .think-input .micro,.life .think-result .micro{font-size:14px;line-height:1.45}
+.life .think-highlight{background:#162423;color:#b6dfcd;border-left:3px solid var(--green);border-radius:5px;padding:10px 14px}
+.life .think-directions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.life .think-directions button,.life [data-action="compare-plans"],.life .strategy-context summary{min-height:46px}
+.life .think-directions button{flex:1 1 auto;font-size:15px;padding:10px 14px;line-height:1.3}
+.life .think-note summary,.life .strategy-context summary{cursor:pointer;padding:11px 0;min-height:46px;color:#f3c398}
+.life .think-note textarea{font-size:16px}
+.life .think-alert:not(:empty){color:#ffc28c;font-size:14px}
+.life .think-alert:empty{display:none}
+.life .strategy-context{margin-top:14px;max-width:100%}
+@media(max-width:440px){
+ .life .think-directions{gap:8px}
+ .life .think-directions button{padding:9px 7px;font-size:14px}
+ .life dialog:has(.think-input) h2{font-size:26px;margin-bottom:12px}
+}
+@media print{.life .think-note,.life .think-input,.life .think-result{display:none!important}}

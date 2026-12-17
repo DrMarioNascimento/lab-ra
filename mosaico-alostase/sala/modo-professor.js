@@ -1,16 +1,18 @@
 // Professor: o "cérebro" da partida roda neste aparelho. Entra com Google (lista de mestres), abre a sala, publica o estado
 // para o telão e para os celulares e processa as respostas da turma. Mesmo desenho do Comitê de Ética.
-import { estadoInicial, reduzir } from './engine.js';
-import { renderProfessor, acaoProfessor, esc } from './views.js';
+import { JOGO } from './visoes.js?v=4';
+import { estadoInicial, reduzir } from './engine.js?v=4';
+import { renderProfessor, acaoProfessor, esc } from './views.js?v=4';
 import { montar } from './ui.js';
-import { conectar, abrirSala, retomarSala } from './transporte.js';
+import { conectar, abrirSala, retomarSala } from './transporte.js?v=4';
 
-const JOGO = 'mosaico-alostase', CHAVE = 'alostase-prof-sala';
+const CHAVE = 'alostase-prof-sala';
 const app = document.getElementById('app');
 let st = estadoInicial(), sala = null, liberada = true;
 const subs = new Set(); let agendado = false;
 function dispatch(a) {
   const novo = reduzir(st, a); if (novo === st) return; st = novo;
+  sala.publicar(st);
   if (!agendado) { agendado = true; requestAnimationFrame(() => { agendado = false; subs.forEach((f) => f()); }); }
 }
 const topo = () => `<div class="ent-topo"><span class="selo">MA</span><div><div class="ent-kicker">Sala de jogo · professor</div><div class="ent-titulo">Mosaico Alostase</div></div></div>`;
@@ -31,7 +33,10 @@ async function telaLogin(msg) {
   };
 }
 
-function aoEntrar(nome, uid) {
+function aoEntrar(nome, uid, atual) {
+  if (atual) return nome === st.alunos[atual]?.nome
+    ? { ok: true, id: atual }
+    : { ok: false, erro: 'Este navegador já entrou na sala. Use o nome de entrada ou outro aparelho.' };
   if (st.fase !== 'entrada') return { ok: false, erro: 'A rodada já começou. Fale com o professor.' };
   if (!liberada) return { ok: false, erro: 'A entrada ainda não foi liberada pelo professor.' };
   if (!nome) return { ok: false, erro: 'Digite seu nome.' };
@@ -39,7 +44,7 @@ function aoEntrar(nome, uid) {
   dispatch({ t: 'entrar', id, nome });
   return { ok: true, id };
 }
-const aoAcao = (a, idJogo) => { if (a.t === 'responder') dispatch({ t: 'responder', id: idJogo, valor: a.valor }); };
+const aoAcao = (a, idJogo) => { if (a.t === 'responder') dispatch({ t: 'responder', id: idJogo, valor: a.valor, rodada: a.rodada, qi: a.qi }); };
 
 function codigoGuardado() {
   try { return sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE); } catch { return null; }
@@ -63,16 +68,11 @@ async function abrir(codigo) {
   app.innerHTML = topo() + '<div class="ent-wrap"><p class="ent-aviso" role="status">' + (codigo ? 'Retomando' : 'Abrindo') + ' a sala…</p></div>';
   try {
     st = estadoInicial(); liberada = true;
-    if (codigo) {
-      const guardado = localStorage.getItem(CHAVE + ':' + codigo);
-      if (!guardado) throw new Error('O estado desta sala não está neste navegador. Abra uma sala nova ou retome no aparelho original.');
-      st = JSON.parse(guardado);
-      liberada = localStorage.getItem(CHAVE + ':lib:' + codigo) !== 'fechada';
-    }
     const s = codigo ? await retomarSala(codigo, aoEntrar, aoAcao) : await abrirSala(JOGO, aoEntrar, aoAcao);
     sala = s;
+    if (codigo) { st = s.estado; liberada = s.liberada; }
+    else { st.codigo = s.codigo; await sala.iniciar(st); }
     try { localStorage.setItem(CHAVE, s.codigo); sessionStorage.setItem(CHAVE, s.codigo); } catch { /* armazenamento indisponível */ }
-    st.codigo = s.codigo;
     painel();
   } catch (e) { escolherSala(e.message || 'Não consegui abrir a sala. Tente de novo.'); }
 }
@@ -97,31 +97,34 @@ function painel() {
       <button class="btn sm sec" id="copiar-codigo" type="button">Copiar código</button><button class="btn sm sec" id="copiar-link" type="button">Copiar link da turma</button>
       <a class="btn contorno" href="${telaoLink}" target="_blank" rel="noopener">Abrir telão</a>
       <button class="btn sm sec" id="lib" type="button" aria-pressed="${liberada}">${liberada ? 'Entrada liberada' : 'Entrada fechada'}</button><button class="btn sm sec" id="nova">Nova sala</button><button class="btn sm sec" id="sair">Sair</button></div><p class="faint" id="copia-aviso" role="status"></p><input id="copia-manual" type="text" aria-label="Código ou link da turma para copiar" readonly hidden></div>
-    <div id="prof" class="card"></div></div>`;
+    <p id="estado-sala" role="alert" hidden></p><div id="prof" class="card"></div></div>`;
   const chave = () => [st.fase, st.qi, st.rotinaId, st.n, st.semente, st.ordem.length, Object.keys(st.resp[st.qi] || {}).length].join('|');
   const prof = montar(document.getElementById('prof'), () => renderProfessor(st), (a, el) => acaoProfessor(a, el, dispatch, st), chave);
   subs.add(() => prof.draw()); prof.draw(true);
-  const publicar = () => {
-    sala.publicar(st);
-    try { localStorage.setItem(CHAVE + ':' + sala.codigo, JSON.stringify(st)); } catch {}
-  };
-  subs.add(publicar);
-  publicar();
+  const status = document.getElementById('estado-sala');
+  sala.avisos((msg) => { status.hidden = !msg; status.textContent = msg; });
+  sala.publicar(st);
   const lib = document.getElementById('lib');
   const aviso = document.getElementById('copia-aviso');
   document.getElementById('copiar-codigo').onclick = () => copiar(sala.codigo, aviso);
   document.getElementById('copiar-link').onclick = () => copiar(link, aviso);
-  lib.onclick = () => {
+  lib.onclick = async () => {
+    lib.disabled = true;
+    try { await sala.entradaLiberada(!liberada); }
+    catch { aviso.textContent = 'Falha ao atualizar o acesso. Tente novamente.'; return; }
+    finally { lib.disabled = false; }
     liberada = !liberada; lib.textContent = liberada ? 'Entrada liberada' : 'Entrada fechada';
     lib.setAttribute('aria-pressed', String(liberada)); lib.className = 'btn sm ' + (liberada ? 'sec' : 'warn');
-    try { localStorage.setItem(CHAVE + ':lib:' + sala.codigo, liberada ? 'liberada' : 'fechada'); } catch {}
-    sala.entradaLiberada(liberada);
   };
-  document.getElementById('nova').onclick = () => {
+  const sair = async () => {
+    subs.clear(); delete window.__sala;
+    try { await sala.encerrar(); } catch { alert('A última atualização pode não ter sido salva.'); }
+  };
+  document.getElementById('nova').onclick = async () => {
     if (!confirm('Sair deste painel para preparar uma nova sala?')) return;
-    sala.encerrar(); subs.clear(); escolherSala();
+    await sair(); escolherSala();
   };
-  document.getElementById('sair').onclick = async () => { sala.encerrar(); const b = await conectar(); await b.sair(); location.href = '../sala/index.html'; };
+  document.getElementById('sair').onclick = async () => { await sair(); const b = await conectar(); await b.sair(); location.href = '../sala/index.html'; };
   window.__sala = { get st() { return st; }, dispatch, codigo: sala.codigo };
 }
 

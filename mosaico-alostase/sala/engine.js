@@ -7,7 +7,7 @@ export const OPCOES_N = [3, 5, 8];
 const clona = (x) => JSON.parse(JSON.stringify(x));
 
 export function estadoInicial() {
-  return { fase: 'entrada', rotinaId: ROTINAS[0].id, n: 5, semente: 1, qi: 0, ordem: [], alunos: {}, resp: {}, ult: {}, pts: {}, acertos: {} };
+  return { fase: 'entrada', rodada: 1, rotinaId: ROTINAS[0].id, n: 5, semente: 1, qi: 0, ordem: [], alunos: {}, resp: {}, ult: {}, pts: {}, acertos: {} };
 }
 
 const cache = new Map();
@@ -40,6 +40,7 @@ export function reduzir(st, a) {
       s.fase = 'pergunta'; s.qi = 0; s.resp = {}; s.ult = {};
       return s;
     case 'responder': {
+      if (a.qi != null && a.qi !== s.qi || a.rodada != null && a.rodada !== (s.rodada ?? 1)) return st;
       const q = perguntaAtual(s), v = Number(a.valor);
       if (s.fase !== 'pergunta' || !q || !s.alunos[a.id] || !Number.isFinite(v)) return st;
       const def = VARIAVEIS[q.variavel];
@@ -64,7 +65,7 @@ export function reduzir(st, a) {
       return s;
     case 'reiniciar':
       for (const id of s.ordem) { s.pts[id] = 0; s.acertos[id] = 0; }
-      return { ...s, fase: 'entrada', qi: 0, resp: {}, ult: {} };
+      return { ...s, fase: 'entrada', rodada: (s.rodada ?? 1) + 1, qi: 0, resp: {}, ult: {} };
     default: return st;
   }
 }

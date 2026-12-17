@@ -35,6 +35,10 @@ export function conferirSemana(rotinas, nomes = ['segunda', 'terça', 'quarta', 
 }
 
 export function simularSemana(rotinas) {
+  return calcularSemana(rotinas, 0);
+}
+
+function calcularSemana(rotinas, dividaInicial) {
   const { dias, sonos } = linhaDaSemana(rotinas), g = P.glicemia, s = P.pressaoSono, dv = P.dividaSono, al = P.alcool;
   const dormindo = (t) => sonos.some((b) => t >= b.inicio - 1e-9 && t < b.fim - 1e-9);
   // eventos em horário absoluto; o que cai depois da meia-noite pertence ao mesmo período acordado
@@ -58,7 +62,9 @@ export function simularSemana(rotinas) {
     pontos.push({ t: +t.toFixed(4), dia: Math.floor(k / passos), hora: ((k % passos) * PASSO_MIN) / 60, dormindo: dorme,
       cortisol: +cort.toFixed(2), cortisolBase: +base.toFixed(2), glicemia: +((g.base.valor + Math.min(subida, g.subidaMax.valor)) * fatorGlicemiaCircadiana(fase)).toFixed(1), pressaoSono: +S.toFixed(3) });
   }
-  let divida = 0, remTotal = 0;
+  // O saldo anterior entra antes da primeira decisão. Um dia de menor vigília
+  // pode reduzi-lo mesmo quando a nova semana começaria com saldo zero.
+  let divida = Math.max(0, dividaInicial), remTotal = 0;
   const resumo = dias.map((dia) => {
     const sono = sonos[dia.d].fim - sonos[dia.d].inicio, acordado = dia.deita - dia.acorda;
     const saldo = acordado - dv.vigiliaCriticaH.valor;
@@ -88,12 +94,7 @@ export function simularSemanas(rotinasPorSemana, n = 8) {
   let dividaInicial = 0;
   for (let w = 0; w < Math.min(n, rotinasPorSemana.length || n); w++) {
     const rotinas = rotinasPorSemana[w] || rotinasPorSemana[0];
-    const sem = simularSemana(rotinas);
-    // Ajusta a dívida inicial (aproximação didática)
-    if (dividaInicial) {
-      sem.dividaFinal += dividaInicial;
-      sem.resumo.forEach(r => r.dividaAcumulada += dividaInicial);
-    }
+    const sem = calcularSemana(rotinas, dividaInicial);
     out.push({ semana: w + 1, ...sem });
     dividaInicial = sem.dividaFinal;
   }

@@ -1,8 +1,9 @@
 // /simulador: telão em cima, turma embaixo. O "cérebro" da sala roda nesta página (na sala real, no celular de quem conduz).
-import { estadoInicial, reduzir, perguntaAtual, partidaDe } from './engine.js';
-import { renderTelao, renderAluno, renderProfessor, acaoProfessor, chaveDoAluno, esc } from './views.js';
+import { estadoInicial, reduzir, perguntaAtual, partidaDe } from './engine.js?v=4';
+import { renderTelao, renderAluno, renderProfessor, acaoProfessor, chaveDoAluno, esc } from './views.js?v=4';
+import { acaoPessoal, novaRodada, prepararEnvio } from './raciocinio.js?v=4';
 import { montar } from './ui.js';
-import { ligarTelaCheia } from './modo-telao.js';
+import { ligarTelaCheia } from './modo-telao.js?v=4';
 
 const NOMES = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Fábio', 'Gabi', 'Hugo', 'Iara', 'João', 'Kátia', 'Leo', 'Mari', 'Nando', 'Olga', 'Pedro', 'Rita', 'Sérgio', 'Tati', 'Vitor', 'Wanda', 'Yuri', 'Zeca', 'Alice', 'Bia', 'Caio', 'Duda', 'Enzo', 'Flávia', 'Gui', 'Heitor', 'Isa', 'Jade', 'Kaio', 'Lara', 'Marcos', 'Nina', 'Otávio', 'Paula', 'Rafa'];
 const MAX_TELAS = 6;
@@ -37,13 +38,14 @@ function montarTurma() {
     const wrap = document.createElement('div'); wrap.className = 'ph-wrap';
     wrap.innerHTML = `<div class="ph-cap"><b>${esc(st.alunos[id].nome)}</b><button class="btn sm ${pilotos[id] ? 'ok on' : 'sec'}" data-piloto="${id}">${pilotos[id] ? 'piloto' : 'manual'}</button></div><div class="ph-frame"><div class="ph-screen"></div></div>`;
     box.appendChild(wrap);
-    const loc = locs[id];
-    const m = montar(wrap.querySelector('.ph-screen'), () => renderAluno(st, id, loc), (a) => {
+    const loc = locs[id]; loc.simulado = true; novaRodada(loc, st);
+    const m = montar(wrap.querySelector('.ph-screen'), () => renderAluno(st, id, loc), (a, el) => {
+      if (acaoPessoal(a, el, loc, st, m, wrap)) return;
       if (a === 'manual') { loc.manual = true; m.draw(true); return; }
       if (a === 'entendi') { loc.manual = false; m.draw(true); return; }
-      if (a === 'enviar') { const v = loc.valor[st.qi] ?? Number(wrap.querySelector('#sl')?.value); if (Number.isFinite(v)) dispatch({ t: 'responder', id, valor: v }); }
+      if (a === 'enviar') { const pedido = prepararEnvio(wrap, st, loc); if (pedido) dispatch({ ...pedido, id }); }
     }, () => chaveDoAluno(st, id, loc), (el) => { if (el.id === 'sl') { loc.valor[st.qi] = Number(el.value); const vv = wrap.querySelector('#vv'); if (vv) vv.textContent = Number(el.value).toFixed(el.step.includes('.') ? 1 : 0).replace('.', ','); } });
-    const f = () => m.draw(); subs.add(f); fones.push(f); m.draw(true);
+    const f = () => { novaRodada(loc, st); m.draw(); }; subs.add(f); fones.push(f); m.draw(true);
     wrap.querySelector('[data-piloto]').onclick = (e) => { pilotos[id] = !pilotos[id]; e.target.className = `btn sm ${pilotos[id] ? 'ok on' : 'sec'}`; e.target.textContent = pilotos[id] ? 'piloto' : 'manual'; };
   }
 }
