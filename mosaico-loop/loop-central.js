@@ -55,9 +55,10 @@ const lcMsgErro = (A, r, custo) => 'A MÁQUINA NÃO REAGE: ' + (r.tot === 1 ? 'o
 const lcAtiva = x => !x.soNaCausa || x.soNaCausa.includes(lcCausa());
 const lcId = id => 'lc-' + id;
 const lcTem = id => (state.clues || []).some(c => c.id === lcId(id));
-const lcTemGrupo = g => (LC.grupos_fonte[g]?.fontes || []).some(lcTem);
+const LC_PROVAS_NOITE = ['prova_falsa','trajeto','cracha'];
+const lcTemGrupo = g => (LC.grupos_fonte[g]?.fontes || []).some(lcTem) ||
+ (LC_PROVAS_NOITE.includes(g) && !!window.Otto?.prova?.(g));
 const lcSeg = () => state.phase === 'playing' ? (state.duration - (state.endAt - (window.coop?.now() ?? Date.now())) / 1000) * 300 / state.duration : 0;
-
 // ---- glossário na palavra: uma letrinha "?" ao lado do termo difícil abre e fecha a explicação ali mesmo (mesmo jeito do "i" das regras)
 const LC_GLOS = [
   ['roleta de entradas?', 'A roleta da entrada, a que gira quando você passa.'],
@@ -65,14 +66,14 @@ const LC_GLOS = [
  ['fusíve(?:l|is)(?:-mestre)?', 'Peça pequena que queima para proteger a energia.'],
  ['patrocin(?:ador(?:es)?|io)', 'Quem paga as despesas do museu e aparece com o nome numa exposição.'],
  ['restauro', 'Consertar uma obra antiga.'],
- ['dossiê', 'A página da Máquina onde você prova o defeito com 3 pistas do seu caderno.'],
+ ['dossiê', 'A página da Máquina onde você prova o defeito com pistas, uma leitura completa ou o laudo da investigação.'],
  ['eco', 'O som que volta. Aqui, a gravação que a máquina guarda.'],
  ['sinais?', 'Pista que mostra o que está errado na máquina.'],
  ['leituras? norma(?:l|is)', 'Pista que mostra uma parte da máquina que está bem. Ela afasta outro defeito.', 1],
  ['etiquetas?', 'O tipo da pista. Duas pistas com a mesma etiqueta valem um sinal só.', 1],
- ['ensaio', 'Treino do conserto: das voltas 2 a 4 você treina, na 5 vale.', 1]
+ ['ensaio', 'Treino do conserto. A pane dupla já exige uma intervenção na terceira ou quarta volta.', 1]
 ].map(([re, txt, jogo]) => ({re: new RegExp('(?<![\\p{L}])(' + re + ')(?![\\p{L}])', 'iu'), txt, jogo: !!jogo}));   // jogo: palavra de regra; no caderno ela é palavra da história e fica sem "?"
-const LC_GLOS_LISTA = [['Peça principal','A máscara de pedra de uns 300 anos, a peça mais importante da Galeria. Na testa, ela tem uma frase numa escrita antiga.'],['Inscrição','Frase escrita na própria peça, com símbolos. Para ler a da máscara, use a tábua do livro de registro.'],['Registro','Número que identifica a peça, tipo o RG dela (ex.: 050).'],['Luz da peça','A luz do painel que acende amarela quando a Câmara está presa a uma peça e a peça da base não é a registrada.'],['Ponto de ligação','Onde o fio se encaixa, tipo uma tomada.'],['Roleta de entrada','A roleta da entrada, a que gira quando você passa.'],['Ajustar','Acertar os números da máquina, como acertar um relógio.'],['Disjuntor','A chave do quadro de luz que desarma quando algo dá errado.'],['Fusível','Peça pequena que queima para proteger a energia.'],['Base da peça','O suporte onde a peça fica apoiada. "Embaixo da base" de uma peça é o fundo dela, onde fica o número gravado.'],['Patrocinador','Quem paga as despesas do museu e aparece com o nome numa exposição.'],['Restauro','Consertar uma obra antiga.'],['Dossiê','A página da Máquina onde você prova o defeito com 3 pistas do seu caderno.'],['Eco','O som que volta. Aqui, a gravação que a máquina guarda.'],['Sinal','Pista que mostra o que está errado na máquina.'],['Leitura normal','Pista que mostra uma parte da máquina que está bem. Ela afasta outro defeito.'],['Etiqueta','O tipo da pista. Duas pistas com a mesma etiqueta valem um sinal só.'],['Ensaio','Treino do conserto: das voltas 2 a 4 você treina, na 5 vale.']];
+const LC_GLOS_LISTA = [['Peça principal','A máscara de pedra de uns 300 anos, a peça mais importante da Galeria. Na testa, ela tem uma frase numa escrita antiga.'],['Inscrição','Frase escrita na própria peça, com símbolos. Para ler a da máscara, use a tábua do livro de registro.'],['Registro','Número que identifica a peça, tipo o RG dela (ex.: 050).'],['Luz da peça','A luz do painel que acende amarela quando a Câmara está presa a uma peça e a peça da base não é a registrada.'],['Ponto de ligação','Onde o fio se encaixa, tipo uma tomada.'],['Roleta de entrada','A roleta da entrada, a que gira quando você passa.'],['Ajustar','Acertar os números da máquina, como acertar um relógio.'],['Disjuntor','A chave do quadro de luz que desarma quando algo dá errado.'],['Fusível','Peça pequena que queima para proteger a energia.'],['Base da peça','O suporte onde a peça fica apoiada. "Embaixo da base" de uma peça é o fundo dela, onde fica o número gravado.'],['Patrocinador','Quem paga as despesas do museu e aparece com o nome numa exposição.'],['Restauro','Consertar uma obra antiga.'],['Dossiê','A página da Máquina onde você prova o defeito com 3 pistas do seu caderno.'],['Eco','O som que volta. Aqui, a gravação que a máquina guarda.'],['Sinal','Pista que mostra o que está errado na máquina.'],['Leitura normal','Pista que mostra uma parte da máquina que está bem. Ela afasta outro defeito.'],['Etiqueta','O tipo da pista. Duas pistas com a mesma etiqueta valem um sinal só.'],['Ensaio','Treino do conserto. A pane dupla já exige uma intervenção na terceira ou quarta volta.']];
 function lcGlos(html, soMundo){
  const usados = new Set();
  return String(html).replace(/(<[^>]*>)|([^<]+)/g, (m, tag, texto) => {
@@ -82,19 +83,28 @@ function lcGlos(html, soMundo){
   return texto; });
 }
 window.lcGlos = lcGlos;
-// pré-conferência: olha só a etiqueta que está escrita em cada pista marcada (não diz qual é o defeito), para ninguém gastar a tentativa por erro de forma
+// Conferir a forma usa apenas as etiquetas visíveis, sem testar contra a causa sorteada.
+function lcForma(ids, causa){
+ const itens = ids.map(id => LC_PID[id]);
+ if (new Set(ids).size !== ids.length || itens.some(p => !p || !lcTem(p.id) || !lcAtiva(p))) return 'Use pistas diferentes do seu caderno.';
+ if (itens.some(p => p.diagnosticoCompleto)) return ids.length === 1 ? '' : 'Desmarque as demais pistas. A leitura completa já vale sozinha.';
+ const sinais = itens.filter(p => lcEtqClasse(p.etiqueta) === 'sinal').map(p => p.grupoFonte);
+ const normais = itens.filter(p => lcEtqClasse(p.etiqueta) === 'normal').length;
+ if (sinais.length + normais < ids.length) return 'Deixe apenas pistas com etiqueta de sinal ou de leitura normal.';
+ if (normais > 1) return 'Você tem ' + normais + ' leituras normais. Mantenha só uma e procure dois sinais diferentes.';
+ if (sinais.length > 2) return 'Mantenha só dois sinais e procure uma leitura que afaste outra hipótese.';
+ if (sinais.length === 2 && sinais[0] === sinais[1]) return 'Duas observações do mesmo sinal contam uma vez. Troque uma delas por um sinal diferente.';
+ if (sinais.length === 2 && causa === 'E_dois' && LC.diagnostico_por_causa.E_dois.lados.some(l => !l.some(g => sinais.includes(g)))) return 'Para sustentar dois defeitos, compare um sinal dos números ou relógios com um sinal da carga ou da luz.';
+ if (sinais.length < 2 || !normais) return 'Falta ' + [sinais.length < 2 ? (sinais.length ? 'outro sinal de tipo diferente' : 'reunir dois sinais diferentes') : '', !normais ? 'uma leitura normal' : ''].filter(Boolean).join(' e ') + '.';
+ return '';
+}
 function lcPreConf(){
  const el = document.getElementById('lcPre'); if (!el) return;
- const marc = Array.from(document.querySelectorAll('input[name=lcprova]:checked')).map(i => (state.clues || []).find(c => c.id === 'lc-' + i.value)).filter(Boolean);
- let sin = [], sis = 0, out = 0, comp = 0; for (const c of marc) { const e = (c.etq || '').toUpperCase(); if (e.startsWith('SINAL')) sin.push(e); else if (e.startsWith('LEITURA COMPLETA')) comp++; else if (e.startsWith('LEITURA')) sis++; else out++; }
- if (comp) { el.textContent = 'Você marcou a leitura completa do painel: ela vale sozinha. Falta escolher o defeito.'; return; }
- const tipos = new Set(sin).size, ok = marc.length === 3 && sin.length === 2 && tipos === 2 && sis === 1;
- let m = 'Você marcou ' + marc.length + ' de 3: ' + sin.length + (sin.length === 1 ? ' sinal' : ' sinais') + ' (' + tipos + ' tipo' + (tipos === 1 ? '' : 's') + '), ' + sis + (sis === 1 ? ' leitura normal' : ' leituras normais') + (out ? ' e ' + out + (out === 1 ? ' outra' : ' outras') : '') + '.';
- if (marc.length === 3 && !ok) { if (out) m += ' Pista sem etiqueta de sinal ou de leitura normal não conta.'; if (sin.length === 2 && tipos < 2) m += ' Os dois sinais têm a mesma etiqueta: valem um só.'; else if (sin.length !== 2) m += ' Precisa de 2 sinais.'; if (sis !== 1) m += ' Precisa de 1 leitura normal.'; }
- if (ok) m += ' Assim está certo. Falta ver se o defeito é esse.';
- el.textContent = m;
+ const ids = [...document.querySelectorAll('input[name=lcprova]:checked')].map(i => i.value);
+ const causa = document.querySelector('input[name=lccausa]:checked')?.value;
+ el.textContent = lcForma(ids, causa) || (causa ? 'Provas no formato certo. A hipótese será testada ao anexar.' : 'Provas no formato certo. Escolha uma hipótese.');
 }
-document.addEventListener('change', e => { if (e.target && e.target.name === 'lcprova') lcPreConf(); });
+document.addEventListener('change', e => { if (['lcprova','lccausa'].includes(e.target?.name)) lcPreConf(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lc-gi'); if (!b) return; e.preventDefault(); e.stopPropagation(); const x = b.nextElementSibling; if (!x) return; x.hidden = !x.hidden; b.setAttribute('aria-expanded', String(!x.hidden)); b.textContent = x.hidden ? '?' : '×'; });
 // ---- armadilha do pêndulo: adianta o relógio de TODO mundo (cada aparelho aplica uma vez; o aviso viaja pelo campo do próprio jogador na sala do Mestre)
 function lcAcelerar(id, seg){
@@ -170,11 +180,18 @@ function lcAposColetar(q){
 function lcDarPista(pid, tipo){
  const p = LC_PID[pid]; if (!p || lcTem(pid)) return false;
  state.clues.push({id:lcId(pid), room:lcNomeSala(p.sala), name:lcTok(p.previa || pid), text:lcTexto(p), tipo:tipo || 'Relato', loop:state.loop, etq:p.etiqueta || ''});
- { const nb = typeof document !== 'undefined' && document.getElementById('lcBarN'); if (nb) nb.textContent = state.clues.length; }
+ { const nb = typeof document !== 'undefined' && document.getElementById('lcBarN'); if (nb) nb.textContent = state.clues.length + Object.keys(state.lc?.otto?.vistos||{}).length; }
  return true;
 }
 const lcCargas = () => cargasRestantes();
-function lcGastar(n){ if (lcCargas() < n) { toast('Falta energia: precisa de ' + n + '.'); return false; } state.cargas = cargasRestantes() - n; return true; }
+function lcGastar(n){
+ if (lcCargas() < n) {
+  const t = 'Faltam ' + (n - lcCargas()) + ' de energia. Custo total de ' + n + '.';
+  if (document.getElementById('lcDialog')?.open) lcMsg(t); else toast(t);
+  return false;
+ }
+ state.cargas = cargasRestantes() - n; return true;
+}
 // ---- diagnóstico (anexar): 2 sinais de tipos diferentes + 1 que descarta outra causa
 function lcValidaAnexo(causa, ids){
  const lados = (LC.diagnostico_por_causa[causa] || {}).lados, sinais = {}, desc = [], linhas = []; let completo = false;
@@ -198,21 +215,29 @@ function lcValidaAnexo(causa, ids){
  if (!nd) return {ok:false, msg:'Os 2 sinais contaram. Falta 1 leitura normal.', linhas};
  return {ok:true, msg:placar, linhas};
 }
-function lcAnexar(causa, ids){
+function lcAnexar(causa, ids, laudo = false){
  const s = lcS();
  if (s.diag) return 'O dossiê já tem diagnóstico.';
- if (state.loop < 2) return 'A página de diagnóstico abre na volta 2. Por enquanto, olhe e anote.';
- if (s.anexos[state.loop]) return 'Uma tentativa por volta. Tente de novo na próxima.';
- const completa = ids.some(i => LC_PID[i] && LC_PID[i].diagnosticoCompleto);   // a leitura completa do painel vale sozinha (pode ir sem as outras duas)
- if (ids.length !== 3 && !(completa && ids.length >= 1 && ids.length <= 3)) return 'Escolha exatamente 3 pistas do seu caderno. (Não gastou a tentativa.)';
- const v = lcValidaAnexo(causa, ids);
+ if (!LC_CAUSAS.includes(causa)) return 'Escolha o defeito.';
+ if (state.loop < 2) return 'A página de diagnóstico abre na volta 2. Por enquanto, compare as pistas.';
+ const limite = state.loop < 5 ? 'Você pode testar outra hipótese na próxima volta.' : 'Era a última tentativa de diagnóstico. Ainda é possível investigar a noite na aba Revelar.';
+ if (s.anexos[state.loop]) return limite;
+ if (laudo && !window.Otto?.laudo?.()) return 'Conclua o laudo na Mesa da noite antes de anexar.';
+ const erro = laudo ? '' : lcForma(ids, causa);
+ if (erro) return erro + ' Sua tentativa foi preservada.';
+ const v = laudo ? {ok:true} : lcValidaAnexo(causa, ids);
  s.anexos[state.loop] = causa;
- if (!v.ok) { save(); return 'Ainda não.' + (completa ? '' : ' ' + v.msg) + '\n' + v.linhas.join('\n') + '\nNova tentativa na próxima volta.'; }
- if (lcCausa() === 'E_dois' && (causa === 'A_calibrar' || causa === 'B_potencia')) { save(); return 'Quase. As provas combinam, mas a máquina só dá um tranco e o aviso muda de lugar. Mudou, não sumiu. A tentativa desta volta foi gasta.'; }
- if (causa !== lcCausa()) { save(); return 'As provas até combinam, mas A MÁQUINA NÃO REAGE: o defeito escolhido não é esse. Releia os sinais do caderno antes da próxima tentativa. (A tentativa desta volta foi gasta.)'; }
- s.diag = {volta:state.loop}; save();
- return 'DIAGNÓSTICO ANEXADO.' + (v.msg ? ' ' + v.msg : '') + (state.room === 'prototipo' ? ' No interfone, a Dra. Sato quase sussurra: "Quem fez isso? Ela... ela escutou você." ' : ' Lá embaixo, a Câmara dá um estalo, como quem escuta. ') +
-  (v.msg ? 'Os seus dois sinais apontam para o mesmo lado, e a sua leitura normal diz "aqui não é".' : 'A leitura completa do painel mostrou o defeito, e você deu nome a ele.') + ' Agora o conserto da máquina pode acender.';
+ if (!v.ok || causa !== lcCausa()) {
+  const detalhe = !v.ok ? v.msg + '\n' + v.linhas.join('\n') :
+   lcCausa() === 'E_dois' && ['A_calibrar','B_potencia'].includes(causa) ? 'Um aviso apagou, mas o outro continuou aceso. Sua hipótese explica só parte da pane.' :
+   lcCausa()==='D_fusivel' && causa==='E_dois' ? 'Na pane dupla o ponteiro estaria embaixo. Confira a etiqueta e procure sinais de que alguém mexeu no F2.' :
+   'O comportamento do painel contradiz sua hipótese. Compare o ponteiro com as janelas e a luz da base.';
+  s.ultimaRecusa = detalhe;
+  save(); return detalhe + '\n' + limite;
+ }
+ s.diag = {volta:state.loop, via:laudo ? 'laudo' : ids.length === 1 ? 'painel' : 'trio', pistas:laudo ? [] : ids.slice()};
+ save();
+ return 'Diagnóstico confirmado. ' + LC_NOME[causa] + '. ' + (state.room === 'prototipo' ? 'No interfone, Sato sussurra “Ela escutou você”. ' : 'A Câmara dá um estalo lá embaixo. ') + 'Veja o preparo em Atividades.';
 }
 function lcFaltas(A){
  const e = A.entrada, f = [];
@@ -246,10 +271,14 @@ const lcAvisoEnsaio = () => LC_ENSAIO[lcCausa()] || '';
 function lcFimAtividade(A, modo){
  const s = lcS(); s.feitas[A.id] = (s.feitas[A.id] || 0) + 1;
  if (A.conserto) {
-  if (lcMeioPendente(A)) { const mesma = Object.entries(s.meio).some(([o, v]) => o !== A.id && v === state.loop); s.meio[A.id] = state.loop; if (A.produto_meio) lcDarPista(A.produto_meio);
-   return 'MEIO CONSERTO (' + modo + ') gravado na Câmara. ' + (mesma ? 'Você mexeu nos dois defeitos na mesma volta: a Câmara só fecha em outra. Repita um deles numa volta seguinte.' : 'O aviso mudou de lugar, mas não sumiu: falta o OUTRO defeito, em OUTRA volta.'); }
+  if (lcMeioPendente(A)) {
+   s.meio[A.id] = state.loop;
+   if (A.produto_meio) lcDarPista(A.produto_meio);
+   const outro = LC_AT[lcAlvos().find(id => id !== A.id)];
+   return 'Meio conserto gravado. A Câmara guardou este ajuste. ' + (state.loop < 5 ? 'Na volta 5, faça apenas “' + outro.nome + '”.' : 'A noite terminou sem tempo para a outra metade.');
+  }
   if (state.loop <= 4) { s.ensaio.push(A.id); if (A.produto_ensaio) lcDarPista(A.produto_ensaio); return 'ENSAIO (' + modo + '): A MÁQUINA REAGE. Não valeu ainda: repita na volta 5. ' + lcAvisoEnsaio() + ''; }
-  s.conserto = 5; if (A.produto_final) lcDarPista(A.produto_final); return 'CONSERTO FEITO (' + modo + '). A máquina está inteira. Agora o botão "Loop Reset" responde.';
+  s.conserto = 5; if (A.produto_final) lcDarPista(A.produto_final); return 'CONSERTO FEITO (' + modo + '). Você aciona “Loop Reset” ao concluir o conserto. A noite vai passar das 5:00.';
  }
  const n = lcProduzir(A);
  return 'ATIVIDADE FEITA: ' + A.nome + '.' + (n.length ? ' Novas pistas no caderno: ' + n.map(p => p.previa).join(', ') + '.' : '') + (A.entrega_diagnostico && !s.diag ? ' A leitura completa vale sozinha no Dossiê. Quem escolhe o defeito é você.' : '');
@@ -260,7 +289,7 @@ function lcFinal(){
  if (des && rev) return 'Ouro'; if (des) return 'Desligar'; if (rev) return 'Revelar';
  if (certa || provas.length >= 2) return 'Parcial'; return 'Mínimo';
 }
-// Frases do final que dependem do caderno (regras.final_frases): a sirene só toca para quem contou do Téo pelo interfone; o Téo só aparece para quem viu o Téo.
+// Frases do final que dependem do caderno (regras.final_frases): a sirene só toca para quem contou do Otto pelo interfone; o Otto só aparece para quem viu o Otto.
 const lcFinalFrases = t => ((LC.regras.final_frases || {}).frases || []).reduce((x, fr) => fr.precisaUmaDe.some(lcTem) ? x : x.split(fr.frase).join(''), t);
 const lcFinalTxt = n => { const f = LC.finais.find(x => x.nome.toLowerCase() === n.toLowerCase() || x.nome === n.replace('í', 'i')) || {}; return lcFinalFrases((f.texto_por_causa && f.texto_por_causa[lcCausa()]) || f.texto || ''); };
 window.lcFinalFontes = () => ({sato:lcTem('sato_teo'), teo:lcTem('teo_1')});   // vai junto do desfecho para o telão e para o resultado da sala
@@ -279,14 +308,13 @@ function lcResumoFinal() {
   esc(lcFinalTxt(final) || loopFinalTexto(final, [{loopSato:lcTem('sato_teo'), loopTeo:lcTem('teo_1')}])) + '</p><p class="kicker">AS 3 PROVAS NO SEU CADERNO</p>' + provas + lcFatosFinal() + '</div>';
 }
 // fatos da noite que vieram do caderno desta pessoa (os mesmos da fita do telão, com a mesma miniatura), em fichas curtas
-const LC_FATO_CURTO = {troca:'A troca da peça', motivo:'O dinheiro do seguro', copia:'A cópia na Galeria', entrada:'A volta pela porta de serviço', teo:'O empurrão no Téo', raio:'O raio e o apagão', passagem:'A descida ao Subsolo', cracha:'A mão no crachá', engano:'O engano com a Câmara'};
+const LC_FATO_CURTO = {troca:'A troca da peça', motivo:'O dinheiro do seguro', copia:'A cópia na Galeria', entrada:'A volta pela porta de serviço', teo:'O empurrão no Otto', raio:'O raio e o apagão', passagem:'A descida ao Subsolo', cracha:'A mão no crachá', engano:'O engano com a Câmara'};
 function lcFatosFinal() {
  const L = typeof LOOP_LINHA !== 'undefined' ? LOOP_LINHA : Object.keys(LC_FATO_CURTO).map(id => ({id, ic:'ui/caderno'})), meus = new Set(window.lcFatos ? window.lcFatos() : []), ach = L.filter(f => meus.has(f.id));
  const ficha = (ic, t, cls) => '<li class="' + cls + '">' + lcFicha('img:' + ic).replace(' loading="lazy"', '') + '<span>' + esc(t) + '</span></li>';
  return '<p class="kicker">O QUE O SEU CADERNO TROUXE · ' + ach.length + ' DE ' + L.length + ' FATOS</p><ul class="lc-fim-fatos">' +
   (ach.length ? ach.map(f => ficha(f.ic, LC_FATO_CURTO[f.id] || f.txt, 'ok')).join('') : ficha('ui/fato-falta', 'Nenhum fato da noite saiu do seu caderno desta vez.', 'falta vazio')) + '</ul>';
 }
-
 function lcPodeEncaminharPeca() {
  const s = lcS();
  return state.phase === 'playing' && state.room === LC_PID.c_peca.sala && lcSeg() < 300 &&
@@ -328,59 +356,134 @@ function lcRenderEncaminhamento(panel) {
 }
 function lcReservaDaSala() {
  if (state.caseRules !== 2 || state.loop !== 5 || !lcS().diag || lcS().conserto === 5) return '';
- const atividade = lcAlvos().map(id => LC_AT[id]).find(a => a.salas.includes(state.room) && !lcFaltas(a).length);
+ const atividade = lcAlvos().map(id => LC_AT[id]).find(a => a.salas.includes(state.room) && !(lcS().meio[a.id] && lcMeioPendente(a)));
  if (!atividade) return '';
- const solo = atividade.solo, custoSolo = solo?.sala === state.room ? solo.custo
-  : solo?.sala_executar === state.room ? solo.custo_executar : null;
+ const solo = atividade.solo, custoSolo = solo?.sala === state.room ? solo.custo + Number(solo.tipo === 'chao' && !lcS().chao[state.room])
+  : solo?.sala_executar === state.room ? solo.custo_executar + Number(!lcS().eco) : null;
  return 'Reserve ' + (atividade.custo_por_pessoa || 1) + ' de energia se for operar em dupla' +
   (custoSolo ? ' ou ' + custoSolo + ' sem dupla' : '') + '.';
 }
-// ---- tela da Máquina
+// A referência é a mesma em toda noite. Não destaca a hipótese sorteada.
+const LC_REFERENCIA = '<details class="lc-dic"><summary>Manual de bolso · comparar sintomas</summary>' +
+ '<p><b>Ajuste.</b> As janelas piscam, embora o ponteiro esteja firme no alto. Compare com os relógios.</p>' +
+ '<p><b>Força.</b> O ponteiro fica embaixo e a luz enfraquece. Confira se os números estão estáveis.</p>' +
+ '<p><b>Base.</b> A carga cai aos poucos. A luz da peça muda de cor. Confira a base da Galeria.</p>' +
+ '<p><b>Interrupção.</b> A luz cai mesmo com força na entrada. Procure sinais de intervenção nos fusíveis e na etiqueta do ponteiro.</p>' +
+ '<p><b>Pane dupla.</b> O ponteiro está embaixo e as janelas piscam. Antes de decidir, confira a base ou os fusíveis.</p></details>';
+const lcObsPainel = () => LC_AT.coop_painel_manual.telaPapel.A.itens[lcCausa()].join(' · ');
+function lcOrientacao(A){
+ const s = lcS(), S = A.solo;
+ const grupos = [...new Set([...(A.entrada.grupos || []), ...(S?.no_proprio_caderno || [])])];
+ const itens = grupos.map(g => {
+  const fonte = LC.grupos_fonte[g], tem = fonte.fontes.find(lcTem);
+  const p = tem ? LC_PID[tem] : fonte.fontes.map(id => LC_PID[id]).filter(p => p && !p.daAtividade && !p.condicao?.chao && lcAtiva(p) && p.volta_max >= state.loop)
+   .sort((x,y) => (x.custo - y.custo) || (lcT(x) - lcT(y)))[0];
+  const pista = p ? lcNomeSala(p.sala) + ' · ' + p.previa : '';
+  const detalhe = tem ? '' : !p ? '' : ' · ' + (p.custo ? p.custo + ' de energia' : 'grátis') + (lcT(p) ? ' após ' + lcMM(lcT(p)) : '');
+  const rota = !tem && p && s.diag && A.conserto && !s.meio[A.id] && !s.conserto && window.Otto && ['playing','choose'].includes(state.phase)
+   ? '<button type="button" class="lc-btn" data-ot="local/' + p.id + '">' + (state.room===p.sala?'Examinar na sala':'Ir para '+esc(lcNomeSala(p.sala))) + '</button>' : '';
+  return '<li class="' + (tem ? 'lc-ok' : 'lc-dica') + '">' + (tem ? '✓ ' : '') + esc(fonte.rotulo) + '<br><small>' + esc(pista + detalhe) + '</small>' + rota + '</li>';
+ }).join('');
+ let texto = '';
+ if (A.entrega_diagnostico) texto = 'Leia o manual, observe o painel no Subsolo e confronte os registros no Ateliê. Sem dupla, cada etapa depois do manual custa 1 de energia.';
+ else if (S.tipo === 'eco') texto = 'No Subsolo entre {j0} e {j1} de tempo decorrido. ' + (s.eco && s.eco.volta < state.loop ? 'Eco pronto. Reserve 2 de energia.' : 'Reserve 3 de energia com Sato.' + (state.loop < 5 ? ' Ou grave um eco no Pátio por 2 de energia na volta 3 ou 4 e use-o na quinta por 2.' : ''));
+ else if (S.tipo === 'chao') texto = s.chao[S.sala]?.objeto === S.objeto ? 'Peça guardada na volta ' + s.chao[S.sala].volta + '. Use a peça do chão no Subsolo na volta 5 por 2 de energia.' :
+  'Na Sala das coleções, abra a caixa. ' + (state.loop < 5 && !s.chaoUsado ? 'Deixe a peça junto ao apoio até a volta 4. Reserve 2 de energia na quinta. ' : '') + 'Com a peça na mão e Sato na linha, o conserto no Subsolo custa 3.';
+ else texto = 'No Subsolo, reserve ' + S.custo + ' de energia para agir só. Com Sato, por ' + (S.custo + 1) + ', uma anotação pode faltar. Leve todos os objetos e informe os valores.';
+ return '<p class="lc-dica">' + texto + '</p><details class="lc-dic"' + (grupos.some(g => !lcTemGrupo(g)) ? ' open' : '') + '><summary>Preparo individual · ' + grupos.filter(lcTemGrupo).length + ' de ' + grupos.length + '</summary><ul>' + itens + '</ul></details>';
+}
+function lcTravaReparo(A){
+ const s = lcS();
+ if (!A.conserto) return '';
+ if (s.conserto === 5) return 'A máquina já está inteira.';
+ if (s.meio[A.id] && lcMeioPendente(A)) return 'Metade gravada na volta ' + s.meio[A.id] + '. Faça a outra intervenção na quinta.';
+ if (lcMeioPendente(A)) {
+  if (state.loop === 5) return 'Eram necessárias duas voltas para o conserto. Ainda pode apresentar a investigação na aba Revelar.';
+  if (Object.values(s.meio).includes(state.loop)) return 'A Câmara já guardou uma intervenção nesta volta. Reserve esta para a quinta.';
+ }
+ return '';
+}
+function lcPlano(){
+ const s = lcS(), duplo = lcAlvos().length > 1;
+ if (s.conserto === 5) return '<p class="lc-ok">Máquina consertada. Confira a aba Revelar antes do fim da noite.</p>';
+ const plano = duplo ? Object.keys(s.meio).length ? 'Uma metade gravada. Na quinta, faça somente a outra.' :
+  (state.loop < 5 ? 'Faça uma intervenção na volta 3 ou 4 e a outra na quinta. Se deixar o raio para o fim, chegue cedo ao Subsolo.' : 'O conserto exigia duas voltas. A investigação ainda pode ser revelada.') :
+  state.loop < 5 ? 'Prepare as peças agora. Ensaiar é opcional e gasta energia. O conserto vale na quinta volta.' : 'O conserto vale agora. Confira o preparo antes de gastar energia.';
+ return '<p class="lc-ok"><b>' + LC_NOME[lcCausa()] + '</b> · ' + plano + '</p>';
+}
 function lcPainelHtml(aba){
  const s = lcS(), causa = lcCausa();
  const abas = [['dossie','Dossiê'],['atividades','Atividades'],['revelar','Revelar'],['trocar','Passar pista']];
  const passo = (ic, txt) => '<div class="lc-passo">' + lcFicha(ic, 'sm') + '<span>' + txt + '</span></div>';
  let h = '<div class="lc-abas">' + abas.map(([k, n]) => '<button type="button" class="lc-aba' + (k === aba ? ' on' : '') + '" data-lcaba="' + k + '">' + n + '</button>').join('') + '</div>';
- h += '<div class="lc-estado" role="status"><span><b>Volta</b>' + state.loop + ' de 5</span><span' + (s.diag ? ' class="ok"' : '') + '><b>Defeito</b>' + (s.diag ? 'achado' : 'você ainda não sabe') + '</span><span' + (s.conserto === 5 ? ' class="ok"' : '') + '><b>Máquina</b>' + (s.conserto === 5 ? 'consertada' : s.ensaio.length ? 'ensaiada' : 'travada') + '</span><span><b>Energia</b>' + '<em class="lc-en-n">' + lcCargas() + '<img class="lc-en-ic" src="' + lcIc('ui/energia') + '" alt=""></em></span></div>';
+ h += '<div class="lc-estado" role="status"><span><b>Volta</b>' + state.loop + ' de 5</span><span' + (s.diag ? ' class="ok"' : '') + '><b>Defeito</b>' + (s.diag ? 'achado' : 'você ainda não sabe') + '</span><span' + (s.conserto === 5 ? ' class="ok"' : '') + '><b>Máquina</b>' + (s.conserto === 5 ? 'consertada' : Object.keys(s.meio).length ? 'pela metade' : s.ensaio.length ? 'ensaiada' : 'travada') + '</span><span><b>Energia</b>' + '<em class="lc-en-n">' + lcCargas() + '<img class="lc-en-ic" src="' + lcIc('ui/energia') + '" alt=""></em></span></div>';
  const meus = (state.clues || []).filter(c => c.id.startsWith('lc-'));
  if (aba === 'dossie') {
   h += lcMissaoHtml();
-  h += '<h4>Por que a máquina travou?</h4><div class="lc-passos">' + passo('img:ui/sinal', '2 sinais de tipos diferentes') + passo('img:ui/leitura-normal', '1 leitura normal') + passo('img:ui/alvo', '1 defeito') + '</div>' + lcGlos('<p class="lc-dica">Marque 3 pistas do seu caderno e escolha o defeito. Uma tentativa por volta, da volta 2 em diante.</p><details class="lc-dic"><summary>Como funciona</summary><p>Um <b>sinal</b> mostra o que está errado na máquina. Dois sinais com a mesma etiqueta valem um só. Uma <b>leitura normal</b> mostra uma parte que está bem: ela afasta outro defeito. Manual, ferramenta e coisa estranha com explicação inocente não contam. A leitura completa do painel vale sozinha. Para outra pessoa usar uma pista sua, passe na pausa.</p></details><details class="lc-dic"><summary>Dicionário das palavras</summary>' + LC_GLOS_LISTA.map(([n, t]) => '<p><b>' + n + '</b>: ' + esc(t) + '</p>').join('') + '</details>') + '';
-  if (s.diag) h += '<p class="lc-ok">O dossiê já aceitou o diagnóstico. Vá para Atividades.</p>';
+  if (s.diag) h += lcPlano() + '<button type="button" class="lc-btn" data-lcaba="atividades">Ver o preparo do conserto</button>';
   else {
+   const laudo = !!window.Otto?.laudo?.(), pode = state.loop >= 2 && !s.anexos[state.loop];
+   const validas = meus.filter(c => LC_PID[c.id.slice(3)] && ['sinal','normal','completa'].includes(lcEtqClasse(c.etq))).sort((a,b) => Number(!!LC_PID[b.id.slice(3)]?.diagnosticoCompleto) - Number(!!LC_PID[a.id.slice(3)]?.diagnosticoCompleto));
+   const sinais = new Set(validas.filter(c => lcEtqClasse(c.etq) === 'sinal').map(c => LC_PID[c.id.slice(3)].grupoFonte));
+   const normal = validas.some(c => lcEtqClasse(c.etq) === 'normal');
+   const completa = validas.find(c => lcEtqClasse(c.etq) === 'completa');
+   h += '<h4>Por que a máquina travou?</h4><p class="lc-dica">' + (pode ? 'Escolha uma hipótese e uma forma de comprová-la. Uma tentativa nesta volta.' : state.loop < 2 ? 'Compare as pistas agora. Anexe a partir da segunda volta.' : state.loop < 5 ? 'Tentativa usada. Investigue e teste de novo na próxima volta.' : 'Tentativa usada. Confira a aba Revelar.') + '</p>';
+   if (s.ultimaRecusa) h += '<details class="lc-dic"><summary>O que contradisse sua última hipótese?</summary><p>' + esc(s.ultimaRecusa) + '</p></details>';
+   if (laudo) h += '<p class="lc-ok"><b>Laudo da Mesa da noite</b><br>' + esc(window.Otto.resumoLaudo()) + '</p>';
+   if (completa) h += '<p class="lc-ok">' + esc(completa.text) + '</p>';
+   else if (s.painelVisto) h += '<p class="lc-dica"><b>Painel anotado</b> · ' + esc(lcObsPainel()) + '. Confira no Ateliê em Atividades.</p>';
+   h += LC_REFERENCIA;
    h += '<div class="lc-causas">' + LC_CAUSAS.map(c => '<label class="lc-causa"><input type="radio" name="lccausa" value="' + c + '">' + lcFicha(LC_ICONE[c]) + '<span>' + LC_NOME[c] + '</span></label>').join('') + '</div>';
-   h += '<div class="lc-provas">' + (meus.length ? meus.map(c => '<label class="lc-prova ' + lcEtqClasse(c.etq) + '"><input type="checkbox" name="lcprova" value="' + c.id.slice(3) + '"><span class="tx"><b>' + esc(c.name) + '</b><small>' + esc(c.room) + '</small></span>' + (c.etq ? '<span class="chip">' + lcEtqIcone(c.etq) + ' ' + esc(c.etq.split(' · ')[1] || c.etq) + '</span>' : '') + '</label>').join('') : '<p class="muted">Você ainda não tem pistas da máquina no caderno.</p>') + '</div>';
-   h += '<p class="lc-pre" id="lcPre">Marque 3 pistas: 2 sinais de tipos diferentes e 1 leitura normal.</p><button type="button" class="lc-btn" id="lcAnexar">Anexar ao dossiê</button>';
+   if (laudo && pode) h += '<button type="button" id="lcLaudo" class="lc-btn">Anexar com o laudo · sem trio</button>';
+   if (laudo) h += '<details class="lc-dic"><summary>Outra forma de comprovar · pistas do caderno</summary>';
+   if (!completa) h += '<div class="lc-passos">' + passo('img:ui/sinal', Math.min(sinais.size, 2) + ' de 2 tipos de sinal') + passo('img:ui/leitura-normal', normal ? '✓ Leitura normal' : 'Falta leitura normal') + passo('img:ui/alvo', '1 hipótese') + '</div>';
+   if (!completa) h += '<p class="lc-dica">Marque dois sinais de tipos diferentes e uma leitura normal que descarte outra explicação. Uma leitura completa vale sozinha.</p>';
+   if (!completa && !laudo) h += '<p class="lc-dica">Também pode reunir um laudo na Mesa da noite ou comparar o painel do Subsolo com o manual do Ateliê.</p><button type="button" class="lc-btn" data-lcaba="atividades">Ver como ler o painel</button>';
+
+   h += '<div class="lc-provas">' + (validas.length ? validas.map(c => '<label class="lc-prova ' + lcEtqClasse(c.etq) + '"><input type="checkbox" name="lcprova" value="' + c.id.slice(3) + '"><span class="tx"><b>' + esc(c.name) + '</b><small>' + esc(c.room) + '</small></span>' + (c.etq ? '<span class="chip">' + lcEtqIcone(c.etq) + ' ' + esc(c.etq.split(' · ')[1] || c.etq) + '</span>' : '') + '</label>').join('') : '<p class="muted">Nenhum sinal ou leitura anotado ainda.</p>') + '</div>';
+   h += '<p class="lc-pre" id="lcPre">' + (completa ? 'Marque a leitura completa sozinha ou selecione um trio.' : 'Escolha dois tipos de sinal e uma leitura normal.') + '</p>' + (pode ? '<button type="button" class="lc-btn" id="lcAnexar">Anexar pistas selecionadas</button>' : '');
+   if (laudo) h += '</details>';
   }
+  h += '<details class="lc-dic"><summary>Dicionário das palavras</summary>' + LC_GLOS_LISTA.map(([n, t]) => '<p><b>' + n + '</b> · ' + esc(t) + '</p>').join('') + '</details>';
   h += '<p class="lc-msg" id="lcMsg" role="status"></p>';
  } else if (aba === 'atividades') {
-  h += '<div class="lc-passos">' + passo('img:ui/dupla', 'Em dupla: cada pessoa numa sala, falando') + passo('img:ui/energia', '1 de energia para quem faz') + passo('img:M03', 'Um conserto por volta') + '</div><details class="lc-dic"><summary>Sem dupla?</summary><p>Vale o caminho sem dupla, que gasta mais energia. Alguns consertos pedem duas voltas: numa você deixa a peça no chão ou grava o gesto, na seguinte você termina. Comece cedo. Na noite de dois defeitos, é um conserto por volta.</p></details>';
-  if (!s.diag) h += '<section class="lc-ativ"><h4><i class="lc-luz" aria-hidden="true"></i>Conserto da máquina</h4><p class="lc-dica">A máquina ainda não sabe o que você quer dela.</p><p class="muted">Aparece depois que você achar o defeito, na aba Dossiê.</p></section>';
-  for (const A of LC.atividades_coop) {
+  h += '<p class="lc-msg" id="lcMsg" role="status"></p>';
+  if (s.diag) h += lcPlano();
+  else h += '<p class="lc-dica">Compare o painel com a legenda do Ateliê. Os consertos aparecem quando a hipótese é confirmada no Dossiê.</p>';
+  const prioridade = A => (s.diag ? A.conserto : A.entrega_diagnostico) ? 0 : 1;
+  for (const A of [...LC.atividades_coop].sort((a,b) => prioridade(a) - prioridade(b))) {
    if (!lcAtiva(A)) continue;
    if (A.conserto && !s.diag) continue;   // o conserto da noite não aparece antes do diagnóstico (seria o defeito de graça)
-   const f = lcFaltas(A), cedo = state.loop < lcVmin(A), aberta = !f.length && !cedo;
-   const noLugar = A.salas.includes(state.room), abertoCartao = lcCartao[A.id] != null ? lcCartao[A.id] : (aberta && noLugar);
+   const f = lcFaltas(A), cedo = state.loop < lcVmin(A), trava = lcTravaReparo(A), S = A.solo;
+   const sato = S?.tipo === 'individual' && s.diag && state.room === S.sala && f.length === 1 && !(S.objetos || []).some(g => !lcTemGrupo(g));
+   const aberta = (!f.length || sato) && !cedo && !trava;
+   const noLugar = A.salas.includes(state.room), abertoCartao = lcCartao[A.id] != null ? lcCartao[A.id] : (!prioridade(A) || aberta && noLugar);
    h += '<details class="lc-ativ' + (aberta ? ' on' : '') + '" data-lcativ="' + A.id + '"' + (abertoCartao ? ' open' : '') + '><summary><h4><i class="lc-luz" aria-hidden="true"></i>' + esc(A.nome) + '</h4><div class="lc-salas">' + A.salas.map(id => '<span>' + lcFichaSala(id) + '<small>' + esc(LC_CURTO[id] || lcNomeSala(id)) + '</small></span>').join('<i class="lc-seta" aria-hidden="true">⇄</i>') + '</div></summary>';
-   if (!aberta) { const pr = [LC_PID[state.loop >= 5 ? A.produto_final : A.produto_ensaio], ...(A.produz || []).map(i => LC_PID[i])].find(p => p && lcAtiva(p) && p.porque);   // a frase do mundo que explica por que ainda não dá
+   if ((!trava || (s.diag && state.loop < 5 && !s.meio[A.id])) && (A.conserto || A.entrega_diagnostico)) h += lcOrientacao(A);
+   if (trava) h += '<p class="lc-dica">' + esc(trava) + '</p>';
+   else if (!aberta) { const pr = [LC_PID[state.loop >= 5 ? A.produto_final : A.produto_ensaio], ...(A.produz || []).map(i => LC_PID[i])].find(p => p && lcAtiva(p) && p.porque);   // a frase do mundo que explica por que ainda não dá
     h += (pr ? '<p class="lc-dica">' + esc(pr.porque) + '</p>' : '') + '<p class="muted">' + (cedo ? 'Abre na volta ' + lcVmin(A) + '.' : 'Falta: ' + f.map(esc).join(' · ') + '.') + '</p>'; }
    else h += lcAtivHtml(A);
    h += '</details>';
   }
-  h += '<p class="lc-msg" id="lcMsg" role="status"></p>';
  } else if (aba === 'revelar') {
-  h += '<h4>Revelar o que aconteceu</h4><div class="lc-passos">' + passo('img:P01_B', 'Na Recepção, na última volta') + passo('img:ui/caderno', '3 provas no seu caderno') + passo('img:ui/uma-tentativa', 'Uma tentativa na noite inteira') + '</div><p class="lc-dica">Até a última volta, junte as 3 provas. Falta uma? Ache nas salas, peça a alguém na pausa ou deixe essa pessoa apresentar.</p>';
+  h += '<h4>Revelar o que aconteceu</h4><div class="lc-passos">' + passo('img:P01_B', 'Na Recepção, na última volta') + passo('img:ui/caderno', '3 provas no seu caderno') + passo('img:ui/uma-tentativa', 'Uma tentativa na noite inteira') + '</div><p class="lc-dica">Reúna as três provas nas salas ou na Mesa da noite. Quem apresentar precisa identificar o responsável.</p>';
   const PV_IC = LC_PV_IC;
+  if (window.Otto && !s.revelado) {
+   const pronta = window.Otto.reconstruido();
+   h += '<p class="' + (pronta ? 'lc-ok' : 'lc-dica') + '">' + (pronta ? '✓ Queda e retorno reconstruídos.' : 'Para revelar o que aconteceu, reconstrua também a queda e o retorno na Mesa da noite.') + '</p><button type="button" id="otRecon" class="lc-btn" onclick="window.Otto.abrir(\'recon\')">Abrir a Mesa da noite</button>';
+  }
   const pv = ['prova_falsa','trajeto','cracha'];
   h += '<ul class="lc-lista lc-p3">' + pv.map(g => { const tem = lcTemGrupo(g); return '<li class="' + (tem ? 'ok' : 'falta') + '">' + lcFicha(PV_IC[g]) + '<div><b>' + esc(LC.grupos_fonte[g].rotulo) + '</b><small>' + (tem ? 'Está no seu caderno.' : LC_ONDE[g]) + '</small></div><i class="lc-selo">' + (tem ? '✓ tem' : 'falta') + '</i></li>'; }).join('') + '</ul>';
   h += s.revelado ? '<p class="lc-ok">' + (s.revelado.ok ? 'Três provas, três perguntas respondidas: o que foi feito, por onde passou, de quem era a mão. O nome fechou.' : 'Você já usou a tentativa: o nome não fechou.') + '</p>' : state.loop !== 5 ? '<p class="muted">O telão da Recepção só aceita o Revelar na última volta.</p>'
+   : state.room !== 'recepcao' ? '<p class="lc-dica">Vá à Recepção para apresentar sua conclusão.</p>'
    : '<input id="lcNome" placeholder="Diga o nome" autocomplete="off"><button type="button" class="lc-btn" id="lcRevelar">Revelar agora</button>';
   h += '<p class="lc-ok">Se a noite acabasse agora: <b>' + (LOOP_FINAL_NOME[lcFinal()] || lcFinal()) + '</b>.</p><p class="lc-msg" id="lcMsg" role="status"></p>';
  } else {
   h += '<div class="lc-passos">' + passo('img:ui/caderno', 'Quem passa mostra o código') + passo('img:ui/participar', 'Quem recebe digita') + passo('img:ui/dupla', 'Conte com as suas palavras') + '</div><p class="lc-dica">Só na pausa entre as voltas. Não gasta energia. Até 3 pistas por pausa.</p>';
-  if (state.phase === 'playing') h += '<p class="muted">Espere a pausa entre as voltas.</p>';
+  if (state.loop >= 5) h += '<p class="muted">As trocas encerraram na última pausa.</p>'; else if (state.phase === 'playing') h += '<p class="muted">Espere a pausa entre as voltas.</p>';
   else {
-   h += '<h4>Passar uma pista</h4><select id="lcPassar">' + meus.map(c => '<option value="' + c.id.slice(3) + '">' + esc(c.name) + '</option>').join('') + '</select><button type="button" class="lc-btn" id="lcCod">Gerar código</button><p class="lc-cod" id="lcCodTxt"></p>';
+   h += '<h4>Passar uma pista</h4><select id="lcPassar">' + meus.filter(c => LC_PID[c.id.slice(3)] && !LC_PID[c.id.slice(3)].daAtividade).map(c => '<option value="' + c.id.slice(3) + '">' + esc(c.name) + '</option>').join('') + '</select><button type="button" class="lc-btn" id="lcCod">Gerar código</button><p class="lc-cod" id="lcCodTxt"></p>';
    h += '<h4>Receber uma pista</h4><input id="lcCodIn" placeholder="Código de 4 letras" maxlength="4" autocomplete="off"><button type="button" class="lc-btn" id="lcReceber">Receber</button>';
   }
   h += '<p class="lc-msg" id="lcMsg" role="status"></p>';
@@ -395,7 +498,9 @@ const LC_ATE = {patio:'o Pátio', prototipo:'o Subsolo'};
 function lcAtivHtml(A){
  const room = state.room, s = lcS(), papel = room === A.salas[0] ? 'A' : room === A.salas[1] ? 'B' : null;
  let h = '';
+ const individual = !window.coop && (A.conserto || A.entrega_diagnostico);
  if (A.acao_de_chao) {
+  if (state.loop >= 5) return '<p class="muted">Não há outra volta para recuperar este objeto.</p>';
   const ac = A.acao_de_chao, mao = s.mao && s.mao.volta === state.loop ? s.mao.obj : null;
   h += '<p>' + esc(A.papelA) + '</p><p>' + esc(A.papelB) + '</p>';
   if (mao === ac.objeto && room === ac.sala_destino && !s.chaoUsado) h += '<button type="button" class="lc-btn" data-lcagir="deixar:' + A.id + '">Deixar ' + esc(LC_OBJ[mao] || 'um objeto') + ' no chão aqui</button>';
@@ -403,72 +508,93 @@ function lcAtivHtml(A){
   return h;
  }
  if (!papel) {
+  if (individual) return '<p class="muted">' + (A.entrega_diagnostico ? (s.painelVisto ? 'Volte ao Ateliê com a anotação.' : 'Vá ao Subsolo para anotar o painel.') : 'Para executar o conserto, vá ao Subsolo.') + '</p>';
   h += '<p class="muted">Vá ' + A.salas.map(id => LC_IR[id] || 'a ' + lcNomeSala(id)).map(esc).join(' ou ') + ' para fazer a sua parte.</p>';
-  if (A.papelCentral) h += '<p class="lc-solo"><b>Central:</b> ' + esc(A.papelCentral) + '</p>';
-  if (A.saida_solo) h += '<p class="lc-solo"><b>Sem dupla:</b> ' + esc(A.saida_solo) + '</p>';
+  if (A.papelCentral && !individual) h += '<p class="lc-solo"><b>Central:</b> ' + esc(A.papelCentral) + '</p>';
+  if (A.saida_solo && !A.entrega_diagnostico && !(state.loop === 5 && A.conserto)) h += '<p class="lc-solo"><b>Sem dupla:</b> ' + esc(A.saida_solo) + '</p>';
   return h;
  }
- if (lcMeioPendente(A) && s.meio[A.id]) return h + '<p class="lc-ok">Esta metade já está gravada na Câmara. Falta o OUTRO defeito, em outra volta.</p>';
- h += '<p class="lc-papel"><b>Sua parte:</b> ' + esc(papel === 'A' ? A.papelA : A.papelB) + '</p>';
- if (A.dicaTela && A.dicaTela[papel]) h += '<p class="lc-dica">' + esc(A.dicaTela[papel]) + '</p>';
+ if (individual && A.entrega_diagnostico && s.feitas[A.id]) return '<button type="button" class="lc-btn" data-lcaba="dossie">Ver leitura completa no Dossiê</button>';
+ if (individual && A.entrega_diagnostico && papel === 'B' && !s.painelVisto) return '<p class="lc-dica">Primeiro, observe o painel no Subsolo. Depois, volte aqui para interpretar os três indicadores.</p>';
+ if (!individual) h += '<p class="lc-papel"><b>Sua parte:</b> ' + esc(papel === 'A' ? A.papelA : A.papelB) + '</p>';
+ if (!individual && A.dicaTela && A.dicaTela[papel]) h += '<p class="lc-dica">' + esc(A.dicaTela[papel]) + '</p>';
  if (A.id === 'coop_raio') return h + lcRaioHtml(A, papel);
  const slot = lcSlot(), vals = A.valores_pedidos && room === 'prototipo';
  const tp = A.telaPapel && A.telaPapel[papel];   // o que só esta pessoa vê: a outra precisa ouvir
- const pago = !(A.entrega_diagnostico && papel === 'A') || s.painelVisto === state.loop;   // o painel da noite só aparece depois de pagar a energia de olhar
+ const pago = !(A.entrega_diagnostico && papel === 'A') || s.painelVisto === state.loop || (individual && !!s.painelVisto);   // o painel da noite só aparece depois de pagar a energia de olhar
  if (tp && !pago) h += '<button type="button" class="lc-btn" data-lcagir="verpainel:' + A.id + '">Olhar o painel (1 de energia)</button>';
  if (tp && pago) { const it = Array.isArray(tp.itens) ? tp.itens : (tp.itens[lcCausa()] || []); h += '<div class="lc-ve"><b>' + esc(tp.titulo) + '</b><ul>' + it.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'; }
  if (A.perguntaB && papel === 'B') h += '<div class="lc-vals">' + A.perguntaB.rotulos.map((r, i) => '<label class="lc-val"><span>' + esc(r) + '</span><select data-lcleg="' + i + '" aria-label="' + esc(r) + '"><option value="">como está?</option>' + A.perguntaB.opcoes[i].map((o, k) => '<option value="' + k + '">' + esc(o) + '</option>').join('') + '</select></label>').join('') + '</div>';
+ if (A.entrega_diagnostico && papel === 'B' && s.painelVisto) h += s.feitas[A.id] ? '<p class="lc-ok">Leitura completa anotada no Dossiê.</p>' : '<button type="button" class="lc-btn" data-lcagir="comparar:' + A.id + '">Comparar sem dupla · 1 de energia</button><details class="lc-dic"><summary>Consultar a anotação do painel</summary><p>' + esc(lcObsPainel()) + '</p></details>';
+ if (!individual) {
  if (A.segurar === papel) h += '<button type="button" class="lc-btn lc-segurar" id="lcSegurar" data-lcsegpal="' + A.id + ':' + papel + '">Segurar a chave geral</button><p class="lc-cod" id="lcChaveCod"></p>';
  else h += '<p class="lc-pal">Palavra para dizer em voz alta: <b>' + lcPal(A.id, papel, slot) + '</b> <small>(muda a cada 30 s)</small></p>';
  h += '<input data-lcpal="' + A.id + '" placeholder="Palavra que a outra pessoa disse" autocomplete="off">';
+ }
  if (vals) {
   h += '<p class="lc-dica">' + esc(A.formato || '') + '</p><div class="lc-vals">' + A.valores_pedidos.map((k, i) => '<label class="lc-val"><span>' + esc(lcFmt(k).rotulo || k) + '</span><input data-lcval="' + i + '" placeholder="ex.: ' + esc(lcFmt(k).exemplo || '') + '" aria-label="' + esc(lcFmt(k).rotulo || k) + '"></label>').join('') + '</div>';
  }
  const semCusto = (A.valores_pedidos && !vals) || (A.entrega_diagnostico && papel === 'A');
- if (!(A.entrega_diagnostico && papel === 'A' && !pago)) h += '<button type="button" class="lc-btn" data-lcagir="dupla:' + A.id + ':' + papel + '">' + (A.valores_pedidos && !vals ? 'Confirmar a minha parte' : semCusto ? 'Fazer em dupla' : 'Fazer em dupla (1 de energia)') + '</button>';
+ if (!individual && !(A.entrega_diagnostico && papel === 'A' && !pago)) h += '<button type="button" class="lc-btn" data-lcagir="dupla:' + A.id + ':' + papel + '">' + (A.valores_pedidos && !vals ? 'Confirmar a minha parte' : semCusto ? 'Fazer em dupla' : 'Fazer em dupla (1 de energia)') + '</button>';
  const S = A.solo, h0 = h; h = '';
  if (S && S.tipo === 'individual' && vals) h += '<div class="lc-solo"><b>Sem dupla</b> (' + S.custo + ' de energia): tudo precisa estar no seu caderno.<button type="button" class="lc-btn" data-lcagir="solo:' + A.id + ':A">Fazer sem dupla</button><button type="button" class="lc-btn lc-sato" data-lcagir="solosato:' + A.id + '">Com a Dra. Sato na linha (' + (S.custo + 1) + ' de energia)</button><small>Você conta de cabeça uma informação que viu e não anotou. Desta vez, ela confia. Objeto não vale: precisa estar com você.</small></div>';
  else if (S && S.tipo === 'chao') {
   const mao = s.mao && s.mao.volta === state.loop ? s.mao.obj : null;
-  h += '<div class="lc-solo"><b>Sem dupla</b> (duas voltas): traga a peça e deixe no chão, ao lado do apoio. Na volta seguinte, use-a na Câmara.';
+  h += '<div class="lc-solo"><b>Sem dupla</b> · Use a peça guardada ou traga a peça nesta volta e peça ajuda a Sato.';
+  if (room === LC_PID.c_peca.sala && lcTem('c_peca') && mao !== S.objeto && !s.chao[S.sala]) h += '<button type="button" class="lc-btn" data-lcagir="retomar:' + A.id + '">Retomar a peça na caixa</button>';
   if (mao === S.objeto && room === S.sala && !s.chaoUsado && state.loop < 5) h += '<button type="button" class="lc-btn" data-lcagir="deixarpeca:' + A.id + '">Deixar a peça no chão aqui</button>';
   if (mao === S.objeto && room === LC_PID.c_peca.sala && !s.chaoUsado && state.loop < 5) h += '<p>Você está com a peça. Volte à tela da sala e toque em “Descer com a peça e deixar no chão”.</p>';
-  if (vals) h += '<button type="button" class="lc-btn" data-lcagir="solochao:' + A.id + '">Agir usando a peça do chão (' + S.custo + ' de energia)</button>';
-  if (vals) h += '<button type="button" class="lc-btn lc-sato" data-lcagir="solosato:' + A.id + '">Numa volta só, com a Dra. Sato na linha (' + (S.custo + 1) + ' de energia)</button><small>Com a peça verdadeira na mão: ela dita pelo interfone e você prende a trava com o seu cinto.</small>';
+  if (vals && s.chao[S.sala]?.objeto === S.objeto && s.chao[S.sala].volta < state.loop) h += '<button type="button" class="lc-btn" data-lcagir="solochao:' + A.id + '">Agir usando a peça do chão (' + S.custo + ' de energia)</button>';
+  if (vals && mao === S.objeto) h += '<button type="button" class="lc-btn lc-sato" data-lcagir="solosato:' + A.id + '">Numa volta só, com a Dra. Sato na linha (' + (S.custo + 1) + ' de energia)</button><small>Com a peça verdadeira na mão: ela dita pelo interfone e você prende a trava com o seu cinto.</small>';
   h += '</div>';
- } else if (A.saida_solo) h += '<p class="lc-solo"><b>Sem dupla:</b> ' + esc(A.saida_solo) + '</p>';
+ } else if (A.saida_solo && !individual && !(state.loop === 5 && A.conserto) && !A.entrega_diagnostico) h += '<p class="lc-solo"><b>Sem dupla:</b> ' + esc(A.saida_solo) + '</p>';
  h = h0 + lcSemDupla(A, h);
- if (A.papelCentral) h += '<p class="lc-solo"><b>Central:</b> ' + esc(A.papelCentral) + '</p>';
+ if (A.papelCentral && !individual) h += '<p class="lc-solo"><b>Central:</b> ' + esc(A.papelCentral) + '</p>';
  return h;
 }
 // o caminho sem dupla fica recolhido dentro do cartão (menos texto de uma vez); no jogo sem turma ele já vem aberto
 function lcSemDupla(A, miolo){
  if (!miolo) return '';
+ if (!window.coop && (A.entrega_diagnostico || A.conserto)) return miolo;
  const k = A.id + ':solo', aberto = lcCartao[k] != null ? lcCartao[k] : !window.coop;
  return '<details class="lc-dic lc-semdupla" data-lcativ="' + k + '"' + (aberto ? ' open' : '') + '><summary>Sem dupla?</summary>' + miolo + '</details>';
 }
 const lcCodChave = () => String(100 + Math.floor(hashTxt('chave' + state.loop + ':' + Math.floor(lcSeg() / 10) + ':' + semente()) * 900));
 function lcRaioHtml(A, papel){
  const S = A.solo, s = lcS();
- let h = '';
+ let h = '<p class="lc-ok" data-lcrelogio></p>';
  if (papel === 'B') {
-  h += '<p>Segure o botão: enquanto estiver segurando, aparece o código da chave. Diga o código à outra pessoa.</p><button type="button" class="lc-btn lc-segurar" id="lcSegurar">Segurar a chave {ch}</button><p class="lc-cod" id="lcChaveCod"></p>';
-  h += lcSemDupla(A, '<div class="lc-solo"><b>Sem dupla (eco):</b> aqui no Pátio, dentro da janela do raio (' + lcMM(LC_JANELA[0]) + ' a ' + lcMM(LC_JANELA[1]) + '), grave o gesto (2 de energia, volta 3 em diante).<button type="button" class="lc-btn" data-lcagir="eco:' + A.id + '">Gravar o eco</button></div>' +
-   (s.eco ? '<p class="lc-ok">Eco gravado na volta ' + s.eco.volta + '.</p>' : '<p class="lc-dica">' + esc(LC_PID.eco_chave.porque || '') + '</p>'));
+  if (window.coop) h += '<p>Segure o botão: enquanto estiver segurando, aparece o código da chave. Diga o código à outra pessoa.</p><button type="button" class="lc-btn lc-segurar" id="lcSegurar">Segurar a chave {ch}</button><p class="lc-cod" id="lcChaveCod"></p>';
+  if (s.eco) h += '<p class="lc-ok">Eco guardado na volta ' + s.eco.volta + '.</p>';
+  if (state.loop === 5 && !window.coop) h += '<p class="lc-dica">Vá ao Subsolo e use a alavanca na janela do raio.</p>';
+  if (state.loop < 5 && !s.eco) h += lcSemDupla(A, '<div class="lc-solo"><b>Sem dupla (eco):</b> aqui no Pátio, dentro da janela do raio (' + lcMM(LC_JANELA[0]) + ' a ' + lcMM(LC_JANELA[1]) + '), grave o gesto (2 de energia, volta 3 em diante).<button type="button" class="lc-btn" data-lcagir="eco:' + A.id + '">Gravar o eco</button></div>' +
+   '<p class="lc-dica">' + esc(LC_PID.eco_chave.porque || '') + '</p>');
  } else {
-  h += '<p>Com o código que a outra pessoa disser, baixe a alavanca <b>dentro da janela do raio</b> (' + lcMM(LC_JANELA[0]) + ' a ' + lcMM(LC_JANELA[1]) + '). Cedo ou tarde demais, a máquina não reage.</p><input id="lcCodChaveIn" placeholder="Código de 3 números" inputmode="numeric" maxlength="3" autocomplete="off"><button type="button" class="lc-btn" data-lcagir="raio:' + A.id + '">Baixar a alavanca (1 de energia)</button>';
-  h += lcSemDupla(A, '<div class="lc-solo"><b>Sem dupla (eco):</b> numa volta anterior você gravou a chave no Pátio. Agora baixe a alavanca na janela (2 de energia).<button type="button" class="lc-btn" data-lcagir="ecoalavanca:' + A.id + '">Baixar usando o eco</button><button type="button" class="lc-btn lc-sato" data-lcagir="raiosato:' + A.id + '">Sem eco, com a Dra. Sato na linha (' + (A.solo.custo_executar + 1) + ' de energia)</button><small>Antes de descer, você prende a chave {ch} com a luva, do jeito que ela ensina. De fora, ela vê o céu e conta o raio pelo interfone.</small></div>');
+  if (window.coop) h += '<p>Com o código que a outra pessoa disser, baixe a alavanca <b>dentro da janela do raio</b> (' + lcMM(LC_JANELA[0]) + ' a ' + lcMM(LC_JANELA[1]) + '). Cedo ou tarde demais, a máquina não reage.</p><input id="lcCodChaveIn" placeholder="Código de 3 números" inputmode="numeric" maxlength="3" autocomplete="off"><button type="button" class="lc-btn" data-lcagir="raio:' + A.id + '">Baixar a alavanca (1 de energia)</button>';
+  h += lcSemDupla(A, '<div class="lc-solo">' + (s.eco && s.eco.volta < state.loop ? '<b>Sem dupla (eco):</b> numa volta anterior você gravou a chave no Pátio. Agora baixe a alavanca na janela (2 de energia).<button type="button" class="lc-btn" data-lcagir="ecoalavanca:' + A.id + '">Baixar usando o eco</button>' : '') + '<button type="button" class="lc-btn lc-sato" data-lcagir="raiosato:' + A.id + '">Sem eco, com a Dra. Sato na linha (' + (A.solo.custo_executar + 1) + ' de energia)</button><small>Antes de descer, você prende a chave {ch} com a luva, do jeito que ela ensina. De fora, ela vê o céu e conta o raio pelo interfone.</small></div>');
  }
  return h;
 }
 const lcMM = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 let lcUlt = null;   // última mensagem da janela: volta depois de cada redesenho, até a pessoa trocar de aba, fechar a janela ou a volta mudar
-function lcMsg(t){ t = lcTok(t); lcUlt = {aba:lcAba, volta:state.loop, t}; const m = document.getElementById('lcMsg'); if (m) m.textContent = t; toast(t.length > 120 ? t.slice(0, 117) + '…' : t); }
+function lcMsg(t){ t = lcTok(t); lcUlt = {aba:lcAba, volta:state.loop, t}; const m = document.getElementById('lcMsg'); if (m) { m.textContent = t; m.scrollIntoView?.({block:'nearest'}); } toast(t.length > 120 ? t.slice(0, 117) + '…' : t); }
 function lcAgir(cmd){
  if (typeof andando === 'function' && andando()) return lcMsg('Você ainda está chegando na sala.');
  const [tipo, aid, papel0] = cmd.split(':'), A = LC_AT[aid], s = lcS(), dlg = document.getElementById('lcDialog');
+ if (!A || state.phase !== 'playing' || lcSeg() >= 300) return lcMsg('Só durante uma volta.');
+ if (tipo === 'retomar' && aid === 'coop_ancora' && state.room === LC_PID.c_peca.sala && lcTem('c_peca') && !s.chao[A.solo.sala]) {
+  s.mao = {obj:A.solo.objeto, volta:state.loop}; save(); return lcMsg('Peça na mão. Leve-a ao Subsolo nesta volta.');
+ }
+ if (A.conserto) {
+  if (!s.diag || !lcAlvos().includes(aid)) return lcMsg('Confira o diagnóstico no Dossiê.');
+  const trava = lcTravaReparo(A); if (trava && tipo !== 'eco') return lcMsg(trava);
+  if ((tipo !== 'solosato' || A.solo.tipo !== 'individual') && lcFaltas(A).length) return lcMsg('Confira o preparo no cartão desta atividade.');
+  if (tipo !== 'dupla' && tipo !== 'eco' && state.room !== 'prototipo') return lcMsg('Vá ao Subsolo.');
+ }
+ if ((tipo === 'deixarpeca' || tipo === 'deixar' || tipo === 'eco') && state.loop >= 5) return lcMsg('Não há outra volta para recuperar esse preparo.');
  if (tipo === 'dupla' && LC_MGA[aid] && !(state.resolvidos && state.resolvidos['at:' + aid + ':' + state.loop])) return lcBancadaAtiv(aid, cmd);
- const lerVals = () => [...dlg.querySelectorAll('[data-lcval]')].map(i => i.value);
+ const lerVals = () => [...dlg.querySelectorAll('[data-lcativ="' + aid + '"] [data-lcval]')].map(i => i.value);
+ if (A.valores_pedidos && state.room === 'prototipo' && ['solo','solosato','solochao','dupla'].includes(tipo) && A.valores_pedidos.some((k,i) => !lerVals()[i]?.trim())) return lcMsg('Preencha todos os valores. Nenhuma energia foi gasta.');
  if (tipo === 'deixarpeca') {
   const S = A.solo, m = s.mao && s.mao.volta === state.loop ? s.mao : null;
   if (!S || !m || m.obj !== S.objeto) return lcMsg('Você precisa estar com a peça verdadeira na mão.');
@@ -484,10 +610,21 @@ function lcAgir(cmd){
   s.chao[sala] = {objeto:mao.obj, volta:state.loop}; s.chaoUsado = true; s.mao = null; save();
   return lcMsg('Você deixou o objeto no chão. O chão guarda: na próxima volta, qualquer pessoa acha aqui.');
  }
- if (state.phase !== 'playing') return lcMsg('Só durante uma volta.');
  if (tipo !== 'eco' && state.loop < lcVmin(A)) return lcMsg('Só a partir da volta ' + lcVmin(A) + '.');
- if (lcMeioPendente(A) && s.meio[A.id]) return lcMsg('Esta metade já está gravada. Falta o outro defeito, em outra volta.');
- if (tipo === 'verpainel') { if (s.painelVisto === state.loop) return; if (!lcGastar(A.custo_por_pessoa || 1)) return; s.painelVisto = state.loop; save(); return lcMsg('O painel acende na sua frente. Descreva em voz alta o que você vê.'); }
+ if (tipo === 'verpainel') {
+  if (!A.entrega_diagnostico || state.room !== 'prototipo' || lcFaltas(A).length || s.painelVisto === state.loop || !lcGastar(A.custo_por_pessoa || 1)) return;
+  s.painelVisto = state.loop;
+  if (!lcTem('obs_painel')) state.clues.push({id:'lc-obs_painel', name:'Anotação do painel', text:lcObsPainel(), room:lcNomeSala('prototipo'), tipo:'Observação', loop:state.loop, etq:''});
+  save(); renderJournal(); return lcMsg('Os três indicadores ficaram no caderno. Compare com a legenda do Ateliê em Atividades.');
+ }
+ if (tipo === 'comparar') {
+  if (!A.entrega_diagnostico || state.room !== 'atelie' || !s.painelVisto || lcFaltas(A).length || s.feitas[aid]) return;
+  const lidos = [...dlg.querySelectorAll('[data-lcleg]')].map(x => x.value), esperado = A.perguntaB.certo[lcCausa()];
+  if (esperado.some((v,i) => !lidos[i])) return lcMsg('Preencha os três indicadores antes de comparar.');
+  if (esperado.some((v,i) => v !== Number(lidos[i]))) return lcMsg('Há uma diferença com a sua anotação do painel. Releia antes de gastar energia.');
+  if (!lcGastar(1)) return;
+  const msg = lcFimAtividade(A, 'comparação individual'); save(); renderJournal(); return lcMsg(msg);
+ }
  if (tipo === 'dupla') {
   const outro = papel0 === 'A' ? 'B' : 'A', inp = dlg.querySelector('[data-lcpal="' + aid + '"]');
   if (!lcPalOk(aid, outro, inp?.value)) return lcMsg('A palavra não confere. Escute a outra pessoa: ela precisa estar na outra sala agora.');
@@ -527,6 +664,7 @@ function lcAgir(cmd){
  }
  const seg = lcSeg(), na = seg >= LC_JANELA[0] && seg <= LC_JANELA[1];
  if (tipo === 'eco') {
+  if (state.room !== A.solo.sala_gravar || s.eco) return lcMsg('O eco é gravado uma vez no Pátio.');
   if (state.loop < A.solo.volta_min_gravar) return lcMsg('O eco grava a partir da volta ' + A.solo.volta_min_gravar + '.');
   if (!na) return lcMsg('Fora da janela do raio (' + lcMM(LC_JANELA[0]) + ' a ' + lcMM(LC_JANELA[1]) + '). Agora são ' + lcMM(Math.floor(seg)) + '.');
   if (!lcGastar(A.solo.custo_gravar)) return;
@@ -556,11 +694,13 @@ const LC_ONDE = {prova_falsa:'olhe a peça da Galeria de perto, com alguma coisa
 function lcRevelar(){
  const s = lcS(), nome = (document.getElementById('lcNome')?.value || '').trim();
  if (s.revelado) return lcMsg('Você já usou a tentativa.');
- if (state.phase !== 'playing') return lcMsg('O telão da Recepção só aceita o Revelar durante uma volta.');
+ if (typeof andando === 'function' && andando()) return lcMsg('Espere chegar à Recepção.');
+ if (state.phase !== 'playing' || lcSeg() >= 300) return lcMsg('O telão da Recepção só aceita o Revelar durante uma volta.');
  if (state.loop !== 5) return lcMsg('O telão da Recepção só aceita o Revelar na última volta.');
  if (state.room !== 'recepcao') return lcMsg('Para Revelar, vá à Recepção.');
  const falta = ['prova_falsa','trajeto','cracha'].filter(g => !lcTemGrupo(g));
- if (falta.length) return lcMsg('Faltam no SEU caderno: ' + falta.map(g => LC.grupos_fonte[g].rotulo).join(' · ') + '. Peça a quem tem, na pausa (aba Passar pista), ou deixe essa pessoa apresentar. Quem apresenta também pode achar a prova nas salas.');
+ if (falta.length) return lcMsg('Faltam no SEU caderno: ' + falta.map(g => LC.grupos_fonte[g].rotulo).join(' · ') + '. Verifique as salas ou a Mesa da noite.');
+ if (window.Otto && !window.Otto.reconstruido()) return lcMsg('Reconstrua a queda e o retorno na Mesa da noite. Sua tentativa foi preservada.');
  if (!nome) return lcMsg('Diga o nome.');
  const ok = normResp(LC.culpado.split(' ')[0]) === normResp(nome.split(' ')[0]);
  s.revelado = {ok, nome}; save();
@@ -590,12 +730,12 @@ function lcAbrir(aba){
    if (t.dataset.lcaba) { lcAbrir(t.dataset.lcaba); return; }
    if (t.id === 'lcFechar') { d.close(); return; }
    if (t.dataset.lcagir) { lcAgir(t.dataset.lcagir); lcDesenhar(true); return; }
-   if (t.id === 'lcAnexar') {
+   if (t.id === 'lcAnexar' || t.id === 'lcLaudo') {
     const causa = d.querySelector('[name=lccausa]:checked')?.value, ids = [...d.querySelectorAll('[name=lcprova]:checked')].map(i => i.value);
     if (!causa) return lcMsg('Escolha o defeito.');
-    const m = lcAnexar(causa, ids); lcDesenhar(true); lcMsg(m); return;
+    const m = lcAnexar(causa, ids, t.id === 'lcLaudo'); lcDesenhar(true); lcMsg(m); return;
    }
-   if (t.id === 'lcRevelar') { lcRevelar(); return; }
+   if (t.id === 'lcRevelar') { lcRevelar(); lcDesenhar(true); return; }
    if (t.id === 'lcCod') { const id = d.querySelector('#lcPassar')?.value; if (id) { d.querySelector('#lcCodTxt').textContent = 'Código: ' + lcCodPista(id); lcUlt = null; lcReporMsg(d); } return; }
    if (t.id === 'lcReceber') { const ci = d.querySelector('#lcCodIn'); if (lcReceber(ci.value)) ci.value = ''; lcDesenhar(true); return; }
   });
@@ -606,7 +746,15 @@ function lcAbrir(aba){
  }
  lcDesenhar(true);
  if (!d.open) d.showModal();
- clearInterval(lcTimer); lcTimer = setInterval(() => lcDesenhar(false), 2000);
+ clearInterval(lcTimer);
+ let t = 0; lcRelogio(d);
+ lcTimer = setInterval(() => { if (++t % 8 === 0) lcDesenhar(false); lcRelogio(d); }, 250);
+}
+function lcRelogio(d){
+ const r = d.querySelector('[data-lcrelogio]'); if (!r) return;
+ const seg = lcSeg(), a = LC_JANELA[0], b = LC_JANELA[1];
+ r.textContent = state.phase !== 'playing' ? 'Relógio parado.' : 'Decorridos ' + lcMM(Math.max(0, Math.floor(seg))) + ' · ' +
+  (seg < a ? 'janela em ' + Math.ceil(a - seg) + ' s' : seg <= b ? 'agora! Restam ' + Math.ceil(b - seg) + ' s' : 'janela encerrada nesta volta.');
 }
 // Redesenho da janela (a cada 2 s e depois de cada ação). Não depende de foco: no iPhone, tocar numa caixa de marcar não dá foco a ela.
 // 1) se o conteúdo não mudou, não mexe em nada (toque, rolagem, marcas e campos ficam como estão);
@@ -634,8 +782,8 @@ function lcDesenhar(forcar){
  if (provas.length) d.querySelectorAll('[name=lcprova]').forEach(x => { if (provas.includes(x.value)) x.checked = true; });
  if (causa || provas.length) lcPreConf();
  d.querySelectorAll('details.lc-dic:not([data-lcativ])').forEach((x, n) => { if (abertos[n]) x.open = true; });
- if (mesma) d.scrollTop = rol;
- lcReporMsg(d);
+ d.scrollTop = mesma ? rol : 0;
+ lcReporMsg(d); lcRelogio(d);
 }
 function lcBotao(){
  if (document.getElementById('lcBarra')) return;
@@ -661,7 +809,6 @@ function lcAtualizarBotao(){
  if (document.body) document.body.classList.toggle('com-barra', !!barra && !some);
 }
 if (typeof document !== 'undefined') { const i = setInterval(() => { if (document.body) { lcBotao(); clearInterval(i); } }, 300); }
-
 // ---- Escrita antiga da máscara (revisão 10): escrita inventada, própria do Loop. Os símbolos são conteúdo de pista (não ícone de interface).
 // O sprite (museu/icones/ui/glifos.svg) vai embutido no body: <use> apontando para arquivo externo falha no Safari e em file://.
 const LC_GLIFOS = [['ver','ver'],['dizer','dizer'],['rosto','rosto'],['pedra','pedra'],['casa','casa'],['guardar','guardar'],['tempo','tempo'],['ir','ir'],['voltar','voltar'],['dia','dia'],['noite','noite'],['vida','vida']];
@@ -683,7 +830,6 @@ function lcGlifosHtml(cid){
  return '<div class="lc-gl faixa-pedra" aria-hidden="true">' + ins.map(lcGl).join('') + '</div>';
 }
 if (typeof window !== 'undefined') window.lcGlifosHtml = lcGlifosHtml;
-
 // ---- Bancada de investigação: minigames (vindos da Reserva) que abrem ao coletar certas pistas
 const LC_MG = {
  tombo_2:{ativ:'livro', resp:0, img:['N18'], nome:'Ler a foto antiga do catálogo', texto:'A foto antiga mostra a peça escura, fosca. Ela foi tirada de baixo. O que aparece gravado na base?', opcoes:['Um número de três algarismos','O nome de quem doou','O ano em que a peça chegou','A marca de quem restaurou'],
@@ -742,11 +888,10 @@ function lcBancada(q){
  }).catch(() => { (state.resolvidos ||= {})[q.id] = true; save(); collect(q.id); });
  return true;
 }
-
 // minigame antes de atividades em dupla de investigação (comparar provas)
 const LC_MGA = {
- coop_original_copia:{ativ:'comparar', resp:0, img:['GAL_B','N18'], nome:'Comparar a peça da Galeria com a foto', texto:'Uma pessoa descreve a peça, a outra olha a foto do catálogo. O que não bate?', opcoes:['A rachadura está do outro lado','A peça está mais suja que na foto','A base é mais alta'],
-  dicas:['Descreva a peça em voz alta, da esquerda para a direita.','Sujeira se limpa. O lado de uma rachadura não muda.']},
+ coop_original_copia:{ativ:'comparar', resp:0, img:['GAL_B','N18'], nome:'Comparar a peça da Galeria com a foto', texto:'Uma pessoa descreve a peça, a outra olha a foto do catálogo. O que não bate?', opcoes:['As bordas da foto estão gastas e as da Galeria estão intactas','A peça está mais suja que na foto','A base é mais alta'],
+  dicas:['Descreva a peça em voz alta, da esquerda para a direita.','Compare o desgaste nas bordas da peça da foto e da peça da Galeria.']},
  coop_acusacao_defesa:{ativ:'livro', resp:0, img:['S01_B','L08'], nome:'Pôr a escala e o bilhete lado a lado', texto:'O bilhete não tem assinatura. O que, na escala, foi escrito pela mesma mão?', opcoes:['O visto do patrocínio, no pé da folha','O nome BRAGA, na linha da porta de serviço','A linha "liberado até o fim do turno"','Nada: a escala é toda impressa'],
   dicas:['Quem está com o bilhete diz como é a letra. Quem está com a escala procura igual.','A letra do bilhete deita para a direita.']},
  coop_entrou_nao_saiu:{ativ:'livro', resp:2, img:['P01_B','S01_B'], nome:'Cruzar as duas listas', texto:'Três pessoas assinaram a entrada. Qual delas a roleta da saída não registrou?', opcoes:['O entregador de flores','A fotógrafa','Quem assinou pelo patrocínio'],
@@ -768,16 +913,14 @@ function lcBancadaAtiv(aid, cmd){
   lcMgFoto(d, mg);
  }).catch(() => { (state.resolvidos ||= {})['at:' + aid + ':' + state.loop] = true; lcAgir(cmd); });
 }
-
 // fatos da noite que este caderno comprova (o telão monta a fita do tempo com o que a turma toda achou)
 const LC_FATO_PISTA = {troca:['data_1','data_2','data_3'], motivo:['motivo_1','lenz_mot_2','lenz_mot_3','v5_lenz'], copia:['falsa_2','falsa_3','coop_copia_ok','foto_solo','c_peca','insc_copia'], entrada:['lenz_op_1','cracha_4','cofre_ronda','assim_par'], teo:['empurra_1','empurra_2','lenz_3'], raio:['raio_1','raio_2'], passagem:['traj_1','traj_2','traj_3'], cracha:['cracha_3','lenz_2','coop_veredito'], engano:['rev_3']};
-window.lcFatos = () => Object.keys(LC_FATO_PISTA).filter(k => LC_FATO_PISTA[k].some(p => LC_PID[p] && lcTem(p)));
+window.lcFatos = () => [...new Set([...Object.keys(LC_FATO_PISTA).filter(k => LC_FATO_PISTA[k].some(p => LC_PID[p] && lcTem(p))), ...(window.Otto?.fatos?.() || [])])];
 window.lcDefeito = () => lcS().diag ? LC_NOME[lcCausa()] : '';   // décima linha da fita: o defeito da noite, de quem anexou o diagnóstico
-
 // Missão secreta: cada pessoa recebe um objetivo particular. Cumprir rende +1 de energia na volta seguinte.
 const LC_MISSOES = [
  {t:'Descubra o que o Braga está escondendo.', ok:() => lcTem('cracha_3') || lcTem('v4_braga') || lcTem('cofre_ronda')},
- {t:'Descubra o que aconteceu com o Téo.', ok:() => lcTem('lenz_3') || (lcTem('empurra_1') && lcTem('empurra_2'))},
+ {t:'Descubra o que aconteceu com o Otto.', ok:() => lcTem('lenz_3') || (lcTem('empurra_1') && lcTem('empurra_2'))},
  {t:'Descubra quem ganha dinheiro se a peça sumir.', ok:() => lcTemGrupo('motivo_lenz')},
  {t:'Descubra por que a tinta da Ivone não faz dela culpada.', ok:() => lcTem('ivone_red') && (lcTem('ivone_1x') || lcTem('dis_cafeira'))},
  {t:'Descubra o que o Aurélio sabia e não disse.', ok:() => lcTem('aurelio_2')},
@@ -796,9 +939,8 @@ function lcMissaoChecar(){
 }
 function lcMissaoHtml(){
  const s = lcS(), m = lcMissao(); lcMissaoChecar();
- return '<section class="lc-missao' + (s.missaoOk ? ' ok' : '') + '"><h4>' + lcFicha('img:ui/missao', 'sm') + 'Sua missão secreta</h4><p>' + esc(m.t) + '</p><small>Só você sabe. ' + (window.coop ? 'Na pausa, conte para a turma. Pode blefar. ' : '') + (s.missaoOk ? 'Você cumpriu na volta ' + s.missaoOk + '.' + (window.coop ? ' A turma vê o seu nome no telão, no fim.' : '') : 'Se você cumprir, ganha +1 de energia na próxima volta.') + '</small></section>';
+ return '<section class="lc-missao' + (s.missaoOk ? ' ok' : '') + '"><h4>' + lcFicha('img:ui/missao', 'sm') + 'Sua missão secreta</h4><p>' + esc(m.t) + '</p><small>Só você sabe. ' + (window.coop && state.loop < 5 ? 'Na pausa, conte para a turma. Pode blefar. ' : '') + (s.missaoOk ? 'Você cumpriu na volta ' + s.missaoOk + '.' + (window.coop ? ' A turma vê o seu nome no telão, no fim.' : '') : state.loop < 5 ? 'Se você cumprir, ganha +1 de energia na próxima volta.' : 'Última chance para cumprir a missão.') + '</small></section>';
 }
-
 // Papéis da última volta: na pausa da volta 4, em sala, cada pessoa toca num papel. A tela da volta 5 mostra a dica do papel e o telão mostra nome e papel. Não muda regra.
 const LC_PAPEL_IC = {A:'T01', B:'M03', Central:'S01_B', PortaVoz:'P01_B', Guardiao:'ui/caderno'};
 function lcPapeisHtml(){

@@ -5,7 +5,7 @@ import { conviteHtml, ligarCopia } from './convite.mjs';
 // Liga as fases do jogo e o envio dos resultados ao transporte da sala.
 // Estado da sala (documento mosaico/{código}): etapa, volta, caso, seg, iniEm, rodada. Do jogador: amb, ambVolta, resp, respEm.
 import { transporteReal, transporteFalso, ms } from './transporte.mjs';
-import { CASES, ROOMS } from './conteudo.js';
+import { CASES, ROOMS } from './conteudo.js?v=8';
 
 const P = new URLSearchParams(location.search);
 const FALSA = P.get('falsa') === '1';

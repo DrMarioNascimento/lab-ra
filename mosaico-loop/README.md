@@ -1,7 +1,8 @@
-> **Aviso (25/11/2026).** A camada central do jogo (Câmara do tempo, 5 causas, Lenz, dossiê, atividades em dupla) segue `docs/ROTEIRO-LOOP.md` e `docs/LOOP-CENTRAL.md`.
-> O restante deste arquivo descreve a camada antiga das 15 noites, mantida como ambiente.
-
 # Mosaico Loop
+
+A [revisão de dezembro do documento de projeto](GDD.md) descreve a versão jogável de Otto Loop, as quatro formas de investigação, as contraprovas e os cinco defeitos. A abertura, a partida individual e a sala compartilham o mesmo jogo. O relógio e os resultados da turma continuam sob controle da sala.
+
+O material abaixo registra o desenvolvimento anterior e as variantes históricas do museu.
 
 ## Identidade editorial — 14/12/2026
 

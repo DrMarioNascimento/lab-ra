@@ -1,15 +1,15 @@
 /* Relógio narrativo e finais compartilhados entre o jogo e o telão. */
 const LOOP_FINAIS = {
-  Ouro: 'A máquina para e a verdade fica. O relógio marca 5:01 pela primeira vez. Lá fora, uma sirene. Na Sala das coleções, o Téo abre os olhos.',
-  Desligar: 'O relógio passa de 5:00 e continua. Lá fora, uma sirene: o socorro do Téo. Vocês devolveram a manhã ao museu. Ninguém viu o que vocês viram.',
+  Ouro: 'A máquina para e a verdade fica. Pela primeira vez o relógio marca 5:01. “Achei o Otto. Ele está respirando.” Lá fora, uma sirene. Na Sala das coleções, o Otto abre os olhos.',
+  Desligar: 'O relógio passa de 5:00 e continua. “Achei o Otto. Ele está respirando.” A sirene do resgate chamado para Otto se aproxima. Vocês devolveram a manhã ao museu. Ninguém viu o que vocês viram.',
   Revelar: 'As 3 provas apareceram neste telão. Às 5:00 o museu esquece de novo. Os cadernos, não. A máquina ainda gira.',
   Parcial: 'O museu reinicia mais uma vez. Na Galeria, a cópia continua na base, cheirando a verniz. O caso fica aberto, e os cadernos de vocês são a peça principal.',
   'Mínimo': 'O museu esquece de novo. O raio cai, a luz volta, o homem de paletó desce a escada. Os cadernos não esquecem. Já é um começo.'
 };
 // Nome do desfecho na tela (o identificador interno não muda).
 // Frases que só aparecem quando alguém tem a fonte no caderno (igual a regras.final_frases nos dados):
-// a sirene, se alguém contou do Téo à Dra. Sato pelo interfone; o Téo acordando, se alguém viu o Téo.
-const LOOP_FINAL_COND = [[' Lá fora, uma sirene: o socorro do Téo.', 'loopSato'], [' Lá fora, uma sirene.', 'loopSato'], [' Na Sala das coleções, o Téo abre os olhos.', 'loopTeo']];
+// a sirene, se alguém contou do Otto à Dra. Sato pelo interfone; o Otto acordando, se alguém viu o Otto.
+const LOOP_FINAL_COND = [[' A sirene do resgate chamado para Otto se aproxima.', 'loopSato'], [' Lá fora, uma sirene.', 'loopSato'], [' Na Sala das coleções, o Otto abre os olhos.', 'loopTeo']];
 function loopFinalTexto(final, respostas) {
   const tem = k => (respostas || []).some(r => r && r[k]);
   return LOOP_FINAL_COND.reduce((t, [frase, k]) => tem(k) ? t : t.split(frase).join(''), LOOP_FINAIS[final] || '');
@@ -39,12 +39,12 @@ const LOOP_LINHA = [
   {id:'troca', hora:'Dias antes', ic:'V13', txt:'A peça principal sai para "limpeza" e volta no mesmo dia'},
   {id:'motivo', hora:'Dias antes', ic:'P01_B', txt:'Se a peça sumir, o seguro paga o patrocinador'},
   {id:'copia', hora:'Hoje', ic:'GAL_B_testa', txt:'A peça da Galeria é cópia: verniz novo, peso e escrita errados'},
-  {id:'entrada', hora:'Hoje', ic:'DESC_B', txt:'O do patrocínio assina a entrada à tarde e volta de noite pela porta de serviço'},
-  {id:'teo', hora:'Antes de 0:00', ic:'D10', txt:'O Téo confronta quem trocou a peça e é empurrado'},
+  {id:'entrada', hora:'Hoje', ic:'DESC_B', txt:'O homem do patrocínio assina o livro à tarde e volta à noite pela porta de serviço'},
+  {id:'teo', hora:'Antes de 0:00', ic:'D10', txt:'Otto confronta quem trocou a máscara e é empurrado na Sala das coleções'},
   {id:'raio', hora:'Apagão', ic:'Q01', txt:'O raio atinge o Pátio e a luz apaga'},
   {id:'passagem', hora:'4:00', ic:'S01_B', txt:'Alguém de paletó volta e vai para o Subsolo'},
-  {id:'cracha', hora:'4:00', ic:'L08', txt:'A mão no crachá do Braga é a do Lenz'},
-  {id:'engano', hora:'4:10', ic:'T01', txt:'Ele liga a Câmara achando que ela apaga cinco minutos. Ela só repete'}
+  {id:'cracha', hora:'4:00', ic:'L08', txt:'É Lenz quem usa o crachá do Braga'},
+  {id:'engano', hora:'4:10', ic:'T01', txt:'Ele quer apagar cinco minutos. Aos 5:00, a Câmara repete a cena de 0:00'}
 ];
 function loopFitaHtml(listas, total, nomes, defeitos, base) {   // nomes (opcional): quem trouxe cada lista, na mesma ordem; defeitos: o defeito anexado por cada pessoa; base: endereço da pasta museu/icones/
   const cont = id => listas.filter(l => Array.isArray(l) && l.includes(id)).length;

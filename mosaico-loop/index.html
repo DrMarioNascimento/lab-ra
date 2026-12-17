@@ -2,80 +2,193 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080e19">
-<link rel="icon" type="image/webp" href="museu/icones/T01.webp"><title>Mosaico Loop · LAB-RA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08161d">
+<link rel="icon" type="image/webp" href="museu/icones/T01.webp">
+<title>Mosaico Loop · LAB-RA</title>
 <script>
 /* Links e QR com código de sala vão direto para a sala. */
-(function () { var q = location.search; if (/[?&]sala=/.test(q)) location.replace("sala/index.html" + q + location.hash); })();
+(function () { var q = location.search; if (/[?&](?:sala=|conduzir=1(?:&|$))/.test(q)) location.replace("sala/index.html" + q + location.hash); })();
 </script>
-<link rel="stylesheet" href="style.css?v=29">
-<style>
-.ent{max-width:980px;margin:0 auto;padding:0 18px 40px}
-.ent .mast{height:56px}
-.ent-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;padding:14px 0 16px}
-.ent-arte{width:104px;height:104px;border-radius:22px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2b4a5a,#0e1a25 72%);border:1px solid #e7b97566;box-shadow:inset 0 1px 0 #ffffff2b,0 5px 0 #05090d,0 14px 24px #0007}
-.ent-arte img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 6px 5px #000a)}
-.ent-top h1{font-size:clamp(2rem,7.6vw,4.2rem);margin:2px 0 4px}
-.ent-top p.frase{font:600 .95rem/1.35 system-ui,sans-serif;color:#e7c892;margin:0}
-.ent-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.ent-card{padding:16px;border:1px solid #b49f7355;border-radius:16px;background:linear-gradient(145deg,#152735ee,#0e1925f5);box-shadow:inset 0 1px #ffffff18,0 5px 0 #05090d,0 15px 30px #0005;display:flex;flex-direction:column;gap:10px}
-.ent-card.cond{border-color:#a78bfa66;background:linear-gradient(145deg,#1d1f3cee,#0e1425f5)}
-.ent-cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ent-cab img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 5px 4px #0009)}
-.ent-card h2{font-weight:400;font-size:1.45rem;margin:2px 0 0}
-.ent-card .kicker{margin:0}
-.ent-card p.ajuda{font:.9rem/1.45 system-ui,sans-serif;color:var(--muted);margin:0}
-.ent-card input{width:100%;min-height:56px;padding:10px;text-align:center;text-transform:uppercase;font:700 1.5rem ui-monospace,Menlo,monospace;letter-spacing:.3em;color:var(--paper);background:#0a1721;border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 3px 6px #0008}
-.ent-card .btn{width:100%}
-.btn.prof{gap:8px;min-height:58px;font-size:1rem;color:#fff;background:linear-gradient(180deg,#9b6bf3,#6d34d6 55%,#5424b0);border-color:#c4a8ff;box-shadow:inset 0 1px 0 #ffffff40,0 4px 0 #2e1470,0 12px 24px #0005}
-.btn.prof:active{box-shadow:inset 0 1px 0 #ffffff25,0 1px 0 #2e1470}
-.chave{display:block;text-align:center;font:600 .8rem system-ui,sans-serif;letter-spacing:.06em;color:#cbb6ff}
-.ent-duo{display:grid}
-.ent-duo .btn{gap:8px;padding:10px}
-.ent-duo img,.ent-fim img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 3px 2px #0009)}
-.ent-fim{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
-.ent-fim .btn{gap:8px;padding:10px;font-size:.84rem}
-@media(max-width:720px){.ent-grid{grid-template-columns:1fr;gap:12px}.ent-arte{width:84px;height:84px}.ent-arte img{width:74px;height:74px}}
-/* Revisão 9: celular de tela baixa (ex.: 360×740): tudo, até "Jogar sem turma", cabe sem rolar; botões continuam com 52 px ou mais */
-@media(max-width:720px) and (max-height:780px){.ent .mast{height:42px}.ent-top{padding:4px 0 8px;gap:12px}.ent-arte{width:62px;height:62px;border-radius:16px}.ent-arte img{width:54px;height:54px}.ent-top h1{font-size:1.9rem}.ent-top p.frase{font-size:.86rem}.ent-grid{gap:10px}.ent-card{padding:11px 14px;gap:7px}.ent-cab img{width:42px;height:42px}.ent-card h2{font-size:1.25rem}.ent-card p.ajuda{font-size:.84rem;line-height:1.35}.ent-card input{min-height:48px}.ent-fim{margin-top:10px}.ent{padding-bottom:16px}}
-</style>
+<link rel="stylesheet" href="abertura.css?v=1">
 </head>
 <body>
-<main class="ent">
-<header class="mast"><a class="back" href="../bancadas.html">Voltar</a><span class="mast-label">Mosaico <span>Loop</span></span></header>
-<div class="ent-top">
-<div class="ent-arte" aria-hidden="true"><img src="museu/icones/T01.webp" alt=""></div>
-<div>
-<h1>Mosaico Loop</h1>
-<p class="frase">Cinco minutos. A mesma noite. O museu recomeça. Você não.</p></div>
-</div>
-<div class="ent-grid">
-<section class="ent-card" aria-label="Participar">
-<div class="ent-cab"><div><p class="kicker">PARTICIPAR</p><h2>Participar com código</h2></div><img src="museu/icones/ui/participar.webp" alt=""></div>
-<p class="ajuda">Digite o código de 6 caracteres ou use o QR/link do Curador. Não precisa de cadastro.</p>
-<input id="cod" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" aria-label="Código da sala">
-<button class="btn primary" id="entrar" type="button" disabled>Entrar</button>
-</section>
-<section class="ent-card cond" aria-label="Conduzir">
-<div class="ent-cab"><div><p class="kicker">CONDUZIR</p><h2>Conduzir como curador</h2></div><img src="museu/icones/ui/conduzir.webp" alt=""></div>
-<p class="ajuda">Entre com uma conta Google autorizada para criar a sala. O QR e o código aparecem no seu aparelho. No PC ou na TV, abra o telão.</p>
-<a class="btn prof" href="sala/index.html?conduzir=1" id="prof"><span aria-hidden="true">🔒</span>Conduzir como curador</a>
-<span class="chave">Só o Curador tem a chave</span>
-<div class="ent-duo"><a class="btn secondary" href="sala/telao/index.html"><img src="museu/icones/ui/telao.webp" alt="">Abrir telão</a></div>
-</section>
-</div>
-<div class="ent-fim"><a class="btn secondary" href="individual.html"><img src="museu/icones/T01.webp" alt="">Jogar sem turma</a></div>
+<header>
+  <a href="../bancadas.html" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 6-6 6 6 6m-6-6h14"/></svg>Voltar</a>
+  <span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 6 6-6 6-6-6Zm-8 8 6 6-6 6-6-6Zm16 0 6 6-6 6-6-6Zm-8 8 6 6-6 6-6-6Z"/></svg> Universo Mosaico</span>
+  <button type="button" id="cheia" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+  </button>
+</header>
+<main>
+  <figure>
+    <div class="clock">
+      <svg viewBox="0 0 500 500" class="dial" aria-hidden="true">
+        <defs>
+          <linearGradient id="metal" x2=".8" y2="1">
+            <stop stop-color="#97663b"/><stop offset=".18" stop-color="#ffe4ac"/><stop offset=".5" stop-color="#af8256"/><stop offset=".82" stop-color="#ffdf97"/><stop offset="1" stop-color="#85613e"/>
+          </linearGradient>
+          <radialGradient id="vidro">
+            <stop stop-color="#589b9c" stop-opacity=".25"/><stop offset=".63" stop-color="#15353e" stop-opacity=".55"/>
+            <stop offset=".85" stop-color="#0b1c23" stop-opacity=".9"/><stop offset="1" stop-color="#08161d" stop-opacity=".95"/>
+          </radialGradient>
+        </defs>
+        <g stroke="url(#metal)" fill="none">
+          <circle cx="250" cy="250" r="242" opacity=".47"/>
+          <circle cx="250" cy="250" r="233" stroke-width="3" fill="url(#vidro)"/>
+          <circle cx="250" cy="250" r="227"/>
+          <circle cx="250" cy="250" r="182" opacity=".63"/>
+          <circle cx="250" cy="250" r="174" stroke-dasharray="1 6" stroke-width="3"/>
+        </g>
+        <g id="numeros" text-anchor="middle" fill="url(#metal)"></g>
+        <g id="curto" fill="#b99158" stroke="#ffe6ac"><path d="m250 75 9 29-6 14v159h-6V118l-6-14Z"/></g>
+        <g id="longo" fill="#ddad6f" stroke="#ffe6ac"><path d="m250 54 5 31-3 10v197h-4V95l-3-10Z"/></g>
+        <g id="segundo" fill="#9decdc"><path d="m250 27 5 18-4 8v227h-2V53l-4-8Z"/></g>
+      </svg>
+      <div id="objeto">
+        <img class="still" src="museu/icones/T01.webp" alt="Câmara do tempo do museu">
+      </div>
+      <div class="shine"></div>
+    </div>
+    <figcaption>
+      <svg viewBox="0 0 47 26" aria-hidden="true"><path d="M2 13h6m4-3v6m5-10v14m5-8v2m5-12v22m5-15v8m5-11v14m5-9v4"/></svg>
+      <span>“Otto, responde.”</span>
+      <svg viewBox="0 0 47 26" aria-hidden="true"><path d="M2 13h6m4-3v6m5-10v14m5-8v2m5-12v22m5-15v8m5-11v14m5-9v4"/></svg>
+    </figcaption>
+  </figure>
+  <section class="entry" aria-label="Escolher como jogar">
+    <h1>Mosaico <em>Loop</em></h1>
+    <p class="story">Cinco minutos. Quinze salas. <br>Uma noite que insiste em voltar.</p>
+    <a href="individual.html?iniciar=1" class="play">Jogar sem turma<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+    <form id="turma" aria-label="Participar com código">
+      <label for="cod">Participar com código</label>
+      <div class="room">
+        <input id="cod" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CÓDIGO" aria-label="Código da sala" aria-describedby="ajuda" required>
+        <button id="entrar" type="submit" disabled>Entrar</button>
+      </div>
+      <p id="ajuda">Use os 6 caracteres ou o QR do curador. Sem cadastro.</p>
+    </form>
+    <nav aria-label="Organização da partida">
+      <a href="sala/index.html?conduzir=1" id="prof" title="Criar sala com uma conta Google autorizada e exibir o QR e o código no seu aparelho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="14" r="5"/><path d="m12 10 8-8 2 2-2 2 1 2-3 3-2-2-2 2"/><circle cx="7" cy="15" r=".8"/></svg>
+        Conduzir como curador
+      </a>
+      <a href="sala/telao/index.html" title="Exibir a partida no PC ou na TV">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
+        Abrir telão
+      </a>
+    </nav>
+    <p class="help">Para criar uma sala, use uma conta Google autorizada.</p>
+  </section>
 </main>
+<footer data-assinatura-autoral="2026-12">© Studio Dragon Games · Universo MOSAICO <span>Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD</span></footer>
 <script>
-(function () {
-  var c = document.getElementById('cod'), b = document.getElementById('entrar');
-  function ok() { return c.value.length === 6; }
-  c.addEventListener('input', function () { c.value = c.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); b.disabled = !ok(); });
-  function ir() { if (ok()) location.href = 'sala/index.html?sala=' + encodeURIComponent(c.value); }
-  b.addEventListener('click', ir);
-  c.addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); });
+(() => {
+  const $ = id => document.getElementById(id);
+  const code = $('cod');
+  function check() {
+    code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    $('entrar').disabled = code.value.length !== 6;
+  }
+  code.addEventListener('input', check);
+  window.addEventListener('pageshow', check);
+  $('turma').addEventListener('submit', e => {
+    e.preventDefault();
+    check();
+    if (!$('entrar').disabled) location.href = 'sala/index.html?sala=' + encodeURIComponent(code.value);
+  });
+
+  const full = $('cheia'), root = document.documentElement;
+  function updateScreen() {
+    const on = !!(document.fullscreenElement || document.webkitFullscreenElement || root.classList.contains('imersivo'));
+    full.setAttribute('aria-pressed', String(on));
+    full.setAttribute('aria-label', full.title = on ? 'Sair da tela cheia' : 'Tela cheia');
+  }
+  function fallback() {
+    root.classList.toggle('imersivo');
+    updateScreen();
+  }
+  full.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement)
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else if (root.classList.contains('imersivo') || !(root.requestFullscreen || root.webkitRequestFullscreen)) fallback();
+      else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } catch { fallback(); }
+    updateScreen();
+  });
+  ['fullscreenchange','webkitfullscreenchange'].forEach(n => document.addEventListener(n, updateScreen));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && root.classList.contains('imersivo')) fallback();
+  });
+
+  const dial = $('numeros'), romans = 'XII I II III IV V VI VII VIII IX X XI'.split(' ');
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6, b = i * Math.PI / 30;
+    if (i % 5 === 0) {
+      const n = document.createElementNS(dial.namespaceURI, 'text');
+      n.textContent = romans[i / 5];
+      n.setAttribute('x', 250 + 205 * Math.sin(b));
+      n.setAttribute('y', 258 - 205 * Math.cos(b));
+      dial.append(n);
+    } else {
+      const tick = document.createElementNS(dial.namespaceURI, 'path');
+      tick.setAttribute('d', 'M249 37h2v11h-2Z');
+      tick.setAttribute('transform', 'rotate(' + a + ' 250 250)');
+      dial.append(tick);
+    }
+  }
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const hands = [$('curto'), $('longo'), $('segundo')];
+  // A cada ciclo, o mostrador percorre cinco minutos em sentido inverso.
+  const t0 = performance.now();
+  let step;
+  function loop() {
+    clearTimeout(step);
+    const elapsed = motion.matches ? 0 : (performance.now() - t0) / 1000;
+    const dt = elapsed % 18;
+    const k = Math.max(0, Math.min(1, (dt - 14) / 4));
+    const t = 10*3600 + 10*60 + 23 - Math.floor(elapsed / 18) * 300 + dt - 318 * (k*k*(3-2*k));
+    [t/120, t/10, t*6].forEach((a,i) => hands[i].setAttribute('transform', 'rotate(' + a + ' 250 250)'));
+    if (!motion.matches && !document.hidden) step = setTimeout(loop, dt < 14 ? 110 : 32);
+  }
+  loop();
+  document.addEventListener('visibilitychange', loop);
+  motion.addEventListener?.('change', loop);
+
+  // O menu e o relógio funcionam independentemente do carregamento 3D.
+  if (!location.search.match(/[?&]sala=/) && 'customElements' in window && !navigator.connection?.saveData) {
+    const loader = document.createElement('script');
+    loader.type = 'module';
+    loader.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js';
+    loader.onload = () => {
+      if (!customElements.get('model-viewer')) return;
+      const mv = document.createElement('model-viewer');
+      for (const [k,v] of Object.entries({
+        src:'museu/pecas/T01.glb', alt:'Câmara do tempo do museu. Arraste para girar.',
+        'camera-controls':'', 'disable-zoom':'', 'disable-pan':'', 'disable-tap':'',
+        'camera-orbit':'-12deg 77deg 90%', 'min-camera-orbit':'auto 43deg auto',
+        'max-camera-orbit':'auto 90deg auto', 'interaction-prompt':'none',
+        'rotation-per-second':'7deg', 'auto-rotate-delay':'2400',
+        'touch-action':'pan-y', 'shadow-intensity':'.6', 'exposure':'1.22'
+      })) mv.setAttribute(k,v);
+      mv.addEventListener('load', () => {
+        $('objeto').classList.add('loaded');
+        $('objeto').querySelector('img').alt = '';
+      }, {once:true});
+      mv.addEventListener('error', () => {
+        $('objeto').classList.remove('loaded');
+        $('objeto').querySelector('img').alt = 'Câmara do tempo do museu';
+      });
+      const spin = () => mv.toggleAttribute('auto-rotate', !motion.matches);
+      spin();
+      motion.addEventListener?.('change', spin);
+      $('objeto').append(mv);
+    };
+    document.head.append(loader);
+  }
 })();
 </script>
-<footer data-assinatura-autoral="2026-12" style="position:static;display:block;box-sizing:border-box;max-width:100%;padding:.3rem .55rem;font:500 .72rem/1.4 system-ui,sans-serif;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;color:inherit;opacity:.85;flex:0 0 auto">© Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD</footer></body>
+</body>
 </html>

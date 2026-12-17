@@ -121,7 +121,7 @@
    "regra": "Frases do final que só aparecem para quem tem a fonte no caderno (no telão e no resultado da sala: se alguém da turma tem). Sem a fonte, o final é mostrado sem a frase. É condição de exibição: não muda qual final a pessoa alcança.",
    "frases": [
     {
-     "frase": " Lá fora, uma sirene: o socorro do Téo.",
+     "frase": " A sirene do resgate chamado para Otto se aproxima.",
      "precisaUmaDe": [
       "sato_teo"
      ]
@@ -133,7 +133,7 @@
      ]
     },
     {
-     "frase": " Na Sala das coleções, o Téo abre os olhos.",
+     "frase": " Na Sala das coleções, o Otto abre os olhos.",
      "precisaUmaDe": [
       "teo_1"
      ]
@@ -157,14 +157,14 @@
   "nota": "Sem dupla a energia é a mesma. O que compensa são os caminhos sem dupla de cada atividade (eco, chão, fechamentos de 2 de energia) e a Dra. Sato na linha."
  },
  "linha_do_tempo_s": {
-  "-1": "antes de 0:00 (só reconstruído): a troca do dia {dia}, o aviso do Téo, o crachá levado do armário; hoje à tarde Lenz entra pela frente como visita (livro de visitas e roleta de entrada) e sai pela porta de serviço com o crachá do Braga, sem passar pela roleta da saída; no começo da noite volta por ela; a discussão na Sala das coleções; Lenz sai pela porta de serviço e só volta às 4:00",
+  "-1": "Antes de 0:00, a máscara foi trocada no dia {dia} e Otto avisou Aurélio. Ontem Lenz levou o crachá do Braga. Hoje à tarde ele entrou como visitante pela frente e saiu pela porta de serviço, fora da roleta. No começo da noite voltou com o crachá, discutiu com Otto na Sala das coleções, empurrou-o e saiu pela porta de serviço. Aos −0:30 a câmera auxiliar já mostra Otto no chão.",
   "0": "Aurélio confere a peça",
   "70": "raio no para-raios = apagão ({hora})",
   "73": "gerador entra ({hora3})",
   "160": "alarme (2:40)",
   "240": "Lenz volta: o crachá do Braga abre a porta de serviço; a câmera da porta de serviço mostra o paletó chegando (4:00)",
-  "242": "Lenz cruza a Área de descanso (4:02)",
-  "250": "Lenz desce ao Subsolo e vira a chave de ligar da Câmara, que já está virada (4:10); depois de ligada, a Câmara leva 50 s para armar e dispara às 5:00",
+  "242": "Lenz cruza a Área de descanso e pisa no primeiro degrau da escada do Subsolo (4:02)",
+  "250": "Lenz gira a chave da Câmara de ESPERA para ARMAR (4:10). O disparo acontece 50 segundos depois, aos 5:00, e restaura a cena de 0:00.",
   "300": "reinício (5:00)"
  },
  "valores": {
@@ -492,14 +492,14 @@
    ],
    "chaves": {
     "solo": {
-     "como": "Gaveta lacrada da Oficina elétrica (2 de energia), ou levantar a base da peça na Galeria (o recado do Téo diz onde ele escondeu).",
+     "como": "Gaveta lacrada da Oficina elétrica (2 de energia), ou levantar a base da peça na Galeria (o recado do Otto diz onde ele escondeu).",
      "custo_energia": 2,
      "grupos": [
       "fusivel_mestre"
      ]
     },
     "dupla": {
-     "como": "Um acha o recado do Téo, outro levanta a base da peça na Galeria.",
+     "como": "Um acha o recado do Otto, outro levanta a base da peça na Galeria.",
      "custo_energia": "1 de cada"
     },
     "troca_dossie": {
@@ -537,7 +537,7 @@
   {
    "id": "maq_ver",
    "sala": "prototipo",
-   "texto": "No Subsolo, a Câmara do tempo zumbe, ligada. Na frente dela, mostradores, um ponteiro de carga, a luz da peça e um botão vermelho: \"Loop Reset\". Você tenta os comandos. Nada se mexe.",
+   "texto": "No Subsolo, a Câmara do tempo zumbe em espera. No painel há três mostradores, um ponteiro de carga, a luz da peça e um botão vermelho com a inscrição \"Loop Reset\". Você tenta os comandos. Nada se mexe.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -2465,7 +2465,7 @@
   {
    "id": "man_cal_3",
    "sala": "conservacao",
-   "texto": "Num envelope, com a letra do Téo: \"Copiei do manual da doutora, vai que precisa: dia, hora, registro. Nessa ordem, sem inverter. — T.\"",
+   "texto": "Num envelope, com a letra do Otto: \"Copiei do manual da doutora, vai que precisa: dia, hora, registro. Nessa ordem, sem inverter. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -2490,7 +2490,7 @@
    "essencialPara": [
     "A_calibrar"
    ],
-   "previa": "Envelope do Téo",
+   "previa": "Envelope do Otto",
    "custo": 1,
    "etiqueta": "MANUAL"
   },
@@ -3189,7 +3189,7 @@
   {
    "id": "raio_contagem",
    "sala": "prototipo",
-   "texto": "O relógio digital ao lado da máquina conta o minuto da volta, de 0:00 a 5:00. Num papel colado embaixo, a letra da Dra. Sato: \"tempestade: anotar o minuto de cada raio\". Na lateral, uma plaquinha de fábrica: \"Depois de ligada, ela leva 50 segundos para armar.\"",
+   "texto": "O relógio da Câmara marca o tempo da volta, de 0:00 a 5:00. Logo abaixo, um lembrete da Dra. Sato. \"Tempestade. Anotar o minuto de cada raio.\" Na lateral, a placa de fábrica avisa que o disparo ocorre 50 segundos depois de virar a chave.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -3773,7 +3773,7 @@
   {
    "id": "falsa_3",
    "sala": "deposito",
-   "texto": "No fundo de uma caixa, raspas de gesso e um molde com o formato da peça principal. A testa do molde é lisa. Presa na tampa, uma folha com a foto do catálogo, impressa ao contrário.",
+   "texto": "No fundo de uma caixa há raspas de gesso e um molde com o formato da peça principal. Na testa lisa do molde, uma gota de resina endurecida. Presa à tampa, uma folha com a foto do catálogo impressa ao contrário.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -3862,7 +3862,7 @@
   {
    "id": "data_3",
    "sala": "conservacao",
-   "texto": "Diário do acervo: \"Dia {dia}. A peça voltou diferente. Avisei o Aurélio. Se ninguém provar, quem fez isso sai pela porta da frente. — T.\"",
+   "texto": "Diário do acervo: \"Dia {dia}. A peça voltou diferente. Avisei o Aurélio. Se ninguém provar, quem fez isso sai pela porta da frente. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -3896,7 +3896,7 @@
   {
    "id": "d_teo_1",
    "sala": "conservacao",
-   "texto": "Página dobrada no diário do acervo: \"Se ela ligar inteira hoje, com o do patrocínio rondando o Subsolo, a noite some e ninguém nunca vai saber. Tirei o que segurava a energia e escondi embaixo da mentira. Desculpa, Dra. Sato. — T.\"",
+   "texto": "Página dobrada no diário do acervo: \"Se ela ligar inteira hoje, com o do patrocínio rondando o Subsolo, a noite some e ninguém nunca vai saber. Tirei o que segurava a energia e escondi embaixo da mentira. Desculpa, Dra. Sato. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -3926,7 +3926,7 @@
   {
    "id": "fh_dobrada",
    "sala": "conservacao",
-   "texto": "Página dobrada no diário do acervo: uma lista de compras da montagem. Fita, pregos, lâmpadas. \"Pedir nota. — T.\"",
+   "texto": "Página dobrada no diário do acervo: uma lista de compras da montagem. Fita, pregos, lâmpadas. \"Pedir nota. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -4174,7 +4174,7 @@
   {
    "id": "teo_1",
    "sala": "deposito",
-   "texto": "Téo, da montagem, está caído ao lado de um pote de tinta vermelha virado. Não responde. Respira devagar, como quem dorme. A tinta ainda escorre.",
+   "texto": "Otto, da montagem, está caído ao lado de um pote de tinta vermelha virado. Não responde. Respira devagar, como quem dorme. A tinta ainda escorre.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -4205,7 +4205,7 @@
   {
    "id": "d_ord_1",
    "sala": "deposito",
-   "texto": "Na mão fechada do Téo, um papel dobrado: \"Ordem pra religar: {ordem}. Só depois de provar o que aconteceu. — T.\"",
+   "texto": "Na mão fechada do Otto, um papel dobrado: \"Ordem pra religar: {ordem}. Só depois de provar o que aconteceu. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -4222,7 +4222,7 @@
    "essencial": true,
    "tipo": "comum",
    "camada": "conserto",
-   "previa": "A mão do Téo",
+   "previa": "A mão do Otto",
    "custo": 1,
    "soNaCausa": [
     "D_fusivel"
@@ -4235,7 +4235,7 @@
   {
    "id": "fh_papel_teo",
    "sala": "deposito",
-   "texto": "Na mão fechada do Téo, um papel dobrado: a lista de conferência da montagem, com tudo riscado menos a última linha: \"falar com ele\".",
+   "texto": "Na mão fechada do Otto, um papel dobrado: a lista de conferência da montagem, com tudo riscado menos a última linha: \"falar com ele\".",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -4252,7 +4252,7 @@
    "essencial": false,
    "tipo": "comum",
    "camada": "clima",
-   "previa": "A mão do Téo",
+   "previa": "A mão do Otto",
    "custo": 1,
    "soNaCausa": [
     "A_calibrar",
@@ -4323,7 +4323,7 @@
   {
    "id": "d_teo_2",
    "sala": "limpeza",
-   "texto": "Seu Dirceu conta, de pano na mão: \"Antes de escurecer o Téo passou de mão fechada, indo pra Galeria. Perguntei o que era. 'Coisa que não pode ficar no lugar.' Subiu. Voltou de mão aberta, vazia. Eu reparo.\"",
+   "texto": "Seu Dirceu conta, de pano na mão: \"Antes de escurecer o Otto passou de mão fechada, indo pra Galeria. Perguntei o que era. 'Coisa que não pode ficar no lugar.' Subiu. Voltou de mão aberta, vazia. Eu reparo.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -4418,7 +4418,7 @@
   {
    "id": "traj_3",
    "sala": "prototipo",
-   "texto": "No minuto 4:10, alguém de paletó desce a escada falando sozinho: \"Cinco minutos. Só preciso de cinco minutos de volta.\" Vira a chave de ligar da Câmara, que já está virada, e sai sem olhar para você.",
+   "texto": "Aos 4:10, o homem de paletó chega ao último degrau do Subsolo falando sozinho. \"Cinco minutos. Só preciso de cinco minutos de volta.\" Ele gira a chave da Câmara de ESPERA para ARMAR. O visor marca 00:50. O homem já está de costas quando os números começam a cair.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 250,
@@ -4624,7 +4624,7 @@
   {
    "id": "cracha_4",
    "sala": "recepcao",
-   "texto": "Livro de visitas de hoje, à tarde: três assinaturas na entrada e nenhuma na saída. Uma do patrocínio, apressada, quase um risco; um entregador de flores; uma fotógrafa.",
+   "texto": "No livro da Recepção há três assinaturas de visitantes esta tarde. O entregador de flores assinou às 15h. Depois vêm uma fotógrafa e uma rubrica apressada, quase um risco, no campo do patrocínio. A coluna de saída está em branco.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5199,7 +5199,7 @@
   {
    "id": "aurelio_1",
    "sala": "galeria",
-   "texto": "Aurélio baixa a voz: \"Sente esse cheiro? Peça de acervo não cheira a novo. O Téo me avisou no dia {dia}. Eu demorei para acreditar. Na testa dela tem uma frase; eu sei de cor, nunca mais li.\"",
+   "texto": "Aurélio baixa a voz: \"Sente esse cheiro? Peça de acervo não cheira a novo. O Otto me avisou no dia {dia}. Eu demorei para acreditar. Na testa dela tem uma frase; eu sei de cor, nunca mais li.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5272,7 +5272,7 @@
   {
    "id": "nico_1",
    "sala": "limpeza",
-   "texto": "Você diz o número. Nico pisca, como quem acorda. Pela primeira vez ele não pede desculpa: \"{reg}. É isso. O Téo falou: só para quem souber o que está gravado embaixo da verdadeira.\" E põe o pendrive na sua mão.",
+   "texto": "Você diz o número. Nico pisca, como quem acorda. Pela primeira vez ele não pede desculpa: \"{reg}. É isso. O Otto falou: só para quem souber o que está gravado embaixo da verdadeira.\" E põe o pendrive na sua mão.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5297,12 +5297,12 @@
    "camada": "historia",
    "previa": "Nico, de novo",
    "custo": 1,
-   "porque": "Nico aperta alguma coisa no bolso do colete: \"É do Téo. Só entrego para quem souber o número certo. Desculpa.\""
+   "porque": "Nico aperta alguma coisa no bolso do colete: \"É do Otto. Só entrego para quem souber o número certo. Desculpa.\""
   },
   {
    "id": "teo_radio",
    "sala": "sons",
-   "texto": "Com o pendrive no rádio, a voz do Téo: \"Você achou o número. Então escuta: a da Galeria é cópia. Ontem o do patrocínio me estendeu um envelope pra eu 'não ter carregado nada'. Eu não peguei. Hoje eu falo com ele, cara a cara. Se eu não aparecer, não deixa a noite acabar sem prova.\"",
+   "texto": "Com o pendrive no rádio, a voz do Otto: \"Você achou o número. Então escuta: a da Galeria é cópia. Ontem o do patrocínio me estendeu um envelope pra eu 'não ter carregado nada'. Eu não peguei. Hoje eu falo com ele, cara a cara. Se eu não aparecer, não deixa a noite acabar sem prova.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5336,7 +5336,7 @@
   {
    "id": "teo_radio_2c",
    "sala": "sons",
-   "texto": "A gravação continua, com a voz do Téo: \"A doutora prendeu a máquina na peça da base. E a da base é mentira. A verdadeira eu ainda não achei, mas do prédio ela não saiu: nada daquele tamanho passou pela porta. Procura o que pesa mais do que devia.\"",
+   "texto": "A gravação continua, com a voz do Otto: \"A doutora prendeu a máquina na peça da base. E a da base é mentira. A verdadeira eu ainda não achei, mas do prédio ela não saiu: nada daquele tamanho passou pela porta. Procura o que pesa mais do que devia.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5367,7 +5367,7 @@
   {
    "id": "teo_radio_2d",
    "sala": "sons",
-   "texto": "A gravação continua, com a voz do Téo: \"Fui eu que desliguei. Tirei o fusível-mestre pra ela não apagar a noite. Escondi embaixo da mentira. Só religa depois de ter as provas na mão.\"",
+   "texto": "A gravação continua, com a voz do Otto: \"Fui eu que desliguei. Tirei o fusível-mestre pra ela não apagar a noite. Escondi embaixo da mentira. Só religa depois de ter as provas na mão.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5399,7 +5399,7 @@
   {
    "id": "teo_radio_2x",
    "sala": "sons",
-   "texto": "A gravação continua: passos, uma porta, e a voz do Téo mais longe: \"Se der tempo eu gravo o resto.\" Depois, só chiado.",
+   "texto": "A gravação continua: passos, uma porta, e a voz do Otto mais longe: \"Se der tempo eu gravo o resto.\" Depois, só chiado.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5433,7 +5433,7 @@
   {
    "id": "mancha",
    "sala": "deposito",
-   "texto": "A mancha vermelha no chão ainda está molhada. Na beirada, meia pegada de sola lisa saindo dela.",
+   "texto": "A tinta vermelha ainda está molhada. Na beirada, meia pegada de sola lisa. Duas pequenas áreas da madeira ficaram secas.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5531,7 +5531,7 @@
   {
    "id": "coop_copia_ok",
    "sala": "galeria",
-   "texto": "Vocês acham 3 diferenças: o lado da rachadura, a cor e o desgaste nas bordas, que a peça exposta não tem.",
+   "texto": "Vocês conferem a foto do catálogo e a máscara da Galeria. Na foto, a pedra é fosca, com riscos finos e bordas gastas. A máscara exposta tem verniz até nos cantos. As bordas estão intactas.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5563,7 +5563,7 @@
   {
    "id": "foto_solo",
    "sala": "galeria",
-   "texto": "Com a foto do catálogo anotada no caderno, você compara sem ajuda, indo e voltando com o olho: a rachadura está do outro lado e as bordas, gastas na foto, aqui estão inteiras, sem desgaste nenhum.",
+   "texto": "Você compara suas anotações com a máscara da Galeria. A foto do catálogo mostra riscos finos e bordas gastas. Na sua frente, até os cantos estão lisos, cobertos de verniz.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -5630,7 +5630,7 @@
   {
    "id": "par_catraca",
    "sala": "seguranca",
-   "texto": "A roleta da saída registrou todo mundo que saiu hoje. Falta comparar com o livro de quem entrou, na Recepção.",
+   "texto": "A roleta registrou quem saiu hoje pela porta principal. Falta conferir os nomes com o livro de visitas da Recepção.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -6731,7 +6731,7 @@
   {
    "id": "teo_cadeira",
    "sala": "manutencao",
-   "texto": "A cadeira do Téo está vazia, com o crachá dele preso no encosto. Na mesa, a marmita fechada.",
+   "texto": "A cadeira do Otto está vazia, com o crachá dele preso no encosto. Na mesa, a marmita fechada.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -6750,7 +6750,7 @@
    "essencial": false,
    "tipo": "comum",
    "camada": "historia",
-   "previa": "A cadeira do Téo",
+   "previa": "A cadeira do Otto",
    "custo": 0,
    "grupoFonte": null
   },
@@ -7569,7 +7569,7 @@
   {
    "id": "teo_d1",
    "sala": "conservacao",
-   "texto": "Diário do acervo, dia {dia_a}, com a letra do Téo: \"O do patrocínio pediu pra ficar sozinho com a peça. Sozinho pra quê? Ele nem olhou pra ela. Olhou pra base. — T.\"",
+   "texto": "Diário do acervo, dia {dia_a}, com a letra do Otto: \"O do patrocínio pediu pra ficar sozinho com a peça. Sozinho pra quê? Ele nem olhou pra ela. Olhou pra base. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -7593,7 +7593,7 @@
   {
    "id": "teo_d2",
    "sala": "fotografia",
-   "texto": "Página arrancada do diário do acervo, usada de marcador num álbum, com a letra do Téo: \"Dia {dia_b}. O do patrocínio no telefone, na escada: 'some e eles pagam'. Quando me viu, perguntou do tempo. — T.\"",
+   "texto": "Página arrancada do diário do acervo, usada de marcador num álbum, com a letra do Otto: \"Dia {dia_b}. O do patrocínio no telefone, na escada: 'some e eles pagam'. Quando me viu, perguntou do tempo. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -7617,7 +7617,7 @@
   {
    "id": "teo_d3",
    "sala": "deposito",
-   "texto": "No bolso do macacão do Téo, uma folha arrancada do diário, com a data de hoje: \"Hoje à noite eu falo com ele. Se ele negar, eu marco a base dela de vermelho. Tinta não mente. — T.\"",
+   "texto": "No bolso do macacão do Otto, uma folha arrancada do diário, com a data de hoje: \"Hoje à noite eu falo com ele. Se ele negar, eu marco a base dela de vermelho. Tinta não mente. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -7634,7 +7634,7 @@
    "essencial": false,
    "tipo": "comum",
    "camada": "historia",
-   "previa": "Uma folha no bolso do Téo",
+   "previa": "Uma folha no bolso do Otto",
    "custo": 1,
    "grupoFonte": "diario_teo"
   },
@@ -7713,7 +7713,7 @@
   {
    "id": "dis_album",
    "sala": "fotografia",
-   "texto": "Álbum de fotos da equipe: o Téo sorri em todas. A última é de ontem.",
+   "texto": "Álbum de fotos da equipe: o Otto sorri em todas. A última é de ontem.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -7785,7 +7785,7 @@
   {
    "id": "abre_1",
    "sala": "recepcao",
-   "texto": "Na mesa da Recepção, um cartão do Téo: \"Se eu não aparecer na montagem hoje, não pergunta pra ninguém: anota. Começa pela peça. — T.\"",
+   "texto": "Na mesa da Recepção, um cartão do Otto: \"Se eu não aparecer na montagem hoje, não pergunta pra ninguém: anota. Começa pela peça. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -7802,7 +7802,7 @@
    "essencial": false,
    "tipo": "comum",
    "camada": "historia",
-   "previa": "Cartão do Téo na mesa",
+   "previa": "Cartão do Otto na mesa",
    "custo": 0
   },
   {
@@ -7949,7 +7949,7 @@
   {
    "id": "v4_teo",
    "sala": "manutencao",
-   "texto": "Atrás do quadro de avisos da oficina, um bilhete que você não tinha visto: \"A peça tem a mesma cara e pesa diferente. Eu sei o que eu carrego. Não deixem a exposição abrir sem provar quem foi. — T.\"",
+   "texto": "Atrás do quadro de avisos da oficina, um bilhete que você não tinha visto: \"A peça tem a mesma cara e pesa diferente. Eu sei o que eu carrego. Não deixem a exposição abrir sem provar quem foi. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -7997,7 +7997,7 @@
   {
    "id": "v5_ivone",
    "sala": "atelie",
-   "texto": "Recado da Ivone na bancada, em letra miúda e reta: \"Dia {dia}, de manhã: pediram limpeza numa peça que estava limpa. Limpei, pesei, devolvi: 4,2 kg. Se a da Galeria pesa menos, não é a que saiu daqui. — Ivone\"",
+   "texto": "Na bancada, um recado de Ivone em letra miúda. \"Dia {dia}, de manhã. Outra limpeza? Na ficha, a pedra pesa 4,2 kg. O que veio nessa caixa eu tirei com uma mão só. Conferir o peso antes de abrir a exposição. — Ivone\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -8095,7 +8095,7 @@
   {
    "id": "aurelio_2",
    "sala": "galeria",
-   "texto": "Aurélio tira os óculos e fala para a peça, não para você: \"O Téo me mostrou o diário no dia {dia}. Eu li. Disse a mim mesmo que era cansaço dele. Era medo meu.\"",
+   "texto": "Aurélio tira os óculos e fala para a peça, não para você: \"O Otto me mostrou o diário no dia {dia}. Eu li. Disse a mim mesmo que era cansaço dele. Era medo meu.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -8224,7 +8224,7 @@
   {
    "id": "empurra_1",
    "sala": "deposito",
-   "texto": "No chão, perto da mão do Téo, um botão de paletó com um fiapo de linha.",
+   "texto": "No chão, perto da mão do Otto, um botão de paletó com um fiapo de linha.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -8248,7 +8248,7 @@
   {
    "id": "empurra_2",
    "sala": "deposito",
-   "texto": "Na prateleira atrás do Téo, na altura do ombro, o pó foi arrastado por uma mão espalmada. Mais abaixo, outra marca, de dedos abertos, descendo.",
+   "texto": "Na prateleira atrás do Otto, na altura do ombro, o pó foi arrastado por uma mão espalmada. Mais abaixo, outra marca, de dedos abertos, descendo.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -8265,14 +8265,14 @@
    "essencial": false,
    "tipo": "comum",
    "camada": "historia",
-   "previa": "A prateleira atrás do Téo",
+   "previa": "A prateleira atrás do Otto",
    "custo": 1,
    "grupoFonte": null
   },
   {
    "id": "lenz_3",
    "sala": "deposito",
-   "texto": "Ao lado do Téo, a pegada de sola lisa começa dentro da tinta, com a ponta virada para ele. Entre a pegada e o ombro dele, cabe um braço esticado.",
+   "texto": "Ao lado do Otto, a pegada de sola lisa começa dentro da tinta, com a ponta virada para ele. Entre a pegada e o ombro dele, cabe um braço esticado.",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -8296,7 +8296,7 @@
   {
    "id": "sato_teo",
    "sala": "prototipo",
-   "texto": "Pelo interfone, a Dra. Sato pergunta: \"O Téo, da montagem, não responde o rádio. Alguém viu?\" Ela demora: \"Enquanto ela girar, quem está aí dentro não piora. Nem melhora. Fica guardado, igual a uma peça numa vitrine. Para ele acordar, a noite tem que andar. Peço socorro ao resgate da estrada agora: só chega se a noite andar.\"",
+   "texto": "Pelo interfone, a Dra. Sato pergunta: \"O Otto, da montagem, não responde o rádio. Alguém viu?\" Ela demora: \"Enquanto ela girar, quem está aí dentro não piora. Nem melhora. Fica guardado, igual a uma peça numa vitrine. Para ele acordar, a noite tem que andar. Peço socorro ao resgate da estrada agora: só chega se a noite andar.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -8313,7 +8313,7 @@
    "essencial": false,
    "tipo": "comum",
    "camada": "historia",
-   "previa": "Interfone: contar do Téo",
+   "previa": "Interfone: contar do Otto",
    "custo": 0,
    "grupoFonte": null
   },
@@ -8810,7 +8810,7 @@
   {
    "id": "d_fus_2b",
    "sala": "patio",
-   "texto": "Você olha de perto o cadeado amarelo, pela fresta. Por baixo da tinta escorrida, dá para ler a letra: \"Não religar. Fui eu. — T.\"",
+   "texto": "Você olha de perto o cadeado amarelo, pela fresta. Por baixo da tinta escorrida, dá para ler a letra: \"Não religar. Fui eu. — O.\"",
    "volta_min": 1,
    "volta_max": 5,
    "segundo_min": 0,
@@ -9281,7 +9281,7 @@
    ]
   },
   "bilhete_teo": {
-   "rotulo": "relato do Téo",
+   "rotulo": "relato do Otto",
    "fontes": [
     "d_teo_1",
     "d_teo_2",
@@ -9366,7 +9366,7 @@
    ]
   },
   "diario_teo": {
-   "rotulo": "páginas do diário com a letra do Téo",
+   "rotulo": "páginas do diário com a letra do Otto",
    "fontes": [
     "teo_d1",
     "teo_d2",
@@ -9427,17 +9427,17 @@
     "A": {
      "titulo": "A peça exposta",
      "itens": [
-      "rachadura fina do lado direito",
-      "cor cinza, mais clara",
+      "verniz brilhante",
+      "superfície lisa",
       "bordas inteiras, sem desgaste"
      ]
     },
     "B": {
      "titulo": "A foto do catálogo",
      "itens": [
-      "rachadura do lado esquerdo",
       "pedra escura, fosca",
-      "riscos finos e desgaste nas bordas"
+      "riscos finos de uso",
+      "bordas gastas"
      ]
     }
    }
@@ -9486,13 +9486,13 @@
     "A": {
      "titulo": "Livro de visitas: quem entrou",
      "itens": [
-      "alguém do patrocínio (assinatura quase um risco)",
-      "um entregador de flores",
-      "uma fotógrafa"
+      "um entregador de flores às 15h",
+      "uma fotógrafa",
+      "alguém do patrocínio (assinatura quase um risco)"
      ]
     },
     "B": {
-     "titulo": "Roleta da saída: quem saiu",
+     "titulo": "Roleta da saída principal",
      "itens": [
       "o entregador de flores",
       "a fotógrafa",
@@ -10115,13 +10115,13 @@
      "regra": "um conserto gravado em volta anterior + o outro valendo na volta 5"
     }
    },
-   "texto": "Com o defeito consertado, você aperta \"Loop Reset\". O relógio passa de 5:00 e continua. Lá fora, uma sirene: o socorro do Téo. Você devolveu a manhã ao museu. Cedo, uma caixa de \"banners\" sai pela porta da frente, com guia assinada. Ninguém viu o que você viu.",
+   "texto": "Com o defeito consertado, você aperta \"Loop Reset\". O relógio passa de 5:00 e continua. A sirene do resgate chamado para Otto se aproxima. Você devolveu a manhã ao museu. Cedo, uma caixa de \"banners\" sai pela porta da frente, com guia assinada. Ninguém viu o que você viu.",
    "texto_por_causa": {
-    "A_calibrar": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. Lá fora, uma sirene: o socorro do Téo. A tranca da Dra. Sato abriu com três verdades. Você usou as três e não contou nenhuma. Cedo, uma caixa de \"banners\" sai pela porta da frente, com guia assinada.",
-    "B_potencia": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. Lá fora, uma sirene: o socorro do Téo. O raio que apagava o museu acendeu a máquina. O gerador continua no mínimo, a pedido de quem trocou a peça. Quem tem caderno sabe. Cedo, uma caixa de \"banners\" sai pela porta da frente.",
-    "C_ancora": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. Lá fora, uma sirene: o socorro do Téo. A máquina soltou a mentira e segurou a verdadeira. A cópia continua na base da Galeria, e amanhã vai ter fila para ver. Quem trocou as duas sai pela porta da frente.",
-    "D_fusivel": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. Lá fora, uma sirene: o socorro do Téo. O Téo desligou a máquina para a verdade não sumir. Você religou sem mostrar a verdade a ninguém. A manhã chega, limpa demais.",
-    "E_dois": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. Lá fora, uma sirene: o socorro do Téo. Dois defeitos, duas voltas, uma máquina inteira. A manhã chega para todo mundo. A verdade ficou no seu caderno, e uma caixa de \"banners\" sai cedo pela porta da frente."
+    "A_calibrar": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. A sirene do resgate chamado para Otto se aproxima. A tranca da Dra. Sato abriu com três verdades. Você usou as três e não contou nenhuma. Cedo, uma caixa de \"banners\" sai pela porta da frente, com guia assinada.",
+    "B_potencia": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. A sirene do resgate chamado para Otto se aproxima. O raio que apagava o museu acendeu a máquina. O gerador continua no mínimo, a pedido de quem trocou a peça. Quem tem caderno sabe. Cedo, uma caixa de \"banners\" sai pela porta da frente.",
+    "C_ancora": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. A sirene do resgate chamado para Otto se aproxima. A máquina soltou a mentira e segurou a verdadeira. A cópia continua na base da Galeria, e amanhã vai ter fila para ver. Quem trocou as duas sai pela porta da frente.",
+    "D_fusivel": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. A sirene do resgate chamado para Otto se aproxima. O Otto desligou a máquina para a verdade não sumir. Você religou sem mostrar a verdade a ninguém. A manhã chega, limpa demais.",
+    "E_dois": "Você aperta \"Loop Reset\" e o relógio passa de 5:00. A sirene do resgate chamado para Otto se aproxima. Dois defeitos, duas voltas, uma máquina inteira. A manhã chega para todo mundo. A verdade ficou no seu caderno, e uma caixa de \"banners\" sai cedo pela porta da frente."
    }
   },
   {
@@ -10154,7 +10154,7 @@
     ],
     "mesma_volta": 5
    },
-   "texto": "A máquina para e a verdade fica. O relógio marca 5:01 pela primeira vez. Lá fora, uma sirene. Na Sala das coleções, o Téo abre os olhos. A notícia das 3 provas sobe até a Galeria. Aurélio olha para a base, depois para quem chega, e só consegue dizer: \"Obrigado por não esquecer.\""
+   "texto": "A máquina para e a verdade fica. O relógio marca 5:01 pela primeira vez. Lá fora, uma sirene. Na Sala das coleções, o Otto abre os olhos. A notícia das 3 provas sobe até a Galeria. Aurélio olha para a base, depois para quem chega, e só consegue dizer: \"Obrigado por não esquecer.\""
   },
   {
    "id": "final_parcial",

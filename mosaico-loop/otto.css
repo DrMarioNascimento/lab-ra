@@ -1,0 +1,120 @@
+/* Mesa da noite */
+.lc-barra.ot-ativa{grid-template-columns:1fr 1.08fr 1.24fr 1.3fr;max-width:760px}
+#otMesa{color:#c4fff4;border-color:#77ada6;background:linear-gradient(#245059,#16323c)}
+#otMesa b{color:#b5f4dd}
+#otDialog{width:min(94vw,610px);max-width:94vw;max-height:90dvh;background:radial-gradient(ellipse at top left,#22394a,#10212d 52%,#0d1926);overflow-y:auto;overscroll-behavior:contain;color:#f3eddf;border:1px solid #9f8968;border-radius:21px;box-shadow:0 20px 85px #000a;padding:0;margin:auto;font:1rem/1.46 system-ui,sans-serif;scrollbar-width:thin}
+#otDialog::backdrop{background:#020914c7;backdrop-filter:blur(4px)}
+#otDialog header{display:flex;align-items:center;justify-content:space-between;gap:9px;background:#101f2bf7;position:sticky;top:0;z-index:2;border-bottom:1px solid #b9c7d228;padding:11px 20px;backdrop-filter:blur(8px)}
+#otDialog header strong{display:block;font:600 .85rem/1.55 system-ui;color:#c8e2e4;font-variant-numeric:tabular-nums}
+#otDialog header .ot-b{margin:0;width:auto}
+#otDialog small,.ot-lista small,.ot-virar,.ot-id small{display:block;font:650 .72rem/1.35 system-ui;letter-spacing:.06em;color:#efc887}
+.ot-corpo{padding:clamp(16px,4vw,26px)}
+#otDialog h2,.prep.ot-prep h3{font:400 clamp(1.65rem,5vw,2.25rem)/1.13 Georgia,serif;color:#fff2d6;margin:0 0 18px;text-wrap:balance;outline:none}
+#otDialog h3{font:600 1rem/1.38 system-ui;margin:1em 0 .6em}
+#otDialog p{font:400 1rem/1.49 system-ui;color:#d7e2e4;margin:.55em 0}
+#otDialog blockquote{margin:1em 0;padding:3px 0 3px 1em;border-left:2px solid #e9bc75;color:#fff4de;font:1.18rem/1.46 Georgia,serif}
+#otDialog #otAviso:not(:empty){padding:.75em;background:#61403160;color:#ffdcac;border-radius:10px}
+#otDialog #otAviso:empty{margin:0}
+.ot-b,.ot-ocultar{display:block;width:100%;min-height:44px;padding:11px 14px;margin:9px 0;cursor:pointer;text-align:left;border-radius:12px;font:570 .95rem/1.35 system-ui;color:#edf2f4;background:linear-gradient(#2c4556,#1c3244);border:1px solid #92afbe70;box-shadow:inset 0 1px #ffffff17,0 3px 0 #060e14;touch-action:manipulation}
+.ot-b:active,.ot-pin:active{translate:0 2px}
+.ot-b:disabled{opacity:.54}
+.ot-b:focus-visible,.ot-pin:focus-visible,.ot-id:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ot-b.ot-dourado{background:linear-gradient(#fbe1a8,#d3a460);color:#251b11;border-color:#f6d399;text-align:center;font-weight:730}
+.ot-b.ot-sutil,.ot-ocultar{background:#0819246b;box-shadow:none;text-align:center}
+.ot-destino{color:#aef2e7;border-color:#59958b;background:linear-gradient(#21474b,#193638)}
+.ot-pistas,.ot-metas{display:grid;gap:8px;margin:.85em 0}
+.ot-pistas article,.ot-achado,.ot-metas span{border:1px solid #b7cee22e;border-radius:13px;padding:14px;background:#08151f87}
+.ot-achado,.ot-metas span.ot-ok{background:#193d3c;border-color:#69b2a879;color:#c2feea}
+.ot-metas{grid-template-columns:repeat(3,1fr)}
+.ot-metas span{padding:10px;font-size:.88rem}
+#otDialog details{border-top:1px solid #c7dcee26;padding:.7em 0}
+#otDialog summary{color:#edce98;cursor:pointer}
+.ot-ordem{margin:0;padding-left:1.35em;color:#b6f4df}
+.ot-ordem li{margin:.5em 0}
+.ot-id{background:none;width:min(255px,100%);aspect-ratio:1.9;perspective:850px;border:none;margin:18px auto 12px;padding:0;display:block;cursor:pointer}
+.ot-id>span{height:100%;width:100%;display:block;position:relative;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.16,.64,.27,1)}
+.ot-id.ot-verso>span{transform:rotateY(180deg)}
+.ot-id i{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;gap:3px;justify-content:center;color:#282322;font:600 .78rem system-ui;background:repeating-linear-gradient(120deg,#fffcf31b 0 1px,transparent 1px 4px),linear-gradient(120deg,#a98b68,#f4e3bc 18%,#e8d7b6 72%,#bf9561);border-radius:12px;box-shadow:0 9px 15px #0006,inset 0 1px 2px #ffe5b9,0 3px #7d6549}
+.ot-id i:before{content:"";position:absolute;top:9%;left:43%;width:14%;height:5%;border-radius:20px;background:#0e1b24;box-shadow:0 1px #fff6}
+.ot-id i:after{content:"";position:absolute;bottom:7%;left:10%;width:80%;height:6%;background:repeating-linear-gradient(90deg,#30291a 0 1px,transparent 1px 4px,#30291a 4px 6px,transparent 6px 9px);opacity:.72}
+.ot-id i+i{transform:rotateY(180deg)}
+.ot-id strong{font:700 1.6rem/1.13 Georgia,serif;letter-spacing:.06em}
+.ot-virar{text-align:center;color:#c5d0d9;margin-bottom:10px}
+.ot-id i small,#otDialog .ot-id i small{color:#654826;font-size:.62rem;letter-spacing:.18em}
+.ot-prep{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:center;padding:clamp(14px,2vw,25px)}
+.ot-prep>div:last-child{grid-column:1/-1}
+.peca .ot-pin{width:34px;height:34px;border-radius:50%;border:2px solid #fff1ce;color:#281b0c;background:radial-gradient(circle at 30% 15%,#fff9e3 6%,#f4d48b 40%,#c48738 90%);display:grid;place-items:center;padding:0;font:800 16px/1 system-ui;box-shadow:0 2px 0 #54300a,0 0 0 4px #0a152aa1,0 0 18px #ffdb8a80;cursor:pointer;touch-action:manipulation;pointer-events:auto;--min-hotspot-opacity:1}
+.peca .ot-pin.ot-visto{background:radial-gradient(circle at 30% 20%,#f0fffa,#70c8b9 64%,#306357);border-color:#cdf5ed}
+.peca .ot-sem .ot-pin{display:none}
+.ot-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 8px}
+.ot-lista .ot-local{padding:9px 6px;margin:0;border-radius:10px;min-height:66px;font-size:.82rem;text-align:center;overflow-wrap:anywhere}
+.ot-local strong{display:inline-grid;place-items:center;min-width:1.4em;aspect-ratio:1;background:#f5d598;color:#17202a;border-radius:50%;font-size:.76rem}
+.ot-local small{margin-top:5px;font-size:.7rem}
+.ot-local.ot-visto strong{background:#94d8c5}
+.ot-local.ot-visto small{color:#b8ebd5}
+.ot-ocultar{border:0;font-size:.8rem;min-height:36px;margin:0;padding:4px;color:#bcd4df}
+@media(max-width:680px){
+ .lc-barra.ot-ativa{gap:5px;padding:7px 6px calc(9px + env(safe-area-inset-bottom));grid-template-columns:.85fr 1.1fr 1fr 1.23fr}
+ .lc-barra.ot-ativa button{font-size:clamp(.73rem,3.35vw,.87rem);min-height:46px;padding:4px 1px;gap:1px;line-height:1.4}
+ .lc-barra.ot-ativa button .ic3d{display:none}
+ .ot-prep{grid-template-columns:1fr;gap:0}.ot-prep p{margin:.5em 0}.ot-prep .ot-id{max-width:214px;margin:6px auto 11px}
+ #otDialog header{padding:8px 14px}.ot-metas span{padding:7px;font-size:.8rem}
+ .ot-lista{gap:5px}.ot-lista .ot-local{font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){.ot-id>span{transition:none}}
+
+.ot-rastros{padding:12px;border-radius:12px;margin:10px 0;background:#112c35;border:1px solid #78c7b474}
+.ot-rastros small{font:700 .76rem system-ui;color:#a7e1d7;letter-spacing:.06em}
+.ot-rastros .ot-b{font-size:.88rem}
+#lcDialog .lc-dic [data-ot]{font-size:.87rem;margin:7px 0 9px;padding:8px 10px;min-height:40px}
+
+.mast #cheia{width:40px;height:40px;min-width:40px;display:grid;place-items:center;padding:7px;background:linear-gradient(#284457,#172936);border:1px solid #a6c2cc66;border-radius:10px;color:#f6dfae;cursor:pointer;box-shadow:0 3px #030a13}
+#cheia svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cheia[aria-pressed=true]{color:#abf5de;border-color:#7abfa9}
+.imersivo footer,.imersivo #coopShortcut,.imersivo .mast .mast-label{display:none}
+.imersivo #app{padding-top:env(safe-area-inset-top);max-width:100%;min-height:100dvh}
+.ot-tour{display:inline-block;color:#e9c997;font-size:.86rem;padding:12px 8px}
+@media(max-width:515px){.mast:has(#cheia){gap:6px}.mast:has(#cheia) .text-button{padding:6px;font-size:.81rem;line-height:1.2}.mast:has(#cheia) .back{font-size:.8rem;letter-spacing:.05em}}
+@media(max-width:360px){.mast:has(#cheia) .text-button{font-size:.73rem}.mast:has(#cheia) .back{font-size:.71rem}}
+/* A peça, a energia e os comandos principais cabem na primeira tela de investigação. */
+body[data-tela=game] .mast{height:54px}
+#game.investigando .section-heading,#game.investigando #clockStatus,#game.investigando .game-head .eyebrow{display:none}
+#game.investigando .game-head{align-items:center;padding:6px 0;gap:8px}
+#game.investigando .game-head h2{margin:0;line-height:1.13;white-space:normal}
+#game.investigando .game-head #phaseDescription{font-size:.89rem;margin-top:2px}
+#game.investigando .clockbox{min-width:136px;max-width:170px;min-height:0;height:60px;padding:3px 7px;display:grid;grid-template-columns:auto auto;column-gap:7px;align-items:baseline;align-content:center}
+#game.investigando .clockbox #loopLabel{grid-column:1/-1;white-space:nowrap;letter-spacing:.055em}
+#game.investigando .clockbox strong{font-size:1.38rem;margin:0}
+#game.investigando .cb-rot{display:none}
+#game.investigando .cb-min::before{content:"min "}
+#game.investigando .cb-min{white-space:nowrap}
+#game.investigando #museumSignal{margin:0;padding:0 12px;min-height:0;height:24px;line-height:1.3;font-size:.87rem;display:flex;align-items:center}
+#game.investigando .board{padding:10px}
+#game.investigando .room-panel{padding:0;border:none;background:transparent}
+#game.investigando #noitePanel p.energia{margin:0 0 3px}
+#game.investigando .room-panel>p{margin:4px 0 6px}
+#game.investigando .peca{margin:8px 0}
+#game.investigando .board-foot{margin:8px 0}
+#game.investigando model-viewer{height:clamp(228px,calc(100dvh - 455px),485px)}
+#game.investigando #roomPanel:has(.ot-rastros) model-viewer{height:clamp(228px,calc(100dvh - 530px),420px)}
+@media(min-width:800px){
+ #game.investigando .game-head h2{font-size:1.75rem}
+ #game.investigando .board{padding:12px 16px}
+ #game.investigando .room-panel>p:first-of-type{margin-top:0}
+ #game.investigando .ot-lista .ot-local{min-height:56px;padding:6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #game.investigando .game-grid{grid-template-columns:minmax(0,1fr)}
+ #game.investigando .room-panel{display:grid;grid-template-columns:1.4fr 1fr;column-gap:12px}
+ #game.investigando .room-panel>*{grid-column:2}
+ #game.investigando .room-panel>.peca:first-of-type,#game.investigando .room-panel>.peca:has(model-viewer){grid-area:1/1/7/2;align-self:start;position:sticky;top:74px}
+ #game.investigando model-viewer,#game.investigando #roomPanel:has(.ot-rastros) model-viewer{height:clamp(194px,calc(100dvh - 162px),340px)}
+ #game.investigando .ot-lista{grid-template-columns:1fr}
+ #game.investigando .ot-local{min-height:37px;padding:6px}
+ #game.investigando .ot-local small{display:inline;margin-left:7px}
+}
+
+#game.investigando .cb-min time{display:inline}
+.ot-caminho{position:sticky;top:76px;z-index:3;border:1px solid #dcbd87;background:#322916;color:#ffdfa7;font:650 .94rem/1.3 system-ui;padding:10px;text-align:center;border-radius:9px;font-variant-numeric:tabular-nums}
+#game .ot-andando .ot-lista,#game .ot-andando .ot-pin,#game .ot-andando .ot-rastros{opacity:.6}
+#game .ot-andando .ot-pin{pointer-events:none}

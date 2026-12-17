@@ -1,7 +1,65 @@
-> **Aviso (25/11/2026).** A camada central do jogo (Câmara do tempo, 5 causas, Lenz, dossiê, atividades em dupla) segue `docs/ROTEIRO-LOOP.md` e `docs/LOOP-CENTRAL.md`.
-> O restante deste arquivo descreve a camada antiga das 15 noites, mantida como ambiente.
+# Mosaico Loop
 
-# GDD Mosaico Loop
+## O segundo que falta · revisão de 16 de dezembro de 2026
+
+O rádio chama “Otto, responde”. O museu devolve os mesmos cinco minutos. O jogador precisa descobrir por que o chamado fica sem resposta, provar o que aconteceu e fazer o relógio passar de 5:00. Há uma história comum, cinco defeitos possíveis da Câmara e cinco voltas para decidir como agir. A entrada continua no mesmo endereço, com jogo individual, turma, curadoria e telão.
+
+### Diretriz de criação
+
+O jogador escolhe como investigar ao agir. Não há teste de personalidade nem seleção de perfil. As características abaixo descrevem estratégias que uma pessoa pode combinar, trocar ou abandonar. Cada estratégia precisa comportar uma solução completa e ao menos uma explicação sedutora que possa ser refutada na prática. A pista que engana deve ser observável e verdadeira. O engano está na relação que alguém constrói entre as evidências.
+
+Antes de criar uma sala nova, verificar o que ainda se pode investigar na peça em 3D. Os 15 ambientes têm três pontos numerados por modelo. A lista sob a peça oferece os mesmos pontos para quem não consegue girá-la. O zoom ainda revela detalhes e ações do acervo. A realidade aumentada depende do suporte do aparelho e do navegador. As comparações são realizadas na página do jogo.
+
+<details>
+<summary>Roteiro de autoria e solução · contém revelações</summary>
+
+### Uma verdade, quatro formas de demonstrá-la
+
+| Estratégia | Identificar a réplica | Acompanhar o retorno | Identificar quem usou o cartão |
+| --- | --- | --- | --- |
+| Observação visual | Máscara e ficha de entrada na Conservação | Etiqueta da base e pegadas no corredor | Foto no varal e luva remendada |
+| Relatos e testemunhos | Recepcionista e recado de Ivone | Monitor e reflexo observado por Dirceu | Bilhete de Braga e papel guardado pela limpeza |
+| Raciocínio cronológico | Tabela dos relógios e teste da mola | Pêndulo e leitor de serviço | Hora de retirada da chave e foto da argola numerada |
+| Experimentação | Batidas no mesmo suporte e amostras do Ateliê | Microfone e sequência de sons no medidor | Gravação do leitor e testes de voz da oficina |
+
+A ordem dos registros pode se inverter. Cada par pede uma interpretação. Para o retorno, é preciso definir o que observar antes das 4:00. O registro fica completo às 4:10 mesmo se o investigador já estiver em outra sala. Só a partida individual permite adiantar a espera. Juntar dois relatos sobre a mesma pergunta fortalece aquela conclusão, mas não responde à pergunta seguinte.
+
+### Quatro becos com saída pela revisão da hipótese
+
+| Hipótese | O que convence | O que se pode testar |
+| --- | --- | --- |
+| A rachadura comprova a troca | Foto da vitrine e ampliação do álbum | Virar o negativo 18 e conferir a orientação. A coincidência da rachadura tampouco autentica a peça. |
+| Braga abriu a porta para o invasor | Admissão no rádio e lembrança de quem estava na roleta | Recuperar a pergunta da ligação. A conversa era sobre uma entrega de flores à tarde. |
+| O apagão derrubou Otto | Relógio parado e estrondo no vídeo | Recuar a câmera das Coleções. A persiana fez barulho. Otto já estava no chão. |
+| A fita controla o tempo | Etiqueta e contadores sincronizados | Atrasar somente a reprodução. O museu volta na mesma hora. |
+
+Seguir os dois primeiros registros de uma dessas cadeias custa dois pontos de energia e o deslocamento. A contraprova não restitui energia nem se transforma em prova da autoria. Os registros sobrevivem à volta. Um detalhe pode conservar valor para outra pergunta. O horário do apagão confirmado no relógio também serve para o conserto.
+
+### O erro de Lenz
+
+A peça saiu para limpeza e voltou como réplica. O seguro e a dívida dão motivo a Lenz. Otto o confrontou e foi empurrado. Meio minuto antes do início da volta ele já estava no chão. Às 4:00 Lenz retorna usando o cartão de Braga. Às 4:10 aciona a Câmara. A máquina leva cinquenta segundos para armar e repete cinco minutos. Às 5:00 ela alcança o zero e jamais o instante anterior à queda.
+
+O sobrenome aparece no verso da foto do crachá. A etiqueta da fita ganha uma segunda leitura. Os personagens chamam o rapaz de Otto. A primeira resposta ao rádio só vem quando a noite avança para 5:01.
+
+### Regras do desfecho
+
+- A Mesa da noite reúne as três provas e pede que o jogador ordene quatro acontecimentos entre seis relatos. A reconstrução tolera revisão. A acusação só admite uma tentativa na Recepção durante a quinta volta.
+- Com duas provas diferentes, Sato envia um laudo. Também é possível comparar o painel com o manual ou reunir dois sinais e uma leitura normal. A partir da segunda volta há uma tentativa de diagnóstico por volta.
+- O diagnóstico abre o preparo. No ambiente correto é possível examinar os itens do conserto diretamente, com os mesmos custos, horários e desafios das pistas de perto. O caso duplo exige uma intervenção na terceira ou quarta volta e outra na quinta.
+- Consertar e revelar leva ao Ouro. Uma realização isolada produz um desfecho próprio. Na turma, o telão combina os desfechos. Para uma nova partida com a turma, gerar um novo código.
+- A identidade e a cronologia são comuns a todas as partidas. Os parâmetros técnicos variam. Os identificadores históricos de pistas continuam estáveis para preservar registros salvos.
+
+</details>
+
+### Onde manter as regras
+
+Os pontos, interpretações e cronologia estão em `otto.js`. Os quatro testes ficam em `contraprovas.js`. O motor de defeitos, consertos e desfechos continua em `loop-central.js`. Os dados em `dados/pistas-v4.json` e `loop-central-dados.js` precisam continuar equivalentes. As duas modalidades carregam os mesmos arquivos. Não há segundo jogo ou card paralelo.
+
+---
+
+## Histórico de concepção
+
+A versão de novembro abaixo documenta o desenho anterior. Na divergência entre a proposta original e as regras atuais, vale a revisão acima.
 
 ## Identidade editorial — 14/12/2026
 

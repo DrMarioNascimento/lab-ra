@@ -8,18 +8,21 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../style.css?v=29">
 <link rel="stylesheet" href="sala.css?v=8">
+<link rel="stylesheet" href="../otto.css?v=1">
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
 <body>
 <main id="app">
-<header class="mast"><a class="back" href="../index.html">Voltar</a><span class="mast-label">Mosaico <span>Loop</span></span><button class="text-button coop-shortcut hidden" id="coopShortcut" data-coop type="button">Jogar em grupo</button><button class="text-button sala-btn hidden" id="salaBtn" type="button" data-dragon-sala-host aria-haspopup="dialog" aria-label="Sala: gerenciar a turma, QR, telão e voltas"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/ui/conduzir.webp" alt=""></span>Sala</button><button class="text-button info" id="helpOpen" type="button" aria-label="Como jogar">i</button></header>
+<header class="mast"><a class="back" href="../index.html">Voltar</a><span class="mast-label">Mosaico <span>Loop</span></span><button class="text-button coop-shortcut hidden" id="coopShortcut" data-coop type="button">Jogar em grupo</button><button class="text-button sala-btn hidden" id="salaBtn" type="button" data-dragon-sala-host aria-haspopup="dialog" aria-label="Sala: gerenciar a turma, QR, telão e voltas"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/ui/conduzir.webp" alt=""></span>Sala</button><button class="text-button info" id="helpOpen" type="button" aria-label="Como jogar">i</button><button type="button" id="cheia" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+  </button></header>
 <div id="mestreBar" class="mestre-bar hidden" aria-label="Controles do Curador da sala"></div>
 <aside id="coopBar" class="coop-bar hidden" aria-label="Sala cooperativa">
   <span id="coopBarText" role="status"></span>
   <button class="text-button" id="coopControls" type="button">Sala e convite</button>
 </aside>
 <section id="start" class="screen hero hidden">
-  <div class="hero-copy"><div class="eyebrow"><span></span> UM MISTÉRIO A CADA VOLTA</div><p class="pretitle">Noite de véspera no museu.</p><h1>Mosaico Loop</h1><p class="intro">Cinco minutos. A mesma noite. O museu recomeça. Você não.</p><p class="papel-frase">Nesta atividade você vive o papel de quem lembra das voltas. O museu esquece. Você e o seu caderno, não.</p><p class="support">Ande pelas salas, guarde pistas no caderno e conserte a máquina antes que a quinta volta acabe.</p>
+  <div class="hero-copy"><div class="eyebrow"><span></span> UM MISTÉRIO A CADA VOLTA</div><p class="pretitle">Rádio da montagem · “Otto, responde.”</p><h1>Mosaico Loop</h1><p class="intro">Cinco minutos. A mesma noite. O museu recomeça. Você não.</p><p class="papel-frase">Otto não responde ao rádio. A cada volta, o museu esquece. Você guarda o que descobriu.</p><p class="support">Examine as peças em 3D, cruze as pistas na Mesa da noite e tente consertar a Máquina na quinta volta.</p>
   <div class="hero-actions"><button class="btn primary" id="startButton"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/T01.webp" alt=""></span>Jogar sem turma</button><button class="btn secondary" id="coopOpen" data-coop type="button"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/ui/dupla.webp" alt=""></span>Jogar em grupo</button><a class="btn secondary" href="../museu/torre/?loop=1"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/V11.webp" alt=""></span>Ver o museu em 3D</a><button class="btn secondary" id="howButton"><span class="ic3d sm" aria-hidden="true"><img src="../museu/icones/ui/caderno.webp" alt=""></span>Ver como funciona</button></div><div class="fine"><span>5 voltas</span><span>1 máquina travada</span><span>1 noite para entender</span></div></div>
   <div class="hero-art" aria-hidden="true"><div class="halo"></div><div class="clock"><div class="clock-inner"><span class="roman r12">XII</span><span class="roman r3">III</span><span class="roman r6">VI</span><span class="roman r9">IX</span><span class="hand hour"></span><span class="hand minute"></span><span class="pin"></span></div></div><div class="plaque">5 : 00 <i>O TEMPO RECOMEÇA</i></div><div class="floor"></div></div>
 </section>
@@ -45,7 +48,7 @@
 </div>
 <div class="help-content">
 <p id="saudacao" class="hidden"></p>
-<p id="papelFrase"><strong>Nesta atividade você vive o papel de quem lembra das voltas. O museu esquece. Você e o seu caderno, não.</strong></p>
+<p id="papelFrase"><strong>Otto não responde ao rádio. A cada volta, o museu esquece. Você guarda o que descobriu.</strong></p>
 <div id="tour"></div>
 <select id="speed" class="hidden" aria-hidden="true" tabindex="-1"><option value="300">300</option><option value="30">30</option></select>
 </div>
@@ -68,7 +71,7 @@
   document.head.appendChild(s);
 })();
 </script>
-<script src="../ritmo.js?v=12"></script><script src="../noites.js?v=1"></script><script src="../loop-central-dados.js?v=41"></script><script src="../loop-central.js?v=46"></script><script src="../noites-motor.js?v=19"></script><script src="../game.js?v=56"></script>
-<script type="module" src="sala-mestre.mjs?v=17"></script>
+<script src="../ritmo.js?v=13"></script><script src="../noites.js?v=2"></script><script src="../loop-central-dados.js?v=42"></script><script src="../loop-central.js?v=47"></script><script src="../noites-motor.js?v=20"></script><script src="../contraprovas.js?v=1"></script><script src="../otto.js?v=1"></script><script src="../game.js?v=57"></script>
+<script type="module" src="sala-mestre.mjs?v=18"></script>
 <footer data-assinatura-autoral="2026-12" style="position:static;display:block;box-sizing:border-box;max-width:100%;padding:.3rem .55rem;font:500 .72rem/1.4 system-ui,sans-serif;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;color:inherit;opacity:.85;flex:0 0 auto">© Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD</footer></body>
 </html>

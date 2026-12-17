@@ -346,6 +346,7 @@ function mergeNoite(base){
 function renderPrep(){
  if (state.prep || state.loop !== 1 || state.phase !== 'choose' || window.coop?.skipPrep) return false;
  const sel = kitDaPartida(), n = nt();
+ if (noLoop() && window.Otto) { $('roomGrid').innerHTML=Otto.preparar();return true; }
  if (noLoop()) {   // no Loop: a premissa é a da história; não há ferramentas (energia igual para todo mundo)
   $('roomGrid').innerHTML = '<div class="prep"><p class="kicker">PREPARAÇÃO</p><h3>Por que a máquina travou? O que aconteceu nesta noite?</h3><p>O museu repete os mesmos 5 minutos. Descubra por que a máquina travou e o que aconteceu aqui.</p>'+
    '<p class="prep-energia"><span class="ic3d sm" aria-hidden="true"><img src="'+ICONE_URL('ui/energia')+'" alt=""></span>Você tem '+CARGAS_BASE+' de energia por volta. Quase toda pista gasta 1.</p>'+

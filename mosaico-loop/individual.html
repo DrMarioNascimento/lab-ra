@@ -6,17 +6,20 @@
 <meta name="theme-color" content="#080e19">
 <link rel="icon" type="image/webp" href="museu/icones/T01.webp"><title>Mosaico Loop · Jogo sem turma · LAB-RA</title>
 <link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="otto.css?v=1">
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
 <body>
 <main id="app">
-<header class="mast"><a class="back" href="index.html">Voltar</a><span class="mast-label">Mosaico <span>Loop</span></span><button class="text-button coop-shortcut hidden" id="coopShortcut" data-coop type="button">Jogar em grupo</button><button class="text-button" id="helpOpen" type="button">Como jogar</button></header>
+<header class="mast"><a class="back" href="index.html">Voltar</a><span class="mast-label">Mosaico <span>Loop</span></span><button class="text-button coop-shortcut hidden" id="coopShortcut" data-coop type="button">Jogar em grupo</button><button class="text-button" id="helpOpen" type="button">Como jogar</button><button type="button" id="cheia" aria-label="Tela cheia" title="Tela cheia" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+  </button></header>
 <aside id="coopBar" class="coop-bar hidden" aria-label="Sala cooperativa">
   <span id="coopBarText" role="status"></span>
   <button class="text-button" id="coopControls" type="button">Sala e convite</button>
 </aside>
 <section id="start" class="screen hero">
-  <div class="hero-copy"><div class="eyebrow"><span></span> UM MISTÉRIO A CADA VOLTA</div><p class="pretitle">Noite de véspera no museu.</p><h1>Mosaico Loop</h1><p class="intro">Cinco minutos. A mesma noite. O museu recomeça. Você não.</p><p class="papel-frase">Nesta atividade você vive o papel de quem lembra das voltas. O museu esquece. Você e o seu caderno, não.</p><p class="support">Ande pelas salas, guarde pistas no caderno e conserte a máquina antes que a quinta volta acabe.</p>
+  <div class="hero-copy"><div class="eyebrow"><span></span> UM MISTÉRIO A CADA VOLTA</div><p class="pretitle">Rádio da montagem · “Otto, responde.”</p><h1>Mosaico Loop</h1><p class="intro">Cinco minutos. A mesma noite. O museu recomeça. Você não.</p><p class="papel-frase">Otto não responde ao rádio. A cada volta, o museu esquece. Você guarda o que descobriu.</p><p class="support">Examine as peças em 3D, cruze as pistas na Mesa da noite e tente consertar a Máquina na quinta volta.</p>
   <div class="hero-actions"><button class="btn primary" id="startButton"><span class="ic3d sm" aria-hidden="true"><img src="museu/icones/T01.webp" alt=""></span>Jogar sem turma</button><button class="btn secondary" id="coopOpen" data-coop type="button"><span class="ic3d sm" aria-hidden="true"><img src="museu/icones/ui/dupla.webp" alt=""></span>Jogar em grupo</button><a class="btn secondary" href="museu/torre/?loop=1"><span class="ic3d sm" aria-hidden="true"><img src="museu/icones/V11.webp" alt=""></span>Ver o museu em 3D</a><button class="btn secondary" id="howButton"><span class="ic3d sm" aria-hidden="true"><img src="museu/icones/ui/caderno.webp" alt=""></span>Ver como funciona</button></div><div class="fine"><span>5 voltas</span><span>1 máquina travada</span><span>1 noite para entender</span></div></div>
   <div class="hero-art" aria-hidden="true"><div class="halo"></div><div class="clock"><div class="clock-inner"><span class="roman r12">XII</span><span class="roman r3">III</span><span class="roman r6">VI</span><span class="roman r9">IX</span><span class="hand hour"></span><span class="hand minute"></span><span class="pin"></span></div></div><div class="plaque">5 : 00 <i>O TEMPO RECOMEÇA</i></div><div class="floor"></div></div>
 </section>
@@ -32,7 +35,7 @@
 <section id="result" class="screen hidden narrow"><p class="eyebrow"><span></span> REVELAÇÃO</p><h2>A noite, reconstruída.</h2><div id="resultBody"></div><div class="actions"><button class="btn primary" id="replay">Jogar outra vez</button><a class="btn secondary" href="index.html">Voltar à entrada</a></div><p class="muted">Outra partida pode trazer outro defeito na máquina.</p></section>
 </main>
 <dialog id="journalDialog"><div class="dialog-head"><div><p class="kicker">SUA INVESTIGAÇÃO</p><h2><span class="ic3d" aria-hidden="true"><img src="museu/icones/ui/caderno.webp" alt=""></span>Meu caderno</h2></div><button class="close" data-close="journalDialog" aria-label="Fechar caderno">×</button></div><div id="journalList"></div><div class="helpbox"><h3>Travou?</h3><p>Você pode pedir até 3 dicas. Pedir dica não tira nada de você.</p><button class="btn secondary" id="getHint">Pedir dica</button><div id="hints"></div></div></dialog>
-<dialog id="helpDialog"><div class="dialog-head"><div><p class="kicker">ANTES DE COMEÇAR</p><h2>Cinco minutos. Depois, tudo de novo.</h2></div><button class="close" data-close="helpDialog" aria-label="Fechar instruções">×</button></div><div class="help-content"><p id="papelFrase"><strong>Nesta atividade você vive o papel de quem lembra das voltas. O museu esquece. Você e o seu caderno, não.</strong></p><div id="tour"></div><details class="ritmo"><summary>Ritmo da partida</summary><label class="sr-only" for="speed">Ritmo da partida</label><select id="speed"><option value="300">Completo · 5 minutos por volta</option><option value="30">Teste rápido · 30 segundos por volta</option></select></details></div><div class="help-pe"><button class="btn primary" data-close="helpDialog">Entendi</button></div></dialog>
+<dialog id="helpDialog"><div class="dialog-head"><div><p class="kicker">ANTES DE COMEÇAR</p><h2>Cinco minutos. Depois, tudo de novo.</h2></div><button class="close" data-close="helpDialog" aria-label="Fechar instruções">×</button></div><div class="help-content"><p id="papelFrase"><strong>Otto não responde ao rádio. A cada volta, o museu esquece. Você guarda o que descobriu.</strong></p><div id="tour"></div><details class="ritmo"><summary>Ritmo da partida</summary><label class="sr-only" for="speed">Ritmo da partida</label><select id="speed"><option value="300">Completo · 5 minutos por volta</option><option value="30">Teste rápido · 30 segundos por volta</option></select></details></div><div class="help-pe"><button class="btn primary" data-close="helpDialog">Entendi</button></div></dialog>
 <dialog id="coopDialog">
   <div class="dialog-head">
     <div><p class="kicker">INVESTIGAÇÃO COOPERATIVA</p><h2>Sala do grupo</h2></div>
@@ -62,6 +65,6 @@
   <p id="coopStatus" role="status" aria-live="polite"></p>
 </dialog>
 <div id="toast" class="toast" role="status"></div>
-<script src="ritmo.js?v=12"></script><script src="noites.js?v=1"></script><script src="loop-central-dados.js?v=41"></script><script src="loop-central.js?v=46"></script><script src="noites-motor.js?v=19"></script><script src="game.js?v=56"></script>
+<script src="ritmo.js?v=13"></script><script src="noites.js?v=2"></script><script src="loop-central-dados.js?v=42"></script><script src="loop-central.js?v=47"></script><script src="noites-motor.js?v=20"></script><script src="contraprovas.js?v=1"></script><script src="otto.js?v=1"></script><script src="game.js?v=57"></script>
 <script type="module" src="coop.mjs?v=10"></script>
 <footer data-assinatura-autoral="2026-12" style="position:static;display:block;box-sizing:border-box;max-width:100%;padding:.3rem .55rem;font:500 .72rem/1.4 system-ui,sans-serif;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;color:inherit;opacity:.85;flex:0 0 auto">© Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD</footer></body></html>

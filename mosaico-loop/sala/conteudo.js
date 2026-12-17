@@ -159,7 +159,7 @@ const LOOP_DESC = {
  seguranca:'Monitores, um cofre pequeno e o café do Braga.', recepcao:'O livro de visitas, a roleta e um telefone que toca.',
  conservacao:'Diário do acervo, laudos e registros em cima da mesa.', atelie:'A bancada da Ivone e o manual da Câmara.',
  deposito:'Uma estante de caixas etiquetadas e uma mancha vermelha no chão.', galeria:'A peça principal na base. Aurélio não sai da frente dela.',
- manutencao:'Ferramentas e um armário travado. Num canto, longe da bancada, a cadeira vazia do Téo.', corredor:'A cafeteira, o mural e a porta de serviço.',
+ manutencao:'Ferramentas e um armário travado. Num canto, longe da bancada, a cadeira vazia do Otto.', corredor:'A cafeteira, o mural e a porta de serviço.',
  limpeza:'O carrinho da equipe, o balde do esfregão e Seu Dirceu de pano na mão.', sons:'Um rádio, um gravador e a música de elevador.',
  fotografia:'Uma câmera antiga que dispara quando quer.'
 };

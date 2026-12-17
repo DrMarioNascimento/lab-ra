@@ -159,7 +159,7 @@ const LOOP_DESC = {
  seguranca:'Monitores, um cofre pequeno e o café do Braga.', recepcao:'O livro de visitas, a roleta e um telefone que toca.',
  conservacao:'Diário do acervo, laudos e registros em cima da mesa.', atelie:'A bancada da Ivone e o manual da Câmara.',
  deposito:'Uma estante de caixas etiquetadas e uma mancha vermelha no chão.', galeria:'A peça principal na base. Aurélio não sai da frente dela.',
- manutencao:'Ferramentas e um armário travado. Num canto, longe da bancada, a cadeira vazia do Téo.', corredor:'A cafeteira, o mural e a porta de serviço.',
+ manutencao:'Ferramentas e um armário travado. Num canto, longe da bancada, a cadeira vazia do Otto.', corredor:'A cafeteira, o mural e a porta de serviço.',
  limpeza:'O carrinho da equipe, o balde do esfregão e Seu Dirceu de pano na mão.', sons:'Um rádio, um gravador e a música de elevador.',
  fotografia:'Uma câmera antiga que dispara quando quer.'
 };
@@ -520,12 +520,14 @@ function clockAt(seconds){
 function show(id){
  $('coopShortcut').classList.toggle('hidden', id === 'start' || !!window.coop);
  ['start','game','between','final','result'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+ if(document.body.dataset.tela!==id)limparAviso();
  document.body.dataset.tela = id;   // a folha de estilo sabe em que tela a pessoa está (o aviso da pausa sobe para não cobrir o botão)
  if (id !== 'game') document.getElementById('lcDialog')?.close();
  lcAtualizarBotao();
  window.scrollTo({top:0,behavior:'instant'});
 }
-function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>$('toast').classList.remove('show'),Math.max(2200,String(text).length*60))}
+function limparAviso(){clearTimeout(toastHandle);$('toast').classList.remove('show');$('toast').textContent='';}
+function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(limparAviso,Math.max(2200,String(text).length*60))}
 function popup(id){if(!$(id).open)$(id).showModal()}
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function museumTime(){ return loopHora(state.duration, state.remaining); }
@@ -562,7 +564,8 @@ function aplicarMuseu(){ if ((MUSEU?.semente ?? 0) !== (state.museu || 0)) defin
 const ROTAS_INICIAIS = [
  ['galeria', 'Conferir a peça'],
  ['seguranca', 'Rastrear movimentações'],
- ['eletrica', 'Investigar a energia']
+ ['relogios', 'Conferir horários'],
+ ['sons', 'Ouvir gravações']
 ];
 function renderRouteChoices(preparando) {
  const painel = $('routeChoices');
@@ -680,7 +683,7 @@ function renderGame(){
  $('loopLabel').textContent='VOLTA '+state.loop+' DE 5'; { const pd = state.caseRules === 2 && state.loop === 5 && typeof lcPapelDica === 'function' ? lcPapelDica() : ''; $('loopBrief').textContent = pd || 'Última volta. Agora o conserto vale. Abra a Máquina e veja o que falta.'; }$('timer').textContent=fmt(state.remaining);
  $('clockStatus').textContent=state.phase==='playing'?'tempo correndo':'escolha a sala';
  $('phaseTitle').textContent=state.room?sala(state.room).name:'Escolha uma sala';
- $('phaseDescription').textContent=state.phase==='playing'?(noAchar()?'Gire e chegue perto da peça: os detalhes só aparecem de perto.':'Gire a peça e toque nos pontos que brilham.'):'Toque numa sala para ir até lá.';
+ $('phaseDescription').textContent=state.phase==='playing'?(noAchar()?'Gire a peça, toque nos números ou aproxime para ver detalhes.':'Gire a peça e toque nos pontos que brilham.'):'Toque numa sala para ir até lá.';
  $('boardTitle').textContent = state.room ? (state.phase === 'playing' ? 'Examine a sala' : 'Sala escolhida') : (state.caseRules === 2 ? '' : 'Para onde você vai?');
  $('boardTitle').hidden = !$('boardTitle').textContent;
  $('phaseTitle').tabIndex = -1;
@@ -693,6 +696,7 @@ function renderGame(){
  $('endLoop').classList.toggle('hidden', state.phase!=='playing' || ((finalLoop || state.caseRules === 2) && state.duration===300));
  $('statusText').textContent=state.phase==='playing'?'Você pode ir a outra sala quando quiser. Andar até lá leva 10 segundos.':'Escolha por onde começar.';
  renderRoomFocus();
+ window.Otto?.navegar();
  if(state.phase==='playing'&&state.room)renderClues();
  if(window.coop)window.coop.decorate();
  $('notes').value=state.notes||'';renderJournal();
@@ -859,6 +863,8 @@ function controlesDaPeca(mv){
 // Para o simulador e os testes: alguém que procura acha um detalhe que ainda não tinha achado (a mesma regra de lista; não examina nada).
 window.acharAoAcaso = () => { if (!noAchar() || !state.room || state.phase !== 'playing') return false; const fal = (scenarioClues()[state.room] || []).filter(c => c.lcp && !achouJa(c)); if (!fal.length) return false; marcarAchado(fal[Math.floor(Math.random() * fal.length)]); return true; };
 function renderClues(){
+ if(!andando()&&$('toast').textContent.startsWith('Você vai para'))limparAviso();
+ window.Otto?.passar();
  const room = sala(state.room);
  const panel = $('roomPanel');
  const clues = scenarioClues()[room.id];
@@ -946,7 +952,7 @@ function renderClues(){
  if (room.livro || room.livroLoop) atualizarLivro(clues, elapsed);
  { const vazia = panel.querySelector('.lista-vazia'); if (vazia) { const nada = !panel.querySelector('.clue-list [data-clue]:not([hidden])'); if (vazia.hidden === nada) vazia.hidden = !nada; } }
  { const mv = panel.querySelector('model-viewer.achar'); if (mv && mv.loaded) revelarPontos(mv); }
- { const dc = panel.querySelector('model-viewer.achar') && panel.querySelector('.dica'); if (dc) { const t = state.achados && Object.keys(state.achados).length ? 'Gire e chegue perto. Toque no que achar para examinar.' : 'Gire e chegue perto: os detalhes só aparecem de perto.'; if (dc.textContent !== t) dc.textContent = t; } }
+ { const dc = panel.querySelector('model-viewer.achar') && panel.querySelector('.dica'); if (dc && !panel.querySelector('.ot-lista')) { const t = state.achados && Object.keys(state.achados).length ? 'Gire e chegue perto. Toque no que achar para examinar.' : 'Gire e chegue perto: os detalhes só aparecem de perto.'; if (dc.textContent !== t) dc.textContent = t; } }
  renderNoitePanel();
  const reserva = lcReservaDaSala();
  let lembrete = panel.querySelector('.loop-reserva');
@@ -958,6 +964,7 @@ function renderClues(){
  if (lembrete?.textContent !== reserva && lembrete) lembrete.textContent = reserva;
  if (!reserva) lembrete?.remove();
  lcRenderEncaminhamento(panel);
+ window.Otto?.montar(panel,room,clues);
  renderIntervention(room.id, storySeconds);
 }
 // Sala dos sons: o gravador. Cada pista da sala é uma faixa. Tocar numa faixa é examinar a pista (mesmo custo, mesma tranca, mesma hora);
@@ -1169,6 +1176,7 @@ function renderJournal(){
  $('journalPreview').innerHTML=clues.length?clues.slice(-3).reverse().map(c=>'<div class="preview-item">'+fichaSala(c.room,'sm')+'<div>'+esc(c.name)+'<small>'+esc(c.room)+'</small></div></div>').join(''):'<p class="muted">O que você achar aparece aqui.</p>';
  const nb=document.getElementById('lcBarN'); if(nb) nb.textContent=clues.length;
  $('journalList').innerHTML=clues.length?clues.map(c=>'<article class="journal-item '+etqClasse(c.etq)+'">'+fichaSala(c.room)+'<div><b>'+esc(c.room)+' · Volta '+c.loop+(c.tipo?' · '+esc(c.tipo):'')+'</b><strong class="ji-nome">'+esc(c.name)+'</strong><p>'+(window.lcGlos?lcGlos(esc(c.text),true):esc(c.text))+'</p></div>'+(window.lcGlifosHtml?lcGlifosHtml(c.id):'')+'</article>').join(''):'<p class="muted">Seu caderno ainda está vazio.</p>';
+ window.Otto?.caderno();
  if (!window.coop && state.archive?.length) {
   $('journalList').insertAdjacentHTML('beforeend', state.archive.map(key => {
    const axis = ANSWER_AXES.find(item=>item.key===key);
@@ -1185,8 +1193,8 @@ function renderJournal(){
   : 'Há um procedimento de encerramento em '+roomName(path.source)+'.';
  const hs = state.caseRules === 2 ? [
   'São duas perguntas: por que a máquina travou e o que aconteceu nesta noite. Cada uma pede provas diferentes.',
-  'Para a máquina: junte 2 sinais de tipos diferentes e 1 leitura normal. Depois abra a Máquina e escolha o defeito.',
-  'Para a noite: olhe a peça da Galeria de perto, veja a câmera da Central e junte a escala com o bilhete do armário.'
+  'O laudo chega com duas provas distintas. Também vale comparar o painel com o manual ou juntar dois sinais e uma leitura normal.',
+  'Na Mesa, compare a peça, o trajeto e a mão no crachá. Reconstrua a noite antes de revelar um nome na Recepção.'
  ] : [
   'Separe o que aconteceu com o acervo, o disparo do alarme e o retorno do tempo. Procure uma fonte para cada fato.',
   'A Sala das coleções ou a Conservação ajuda a explicar o acervo. A Segurança e a Sala técnica ajudam a explicar o alarme.',
@@ -1202,26 +1210,13 @@ function renderBetweenPlan(){
  $('betweenShare').classList.toggle('hidden', !window.coop || state.loop === 5);
  document.querySelectorAll('#betweenDots b').forEach((b, i) => b.classList.toggle('on', i < state.loop));
  if (state.caseRules !== 2) return;
- const s = lcS();
- const T = (ic, txt) => [ic, txt];
- const assunto = s.diag ? T('M03', 'Você já tem o diagnóstico. Veja o que o conserto pede em Máquina, aba Atividades.')
-  : T('ui/alvo', 'Junte 2 sinais de tipos diferentes e 1 leitura normal.');
- const instrucoes = {
-  1: [T('T01', 'Volta 2: teste um palpite na Máquina.'), assunto],
-  2: [T('M03', 'Volta 3: hora de preparar o conserto.'), T('T01', 'Veja o que você precisa deixar pronto em outra sala.'), T('ui/dupla', 'Sem dupla? Alguns consertos pedem duas voltas. Veja "Sem dupla?" na Máquina, aba Atividades.')],
-  3: [T('T01', 'Volta 4: ensaie o conserto. Ainda não vale.'), T('ui/dupla', 'Sem dupla, esta é a última volta para deixar pronto o que o conserto pede em duas voltas.')],
-  4: window.coop
-   ? [T('T01', 'Volta 5: agora vale. Quem opera a Máquina?'), T('P01', 'Quem leva as 3 provas para a Recepção?'), T('ui/energia', 'Guarde energia para a sua parte.')]
-   : [T('T01', 'Volta 5: agora vale.'), T('ui/caderno', 'Escolha o que o seu caderno deixa você terminar.'), T('P01', 'Confira as provas, a sala e a energia antes de começar.')],
-  5: [T('ui/caderno', 'As voltas terminaram. Veja o desfecho da sua investigação.')]
- };
- $('betweenHint').innerHTML = (state.loop === 4 && window.coop && typeof lcPapeisHtml === 'function' ? lcPapeisHtml() : '') + (instrucoes[state.loop] || []).map(([ic, txt]) => '<p class="bs-tarefa"><span class="ic3d sm" aria-hidden="true"><img src="'+ICONE_URL(ic)+'" alt=""></span><span>'+esc(txt)+'</span></p>').join('');
+ $('betweenHint').innerHTML=(state.loop===4&&window.coop&&typeof lcPapeisHtml==='function'?lcPapeisHtml():'') + Otto.intervalo();
 }
 function fecharJanelas(aviso){
- const abertas = document.querySelectorAll('#lcBancada[open], #lcDialog[open], #journalDialog[open]'); if (!abertas.length) return;
+ const abertas = document.querySelectorAll('#mlContra[open], #otDialog[open], #lcBancada[open], #lcDialog[open], #journalDialog[open]'); if (!abertas.length) return;
  const tinhaMini = !!document.querySelector('#lcBancada[open]');
  abertas.forEach(d => { try { d.close(); } catch (e) {} });
- if (aviso && tinhaMini) toast('A volta acabou. A pista fica para a próxima.');
+ if (aviso && tinhaMini) toast(state.loop===5?'Terminou a última volta.':'A volta acabou. A pista fica para a próxima.');
 }
 window.fecharJanelas = fecharJanelas;
 function renderBetween(){
@@ -1532,7 +1527,7 @@ function renderResult(){
  const historico = '<div class="result-card"><strong>Caderno do museu</strong><p>Você já visitou '+caderno.noites+' de '+CASES.length+' noites diferentes neste aparelho.</p></div>';
  const bonus = bonusCedo ? '<div class="result-card"><strong>Você agiu na volta '+state.intervencaoVolta+' · bônus de '+bonusCedo+' pontos</strong><p>Quanto mais cedo você interrompe o retorno, maior o bônus.</p></div>' : '';
  const respondeu = ANSWER_AXES.some(axis => answers[axis.key]);
- $('resultBody').innerHTML = central ? lcResumoFinal() +
+ $('resultBody').innerHTML = central ? lcResumoFinal() + Otto.epilogo() +
   (false ? '<details class="loop-reflection"><summary>Rever a reflexão</summary>'+reflexao+'</details>' : '')
   : historico + bonus + reflexao;
 }
@@ -1574,11 +1569,11 @@ const TOUR = [
   v:()=>'<div class="tv-piece"><img class="tv-obj3d" src="'+ICONE_URL('V11')+'" alt="">'+(LC_ACHAR?'<b class="tv-lupa"></b><b class="tv-dot d2 tv-cresce"></b></div><p class="tv-floor">Arraste para girar · pinça ou + para chegar perto</p>':'<b class="tv-dot d1"></b><b class="tv-dot d2"></b><b class="tv-dot d3"></b></div><p class="tv-floor">Arraste para girar · toque no brilho</p>')},
  {c:'Na Central, o Braga empurra uma xícara: "Chuva feia, hein? Pega um café." Daqui a cinco minutos ele vai dizer isso de novo, sem lembrar que já disse.',m:'sala:seguranca',mr:'Central de monitoramento',t:'O tempo corre', d:'Cada volta tem 5 minutos. Quando acaba, o tempo volta. O museu esquece. Você lembra.',
   v:()=>'<div class="tv-clock"><span>VOLTA 2 DE 5</span><strong>04:12</strong><small>Minuto da volta · 0:48</small></div><div class="tv-bar"><i></i></div>'},
- {c:'O museu esquece. O caderno lembra. O chão guarda. O que você anota volta com você. O que você deixa no chão fica lá.',m:'sala:conservacao',mr:'Sala de conservação',t:'Seu caderno', d:'Tudo que você acha vai para o caderno. O que alguém conta nem sempre é fato.',
+ {c:'O museu esquece. O caderno lembra. O chão guarda. O que você anota volta com você. O que você deixa no chão fica lá.',m:'sala:conservacao',mr:'Sala de conservação',t:'Seu caderno', d:'Os números nas peças levam à Mesa. Cruze os registros ali. Compare com as pistas de perto no caderno.',
   v:()=>'<div class="tv-dossie"><p><span class="tv-chip obs">Observação</span> O que você viu</p><p><span class="tv-chip rel">Relato</span> O que alguém contou</p><p><span class="tv-chip reg">Registro</span> O que está escrito</p></div>'},
- {c:'Cinco minutos depois, o museu inteiro recomeça. No Subsolo, uma máquina ligada que ninguém consegue desligar.',m:'sala:prototipo',mr:'Subsolo · Câmara do tempo',t:'A Máquina', d:'Descubra por que a máquina travou. Na 5ª volta, o conserto vale.',
-  v:()=>'<div class="tv-panel"><b><img class="tv-mini" src="'+ICONE_URL('T01')+'" alt="">A Máquina</b><span class="tv-select">2 sinais + 1 leitura normal</span><span class="tv-btn">Escolher o defeito</span></div><p class="tv-floor">1 tentativa por volta</p>'},
- {c:'Na última volta, o telão da Recepção espera. Para fechar a noite, você precisa de provas, não de palpite.',m:'sala:recepcao',mr:'Térreo · Recepção',t:'Revelar', d:'Na última volta, com 3 provas no caderno, vá à Recepção e diga o nome. É uma tentativa só.',
+ {c:'Cinco minutos depois, o museu inteiro recomeça. No Subsolo, uma máquina ligada que ninguém consegue desligar.',m:'sala:prototipo',mr:'Subsolo · Câmara do tempo',t:'A Máquina', d:'Confira o defeito na Máquina. Se forem dois, resolva um na 3ª ou 4ª volta e o outro na 5ª.',
+  v:()=>'<div class="tv-panel"><b><img class="tv-mini" src="'+ICONE_URL('T01')+'" alt="">A Máquina</b><span class="tv-select">Laudo, painel ou três pistas</span><span class="tv-btn">Escolher o defeito</span></div><p class="tv-floor">1 tentativa por volta</p>'},
+ {c:'Na última volta, o telão da Recepção espera. Para fechar a noite, você precisa de provas, não de palpite.',m:'sala:recepcao',mr:'Térreo · Recepção',t:'Revelar', d:'Cruze três provas e reconstrua a noite na Mesa. Na quinta volta, diga o nome na Recepção. Uma tentativa.',
   v:()=>'<div class="tv-rooms">'+TV_SALA('galeria')+TV_SALA('seguranca')+TV_SALA('limpeza')+TV_SALA('recepcao',1)+'</div><p class="tv-floor">3 provas · 1 nome · 1 tentativa</p>'},
  {c:'Toda volta recomeça no Saguão. São 15 salas em 4 andares, e cada uma guarda um objeto. O que importa quase nunca está de frente.',m:'vista',mr:'O museu inteiro',t:'Escolha uma sala', d:'Toda volta começa no Saguão. Toque numa sala para ir até lá.',
   v:()=>'<div class="tv-planta" aria-hidden="true"><div class="tvp-orelhas"><i class="on">2º andar</i><i>1º</i><i>Térreo</i><i>Subsolo</i></div><div class="tvp-folha"><span class="tvp-esc"></span><span class="tvp-sag"><img src="'+ICONE_URL('ui/saguao')+'" alt=""><b>Saguão superior</b><i class="tvp-pino"></i></span><span class="tvp-gal"><img src="'+ICONE_URL(LOOP_SALAS.galeria[2])+'" alt=""><b>Galeria</b></span></div></div><p class="tv-floor">Saguão superior · você começa aqui</p>'}
@@ -1626,6 +1621,8 @@ function restoreSolo(){
  $('answerForm').querySelector('button[type=submit]').classList.remove('hidden');
  $('final').querySelector('.large').textContent='O que aconteceu? Use as pistas do caderno e responda às 8 perguntas. Se não souber, pode deixar em aberto.';
  $('replay').textContent='Jogar outra vez';
-const prev=load(storageKey,null);if(prev&&Number.isInteger(prev.caseIndex)&&CASES[prev.caseIndex]&&prev.loop>=1&&prev.loop<=5){state=prev;$('speed').value=String(state.duration);if(state.phase==='playing'&&Number.isFinite(state.endAt)){state.remaining=Math.max(0,(state.endAt-Date.now())/1000);renderGame();show('game');if(state.remaining<=0)finishLoop();else timerHandle=setInterval(tick,250)}else if(state.phase==='choose'){renderGame();show('game')}else if(state.phase==='between'){renderBetween()}else if(state.phase==='final'){renderForm();show('final')}else if(state.phase==='result'&&state.answers){renderResult();show('result')}else{state=null;show('start')}}else show('start');
+const prev=load(storageKey,null);if(prev&&Number.isInteger(prev.caseIndex)&&CASES[prev.caseIndex]&&prev.loop>=1&&prev.loop<=5){state=prev;for(const c of state.clues||[])for(const k of ['name','text'])if(typeof c[k]==='string')c[k]=c[k].replace(/Téo/g,'Otto');$('speed').value=String(state.duration);if(state.phase==='playing'&&Number.isFinite(state.endAt)){state.remaining=Math.max(0,(state.endAt-Date.now())/1000);renderGame();show('game');if(state.remaining<=0)finishLoop();else timerHandle=setInterval(tick,250)}else if(state.phase==='choose'){renderGame();show('game')}else if(state.phase==='between'){renderBetween()}else if(state.phase==='final'){renderForm();show('final')}else if(state.phase==='result'&&state.answers){renderResult();show('result')}else{state=null;show('start')}}else show('start');
 }
 restoreSolo();
+// A escolha feita na abertura entra na preparação, sem substituir um jogo salvo.
+if(!state && new URLSearchParams(location.search).get('iniciar')==='1' && location.pathname.endsWith('/individual.html'))reset();
