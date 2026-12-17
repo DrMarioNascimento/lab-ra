@@ -3,7 +3,8 @@ import { simularDia } from '../motor/motor.js';
 import { relogio } from './relogio.js';
 import { explicar, hhmm, rotuloGlicemia } from './prognostico.js';
 import { escolhasPadrao, conferir, montarRotina, leitura, custoDoDia, passo, NIVEIS, DURACOES, ALCOOL } from './rotina-montada.js';
-import { simularSemana, conferirSemana, diaDaSemana, simularSemanas, ajustarComDivida } from '../motor/semana.js';
+import { simularSemana, conferirSemana, diaDaSemana } from '../motor/semana.js';
+import { previsaoDoDia, previsaoDaSemana, leiturasDoDia, previsaoNaTela, compararLeituras, aoPrever, balancoSono, reflexao, ativarNotas, transferencia } from './decisao.js';
 import { P } from '../motor/parametros.js';
 import { pressaoArterial } from '../motor/hemodinamica.js';
 import { frequenciaNoEsforco, atualizarTreino, fcPosExercicio, fracaoReservaVO2, recuperacaoFC, TAU_RAPIDO_FC_MIN, TAU_LENTO_FC_MIN, FRACAO_FASE_RAPIDA_FC } from '../motor/treino.js';
@@ -14,12 +15,14 @@ import { balanco, tabela, focarTitulo, virgula } from './fechamento.js';
 
 const livrePadrao = () => { const e = escolhasPadrao(); e.dormir = 0.5; e.acordar = 9; e.cafe.hora = 9.5; e.almoco.hora = 13.5; e.jantar.hora = 20; e.trabalho.on = false; return e; };
 const TIPOS = { A: { nome: 'Dia útil', e: escolhasPadrao() }, B: { nome: 'Dia livre', e: livrePadrao() } };
-const SEMANA = ['A', 'A', 'A', 'A', 'A', 'B', 'B'];
+const SEMANA_PADRAO = ['A', 'A', 'A', 'A', 'A', 'B', 'B'];
+const SEMANA = [...SEMANA_PADRAO];
+const previsoes = new Map();
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 let alvo = 'A', E = TIPOS.A.e, perfil = null, INICIAL = null;
 const copia = (o) => JSON.parse(JSON.stringify(o));
 /** Foto da rotina e da semana no começo da sessão: o balanço compara o fim com ela. */
-const fotografa = () => { INICIAL = { A: copia(TIPOS.A.e), B: copia(TIPOS.B.e), semana: [...SEMANA] }; };
+const fotografa = () => { SEMANA.splice(0, 7, ...SEMANA_PADRAO); previsoes.clear(); INICIAL = { A: copia(TIPOS.A.e), B: copia(TIPOS.B.e), semana: [...SEMANA] }; };
 
 /** Entrada do modo: rotina livre ou desafio com perfil. */
 export function telaEntradaDiag(tela, voltar) {
@@ -58,10 +61,10 @@ export function telaMontar(tela, voltar, qual = 'A', depois = null) {
       <section class="card"><div class="rotulo">Prova ou apresentação · avaliação diante de outras pessoas</div><div class="lin"><span>${liga('Tem prova', 'estresse.on')}</span><span class="muted">${E.estresse.on ? '30 min' : 'sem estresse social'}</span></div>${E.estresse.on ? hora('Começa', 'estresse.hora') + `<div class="lin"><span>Perfil</span>${seg('estresse.perfil', [{ id: 'padrao', nome: 'Padrão' }, { id: 'atleta', nome: 'Atleta de elite' }], 'Perfil de treino diante do estresse')}</div><p class="muted">Atleta de elite: a subida do cortisol na saliva é ${Math.round((1 - FATOR_ATLETA_ESTRESSE) * 100)}% menor (Rimmele 2009: 9,08 contra 15,69 nmol/L; extrapolação didática). Quem treina sem ser de elite não difere no cortisol.</p>` : ''}</section>
       <section class="card"><div class="rotulo">Álcool antes de dormir</div>${seg('alcool', ALCOOL, 'Álcool antes de dormir')}</section>
       ${erros.length ? `<div class="aviso">${erros.map(esc).join('<br>')}</div>` : ''}
-      <button class="btn ok block" id="ver" ${erros.length ? 'disabled' : ''}>${depois ? 'Voltar à semana' : 'Ver o dia'}</button>
+      <button class="btn ok block" id="ver" ${erros.length ? 'disabled' : ''}>${depois ? 'Voltar à semana' : 'Prever o dia'}</button>
       <button class="link" id="zera">Voltar à rotina padrão</button>
       <button class="link" id="sai">Trocar de modo</button>`;
-    $('#ver').onclick = () => (depois ? depois() : telaDia(tela, voltar));
+    $('#ver').onclick = () => (depois ? depois() : preverDia(tela, voltar));
     $('#zera').onclick = () => { TIPOS[alvo].e = E = perfil ? iniciar(perfil)[alvo] : (alvo === 'A' ? escolhasPadrao() : livrePadrao()); desenha(); };
     $('#sai').onclick = () => telaEntradaDiag(tela, voltar);
   };
@@ -123,11 +126,29 @@ function cartaoRecuperacao(rotina) {
   }).join('');
 }
 
-function telaDia(tela, voltar, opc = null) {
+function preverDia(tela, voltar) {
+  tela.onclick = null;
+  const rotina = montarRotina(E), q = previsaoDoDia(rotina);
+  tela.innerHTML = previsaoNaTela(q, 'Conferir o dia') +
+    '<button class="link" id="ajusta">Rever minha rotina</button>';
+  $('#ajusta').onclick = () => telaMontar(tela, voltar, 'A');
+  aoPrever(tela, (escolha, base) => {
+    const previa = compararLeituras(q, leiturasDoDia(q, simularDia(rotina)), escolha, base);
+    INICIAL.previsaoDia = previa;
+    telaDia(tela, voltar, null, previa);
+  });
+  scrollTo(0, 0);
+}
+
+function telaDia(tela, voltar, opc = null, previa = null) {
   const rotina = opc ? opc.rotina : montarRotina(E), dia = opc ? opc.dia : simularDia(rotina), notas = opc ? opc.notas : leitura(rotina, dia);
   let h = rotina.sono[0].fim;
   tela.innerHTML = `
     <p class="aviso">Aqui, diagnóstico é a leitura que o modelo faz da rotina. Não é diagnóstico clínico nem o seu corpo.</p>
+    ${previa ? `<section class="card balanco"><div class="rotulo">Sua previsão do dia</div>
+      <p>${esc(previa.texto)}</p>
+      ${reflexao('Sua hipótese explica a diferença entre as duas leituras?', transferencia[previa.variavel])}
+    </section>` : ''}
     ${opc ? `<h2>${esc(opc.titulo)}</h2>` : (() => { const c = custoDoDia(rotina, dia); return cartaoCusto('O que este dia custa', c.numeros, c.frase); })()}
     <section class="card fixo"><div id="lt"></div>
       <input type="range" id="hr" min="0" max="23.5" step="0.5" value="${h}" aria-label="Hora do dia">
@@ -187,6 +208,7 @@ function telaDia(tela, voltar, opc = null) {
     if (eventosEstresse.length) $('#g-estresse').innerHTML = graficoEstresse(eventosEstresse, h);
   };
   tela.onclick = null;
+  ativarNotas(tela);
   $('#hr').oninput = (ev) => { h = +ev.target.value; pinta(); };
   if ($('#ajusta')) $('#ajusta').onclick = () => telaMontar(tela, voltar, 'A');
   $('#semana').onclick = () => telaSemana(tela, voltar);
@@ -212,30 +234,35 @@ function telaSemana(tela, voltar) {
     const rotinas = SEMANA.map((k) => ({ ...montarRotina(TIPOS[k].e), nome: TIPOS[k].nome }));
     const erros = [...(errosTipo.A.length ? ['O dia útil tem horários a acertar.'] : []), ...(errosTipo.B.length ? ['O dia livre tem horários a acertar.'] : [])];
     if (!erros.length) erros.push(...conferirSemana(rotinas));
-    const sem = erros.length ? null : simularSemana(rotinas);
-    const noite = P.dividaSono.umaNoiteSemDormirH.valor;
+    // Somente o padrão de vigília interfere no saldo. Trocar uma refeição não refaz a pergunta.
+    const calculo = erros.length ? null : simularSemana(rotinas);
+    const chave = calculo?.resumo.map(r => r.horasAcordado).join(',');
+    const previa = previsoes.get(chave);
+    const sem = previa ? calculo : null;
+    tela._sem = null;
     let corpo = `<div class="aviso">${erros.map(esc).join('<br>')}</div>`;
+    if (calculo && !previa) {
+      corpo = previsaoNaTela(previsaoDaSemana(calculo), 'Conferir a semana');
+    }
     if (sem) {
+      const { pico, saldo, leitura, mecanismo } = balancoSono(sem);
       const maxD = Math.max(8, sem.dividaFinal, ...sem.resumo.map((r) => r.dividaAcumulada)) * 1.1, u = sem.resumo[6], notas = [];
-      notas.push(sem.dividaFinal < 0.5 ? 'A semana fecha sem dívida de sono: os dias acordados não passam de 15,84 horas, o limite acima do qual a vigília acumula.' : `A semana fecha com ${fmt(sem.dividaFinal, 1)} horas de vigília em excesso. Uma noite inteira sem dormir equivale a cerca de ${fmt(noite, 0)} horas: você chegou a ${fmt(sem.noitesSemDormirEquivalentes * 100, 0)}% disso.`);
-      if (sem.dividaFinal >= 0.5) notas.push('Em laboratório, quem dorme pouco por vários dias sente o sono estabilizar, mas a atenção continua piorando: a sensação engana.');
+      notas.push(mecanismo);
       if (u.remAcumuladoMin) notas.push(`O álcool tirou cerca de ${fmt(u.remAcumuladoMin, 0)} minutos de sono REM na semana.`);
       const ativos = sem.resumo.filter((r) => r.sonoNaFaseAtiva).length;
       if (ativos) notas.push(`Em ${ativos} de 7 dias o sono começa com o cortisol acima da média do dia. Em estudos de campo, duas noites seguidas de trabalho noturno não bastam para o relógio se ajustar.`);
-      notas.push('As curvas de cortisol e glicemia de cada dia ainda não mudam com a dívida: sabe-se a direção (pior tolerância à glicose, cortisol mais alto à noite), mas falta número para o modelo.');
-      notas.push('Se a rotina se repetir nas semanas seguintes, a dívida de sono continua se acumulando do mesmo jeito.');
+      notas.push('Neste modelo, a dívida de sono não altera as curvas de cortisol e glicemia. A simulação não permite concluir como essas curvas mudariam em uma pessoa.');
       const uteis = sem.resumo.filter((_, d) => SEMANA[d] === 'A'), maisLongo = Math.max(...sem.resumo.map((r) => r.horasAcordado)), sexta = sem.resumo[4].dividaAcumulada;
-      const semEstudo = perfil && SEMANA.every((k) => !TIPOS[k].e.trabalho.on), piso = perfil ? pisoDosCompromissos(perfil, SEMANA) : null;
+      const piso = perfil ? pisoDosCompromissos(perfil, SEMANA) : null;
       const mediaSono = uteis.length ? uteis.reduce((t, r) => t + r.horasSono, 0) / uteis.length : sem.resumo.reduce((t, r) => t + r.horasSono, 0) / 7;
-      let frase = sexta < 0.5 && sem.dividaFinal < 0.5 ? 'Esta semana cabe no corpo: nenhum dia passa do limite de 15,84 horas acordado.'
-        : `Com até ${fmt(maisLongo, 1)} horas acordado por dia, a sexta chega com ${fmt(sexta, 1)} horas de dívida de sono${semEstudo ? ', antes de estudar um minuto' : ''}.`;
-      if (piso && piso.pisoNaSexta >= 0.5) frase += ` Só os compromissos já deixam ${fmt(piso.horasDePeUtil, 1)} horas de pé por dia útil: mesmo dormindo no minuto em que o último acaba, ${fmt(piso.pisoNaSexta, 1)} horas dessa dívida são inevitáveis.`;
-      else if (piso && sexta >= 0.5) frase += ' Os compromissos sozinhos caberiam no dia: esta dívida vem das escolhas de horário.';
-      const destaque = cartaoCusto('O que esta semana custa', [{ valor: `${fmt(maisLongo, 1)} h`, rotulo: 'acordado no dia mais longo' }, { valor: `${fmt(mediaSono, 1)} h`, rotulo: 'de sono por noite útil' }, { valor: `${fmt(sexta, 1)} h`, rotulo: 'de dívida na sexta', deve: sexta >= 0.5 }, ...(u.remAcumuladoMin ? [{ valor: `−${fmt(u.remAcumuladoMin, 0)} min`, rotulo: 'de sono REM na semana (álcool)', deve: true }] : [])], frase);
-      corpo = `${destaque}
+      let frase = leitura;
+      if (piso && piso.pisoNaSexta > 0) frase += ` Mantido este calendário, os compromissos fixos implicam pelo menos ${fmt(piso.pisoNaSexta, 2)} h de dívida na sexta.`;
+      else if (piso && piso.pisoNaSexta === 0 && sexta > 0) frase += ' Os compromissos sozinhos caberiam no dia: esta dívida vem das escolhas de horário.';
+      const destaque = cartaoCusto('O que esta semana custa', [{ valor: `${fmt(maisLongo, 1)} h`, rotulo: 'acordado no dia mais longo' }, { valor: `${fmt(mediaSono, 1)} h`, rotulo: uteis.length ? 'de sono antes dos dias úteis' : 'de sono por noite' }, { valor: `${fmt(pico, 2)} h`, rotulo: 'pico da dívida', deve: pico > 0 }, { valor: `${fmt(saldo, 2)} h`, rotulo: 'saldo de domingo', deve: saldo > 0 }, ...(u.remAcumuladoMin ? [{ valor: `−${fmt(u.remAcumuladoMin, 0)} min`, rotulo: 'de sono REM na semana (álcool)', deve: true }] : [])], frase);
+      corpo = `<section class="card"><div class="rotulo">Sua previsão da semana</div><p>${esc(previa.texto)}</p></section>${destaque}
         <section class="card"><div class="rotulo">Dia a dia · toque para ver hora a hora</div>
           <div class="tabela"><div class="cab"><span>Dia</span><span>Sono</span><span>Acordado</span><span>Dívida</span></div>
-          ${sem.resumo.map((r, d) => `<button class="lin-dia" data-dia="${d}"><span><b>${DIAS[d]}</b></span><span class="mono">${fmt(r.horasSono, 1)} h</span><span class="mono">${fmt(r.horasAcordado, 1)} h</span><span class="mono ${r.dividaAcumulada >= 0.5 ? 'deve' : ''}">${fmt(r.dividaAcumulada, 1)} h</span></button>`).join('')}</div></section>
+          ${sem.resumo.map((r, d) => `<button class="lin-dia" data-dia="${d}"><span><b>${DIAS[d]}</b></span><span class="mono">${fmt(r.horasSono, 1)} h</span><span class="mono">${fmt(r.horasAcordado, 1)} h</span><span class="mono ${r.dividaAcumulada > 0 ? 'deve' : ''}">${fmt(r.dividaAcumulada, 2)} h</span></button>`).join('')}</div></section>
         <section class="card"><h3 style="color:#fb7185">Dívida de sono acumulada (horas)</h3>${graficoSemana(sem, 'divida', '#fb7185', maxD, 'Dívida de sono acumulada por dia')}</section>
         <section class="card"><h3 style="color:${CORV.pressaoSono}">Necessidade de sono (de 0 a 1)</h3>${graficoSemana(sem, 'pressaoSono', CORV.pressaoSono, 1, 'Necessidade de sono ao longo da semana')}${NOTA_SONO}</section>
         <section class="card"><div class="rotulo">O que esta semana mostra</div><ul class="porque">${notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>`;
@@ -249,8 +276,8 @@ function telaSemana(tela, voltar) {
           <div class="item ${m.estudoOk ? 'ok' : ''}"><span>Estudo na semana</span><b>${fmt(m.estudoH, 1)} de ${perfil.metaEstudoH} h</b><span class="barra"><i style="width:${pc(m.estudoH, perfil.metaEstudoH)}%"></i></span></div>
           <div class="item ${m.ativOk ? 'ok' : ''}"><span>Atividade física (intensa vale o dobro)</span><b>${m.ativMin} de ${m.metaAtivMin} min</b><span class="barra"><i style="width:${pc(m.ativMin, m.metaAtivMin)}%"></i></span></div>
         </div>
-        <p style="margin:10px 0 0"><span class="selo-meta ${m.cumpriu ? 'ok' : ''}">${m.cumpriu ? 'Meta cumprida' : 'Meta em aberto'}</span> ${sem ? `<span class="nota" style="white-space:nowrap">Dívida ao fim: <b class="mono">${fmt(sem.dividaFinal, 1)} h</b></span>` : ''}</p>
-        ${m.cumpriu && sem ? `<p class="muted nota">${sem.dividaFinal < 0.5 ? 'Você fechou a semana sem dever sono. Confira o que ficou de fora do dia para isso caber.' : 'Agora tente cumprir a mesma meta com menos dívida.'}</p>` : ''}</section>`;
+        <p style="margin:10px 0 0"><span class="selo-meta ${m.cumpriu ? 'ok' : ''}">${m.cumpriu ? 'Meta cumprida' : 'Meta em aberto'}</span> ${sem ? `<span class="nota" style="white-space:nowrap">Dívida ao fim: <b class="mono">${fmt(sem.dividaFinal, 2)} h</b></span>` : ''}</p>
+        ${m.cumpriu && sem ? `<p class="muted nota">${sem.dividaFinal === 0 ? 'O saldo de domingo chegou a zero. Confira o pico da semana e o que ficou de fora da rotina.' : 'Agora tente cumprir a mesma meta com menos dívida.'}</p>` : ''}</section>`;
     }
     tela.innerHTML = `${painel}
       <section class="card"><div class="rotulo">Semana 1 · toque num dia para trocar o tipo</div>
@@ -259,7 +286,13 @@ function telaSemana(tela, voltar) {
       </section>${corpo}
       ${sem ? '<button class="btn ok block" id="fechar-diag">Encerrar e ver o balanço</button>' : ''}
       <button class="link" id="sai">Trocar de modo</button>`;
-    if (sem) $('#fechar-diag').onclick = () => telaBalancoDiag(tela, voltar, sem);
+    if (calculo && !previa) aoPrever(tela, (escolha, base) => {
+      const par = [calculo.resumo[4].dividaAcumulada, calculo.dividaFinal];
+      previsoes.set(chave, compararLeituras(previsaoDaSemana(calculo), par, escolha, base));
+      desenha();
+      scrollTo(0, 0);
+    });
+    if (sem) $('#fechar-diag').onclick = () => telaBalancoDiag(tela, voltar, sem, previa);
     $('#ed-a').onclick = () => telaMontar(tela, voltar, 'A', () => telaSemana(tela, voltar));
     $('#ed-b').onclick = () => telaMontar(tela, voltar, 'B', () => telaSemana(tela, voltar));
     $('#sai').onclick = () => telaEntradaDiag(tela, voltar);
@@ -269,7 +302,7 @@ function telaSemana(tela, voltar) {
     if (t) { const y = scrollY; SEMANA[+t.dataset.troca] = SEMANA[+t.dataset.troca] === 'A' ? 'B' : 'A'; desenha(); scrollTo(0, y); }
     else if (d && tela._sem) {
       const i = +d.dataset.dia, { sem, rotinas } = tela._sem, r = sem.resumo[i], dia = diaDaSemana(sem, i);
-      const notas = [`Sono da noite anterior: ${fmt(r.horasSono, 1)} h. Tempo acordado neste dia: ${fmt(r.horasAcordado, 1)} h.`, `Dívida de sono acumulada até aqui: ${fmt(r.dividaAcumulada, 1)} h.`];
+      const notas = [`Sono da noite anterior: ${fmt(r.horasSono, 1)} h. Tempo acordado neste dia: ${fmt(r.horasAcordado, 1)} h.`, `Dívida de sono acumulada até aqui: ${fmt(r.dividaAcumulada, 2)} h.`];
       telaDia(tela, voltar, { rotina: rotinas[i], dia, notas, titulo: `${DIAS[i]} · ${rotinas[i].nome}` });
     }
   };
@@ -277,52 +310,60 @@ function telaSemana(tela, voltar) {
 }
 
 /** Balanço da atividade do Diagnóstico: compara a semana de agora com a do começo da sessão. */
-function telaBalancoDiag(tela, voltar, sem) {
+function telaBalancoDiag(tela, voltar, sem, previa) {
   tela.onclick = null;
   const ini = INICIAL || { A: copia(TIPOS.A.e), B: copia(TIPOS.B.e), semana: [...SEMANA] };
   const rotinasIni = ini.semana.map((k) => ({ ...montarRotina(ini[k]), nome: TIPOS[k].nome }));
   const semIni = conferirSemana(rotinasIni).length ? null : simularSemana(rotinasIni);
-  const h1 = (v) => `${virgula(v, 1)} h`;
+  const h2 = (v) => `${virgula(v, 2)} h`;
   const mudancas = [];
+  const rotulos = { dormir: 'hora de dormir', acordar: 'hora de acordar', cafe: 'café', almoco: 'almoço', jantar: 'jantar', lanche: 'lanche', trabalho: 'horário de trabalho ou estudo', exercicio: 'exercício', alcool: 'álcool', estresse: 'avaliação' };
   ini.semana.forEach((k, d) => { if (SEMANA[d] !== k) mudancas.push(`${DIAS[d]} passou de dia ${k === 'A' ? 'útil' : 'livre'} para dia ${SEMANA[d] === 'A' ? 'útil' : 'livre'}`); });
   for (const t of ['A', 'B']) {
     const a = ini[t], b = TIPOS[t].e;
-    for (const [k, v] of Object.entries(b)) if (JSON.stringify(v) !== JSON.stringify(a[k])) mudancas.push(`${TIPOS[t].nome}: «${k}» mudou`);
+    for (const [k, v] of Object.entries(b)) if (JSON.stringify(v) !== JSON.stringify(a[k])) {
+      const horario = ['dormir', 'acordar'].includes(k) ? ` (${hhmm(a[k])} → ${hhmm(v)})` : '';
+      mudancas.push(`${TIPOS[t].nome.toLowerCase()} · ${rotulos[k] || k}${horario}`);
+    }
   }
   const uteisDe = (se, sm) => { const u = se.resumo.filter((_, d) => sm[d] === 'A'); return u.length ? u.reduce((t, r) => t + r.horasSono, 0) / u.length : se.resumo.reduce((t, r) => t + r.horasSono, 0) / 7; };
   const d1 = sem.dividaFinal, d0 = semIni ? semIni.dividaFinal : null, s1 = sem.resumo[4].dividaAcumulada, s0 = semIni ? semIni.resumo[4].dividaAcumulada : null;
   const m1 = uteisDe(sem, SEMANA), m0 = semIni ? uteisDe(semIni, ini.semana) : null;
-  const dif = d0 == null ? null : d1 - d0, igual = dif != null && Math.abs(dif) < 0.05;
-  const dados = [];
+  const dif = d0 == null ? null : d1 - d0, igual = dif != null && d0 === d1;
+  const dados = [`Previsão da semana. ${previa.texto}`];
+  if (ini.previsaoDia) dados.push(`Último dia previsto antes de montar a semana. ${ini.previsaoDia.texto}`);
   if (semIni) {
-    dados.push(`Dívida de sono ao fim da semana (domingo): ${h1(d0)} (começo da sessão) → ${h1(d1)} (agora).`, `Dívida na sexta: ${h1(s0)} → ${h1(s1)}.`, `Sono médio por noite útil: ${h1(m0)} → ${h1(m1)}.`);
-  } else dados.push(`Dívida de sono ao fim da semana (domingo): ${h1(d1)} (agora). A rotina do começo da sessão não fechava como semana válida, então não há segunda leitura para comparar.`);
-  let encerramento = 'Encerrado por você ao pedir o balanço (a rotina livre não tem fim automático nem meta).', metaTxt = 'Montar uma semana de rotinas e ver quanta dívida de sono ela deixa.', resultado = `Dívida de sono ao fim da semana: ${h1(d1)}.`;
+    dados.push(`Dívida de sono ao fim da semana (domingo): ${h2(d0)} (começo da sessão) → ${h2(d1)} (agora).`, `Dívida na sexta: ${h2(s0)} → ${h2(s1)}.`, `Sono médio por noite útil: ${h2(m0)} → ${h2(m1)}.`);
+  } else dados.push(`Dívida de sono ao fim da semana (domingo): ${h2(d1)} (agora). A rotina do começo da sessão não fechava como semana válida, então não há segunda leitura para comparar.`);
+  let encerramento = 'Encerrado por você ao pedir o balanço (a rotina livre não tem fim automático nem meta).', metaTxt = 'Montar uma semana de rotinas e ver quanta dívida de sono ela deixa.', resultado = `Dívida de sono ao fim da semana: ${h2(d1)}.`;
   if (perfil) {
     const m = metas(perfil, SEMANA.map((k) => TIPOS[k].e));
     metaTxt = `${perfil.resumo} Meta do desafio: estudar ${fmt(perfil.metaEstudoH, 0)} h e ${m.metaAtivMin} min de atividade (intensa vale o dobro).`;
-    resultado = `Meta ${m.cumpriu ? 'cumprida' : 'não cumprida'}: estudo ${fmt(m.estudoH, 1)} de ${perfil.metaEstudoH} h (${m.estudoOk ? 'ok' : 'abaixo'}), atividade ${m.ativMin} de ${m.metaAtivMin} min (${m.ativOk ? 'ok' : 'abaixo'}); dívida ao fim ${h1(d1)}.`;
+    resultado = `Meta ${m.cumpriu ? 'cumprida' : 'não cumprida'}: estudo ${fmt(m.estudoH, 1)} de ${perfil.metaEstudoH} h (${m.estudoOk ? 'ok' : 'abaixo'}), atividade ${m.ativMin} de ${m.metaAtivMin} min (${m.ativOk ? 'ok' : 'abaixo'}); dívida ao fim ${h2(d1)}.`;
     encerramento = `Encerrado por você ao pedir o balanço, com a meta ${m.cumpriu ? 'cumprida' : 'em aberto'}. O desafio não tem fim automático.`;
     dados.unshift(`Estudo na semana: ${fmt(m.estudoH, 1)} de ${perfil.metaEstudoH} h. Atividade: ${m.ativMin} de ${m.metaAtivMin} min.`);
   }
-  const interp = d1 < 0.5 ? 'Nesta semana nenhum dia passa do limite de cerca de 15,84 horas acordado, e por isso o modelo não acumula dívida.' : `Dias acordados acima de cerca de 15,84 horas acumulam dívida de sono no modelo; a semana fecha com ${h1(d1)} de excesso.`;
-  const pergunta = mudancas.length && semIni
-    ? `A dívida ao fim da semana foi de ${h1(d0)} para ${h1(d1)}. Qual das suas mudanças de horário, citada na tabela abaixo, explica essa diferença, que mecanismo fisiológico a produz e o que isso significaria na prática para uma semana de provas ou de plantões?`
-    : 'Você não mudou a rotina do começo da sessão. Qual dia da tabela abaixo você mudaria primeiro, que mecanismo fisiológico justifica essa escolha e o que significaria na prática?';
-  const linhas = sem.resumo.map((r, d) => [DIAS[d], semIni ? `${h1(semIni.resumo[d].horasSono)} → ${h1(r.horasSono)}` : h1(r.horasSono), semIni ? `${h1(semIni.resumo[d].horasAcordado)} → ${h1(r.horasAcordado)}` : h1(r.horasAcordado), semIni ? `${h1(semIni.resumo[d].dividaAcumulada)} → ${h1(r.dividaAcumulada)}` : h1(r.dividaAcumulada)]);
+  const { leitura, mecanismo, pico } = balancoSono(sem);
+  const interp = `${leitura} ${mecanismo}`;
+  const pergunta = pico > d1
+    ? `Que mudança da vigília ajuda a explicar a queda de ${h2(pico)} para ${h2(d1)} até domingo?`
+    : (pico === 0 ? 'Quanto tempo acordado por dia foi possível manter sem acumular dívida no modelo?' : 'Quais dias explicam o saldo de domingo? Compare a duração da vigília e o saldo anterior.');
+  const linhas = sem.resumo.map((r, d) => [DIAS[d], semIni ? `${h2(semIni.resumo[d].horasSono)} → ${h2(r.horasSono)}` : h2(r.horasSono), semIni ? `${h2(semIni.resumo[d].horasAcordado)} → ${h2(r.horasAcordado)}` : h2(r.horasAcordado), semIni ? `${h2(semIni.resumo[d].dividaAcumulada)} → ${h2(r.dividaAcumulada)}` : h2(r.dividaAcumulada)]);
   const detalhes = `<div class="tbl-rolagem">${tabela(semIni ? 'Por dia: começo da sessão → agora (horas)' : 'Por dia (horas)', ['Dia', 'Sono', 'Acordado', 'Dívida'], linhas)}</div>`;
   tela.innerHTML = `
-    <section class="card total"><div class="rotulo">Balanço da semana</div><b>${h1(d1)}</b><span class="muted">de dívida de sono ao fim da semana${semIni ? ` · antes ${h1(d0)}` : ''}</span></section>
+    <section class="card total"><div class="rotulo">Balanço da semana</div><b>${h2(d1)}</b><span class="muted">de dívida de sono ao fim da semana${semIni ? ` · antes ${h2(d0)}` : ''}</span></section>
     ${balanco({
       meta: metaTxt, resultado, encerramento, dados,
       acao: mudancas.length ? `${mudancas.length} mudança${mudancas.length > 1 ? 's' : ''} em relação ao começo da sessão: ${mudancas.slice(0, 6).join('; ')}${mudancas.length > 6 ? '; …' : ''}.` : 'Nenhuma mudança em relação à rotina do começo da sessão.',
-      observado: semIni ? (igual ? `A dívida ao fim da semana ficou igual (${h1(d1)}).` : `A dívida ao fim da semana ficou ${h1(Math.abs(dif))} ${dif < 0 ? 'menor' : 'maior'}.`) : 'Sem leitura do começo da sessão para comparar.',
-      interpretacao: `${interp} É a leitura de um modelo médio de adulto saudável; as curvas de cortisol e glicemia ainda não mudam com a dívida.`,
+      observado: semIni ? (igual ? `A dívida ao fim da semana ficou igual (${h2(d1)}).` : `A dívida ao fim da semana ficou ${h2(Math.abs(dif))} ${dif < 0 ? 'menor' : 'maior'}.`) : 'Sem leitura do começo da sessão para comparar.',
+      interpretacao: `${interp} Aqui, a dívida não altera as curvas de cortisol e glicemia.`,
       pergunta, detalhes })}
+    <section class="card">${reflexao('O saldo final conta o que aconteceu em todos os dias?', transferencia.divida)}</section>
     <p class="aviso">Modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico.</p>
     <button class="btn ok block" id="voltar-semana">Voltar à semana e ajustar</button>
     <button class="btn sec block" id="nova-diag">Montar outra semana</button>
     <button class="link" id="sai">Trocar de modo</button>`;
+  ativarNotas(tela);
   $('#voltar-semana').onclick = () => telaSemana(tela, voltar);
   $('#nova-diag').onclick = () => telaEntradaDiag(tela, voltar);
   $('#sai').onclick = voltar;

@@ -4,6 +4,8 @@
 // A chave abaixo é pública por desenho: a proteção vem do login e das regras do Firestore.
 // Para testar sem rede: localStorage.setItem('SALA_FALSA', '1') troca o Firestore por um banco local entre abas.
 
+import { FORMATO, JOGO, AVISO_VERSAO, visaoPublica, visaoIndividual, juntarVisoes } from './visoes.js?v=4';
+
 const VERSAO_FIREBASE = '12.17.1';
 const CONFIG = {
   apiKey: 'AIzaSyBRgILqLlVwm613G9F_3FhkvGN5QhhEvAw',
@@ -57,6 +59,11 @@ async function bancoReal() {
       } catch { return false; }
     },
     async ler(caminho) { const s = await fs.getDoc(ref(caminho)); return s.exists() ? s.data() : null; },
+    async lote(itens) {
+      const batch = fs.writeBatch(db);
+      for (const [caminho, dados] of itens) batch.set(ref(caminho), dados);
+      await batch.commit();
+    },
     async gravar(caminho, dados) { await fs.setDoc(ref(caminho), dados); },
     async criar(caminho, dados) { await fs.setDoc(ref(caminho), dados); },
     async atualizar(caminho, dados) { await fs.updateDoc(ref(caminho), dados); },
@@ -86,6 +93,7 @@ function bancoFalso() {
     async sair() { sessionStorage.removeItem('SF_PROF'); },
     async ehMestre() { return true; },
     async ler(c) { return ler(c); },
+    async lote(itens) { for (const [c, d] of itens) gravarLocal(c, d); },
     async gravar(c, d) { gravarLocal(c, d); },
     async criar(c, d) { gravarLocal(c, d); },
     async atualizar(c, d) { gravarLocal(c, { ...(ler(c) || {}), ...d }); },
@@ -108,62 +116,140 @@ export async function conectar() {
 
 // ---------------------------------------------------------------- professor (anfitrião)
 const PUB_MIN_MS = 250;
-const ACOES_DO_ALUNO = new Set(['responder']);
+
+const infoSala = (liberada) => JSON.stringify({ jogo: JOGO, formato: FORMATO, liberada });
 
 export async function abrirSala(jogo, aoEntrar, aoAcao) {
-  const b = await conectar();
-  const uid = await b.identificar();
+  if (jogo !== JOGO) throw new Error('Jogo incompatível.');
+  const b = await conectar(), uid = await b.identificar();
   let codigo = null;
   for (let i = 0; i < 8; i++) { const c = gerarCodigo(); if (!(await b.ler('salas/' + c))) { codigo = c; break; } }
   if (!codigo) throw new Error('Não consegui um código livre. Tente de novo.');
-  await b.criar('salas/' + codigo, { dono: uid, jogo, info: JSON.stringify({ jogo, liberada: true }), criadaEm: b.agora() });
-  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao);
+  await b.criar('salas/' + codigo, { dono: uid, jogo, info: infoSala(true), criadaEm: b.agora() });
+  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, []);
 }
 
 export async function retomarSala(codigo, aoEntrar, aoAcao) {
-  const b = await conectar();
-  const uid = await b.identificar();
+  if (!/^[A-Z0-9]{5}$/.test(codigo)) throw new Error('Código inválido.');
+  const b = await conectar(), uid = await b.identificar();
   const s = await b.ler('salas/' + codigo);
-  if (!s || s.dono !== uid) throw new Error('Esta sala não é sua ou já não existe.');
-  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao);
+  if (!s || s.dono !== uid || s.jogo !== JOGO) throw new Error('Esta sala não é sua ou já não existe.');
+  const info = JSON.parse(s.info || '{}'), liberada = info.liberada !== false;
+  const memoria = await b.ler(`salas/${codigo}/kv/alostase`);
+  let estado, mapa;
+  if (memoria?.j) {
+    ({ estado, mapa } = JSON.parse(memoria.j));
+  } else if (info.formato !== FORMATO) {
+    // Na versão antiga só o navegador do professor tinha os vínculos de acesso.
+    estado = JSON.parse(localStorage.getItem('alostase-prof-sala:' + codigo) || 'null');
+    mapa = JSON.parse(localStorage.getItem('SALA-MAPA-' + codigo) || '[]');
+    if (estado) estado.rodada = 1;
+  }
+  if (!estado || estado.codigo !== codigo || !Array.isArray(mapa) || mapa.length !== estado.ordem.length ||
+      new Set(mapa.map(([u]) => u)).size !== mapa.length || new Set(mapa.map(([, i]) => i)).size !== mapa.length ||
+      mapa.some(([u, i]) => !u || !Object.hasOwn(estado.alunos, i))) {
+    throw new Error('Não encontrei o registro completo. Retome no aparelho original do professor ou abra uma sala nova.');
+  }
+  const sala = ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, mapa);
+  try {
+    await sala.iniciar(estado);
+    if (info.formato !== FORMATO) {
+      await sala.entradaLiberada(liberada);
+      try {
+        localStorage.removeItem('alostase-prof-sala:' + codigo);
+        localStorage.removeItem('SALA-MAPA-' + codigo);
+        localStorage.removeItem('alostase-prof-sala:lib:' + codigo);
+      } catch {}
+    }
+  } catch (e) { sala.parar(); throw e; }
+  return { ...sala, estado, liberada };
 }
 
-function ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao) {
-  let guardado = []; try { guardado = JSON.parse(localStorage.getItem('SALA-MAPA-' + codigo) || '[]'); } catch {}
-  const mapa = new Map(guardado);   // uid do aluno → id no jogo (guardado no aparelho, para o professor poder recarregar a página)
-  const processados = new Set();
-  let ultimo = '', ultimoEm = 0, timer = 0, pendente = null;
-  const desligar = [];
-  const responder = (pedido, resp, uidAluno) => b.gravar(`salas/${codigo}/respostas/${pedido}`, { uid: uidAluno, ok: !!resp.ok, erro: resp.erro || '', j: JSON.stringify(resp.dados || {}) }).catch(() => {});
-  desligar.push(b.ouvirNovos(`salas/${codigo}/pedidos`, async (id, p) => {
-    if (processados.has(id)) return; processados.add(id);
+function ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, vinculos) {
+  const mapa = new Map(vinculos);
+  const prefixo = `salas/${codigo}`;
+  let ultimo = new Map(), ultimoEm = 0, timer = 0, pendente = null, ouvindo = null, fechada = false;
+  let enviando = Promise.resolve(), avisar = () => {}, recente = null;
+  async function receber(id, p) {
+    if (fechada || !p?.uid) return;
     try {
       const j = JSON.parse(p.j || '{}');
+      // O UID vem do pedido autenticado. O aparelho não escolhe a ficha.
+      const aluno = mapa.get(p.uid);
       if (p.tipo === 'entrar') {
-        let idJogo = mapa.get(p.uid);
-        if (!idJogo) { const r = aoEntrar(String(j.nome || '').trim().slice(0, 24), p.uid); if (!r || !r.ok) { await responder(id, { ok: false, erro: (r && r.erro) || 'A entrada não está liberada.' }, p.uid); return; } idJogo = r.id; mapa.set(p.uid, idJogo); try { localStorage.setItem('SALA-MAPA-' + codigo, JSON.stringify([...mapa])); } catch {} }
-        await responder(id, { ok: true, dados: { id: idJogo } }, p.uid);
-      } else if (p.tipo === 'aluno') {
-        const idJogo = mapa.get(p.uid);
+        const r = j.formato !== FORMATO ? { erro: 'Recarregue o jogo para usar a versão atual.' } :
+          aoEntrar(String(j.nome || '').trim().slice(0, 24), p.uid, aluno);
+        if (r?.ok) mapa.set(p.uid, r.id);
+        await b.gravar(`${prefixo}/respostas/${id}`, {
+          uid: p.uid, ok: !!r?.ok, erro: r?.erro || '', j: JSON.stringify(r?.ok ? { id: r.id } : {})
+        });
+      } else if (aluno && p.tipo === 'aluno' && j.formato === FORMATO) {
         const a = j.a;
-        if (idJogo && a && typeof a === 'object' && ACOES_DO_ALUNO.has(a.t)) { if ('id' in a) a.id = idJogo; aoAcao(a, idJogo); }
+        if (a?.t === 'responder' && Number.isInteger(a.rodada) && Number.isInteger(a.qi) && Number.isFinite(a.valor)) {
+          aoAcao({ t: 'responder', rodada: a.rodada, qi: a.qi, valor: a.valor }, aluno);
+        }
       }
-    } catch { /* pedido malformado: ignora */ }
-    b.apagar(`salas/${codigo}/pedidos/${id}`).catch(() => {});
-  }));
-  const gravar = () => { timer = 0; if (pendente == null) return; const j = pendente; pendente = null; ultimo = j; ultimoEm = Date.now(); b.gravar(`salas/${codigo}/pub/estado`, { j, em: b.agora() }).catch(() => {}); };
+    } catch { avisar('Um pedido não pôde ser processado. Peça para a pessoa reenviar.'); }
+    finally { b.apagar(`${prefixo}/pedidos/${id}`).catch(() => {}); }
+  }
+
+  // O mesmo lote troca a visão pública, salva a memória do professor e sincroniza apenas
+  // as visões pessoais alteradas. A memória /kv é legível exclusivamente pelo dono da sala.
+  async function sincronizar(st) {
+    const itens = [], prox = new Map();
+    const incluir = (sufixo, corpo, uidAluno) => {
+      const j = JSON.stringify(corpo);
+      prox.set(sufixo, j);
+      if (ultimo.get(sufixo) !== j) itens.push([`${prefixo}/${sufixo}`, { j, em: b.agora(), ...(uidAluno ? { uid: uidAluno } : {}) }]);
+    };
+    incluir('pub/estado', visaoPublica(st));
+    const ativos = [...mapa].filter(([, i]) => Object.hasOwn(st.alunos, i));
+    incluir('kv/alostase', { estado: st, mapa: ativos });
+    for (const [u, i] of ativos) {
+      const vista = visaoIndividual(st, i);
+      if (vista) incluir('visoes/alostase-' + u, vista, u);
+    }
+    if (itens.length) await b.lote(itens);
+    ultimo = prox;
+    avisar('');
+  }
+  function agendar() {
+    if (timer || fechada) return;
+    const atraso = Math.max(0, PUB_MIN_MS - (Date.now() - ultimoEm));
+    timer = setTimeout(() => gravar().catch(() => {}), atraso);
+  }
+  function gravar() {
+    clearTimeout(timer); timer = 0;
+    if (!pendente) return enviando;
+    const st = pendente;
+    pendente = null; ultimoEm = Date.now();
+    enviando = enviando.catch(() => {}).then(() => sincronizar(st)).catch((e) => {
+      avisar('A atualização da sala falhou. Verifique a conexão antes de avançar.');
+      if (recente === st && !pendente && !fechada) {
+        pendente = st; clearTimeout(timer);
+        timer = setTimeout(() => { timer = 0; agendar(); }, 3000);
+      }
+      throw e;
+    });
+    return enviando;
+  }
+  function parar() { fechada = true; ouvindo?.(); clearTimeout(timer); timer = 0; }
   return {
-    codigo, uid,
+    codigo, uid, parar,
+    avisos(fn) { avisar = fn; },
+    async iniciar(st) { await sincronizar(st); },
     publicar(estado) {
-      const j = JSON.stringify(estado);
-      if (j === ultimo || j === pendente) return;
-      pendente = j;
-      const espera = Math.max(0, PUB_MIN_MS - (Date.now() - ultimoEm));
-      if (!timer) timer = setTimeout(gravar, espera);
+      if (fechada) return;
+      recente = pendente = estado;
+      if (!ouvindo) {
+        ouvindo = () => {};
+        ouvindo = b.ouvirNovos(`${prefixo}/pedidos`, receber, () => avisar('A sala perdeu a conexão. Retome a sala.'));
+      }
+      agendar();
     },
-    entradaLiberada(sim) { return b.atualizar('salas/' + codigo, { info: JSON.stringify({ liberada: !!sim }) }).catch(() => {}); },
-    ouvirTelao(cb) { return b.ouvir(`salas/${codigo}/presenca/telao`, cb); },
-    encerrar() { desligar.forEach((f) => f && f()); clearTimeout(timer); }
+    entradaLiberada(sim) { return b.atualizar(prefixo, { info: infoSala(sim) }); },
+    ouvirTelao(cb) { return b.ouvir(`${prefixo}/presenca/telao`, cb); },
+    async encerrar() { parar(); await gravar(); }
   };
 }
 
@@ -171,14 +257,38 @@ function ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao) {
 export async function lerSala(codigo) {
   const b = await conectar(); await b.identificar();
   const s = await b.ler('salas/' + codigo);
-  if (!s) return null;
+  if (!s || s.jogo !== JOGO) return null;
   let info = {}; try { info = JSON.parse(s.info || '{}'); } catch {}
-  return { jogo: s.jogo || info.jogo, liberada: info.liberada !== false };
+  return { jogo: JOGO, liberada: info.liberada !== false, compativel: info.formato === FORMATO };
 }
 
 export async function ouvirEstado(codigo, cb, erro) {
   const b = await conectar(); await b.identificar();
-  return b.ouvir(`salas/${codigo}/pub/estado`, (d) => { if (d && d.j) { try { cb(JSON.parse(d.j)); } catch { /* publicação ilegível */ } } }, erro);
+  return b.ouvir(`salas/${codigo}/pub/estado`, (d) => {
+    if (!d?.j) return;
+    let sala;
+    try { sala = JSON.parse(d.j); } catch { erro?.(new Error(AVISO_VERSAO)); return; }
+    if (sala?.formato !== FORMATO || sala.alunos || sala.resp || sala.ordem) { erro?.(new Error(AVISO_VERSAO)); return; }
+    cb(sala);
+  }, erro);
+}
+
+export async function ouvirAluno(codigo, id, cb, erro) {
+  const b = await conectar(), uid = await b.identificar();
+  let sala, eu;
+  const juntar = () => {
+    if (!sala || !eu) return;
+    const meu = juntarVisoes(sala, eu, id);
+    if (meu) cb(meu);
+  };
+  const offEu = b.ouvir(`salas/${codigo}/visoes/alostase-${uid}`, (d) => {
+    if (!d) return;
+    try { eu = d.uid === uid && JSON.parse(d.j); } catch { eu = null; }
+    if (!eu || eu.id !== id || eu.formato !== FORMATO) { erro?.(new Error('Entre novamente na sala.')); return; }
+    juntar();
+  }, erro);
+  const offTurma = await ouvirEstado(codigo, (v) => { sala = v; juntar(); }, erro);
+  return () => { offEu?.(); offTurma?.(); };
 }
 
 export async function marcarPresencaTelao(codigo) {
@@ -191,14 +301,14 @@ export async function entrarNaSala(codigo, nome) {
   const b = await conectar(); const uid = await b.identificar();
   const info = await lerSala(codigo);
   if (!info) throw new Error('Sala não encontrada. Confira o código.');
-  if (!info.liberada) throw new Error('A entrada ainda não foi liberada pelo professor. Aguarde.');
-  const id = await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'entrar', j: JSON.stringify({ nome }), em: b.agora() });
+  if (!info.compativel) throw new Error(AVISO_VERSAO);
+  const id = await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'entrar', j: JSON.stringify({ nome, formato: FORMATO }), em: b.agora() });
   return new Promise((resolve, reject) => {
     const fim = Date.now() + 25000;
     let acabou = false, off = null, t = 0;
     const encerra = () => { acabou = true; clearInterval(t); if (off) { off(); off = null; } };
     off = b.ouvir(`salas/${codigo}/respostas/${id}`, (r) => {
-      if (!r || acabou) { return; }
+      if (!r || r.uid !== uid || acabou) { return; }
       encerra();
       if (!r.ok) reject(new Error(r.erro || 'Não foi possível entrar.')); else resolve(JSON.parse(r.j).id);
     }, () => { if (!acabou) { encerra(); reject(new Error('Sem conexão. Tente de novo.')); } });
@@ -210,7 +320,8 @@ export async function entrarNaSala(codigo, nome) {
 
 export async function enviarAcao(codigo, a) {
   const b = await conectar(); const uid = await b.identificar();
-  await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'aluno', j: JSON.stringify({ a }), em: b.agora() });
+  await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'aluno', j: JSON.stringify({ formato: FORMATO, a: { t: 'responder', rodada: a.rodada, qi: a.qi, valor: a.valor } }), em: b.agora() });
 }
 
 export { conectar as banco };
+

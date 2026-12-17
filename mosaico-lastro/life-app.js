@@ -1,3 +1,5 @@
+import { thinking } from "./life-thinking.js";
+import { focusFor } from "./life-reasoning.js";
 import {
   VERSION,
   PROFILES,
@@ -51,7 +53,10 @@ const num = (v, d = 1) =>
     maximumFractionDigits: d,
     minimumFractionDigits: 0,
   });
-const signed = (v) => (v > 0 ? "+" : "") + num(v);
+const signed = (v, digits = 1) => {
+  const shown = Number(v.toFixed(digits));
+  return (shown > 0 ? "+" : "") + num(shown || 0, digits);
+};
 const metricLabel = (k) =>
   k === "achievement"
     ? "Compromissos realizados (%)"
@@ -220,6 +225,8 @@ const options = (values, selected) =>
         "</option>",
     )
     .join("");
+const lesson = thinking({ esc, num, fieldValue, modal, options });
+
 function home() {
   return (
     '<div class="aviso-didatico" style="background:#1e3a5f;color:#e8f1fb;padding:8px 12px;border-radius:8px;font-size:13px;margin:8px 12px;text-align:center">Simulador didático longitudinal — não substitui avaliação ou diagnóstico clínico.</div><nav class="abas" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px;background:#0a182b"><button class="aba on" data-action="setup-solo" style="min-height:44px;padding:8px;border-radius:10px;background:#1d4ed8;color:#fff;border:0;font-weight:700">Jogo</button><button class="aba" data-action="setup-teams" style="min-height:44px;padding:8px;border-radius:10px;background:#10223b;color:#a9bfd6;border:0;font-weight:700">Setores</button><button class="aba" data-action="help" style="min-height:44px;padding:8px;border-radius:10px;background:#10223b;color:#a9bfd6;border:0;font-weight:700">Sobre</button></nav><section class="hero"><div><div class="eyebrow">Mosaico Homeodinâmico · longitudinal</div><h1>A vida acontece.<br>O corpo <em>registra.</em></h1><p class="intro">Trabalhar. Dormir. Cuidar. Treinar. Cada dia muda as condições do próximo. Construa uma rotina e acompanhe o que ela deixa no organismo ao longo do tempo.</p><div class="button-row">' +
@@ -439,6 +446,9 @@ const CTX_KEYS = [
 ];
 function strategyContextHTML() {
   if (!run || run.ended) return "";
+  const integration = panels().find(t => t.sectors.includes("fisiologia"));
+  if (!lesson.current(run, integration))
+    return '<div class="strategy-context">' + button("compare-plans", "Prever e comparar estratégias", "secondary mini") + "</div>";
   const n = stepLength();
   const solo = { ...run, config: { ...run.config, mode: "solo" } };
   const runs = {};
@@ -481,12 +491,16 @@ function strategyContextHTML() {
   const ach = RESPONSES.map(
     (r) => "<td" + (r.id === response ? ' class="chosen"' : "") + ">" + num(summary(runs[r.id]).achievement) + "%</td>",
   ).join("");
+  const attention = RESPONSES.map(
+    (r) => "<td" + (r.id === response ? ' class="chosen"' : "") + ">" + num(runs[r.id].state.attention, 3) + "</td>",
+  ).join("");
   return (
-    '<details class="section-space strategy-context" open><summary>Consequência de cada estratégia nesta etapa, por contexto</summary>' +
+    '<details class="section-space strategy-context"><summary>Consequência de cada estratégia nesta etapa, por contexto</summary>' +
     '<div class="table-scroll"><table><thead><tr><th>Contexto</th>' +
     RESPONSES.map((r) => "<th>" + esc(r.name) + (r.id === response ? " (escolhida)" : "") + "</th>").join("") +
     "</tr></thead><tbody>" +
     rows.join("") +
+    '<tr><th scope="row">Desempenho de atenção ao fim da etapa</th>' + attention + "</tr>" +
     '<tr><th scope="row">Compromissos ao fim da etapa</th>' + ach + "</tr></tbody></table></div>" +
     '<p class="micro">Projeção com o plano atual, se a mesma estratégia valer para toda a etapa. Médias dos dias de cada contexto. Nos dias de atividade, negociar reduz pressão e produção; na folga, negociar adianta pendências e mantém ativação, e recuperar protege o sono.</p></details>'
   );
@@ -550,7 +564,7 @@ function campaign() {
     button("instruments", "Ver os 23 indicadores", "secondary mini") +
     button("forecast", "Projetar esta etapa", "secondary mini") +
     "</div>" +
-    (projection
+    (projection && lesson.current(run, a)
       ? '<p class="micro">Projeção registrada para esta etapa: disponibilidade ' +
         num(run.state.readiness) +
         " → " +
@@ -1044,7 +1058,7 @@ function decisionLog() {
 function feedback() {
   const dias = feedbackStart + 1 + " a " + run.day;
   const ponte =
-    '<p class="micro" style="margin-top:8px">Ponte transversal (Alostase): <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase</a> mostra o mesmo organismo em um instante. Aqui o tempo acumula.</p>';
+    '<p class="micro" style="margin-top:8px">Ponte transversal (Alostase): <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase</a> explora ritmos ao longo do dia e da semana em outro modelo. Compare os mecanismos e respeite as unidades de cada jogo. Aqui o tempo acumula.</p>';
   return (
     top() +
     '<section class="section-space"><div class="eyebrow">O intervalo deixou sinais</div><h2>Dias ' +
@@ -1057,6 +1071,7 @@ function feedback() {
     '</div><p class="micro section-space">O desgaste muda mais lentamente do que as respostas diárias. Os ganhos de adaptação são específicos e dependem da recuperação.</p></article></div><details class="section-space"><summary>Ver cada dia e ajustes da agenda</summary>' +
     dailyTable(feedbackStart) +
     "</details>" +
+    lesson.view(run) +
     sectorFeedback() +
     '<div class="button-row">' +
     button(
@@ -1069,12 +1084,12 @@ function feedback() {
   );
 }
 // Fechamento (guia de finalização v1.1): A resultado imediato · B evidências da sessão · C reflexão e próxima ação · D extensões.
-function closingHTML() {
+function closingHTML(includeThinking) {
   const reason = closingReason(run),
     res = closingResult(run),
     ev = closingEvidence(run),
     group = run.config.mode === "teams",
-    unit = (k) => (k === "water" ? "desvio da faixa, −4 a 4" : "índice do modelo, 0–100");
+    unit = (k) => k === "water" ? "desvio da faixa, −4 a 4" : k === "sleepDebt" ? "índice do modelo, 0 a 32, sem equivalência direta em horas" : "índice do modelo, 0 a 100";
   const reasonText =
     reason.kind === "concluida"
       ? "Campanha concluída: o horizonte de " +
@@ -1265,16 +1280,22 @@ function closingHTML() {
     resultText +
     '</p><p class="micro"><b>Encerramento registrado:</b> ' +
     reasonText +
-    '</p></article></div><h2 class="section-space">O que os dados mostram</h2><p class="micro">Indicadores que mais mudaram (em fração da faixa de cada um), com duas leituras comparáveis do mesmo organismo simulado. Ação executada, resultado observado e interpretação aparecem separados.</p><div class="sector-grid section-space">' +
+    '</p></article></div>' +
+    (includeThinking ? lesson.view(run, true) : "") +
+    '<h2 class="section-space">O que os dados mostram</h2><p class="micro">Até três mudanças de pelo menos 2% da faixa de cada indicador com mecanismo descrito. Adaptações e efeitos acumulados têm prioridade. Dentro de cada conjunto, aparecem as maiores variações proporcionais.</p><div class="sector-grid section-space">' +
     evidence +
     '</div><article class="card section-space closing-question"><h3>Para pensar</h3><p>' +
     question +
-    '</p><p class="micro">Os registros estão no Diário (histórico diário e registro de decisões, abaixo). Leve a pergunta para a turma ou responda para si; ela não bloqueia a saída.</p></article>' +
+    '</p><p class="micro">Os registros estão no Diário (histórico diário e registro de decisões, abaixo). Reflexão pessoal e opcional. Use uma decisão fisiológica sua e um dado do Diário. Você pode guardar sua resposta para si.</p></article>' +
     coop +
     "</section>"
   );
 }
-function report() {
+function alternativeOptions(i) {
+  const available = RESPONSES.filter(r => r.id !== run.turns[i].response);
+  return options(available.map(r => [r.id, r.name]), available.find(r => r.id === "recover")?.id || available[0].id);
+}
+function report(includeThinking = true) {
   const m = summary(run);
   return (
     '<section><div class="eyebrow">Balanço da atividade · ' +
@@ -1292,7 +1313,7 @@ function report() {
     " · semente " +
     run.config.seed +
     '</p><p class="micro">Simulador didático. Todos os valores são do modelo, não medidas do corpo de alguém nem diagnóstico. Par agudo: <a href="../mosaico-alostase/" style="color:#93c5fd">Mosaico Alostase</a>.</p>' +
-    closingHTML() +
+    closingHTML(includeThinking) +
     '<div class="button-row no-print section-space">' +
     (!run.ended ? button("continue", "Continuar campanha", "primary") : "") +
     button("repeat", "Repetir o mesmo cenário", run.ended ? "primary" : "secondary") +
@@ -1339,10 +1360,7 @@ function report() {
           )
           .join("") +
         '</select></label><label>Estratégia alternativa<select id="cf-response">' +
-        options(
-          RESPONSES.map((r) => [r.id, r.name]),
-          "recover",
-        ) +
+        alternativeOptions(0) +
         "</select></label></div>" +
         button("counterfactual", "Comparar trajetórias") +
         '<div id="cf-result"></div>'
@@ -1366,6 +1384,8 @@ function markChanged(sector) {
   const ps = panels(),
     teamsMode = run.config.mode === "teams";
   $("#budget") && ($("#budget").innerHTML = budgetHTML());
+  const ctx = $(".strategy-context");
+  if (ctx) ctx.outerHTML = strategyContextHTML();
   const b = $('[data-action="advance"]');
   if (b)
     b.disabled =
@@ -1417,7 +1437,7 @@ function download(name, body, type) {
 function reportFile() {
   return (
     '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaico Homeodinâmico · Relatório</title><style>body{font:15px/1.6 Arial;color:#21362a;max-width:1100px;margin:30px auto;padding:20px}h1,h2{font-family:Georgia}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px;text-align:left;border-bottom:1px solid #ccc}.no-print,button,details{display:none}.grid4,.grid3,.grid2{display:flex;gap:20px;flex-wrap:wrap}.stat,.card{border:1px solid #ccc;padding:18px;margin:15px 0;flex:1}.stat b{display:block;font-size:28px}.stat small,.stat label{display:block}.chart{width:100%;min-width:250px;background:#17251e}.chart-legend{display:none}.caution{border-left:3px solid #b47650;padding:15px}.micro{font-size:12px}</style>' +
-    report() +
+    report(false) +
     "<h2>Registro diário</h2>" +
     dailyTable() +
     "<p>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa · Mosaico Homeodinâmico " +
@@ -1439,6 +1459,11 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const id = e.target.id;
+  lesson.change(run, e.target);
+  if (id === "cf-turn" || id === "cf-response") {
+    $("#cf-result").replaceChildren();
+    if (id === "cf-turn") $("#cf-response").innerHTML = alternativeOptions(Number(e.target.value));
+  }
   if (id === "setup-mode") {
     mode = e.target.value;
     settings.mode = mode;
@@ -1483,6 +1508,7 @@ document.addEventListener("change", (e) => {
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button");
   if (!el || el.disabled) return;
+  if (el.dataset.think) return lesson.click(run, el);
   if (el.dataset.tab !== undefined) {
     active = Number(el.dataset.tab);
     persist();
@@ -1497,6 +1523,27 @@ document.addEventListener("click", (e) => {
   }
   const a = el.dataset.action;
   try {
+    if (["approve", "advance", "forecast", "sector-forecast", "compare-plans"].includes(a)) {
+      validatePlan(plan);
+      const ps = panels();
+      let p = a === "compare-plans" ? ps.find(t => t.sectors.includes("fisiologia")) : ps[active];
+      if (a === "advance" && run.config.mode === "solo") {
+        // Ao mudar de aba, mantenha o foco em uma decisão que efetivamente mudou.
+        const altered = FIELDS.filter(f => plan[f.key] !== run.plan[f.key]);
+        if (altered.length && !altered.some(f => p.sectors.includes(f.sector)))
+          p = ps.find(t => t.sectors.includes(altered[0].sector));
+        if (!altered.length && response !== (run.turns.at(-1)?.response || "maintain"))
+          p = ps.find(t => t.sectors.includes("fisiologia"));
+      }
+      if (lesson.prompt(run, plan, response, p, a, el)) return;
+      if (a === "compare-plans") {
+        const ctx = $(".strategy-context");
+        if (ctx) ctx.outerHTML = strategyContextHTML();
+        const table = $("details.strategy-context");
+        if (table) { table.open = true; table.querySelector("summary").focus(); }
+        return;
+      }
+    }
     if (a === "home") go("home");
     if (a === "setup-solo" || a === "setup-teams") {
       mode = a === "setup-teams" ? "teams" : "solo";
@@ -1530,6 +1577,7 @@ document.addEventListener("click", (e) => {
             button("close", "Cancelar"),
         );
       } else {
+        lesson.clear();
         run = candidate;
         plan = { ...run.plan };
         response = "maintain";
@@ -1542,6 +1590,7 @@ document.addEventListener("click", (e) => {
       }
     }
     if (a === "confirm-new" || a === "confirm-import") {
+      lesson.clear();
       run = pendingImport;
       pendingImport = null;
       plan = { ...run.plan };
@@ -1569,7 +1618,7 @@ document.addEventListener("click", (e) => {
           "A integração ocorre depois da confirmação dos outros setores.",
         );
       if (!approvals.includes(p.id)) approvals.push(p.id);
-      if (p.sectors.includes("fisiologia") && !projection) storeProjection();
+      if (p.sectors.includes("fisiologia") && !projection && lesson.current(run, p)) storeProjection();
       active = Math.min(active + 1, ps.length - 1);
       persist();
       render();
@@ -1651,7 +1700,9 @@ document.addEventListener("click", (e) => {
     if (a === "instruments") modal("Os saldos do organismo", instruments());
     if (a === "sector-forecast") {
       const p = panels()[active],
-        keys = linkedKeys(p.sectors),
+        predicted = lesson.current(run, p),
+        focus = predicted && focusFor(predicted.key).metric,
+        keys = [...new Set([focus, ...linkedKeys(p.sectors)].filter(Boolean))],
         fs = FIELDS.filter((f) => p.sectors.includes(f.sector)),
         changed = fs.filter((f) => plan[f.key] !== run.plan[f.key]),
         next = project(plan);
@@ -1693,13 +1744,13 @@ document.addEventListener("click", (e) => {
                 "<tr><td>" +
                 esc(metricLabel(k)) +
                 "</td><td>" +
-                num(run.state[k]) +
+                num(run.state[k], 3) +
                 "</td><td><b>" +
-                num(next.state[k]) +
+                num(next.state[k], 3) +
                 "</b> (" +
-                signed(next.state[k] - run.state[k]) +
+                signed(next.state[k] - run.state[k], 3) +
                 ")</td>" +
-                (without ? "<td>" + num(without.state[k]) + "</td>" : "") +
+                (without ? "<td>" + num(without.state[k], 3) + "</td>" : "") +
                 "</tr>",
             )
             .join("") +
@@ -1708,19 +1759,21 @@ document.addEventListener("click", (e) => {
     }
     if (a === "forecast") {
       const next = project(plan);
+      const choice = lesson.current(run, panels()[active]);
+      const focus = choice && focusFor(choice.key).metric;
       storeProjection(next);
       modal(
         "Projeção desta etapa",
         '<p class="micro">Cálculo do próprio modelo, não uma previsão clínica. A campanha ainda não avançou.</p>' +
-          ["readiness", "wear", "attention", "fitness", "sleepDebt", "physical"]
+          [...new Set([focus, "readiness", "wear", "attention", "fitness", "sleepDebt", "physical"].filter(Boolean))]
             .map(
               (k) =>
                 '<div class="delta-row"><span>' +
                 METRICS.find((m) => m[0] === k)[1] +
                 "</span><b>" +
-                num(run.state[k]) +
+                num(run.state[k], 3) +
                 " → " +
-                num(next.state[k]) +
+                num(next.state[k], 3) +
                 "</b></div>",
             )
             .join("") +
@@ -1813,7 +1866,7 @@ document.addEventListener("click", (e) => {
     if (a === "help")
       modal(
         "Como atravessar a campanha",
-        "<p><b>1.</b> Escolha o cenário, a duração e o ritmo de avanço.</p><p><b>2.</b> Ajuste as atividades nos painéis. A agenda máxima deve caber em 24 horas.</p><p><b>3.</b> Use <b>Prever o efeito deste setor</b> para ver, antes de executar, como os indicadores ligados ao painel devem mudar. Escolha uma estratégia para a etapa; ela vale durante o intervalo selecionado.</p><p><b>4.</b> No modo por grupos, cada setor confirma sua parte. Fisiologia e integração projeta a etapa, escolhe a estratégia, pode <b>pedir revisão</b> a um setor (com motivo registrado) e confirma por último. Uma mudança em um setor pede nova confirmação desse setor e da integração.</p><p><b>5.</b> Depois de cada etapa, a devolutiva mostra, para cada setor, o que ele mudou e como os indicadores ligados a ele responderam; para a integração, a projeção aprovada diante do observado e o efeito da estratégia.</p><p><b>6.</b> Avance, acompanhe os saldos e reorganize a rotina. Ao fim do horizonte, a campanha se encerra automaticamente.</p><p><b>Grupos:</b> uma tela compartilhada, com passagem de controle presencial. Os setores não são contas protegidas nem salas em celulares separados.</p><p><b>Continuidade:</b> salvar campanha baixa um arquivo; importar permite continuar em outro dispositivo com acesso à página. O arquivo guarda decisões, e o motor reconstrói a trajetória.</p><p>O debate e as justificativas ficam para depois da partida. Nenhum texto é obrigatório para avançar.</p>",
+        "<p><b>1.</b> Escolha o cenário, a duração e o ritmo de avanço.</p><p><b>2.</b> Ajuste as atividades nos painéis. A agenda máxima deve caber em 24 horas.</p><p><b>3.</b> Em <b>Prever o efeito deste setor</b>, escolha uma decisão, uma pista e a direção esperada antes de ver a projeção. A primeira etapa e novas escolhas também pedem uma previsão. Repetir o plano permite avançar diretamente. Escolha uma estratégia para a etapa; ela vale durante o intervalo selecionado.</p><p><b>4.</b> No modo por grupos, cada setor confirma sua parte. Fisiologia e integração projeta a etapa, escolhe a estratégia, pode <b>pedir revisão</b> a um setor (com motivo registrado) e confirma por último. Uma mudança em um setor pede nova confirmação desse setor e da integração.</p><p><b>5.</b> Depois de cada etapa, a devolutiva mostra, para cada setor, o que ele mudou e como os indicadores ligados a ele responderam; para a integração, a projeção aprovada diante do observado e o efeito da estratégia.</p><p><b>6.</b> Avance, acompanhe os saldos e reorganize a rotina. Ao fim do horizonte, a campanha se encerra automaticamente.</p><p><b>Grupos:</b> uma tela compartilhada, com passagem de controle presencial. Os setores não são contas protegidas nem salas em celulares separados.</p><p><b>Continuidade:</b> salvar campanha baixa um arquivo; importar permite continuar em outro dispositivo com acesso à página. O arquivo guarda decisões, e o motor reconstrói a trajetória.</p><p>Cada pessoa primeiro explica para si o mecanismo esperado. Após a etapa, compare sua hipótese com o registro do dia e teste outra escolha. As previsões ficam apenas nesta aba e são apagadas ao recarregar ou substituir a campanha. Nenhum texto pessoal é obrigatório.</p>",
       );
   } catch (err) {
     const target = $("#setup-error") || $("#status");

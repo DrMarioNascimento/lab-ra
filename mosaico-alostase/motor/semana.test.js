@@ -1,12 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simularDia } from './motor.js';
-import { simularSemana, conferirSemana, diaDaSemana } from './semana.js';
+import { simularSemana, simularSemanas, conferirSemana, diaDaSemana } from './semana.js';
 import { ROTINAS } from './rotinas-exemplo.js';
 
 const perto = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} deveria estar a ${tol} de ${b}`);
 const sete = (r) => Array(7).fill(r);
 const base = { refeicoes: [{ hora: 12, carboG: 50 }], jornadas: [] };
+
+test('o saldo de domingo pode cair na semana seguinte e a equivalência usa esse saldo', () => {
+  const curta = sete({ ...base, sono: [{ inicio: 1, fim: 7 }] });
+  const longa = sete({ ...base, sono: [{ inicio: 22, fim: 7 }] });
+  const [a, b, c, d] = simularSemanas([curta, longa, longa, longa]);
+  assert.equal(a.dividaFinal, 15.12);
+  assert.equal(b.resumo[0].dividaAcumulada, 14.28);
+  assert.deepEqual([b.dividaFinal, c.dividaFinal, d.dividaFinal], [9.24, 3.36, 0]);
+  assert.equal(b.noitesSemDormirEquivalentes, 0.38);
+  assert.equal(d.noitesSemDormirEquivalentes, 0);
+});
+
+test('vinte trajetórias em oito semanas conferem com o balanço diário em centésimos de hora', () => {
+  for (let caso = 0; caso < 20; caso++) {
+    // Horários de meia em meia hora, sempre com despertar às 7h.
+    const semanas = Array.from({ length: 8 }, (_, s) => Array.from({ length: 7 }, (_, d) => {
+      const inicio = (21 + ((caso * 3 + s * (caso + 1) + d * 7) % 11) / 2) % 24;
+      return { ...base, sono: [{ inicio, fim: 7 }] };
+    }));
+    const dados = simularSemanas(semanas);
+    let centesimos = 0;
+    dados.forEach(({ resumo, dividaFinal, noitesSemDormirEquivalentes }, s) => {
+      resumo.forEach((r, d) => {
+        const horas = (24 + semanas[s][d].sono[0].inicio - 7) % 24;
+        centesimos = Math.max(0, centesimos + horas * 100 - 1584);
+        assert.equal(r.dividaAcumulada, centesimos / 100);
+      });
+      assert.equal(dividaFinal, centesimos / 100);
+      perto(noitesSemDormirEquivalentes, dividaFinal / 24.2, 0.005001);
+    });
+  }
+});
 
 test('sete dias iguais: cada dia repete o dia isolado (cortisol e glicemia exatos; pressão de sono estabilizada)', () => {
   for (const k of ['diurna', 'noturna', 'noiteAtiva']) {

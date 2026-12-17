@@ -84,3 +84,22 @@ a.btn { display: block; text-align: center; text-decoration: none; }
 .ph-frame { border: 3px solid #2a4a6e; border-radius: 22px; background: #07111f; overflow: auto; height: 520px; box-shadow: 0 5px 0 #040b17; }
 .fundo-nota { font-size: 12px; color: #7d93ab; margin: 6px 2px 0; }
 @media (max-width: 980px) { .sim { grid-template-columns: 1fr; } }
+
+/* Previsão individual e interpretação. */
+.al-topo b { overflow-wrap:anywhere; min-width:0; }
+.al-topo .placar { flex-shrink:0; }
+.al .campo, .al .card, .ficha-docente { min-width:0; overflow-wrap:anywhere; }
+.al .campo select, .al textarea { box-sizing:border-box; min-width:0; width:100%; font-size:16px; }
+.al textarea { color:var(--tx); background:#07111f; padding:12px; border:2px solid var(--line); border-radius:12px; font-family:inherit; resize:vertical; }
+.al .consultar summary, .transferencia summary, .ficha-docente summary { padding:12px 0; min-height:46px; cursor:pointer; color:#93dafe; }
+.al .privado { margin:0; font-size:.85rem; }
+.al .transferencia .btn { flex:1; min-height:46px; padding-inline:12px; }
+.al .transferencia [data-retorno] { border-left:4px solid #38bdf8; padding-left:12px; }
+.al .transferencia [data-retorno]:focus { outline-offset:3px; }
+.ficha-docente .tbl-rolagem { overflow-x:auto; }
+.tl-fim { gap:.8cqw; min-height:0; justify-content:safe center; overflow-y:auto; }
+.tl-fim .tl-lista { width:min(78cqw, 100%); }
+.tl-fim .tl-lista li { padding:.25cqw 0; font-size:1.55cqw; }
+.tl-fim .tl-sub { font-size:1.7cqw; }
+.tl-dir, .tl-esq { overflow:auto; }
+@media print { .transferencia details, .ficha-docente, [data-nota] { display:none !important; } }

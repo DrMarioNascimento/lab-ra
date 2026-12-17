@@ -1,6 +1,7 @@
 // Mosaico Alostase · tela do modo Prognóstico.
 import { ROTINAS } from './rotinas.js';
-import { simularDia } from '../motor/motor.js';
+
+import { basePrevisao, leituraBase, memoriaPrevisao, reflexao, ativarNotas, transferencia, comparar } from './decisao.js';
 import { relogio, ligarCeu } from './relogio.js';
 import { novaPartida, pontuar, VARIAVEIS, TEMPOS, hhmm, momentoGlicemia, rotuloGlicemia } from './prognostico.js';
 import { leitura, custoDoDia } from './rotina-montada.js';
@@ -18,7 +19,7 @@ ligarCeu(tela);
 // Guarda do duplo toque: o segundo toque de um duplo toque cairia no botão que surge, na tela seguinte, sob o dedo
 // (Confirmar→Próxima, Próxima→Confirmar sem palpite, Ver a semana→abrir um dia). Um toque de navegação a menos
 // de 400 ms do anterior é ignorado; quem lê e toca de novo leva mais que isso.
-const NAV = '#ok,#prox,#vai,#ver,#ajusta,#semana,#ed-a,#ed-b,.lin-dia,#m-prog,#m-diag,#livre,[data-p],#de-novo,#repetir,#encerrar,#fechar-diag,#voltar-semana,#nova-diag,#modos,#sai';
+const NAV = '#ok,#prox,#prever,#m-comparar,#outra,#vai,#ver,#ajusta,#semana,#ed-a,#ed-b,.lin-dia,#m-prog,#m-diag,#livre,[data-p],#de-novo,#repetir,#encerrar,#fechar-diag,#voltar-semana,#nova-diag,#modos,#sai';
 let ultimoNav = -1e9, versaoTela = 0, versaoNav = -1;
 new MutationObserver(() => {
   versaoTela++;
@@ -48,6 +49,8 @@ let jaViu = false; try { jaViu = localStorage.getItem('ma-manual') === '1'; } ca
 if (!jaViu) { manual.showModal(); manual.scrollTop = 0; }
 
 function telaModos(aba = 'jogo') {
+  if (typeof aba !== 'string') aba = 'jogo'; // Botões de retorno passam o próprio evento de clique.
+  tela.onclick = null;
   placar.hidden = true; sub.textContent = 'Fisiologia da rotina';
   const abasHtml = `
     <div class="aviso-didatico" style="background:#1e3a5f;color:#e8f1fb;padding:6px 10px;border-radius:8px;font-size:12px;margin-bottom:8px;text-align:center">Simulador didático — não substitui avaliação ou diagnóstico clínico.</div>
@@ -62,7 +65,7 @@ function telaModos(aba = 'jogo') {
   if (aba === 'jogo') {
     conteudo = `
     <section class="card modo"><div class="rotulo">Modo Prognóstico</div><h2>O jogo dá a rotina, você estima</h2>
-      <p class="muted">A cada hora sorteada, diga onde estão o cortisol e a glicemia. Vale ponto.</p>
+      <p class="muted">Preveja as leituras do dia ou da semana. Os pontos medem a precisão da estimativa. No fim, você pode revisar o mecanismo.</p>
       <button class="btn ok block" id="m-prog">Jogar o Prognóstico</button>
       <button class="btn sec block" id="m-comparar" style="margin-top:8px">Comparar duas rotinas</button></section>
     <section class="card modo"><div class="rotulo">Modo Diagnóstico</div><h2>Você monta a rotina, o jogo mostra</h2>
@@ -132,6 +135,7 @@ function telaModos(aba = 'jogo') {
   }
   tela.innerHTML = abasHtml + conteudo + '<p class="aviso">O organismo do jogo é um modelo médio de adulto saudável. Não é o seu corpo e não serve de diagnóstico clínico.</p><p class="assinatura" style="text-align:center;font-size:12px;color:var(--tx2);margin-top:6px">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p>';
   document.querySelectorAll('.aba').forEach(b => b.onclick = () => telaModos(b.dataset.aba));
+  const cmp = $('#m-comparar'); if (cmp) cmp.onclick = () => { entrouNoJogo(); sub.textContent = 'Comparar duas rotinas'; comparar(tela, telaModos); };
   const mp = $('#m-prog'); if (mp) mp.onclick = () => { entrouNoJogo(); telaInicio(); };
   const md = $('#m-diag'); if (md) md.onclick = () => { entrouNoJogo(); sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
   const mdLoc = $('#m-diag-loc'); if (mdLoc) mdLoc.onclick = () => { entrouNoJogo(); sub.textContent = 'Modo Diagnóstico'; telaEntradaDiag(tela, telaModos); };
@@ -232,17 +236,19 @@ function telaPergunta() {
       <input type="range" id="sl" min="${v.min}" max="${v.max}" step="${v.passo}" value="${ref.valor}" aria-label="${v.nome} em ${v.unidade}">
       <div class="limites"><span>${v.min}</span><span>${v.max}</span></div>
       <div class="ajuste"><button class="btn sec sm" id="menos">− ${fmt(v.passo, v.casas)}</button><button class="btn sec sm" id="mais">+ ${fmt(v.passo, v.casas)}</button></div>
+      ${E.i === 0 ? basePrevisao(q.variavel) : ''}
       <button class="btn ok block" id="ok">Confirmar</button>
     </section>
     <details class="card"><summary class="rotulo" style="cursor:pointer;margin:0">Rever a rotina</summary>${listaDaRotina(p.rotina)}</details>
     <button class="link" id="encerrar">Encerrar aqui e ver o balanço</button>`;
   $('#encerrar').onclick = () => telaFim(true);
   const sl = $('#sl'), num = $('#num');
-  const mostra = () => { num.textContent = fmt(+sl.value, v.casas); };
-  sl.oninput = mostra;
+  const mostra = () => { num.textContent = fmt(+sl.value, v.casas); $('#ok').textContent = `Prever ${num.textContent} ${v.unidade}`; };
+  mostra(); sl.oninput = mostra;
   $('#menos').onclick = () => { sl.value = +sl.value - v.passo; mostra(); };
   $('#mais').onclick = () => { sl.value = +sl.value + v.passo; mostra(); };
-  $('#ok').onclick = () => { const palpite = +sl.value; E.respostas.push({ ...q, palpite, pontos: pontuar(palpite, q.faixa) }); telaRevelacao(); };
+  $('#ok').onclick = () => { const base = $('#base'); if (base && !base.reportValidity()) return;
+      const palpite = +sl.value; E.respostas.push({ ...q, base: base?.value, palpite, pontos: pontuar(palpite, q.faixa) }); telaRevelacao(); };
   scrollTo(0, 0);
 }
 
@@ -264,6 +270,7 @@ function telaRevelacao() {
         <span class="m pal" style="left:${pos(x.palpite)}%"><i>você ${fmt(x.palpite, v.casas)}</i></span>
       </div>
       <p class="muted nota">Faixa aceita: <b class="mono">${fmt(x.faixa[0], v.casas)} a ${fmt(x.faixa[1], v.casas)} ${v.unidade}</b>, a variação entre pessoas saudáveis.</p>
+      ${x.base ? `<p class="eco">${esc(leituraBase(x.variavel, x.base))}</p>` : ''}
       <div class="rotulo" style="margin-top:12px">Por quê</div>
       <ul class="porque">${x.raciocinio.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
       <button class="btn ok block" id="prox">${ultima ? 'Ver o dia inteiro' : 'Próxima'}</button>
@@ -286,21 +293,22 @@ function telaFim(retirada = false) {
   dados.push(`Base da conta: ${k} de ${N} estimativas respondidas.`);
   const par = lc || lg, vp = par ? VARIAVEIS[par.a.variavel] : null;
   const pergunta = par
-    ? `O que mudou no ${vp.nome.toLowerCase()} entre ${hhmm(par.a.hora)} e ${hhmm(par.b.hora)} (${virgula(par.a.valor, vp.casas)} → ${virgula(par.b.valor, vp.casas)} ${vp.unidade})? Qual registro desta tela sustenta a sua explicação, que mecanismo fisiológico produz essa mudança e o que ela significaria na prática, por exemplo para escolher o horário de uma coleta ou de um treino?`
+    ? `O que mudou ${vp.nome === 'Glicemia' ? 'na glicemia' : 'no cortisol'} entre ${hhmm(par.a.hora)} e ${hhmm(par.b.hora)} (${virgula(par.a.valor, vp.casas)} → ${virgula(par.b.valor, vp.casas)} ${vp.unidade})? Que fator da rotina pode explicar o resultado?`
     : 'Você respondeu poucas estimativas para comparar duas leituras. Qual estimativa repetiria numa próxima rodada, que registro desta tela a motivaria e que mecanismo fisiológico você quer testar?';
-  const linhas = R.map((x, i) => [`${i + 1}`, `${nomeQ(x)} às ${hhmm(x.hora)}`, virgula(x.palpite, VARIAVEIS[x.variavel].casas), virgula(x.valor, VARIAVEIS[x.variavel].casas), `${virgula(x.faixa[0], VARIAVEIS[x.variavel].casas)} a ${virgula(x.faixa[1], VARIAVEIS[x.variavel].casas)}`, `${x.pontos}`]);
+  const linhas = R.map((x, i) => [`${i + 1}`, `${nomeQ(x)} às ${hhmm(x.hora)} (${VARIAVEIS[x.variavel].unidade})`, virgula(x.palpite, VARIAVEIS[x.variavel].casas), virgula(x.valor, VARIAVEIS[x.variavel].casas), `${virgula(x.faixa[0], VARIAVEIS[x.variavel].casas)} a ${virgula(x.faixa[1], VARIAVEIS[x.variavel].casas)}`, `${x.pontos}`]);
   const detalhes = (k ? `<div class="tbl-rolagem">${tabela('Suas estimativas e o esperado pelo modelo (valores nas unidades de cada variável)', ['#', 'Quando', 'Você', 'Esperado', 'Faixa', 'Pontos'], linhas)}</div>` : '<p>Nenhuma estimativa respondida: não há registro para mostrar.</p>') + (k < N ? `<p class="muted">Sem dado (não respondidas, não valem zero): ${N - k} de ${N}.</p>` : '');
   tela.innerHTML = `
-    <section class="card total"><div class="rotulo">${retirada && k < N ? 'Encerrado antes do fim' : 'Fim do dia'}</div><b>${total}</b><span class="muted">de ${maximo} pontos · ${naFaixa} de ${k} dentro da faixa</span></section>
+    <section class="card total"><div class="rotulo">${retirada && k < N ? 'Encerrado antes do fim' : 'Fim do dia'}</div><b>${total}</b><span class="muted">de ${maximo} pontos · ${naFaixa} de ${k} dentro da faixa</span><p class="nota">A pontuação mede a estimativa numérica. A explicação fisiológica é um exercício à parte.</p></section>
     ${balanco({
       meta: `Estimar o cortisol e a glicemia ao longo de «${p.rotina.nome}» (${N} estimativas) e compará-los com o que o modelo espera.`,
       resultado: k ? `${total} de ${maximo} pontos nas ${k} estimativas respondidas; ${naFaixa} de ${k} dentro da faixa.` : 'Nenhuma estimativa respondida: não há pontos nem comparação.',
       encerramento: retirada && k < N ? `Retirada escolhida por você após ${k} de ${N} estimativas. As ${N - k} restantes não entram na conta e não valem zero.` : `Concluída: as ${N} estimativas foram respondidas.`,
-      dados,
+      dados: k ? [memoriaPrevisao(R[0]), ...dados] : dados,
       acao: k ? `Você respondeu ${k} estimativas (${R.filter((x) => x.variavel === 'cortisol').length} de cortisol e ${R.filter((x) => x.variavel === 'glicemia').length} de glicemia).` : 'Nenhuma estimativa foi respondida.',
       observado: k ? `${naFaixa} dentro da faixa, ${R.filter((x) => x.pontos > 0 && x.pontos < 100).length} parcialmente e ${R.filter((x) => x.pontos === 0).length} sem pontos.` : 'Sem registro para observar.',
       interpretacao: `${notas.slice(0, 2).join(' ') || 'O modelo não traz leitura para este recorte.'} É a leitura de um modelo médio de adulto saudável, não do seu corpo.`,
       pergunta, detalhes })}
+    ${k ? '<section class="card">' + reflexao('Retome a previsão inicial. O fator escolhido basta para explicar o resultado?', transferencia[R[0].variavel]) + '</section>' : ''}
     ${(() => { const c = custoDoDia(p.rotina, p.dia); return cartaoCusto('O que este dia custa', c.numeros, c.frase); })()}
     ${['cortisol', 'glicemia'].map((v) => `<section class="card"><h3 class="cor-${v}">${v === 'glicemia' ? 'Glicemia de jejum e pós-prandial' : VARIAVEIS[v].nome} (${VARIAVEIS[v].unidade})</h3>${grafico(p.dia, v, { palpites: R.filter((x) => x.variavel === v) })}
       <div class="legenda"><span><i style="background:${CORV[v]}"></i>Esperado (modelo)</span><span><i style="background:#fff;height:8px;width:8px;border-radius:50%"></i>Seus palpites</span></div></section>`).join('')}
@@ -309,6 +317,7 @@ function telaFim(retirada = false) {
     <button class="btn ok block" id="repetir">Repetir esta rotina</button>
     <button class="btn sec block" id="de-novo">Jogar outra rotina</button>
     <button class="link" id="modos">Trocar de modo</button>`;
+  ativarNotas(tela);
   $('#repetir').onclick = () => { E.partida = novaPartida(p.rotina, N, (Date.now() % 100000) + 1); E.i = 0; E.respostas = []; telaRotina(); };
   $('#de-novo').onclick = telaInicio; $('#modos').onclick = telaModos; scrollTo(0, 0); focarTitulo(tela);
 }
@@ -341,25 +350,3 @@ function entrouNoJogo() { if (!history.state?.jogo) history.pushState({ jogo: 1 
 addEventListener('popstate', () => { if (!history.state?.jogo) telaModos(); });
 if (history.state?.jogo) history.replaceState(null, '');
 telaModos();
-
-document.addEventListener('click', (ev) => {
-  if (ev.target.id === 'm-comparar') {
-    const r1 = ROTINAS[0], r2 = ROTINAS[1];
-    const d1 = simularDia(r1), d2 = simularDia(r2);
-    const c1 = d1.pontos.find(p => Math.abs(p.hora-7)<0.1)?.cortisol?.toFixed(1) || '-';
-    const c2 = d2.pontos.find(p => Math.abs(p.hora-7)<0.1)?.cortisol?.toFixed(1) || '-';
-    const g1 = Math.max(...d1.pontos.map(p=>p.glicemia)).toFixed(0);
-    const g2 = Math.max(...d2.pontos.map(p=>p.glicemia)).toFixed(0);
-    const html = `<section class="card"><h2>Comparação lado a lado</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
-        <div><b>${r1.nome}</b><br>Cortisol 7h: ${c1}<br>Glicemia pico: ${g1}</div>
-        <div><b>${r2.nome}</b><br>Cortisol 7h: ${c2}<br>Glicemia pico: ${g2}</div>
-      </div>
-      <button class="btn sec" id="fecha-comp" style="margin-top:10px">Fechar</button></section>`;
-    const el = document.createElement('div');
-    el.innerHTML = html;
-    el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:12px';
-    document.body.appendChild(el);
-    el.querySelector('#fecha-comp').onclick = () => el.remove();
-  }
-});

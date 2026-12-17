@@ -1,6 +1,7 @@
 // Telão: só lê o que o professor publica. Abre pelo link ?sala=CÓDIGO (ou digitando o código) e ocupa a tela toda.
-import { renderTelao, esc } from './views.js';
-import { ouvirEstado, marcarPresencaTelao, lerSala, normalizar } from './transporte.js';
+import { AVISO_VERSAO } from './visoes.js?v=4';
+import { renderTelao, esc } from './views.js?v=4';
+import { ouvirEstado, marcarPresencaTelao, lerSala, normalizar } from './transporte.js?v=4';
 
 const app = document.getElementById('app');
 const codigo = normalizar(new URLSearchParams(location.search).get('sala'));
@@ -31,6 +32,7 @@ export function ligarTelaCheia(telao, fs) {
 async function ligar() {
   const info = await lerSala(codigo).catch(() => null);
   if (!info) { pedirCodigo('Sala não encontrada. Confira o código.'); return; }
+  if (!info.compativel) { pedirCodigo(AVISO_VERSAO); return; }
   marcarPresencaTelao(codigo);
   app.innerHTML = '<div class="telao" id="telao"><button class="btn sm sec fsbtn" id="fs">⛶ Tela cheia</button><div id="telaoIn" class="tl"></div><div id="qrbox"></div></div>';
   const telao = document.getElementById('telao'), tin = document.getElementById('telaoIn');
@@ -45,4 +47,4 @@ async function ligar() {
   window.__telao = { get st() { return ultimo; } };
 }
 
-if (codigo.length === 5) ligar(); else pedirCodigo();
+if (document.body.classList.contains('so-telao')) { if (codigo.length === 5) ligar(); else pedirCodigo(); }

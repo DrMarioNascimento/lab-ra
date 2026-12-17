@@ -130,7 +130,7 @@ dialog ol { padding-left: 20px; line-height: 1.5; font-size: 15px; } dialog li {
 .hora-atual { display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 13px; background: #1d4ed8; box-shadow: 0 3px 0 #172f7a, inset 0 1px 0 rgba(255,255,255,.3); }
 .hora-atual b { font-size: 18px; } .hora-atual span { font-size: 11px; }
 .sono b { color: #c4b5fd; }
-.fixo { position: sticky; top: 56px; z-index: 3; }
+@media (min-height: 1120px) { .card.fixo { position: sticky; top: 60px; z-index: 3; } }
 @media (max-width: 350px) { .leitura { grid-template-columns: 1fr 1fr; } .leitura .valor:nth-child(5) { grid-column: 1 / -1; } .passo b { min-width: 54px; } .chave { min-width: 84px; } }
 
 /* semana */
@@ -264,3 +264,32 @@ details > summary.rotulo { min-height: 44px; display: flex; align-items: center;
 .tbl-rolagem { overflow-x: auto; }
 
 #tela.respiro { pointer-events: none; }
+
+/* Hipótese antes da leitura e reflexão individual. */
+.base-previsao, .nota-pessoal label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; margin: 14px 0; line-height: 1.5; text-align: left; }
+.base-previsao select, .nota-pessoal textarea { appearance: auto; color-scheme: dark; color: var(--tx); background: var(--bg); width: 100%; min-width: 0; min-height: 46px; padding: 10px; border: 1px solid #688bb2; border-radius: 10px; font: 16px/1.4 var(--font); }
+.base-previsao { grid-template-columns: minmax(0, 1fr); }
+.previsao h2 { margin: 12px 0; }
+.previsao .alternativas, .escolhas-caso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 14px 0; }
+.escolhas-caso .btn { padding-inline: 3px; }
+.previsao .alternativas label, .cenarios b { display: flex; align-items: center; justify-content: center; gap: 6px; background: #0a192e; color: #d1e9ff; border: 1px solid #55789f; border-radius: 12px; min-height: 46px; font-size: 14px; text-align: center; cursor: pointer; }
+.cenarios b { padding: 8px; cursor: auto; }
+.previsao .alternativas input { width: 16px; height: 16px; accent-color: var(--ok); margin: 0; }
+.previsao .alternativas label:has(:checked) { background: #143f51; border-color: var(--ok); color: #caffe8; font-weight: 700; }
+.previsao .alternativas label:focus-within, .base-previsao select:focus-visible, .nota-pessoal :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.previsao .alternativas input:focus-visible { outline: none; }
+.eco { font-size: 14px; border-left: 3px solid #82cfff; padding-left: 10px; }
+.nota-pessoal { background: #0a1d31; color: var(--tx); border-radius: 12px; border: 1px solid #34647e; padding: 0 12px; }
+.nota-pessoal[open] { padding-bottom: 14px; }
+.nota-pessoal summary { cursor: pointer; padding: 12px 0; min-height: 46px; font-size: 14px; line-height: 1.5; font-weight: 700; color: #9ff3d7; }
+.nota-pessoal textarea { resize: vertical; }
+@media (max-width: 380px) {
+  .previsao .alternativas label { font-size: 13px; gap: 4px; }
+  .tabela .lin-dia { font-size: 13px; padding-inline: 5px; }
+  .tres .valor b { font-size: 16px; }
+  .grade.c4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media print {
+  .nota-pessoal { display: none !important; }
+}
+
