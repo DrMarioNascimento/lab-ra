@@ -51,7 +51,14 @@ function modal(title,content){if(pop.open)pop.close();pop.innerHTML=`<div class=
 pop.addEventListener('click',e=>{if(e.target===pop&&e.clientX&&!(e.clientX>=pop.getBoundingClientRect().left&&e.clientX<=pop.getBoundingClientRect().right&&e.clientY>=pop.getBoundingClientRect().top&&e.clientY<=pop.getBoundingClientRect().bottom))pop.close()})
 function rules(){
  const roomWithoutLimit=S&&['host','player','screen'].includes(mode)&&!E.hasTimeLimit(S)
- modal('Como jogar',`<p><strong>Pense com sua equipe. A resposta é sua.</strong> Cada aluno entra pelo código, escolhe apelido e figurinha e responde no próprio aparelho.</p>
+ const quick=`<p><strong>Nesta atividade você vive o papel de uma pessoa da equipe no Chaveamento Muscular.</strong></p>
+ <ul><li>Sua equipe disputa confrontos de fisiologia do músculo, uma pergunta por vez.</li>
+ <li>Responda no seu aparelho: marque uma alternativa e toque em <strong>Confirmar resposta</strong>.</li>
+ <li>Vence o confronto quem acerta mais. Rapidez não dá ponto.</li>
+ <li>Quem perde segue acompanhando os outros confrontos.</li></ul>
+ <p>Repare: cada pergunta tem uma situação de treino por trás. Descubra o que o músculo está fazendo.</p>
+ ${button('close','Entendi','primary')}`
+ modal('Como jogar',`${quick}<details><summary>Regras completas</summary><p><strong>Pense com sua equipe. A resposta é sua.</strong> Cada aluno entra pelo código, escolhe apelido e figurinha e responde no próprio aparelho.</p>
  <div class="rule-note">O professor define o tamanho desejado das equipes. O sorteio distribui quem entrou, de maneira equilibrada, sem deixar ninguém de fora.</div>
  <p><strong>Com repescagem:</strong> a primeira derrota leva à repescagem; a segunda encerra a disputa pelo título. Quem aguarda acompanha os outros confrontos. Se a equipe da repescagem vencer a primeira final, há uma final decisiva.</p>
  <p><strong>Classificação completa:</strong> quem perde segue disputando as demais colocações. Quando a chave tem um número ímpar de equipes, uma delas pode avançar sem confronto naquela rodada, sem ganhar pontos por isso.</p>
@@ -60,8 +67,9 @@ function rules(){
  <p>Vence cada confronto a maior proporção de acertos sobre as oportunidades da equipe. O tamanho do time é fixado no início. Erros e respostas não enviadas ficam separados no relatório. <strong>Aguardar ou observar não conta como erro nem omissão.</strong> Só responde quem está disputando o confronto ou desempate daquela questão.</p>
  <p>Empate: questão extra. Se permanecer ao concluir o desempate, sorteio registrado. O professor pode habilitar antes da aula o desempate recreativo de reação: treino e três tentativas, mesmo estímulo para a sala. O limite total não força um sorteio para decidir uma fase interrompida. Aparelhos influenciam os tempos; o resultado não é medida clínica nem nota de aprendizagem.</p>
  <p class="small">Alunos não precisam de conta Google. O professor autorizado cria e conduz; seu painel precisa permanecer aberto. Use apelidos sem informações pessoais. O telão mostra equipes e dados coletivos. Suas respostas ficam no seu aparelho e no painel privado do professor.</p>
- ${button('sources','Fontes e fundamentos','ghost')}`)
+ </details>${button('sources','Fontes e fundamentos','ghost')}`)
 }
+function rulesOnce(){try{if(sessionStorage.getItem('chav-manual'))return;sessionStorage.setItem('chav-manual','1')}catch{}rules()}
 $('#rules').onclick=rules
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else notify('Este navegador mantém a atividade na janela atual. Gire o aparelho se desejar.')}catch{notify('Tela cheia não disponível neste navegador. A atividade continua normalmente.')}}
 document.addEventListener('fullscreenchange',()=>$('#full').setAttribute('aria-label',document.fullscreenElement?'Sair da tela cheia':'Tela cheia'))
@@ -152,6 +160,7 @@ async function join(name,returning=false){
  mode='sending';waitPage('Aguardando confirmação do professor…')
  try{
   await N.request(code,uid,{cmd:'enter',name:name||save('name')||P?.name,icon:icon<0?Number(save('icon')):icon,returning})
+  if(!returning)rulesOnce()
   setTimeout(()=>{if(mode==='sending')page('narrow panel stack',`<h1>Aguardando a sala</h1><p>O professor precisa manter seu painel aberto e conectado para confirmar a entrada.</p>${button('retry','Reconectar','primary')}${back()}`,'delayed')},12000)
  }catch(e){identity();throw e}
 }

@@ -172,6 +172,7 @@ async function main() {
         assert.equal(await p.inputValue('#joinCode'), code);
         await p.fill('#nick', name);
         await p.locator('#joinForm [type=submit]').click();
+        await p.locator('#helpClose').click();
         await until(p, () => window.OSTEON_UI?.state.pv?.phase === 'lobby');
         return p;
       })

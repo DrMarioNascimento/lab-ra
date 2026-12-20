@@ -281,3 +281,5 @@ dialog::backdrop{background:#030e21cd;backdrop-filter:blur(5px)}
  .board .results .banner{font-size:18px}
  .board .results .stack{gap:7px}
 }
+
+.tool.info{font:italic 700 1.2rem/1 Georgia,serif;color:inherit}

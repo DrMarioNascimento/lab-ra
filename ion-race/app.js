@@ -53,6 +53,15 @@ function tone(freq,len=.18){
 }
 audioIcon()
 $('#audio').onclick=()=>{try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();sound=!sound;audioIcon();tone(740)}catch{msg('Áudio indisponível neste navegador.')}}
+const manual=()=>{pop.innerHTML=`<div class="stack"><h2 id="popTitle">Como jogar</h2>
+  <p><strong>Nesta atividade você vive o papel de uma partícula que atravessa a membrana de uma célula.</strong></p>
+  <ul><li>Cada rodada mostra uma situação. Leia a via disponível e escolha o lado em que você termina.</li>
+  <li>Às vezes você também prevê o que acontece com o volume da célula.</li>
+  <li>Depois de cada rodada, a explicação mostra o mecanismo por trás da resposta.</li></ul>
+  <p>Repare: a partícula nem sempre pode ir para onde o gradiente a empurra. Descubra quando a via está fechada.</p>
+  ${btn('dismiss','Entendi','primary')}</div>`;pop.showModal()}
+const manualOnce=()=>{try{if(sessionStorage.getItem('ion-manual'))return;sessionStorage.setItem('ion-manual','1')}catch{}manual()}
+$('#info').onclick=manual
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error()}catch{msg('Este navegador não oferece tela cheia. A partida continua aqui.')}}
 document.addEventListener('fullscreenchange',()=>$('#full').setAttribute('aria-label',document.fullscreenElement?'Sair da tela cheia':'Tela cheia'))
 window.addEventListener('offline',()=>msg('Sem conexão. Aguardando a rede…',60000))
@@ -152,6 +161,7 @@ async function submitName(name){
   waiting('Aguardando confirmação do professor…')
   const retry=setTimeout(()=>{if(mode==='sending')page('narrow panel stack',`<h1>Sem confirmação</h1><p>Confira se o painel do professor está aberto e conectado.</p>${btn('retry','Reconectar','primary')}${homeLink()}`,'delay')},12000)
   try{await N.request(c,uid,{cmd:'enter',name,icon,returning:true})}catch(e){clearTimeout(retry);identity();throw e}
+  manualOnce()
 }
 setInterval(()=>{if(joined&&S.phase!=='end'&&!document.hidden)N.request(c,uid,{cmd:'ping'}).catch(fail)},24000)
 function link(screen=false){return linkWith(c,screen)}
