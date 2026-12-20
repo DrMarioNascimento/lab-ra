@@ -1,5 +1,5 @@
 /**
- * Chaveamento Muscular — banco autoral revisado em 13/12/2026.
+ * Chaveamento Muscular — banco autoral revisado em 13/12/2026; enunciados de reconhecimento contextualizados em 20/12/2026.
  * Respostas e distratores usam índices originais; o motor embaralha a exibição.
  * Dados numéricos dos enunciados são exemplos didáticos, não medidas clínicas.
  */
@@ -19,63 +19,63 @@ export const SOURCES = {
 export const QUESTIONS = [
   {
     id: 'rec-01', topic: 'Junção neuromuscular', kind: 'recognize',
-    prompt: 'Qual neurotransmissor o motoneurônio libera na junção com a fibra muscular esquelética?',
+    prompt: 'Na academia, um aluno fecha o punho com força. Qual mensageiro químico atravessa a junção entre o motoneurônio e a fibra muscular esquelética?',
     options: ['Dopamina', 'Acetilcolina', 'Noradrenalina', 'GABA'], correct: 1,
     explanation: 'A acetilcolina (ACh) é liberada pelo terminal motor e ativa receptores nicotínicos na placa motora.',
     distractors: ['Dopamina participa de outros circuitos; não é o transmissor dessa junção.', 'ACh é o neurotransmissor da junção neuromuscular esquelética.', 'Noradrenalina é importante em outras conexões, mas não substitui a ACh nessa junção.', 'GABA é importante em circuitos inibitórios; não é o transmissor dessa placa motora.'], sourceIds: ['nmj']
   },
   {
     id: 'rec-02', topic: 'Junção neuromuscular', kind: 'recognize',
-    prompt: 'O Ca²⁺ que desencadeia a liberação de ACh entra primeiro em qual estrutura?',
+    prompt: 'Em um experimento, bloqueiam-se os canais de Ca²⁺ do nervo motor e o potencial de ação chega normalmente. Em qual local o Ca²⁺ entra primeiro para liberar ACh?',
     options: ['No citosol muscular, a partir do retículo', 'Nos túbulos T, após a contração', 'Na troponina, antes de passar à fenda', 'No terminal do motoneurônio'], correct: 3,
     explanation: 'A despolarização abre canais de Ca²⁺ do terminal pré-sináptico. A entrada de Ca²⁺ favorece a exocitose das vesículas.',
     distractors: ['O Ca²⁺ que regula os filamentos atua depois, em outra etapa.', 'A ativação dos túbulos T é uma etapa posterior à transmissão sináptica.', 'Troponina não libera ACh nem fornece Ca²⁺ à fenda sináptica.', 'A entrada ocorre no terminal motor, antes da liberação de ACh.'], sourceIds: ['nmj']
   },
   {
     id: 'rec-03', topic: 'Sarcômero', kind: 'recognize',
-    prompt: 'Qual estrutura contrátil se estende de um disco Z ao disco Z seguinte?',
+    prompt: 'Ao observar ao microscópio o músculo de um velocista, você percorre uma faixa contrátil de um disco Z até o disco Z seguinte. Que estrutura é essa?',
     options: ['Sarcômero', 'Fascículo', 'Fibra muscular inteira', 'Tendão'], correct: 0,
     explanation: 'O sarcômero é delimitado pelos discos Z. Vários sarcômeros em série formam cada miofibrila.',
     distractors: ['Os discos Z delimitam um sarcômero.', 'Um fascículo reúne várias fibras, em uma escala maior.', 'Uma fibra contém muitas miofibrilas e muitos sarcômeros.', 'O tendão transmite força; não é uma unidade contrátil entre discos Z.'], sourceIds: ['sliding']
   },
   {
     id: 'rec-04', topic: 'Acoplamento e cálcio', kind: 'recognize',
-    prompt: 'Na fibra esquelética, a qual proteína reguladora o Ca²⁺ se liga para favorecer a exposição dos sítios da actina?',
+    prompt: 'No início de um arranque de 100 m, o Ca²⁺ sobe no citosol da fibra. A qual proteína reguladora do filamento fino ele se liga para liberar os sítios da actina?',
     options: ['Tropomiosina', 'Miosina', 'Troponina C', 'Actina'], correct: 2,
     explanation: 'A ligação à troponina C modifica o complexo regulador e a posição da tropomiosina, permitindo maior interação actina–miosina.',
     distractors: ['A tropomiosina muda de posição, mas o sensor de Ca²⁺ perguntado é a troponina C.', 'No músculo esquelético, o alvo regulador perguntado é a troponina C.', 'Ca²⁺ liga-se à troponina C e favorece a ativação do filamento fino.', 'A actina contém os sítios de interação; o sensor regulador de Ca²⁺ é a troponina C.'], sourceIds: ['troponin']
   },
   {
     id: 'rec-05', topic: 'Sarcômero', kind: 'recognize',
-    prompt: 'Qual faixa do sarcômero corresponde ao comprimento dos filamentos grossos de miosina?',
+    prompt: 'Num corte de músculo ao microscópio, uma faixa escura tem o mesmo comprimento dos filamentos grossos de miosina. Que faixa é essa?',
     options: ['Banda I', 'Banda A', 'Disco Z', 'Somente a zona H'], correct: 1,
     explanation: 'A banda A corresponde à extensão dos filamentos grossos. A zona H é apenas sua região central sem sobreposição de filamentos finos.',
     distractors: ['A banda I contém filamentos finos sem sobreposição com os grossos.', 'A banda A acompanha o comprimento total dos filamentos grossos.', 'O disco Z delimita o sarcômero; não acompanha toda a miosina.', 'A zona H é uma parte da banda A, não toda a extensão dos filamentos grossos.'], sourceIds: ['sliding']
   },
   {
     id: 'rec-06', topic: 'ATP e pontes cruzadas', kind: 'recognize',
-    prompt: 'No modelo básico do ciclo da ponte cruzada, o que a ligação de uma nova molécula de ATP à miosina favorece imediatamente?',
+    prompt: 'Sem ATP, as cabeças de miosina ficam presas à actina e o músculo enrijece. O que a ligação de uma nova molécula de ATP favorece imediatamente?',
     options: ['A liberação de ACh', 'A entrada de Ca²⁺ no terminal motor', 'O encurtamento do filamento de actina', 'O desprendimento da miosina da actina'], correct: 3,
     explanation: 'A ligação de ATP reduz a afinidade da miosina pela actina. A hidrólise posterior participa do reposicionamento da cabeça.',
     distractors: ['A exocitose de ACh pertence à etapa pré-sináptica.', 'O terminal motor fica antes da ativação dos filamentos.', 'Os filamentos deslizam; a actina não precisa encurtar.', 'A nova ligação de ATP favorece o desprendimento actina–miosina.'], sourceIds: ['atp']
   },
   {
     id: 'rec-07', topic: 'Relaxamento', kind: 'recognize',
-    prompt: 'Qual transporte contribui diretamente para reduzir o Ca²⁺ citosólico no relaxamento da fibra esquelética?',
+    prompt: 'Ao fim de uma série de supino, o atleta relaxa o músculo e o Ca²⁺ do citosol cai. Qual transporte contribui diretamente para essa queda?',
     options: ['Recaptação pelo retículo sarcoplasmático usando ATP', 'Liberação contínua de Ca²⁺ pelo retículo', 'Ligação de Ca²⁺ à troponina sem posterior remoção', 'Entrada adicional de Ca²⁺ no citosol'], correct: 0,
     explanation: 'A bomba SERCA usa ATP para transportar Ca²⁺ do citosol para o retículo sarcoplasmático, favorecendo a desativação do filamento fino.',
     distractors: ['A recaptação de Ca²⁺ pelo retículo participa diretamente do relaxamento.', 'Liberação pelo retículo aumenta a disponibilidade citosólica, em vez de removê-la.', 'A ligação à troponina favorece ativação; não substitui a remoção de Ca²⁺.', 'Entrada adicional no citosol não explica a queda de Ca²⁺ perguntada.'], sourceIds: ['calciumPump']
   },
   {
     id: 'rec-08', topic: 'Controle da força', kind: 'recognize',
-    prompt: 'O que compõe uma unidade motora?',
+    prompt: 'Para segurar um ovo sem quebrá-lo, o sistema nervoso ativa poucas unidades motoras. O que compõe cada unidade motora?',
     options: ['Um fascículo e seu tendão', 'Todos os neurônios que controlam um músculo', 'Um motoneurônio e as fibras musculares que ele inerva', 'Uma fibra muscular e suas miofibrilas'], correct: 2,
     explanation: 'A unidade motora reúne um motoneurônio somático e o conjunto de fibras musculares por ele inervadas.',
     distractors: ['Fascículo e tendão são estruturas anatômicas; a unidade motora é definida pela inervação.', 'Um músculo recebe várias unidades; a definição começa com um único motoneurônio.', 'O neurônio e suas fibras formam a unidade funcional de recrutamento.', 'Miofibrilas são componentes contráteis da fibra, não a definição de unidade motora.'], sourceIds: ['recruitment']
   },
   {
     id: 'rec-09', topic: 'Acoplamento e cálcio', kind: 'recognize',
-    prompt: 'Qual é o papel dos túbulos T no acoplamento excitação–contração?',
+    prompt: 'Em um sprint, o sinal elétrico precisa chegar rápido ao interior da fibra, não só à superfície. Qual é o papel dos túbulos T nesse acoplamento excitação–contração?',
     options: ['Degradar ACh na fenda sináptica', 'Conduzir a despolarização para regiões profundas da fibra', 'Recaptar Ca²⁺ para o retículo durante o relaxamento', 'Ligar a cabeça de miosina diretamente à actina'], correct: 1,
     explanation: 'Os túbulos T são invaginações do sarcolema. A despolarização alcança o interior da fibra e se acopla à liberação de Ca²⁺ pelo retículo.',
     distractors: ['A degradação da ACh cabe principalmente à acetilcolinesterase.', 'Os túbulos T levam a despolarização ao interior da fibra.', 'A recaptação é função das bombas do retículo, não a função dos túbulos T.', 'A ligação actina–miosina ocorre nos filamentos; túbulos T participam da transmissão elétrica.']
