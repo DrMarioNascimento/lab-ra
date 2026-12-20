@@ -1,6 +1,9 @@
 # Padrão de entrada, preparo e condução de sala
 
-Vale para todo jogo/atividade de sala (Ética e Fisiologia). Modelo: Comitê de Ética Profissional. Só muda a paleta de cada jogo.
+Vale para toda atividade **em grupo, conduzida só pelo professor** (Ética e Fisiologia), em especial as que estão no PRISMA. Modelo: Comitê de Ética Profissional. Só muda a paleta de cada jogo.
+
+**Não vale** para atividade em modo solo: ela é livre e não usa este documento. Projetos com entrada própria já pronta (como o Eita!, em teste aberto e com imagens próprias) ficam como estão.
+Onde a atividade de grupo ainda não tem projeto, cria-se no padrão. O professor informa qual será a sala.
 
 ## 1. Tela inicial (igual em todos)
 - Dois cartões: **Participar** (código da sala + botão Entrar) e **Conduzir** (professor).
@@ -27,7 +30,7 @@ Regra: o painel do professor tem **as mesmas funções** em qualquer modo. O que
 
 ## 4. Entrada do aluno
 - Digita o **nome** (mínimo 2 letras) e escolhe **um emoji** numa grade única.
-- Grade única para todos os jogos, **sem 🐸**, sem repetir emoji dentro da sala (o já escolhido aparece apagado). Fisiologia pode ter emojis do corpo (🫀🫁🦴💪🧠), sem sapo.
+- Grade única para todos os jogos com **40 emojis**, **sem 🐸**. Até 40 alunos, ninguém repete (o já escolhido aparece apagado). Acima de 40, pode repetir. Fisiologia pode ter emojis do corpo (🫀🫁🦴💪🧠), sem sapo.
 - O emoji é o ícone do aluno no telão, nas listas e nos rankings.
 - Nome repetido na sala: o app pergunta "Sou eu, voltar" ou "Não sou eu, mudar o nome".
 - Depois de entrar: o **manual curto** abre com botão "Entendi" e fica no "i". Deve instigar a curiosidade.
@@ -53,12 +56,14 @@ Regra: o painel do professor tem **as mesmas funções** em qualquer modo. O que
 Todo jogo de sala tem `/simulador`: telão em cima, turma simulada embaixo, comandado pelo celular. Serve para testar o jogo sem alunos reais.
 
 ## 8. Proteção do professor
-- Login Google só para o professor, com lista de autorizados no Firebase do projeto.
+- O login Google existe porque **aluno não conduz atividade**: só o professor autorizado cria e comanda a sala. O PRISMA em si é só do professor.
+- Lista de autorizados no Firebase do projeto.
 - Nunca copiar a proteção das Atividades Extras para os escapes públicos, nunca removê-la.
 - Domínio de cada site precisa estar autorizado no Firebase Authentication do projeto usado.
 
 ## 9. Fora do padrão
-- Atividades **individuais** (Escapes, Dilema do Bonde, Operações op-1 a op-16, Limiar Ético um-dia sem sala): continuam com o portão atual. Entram no padrão só se virarem atividade de sala.
+- Atividades em **modo solo** (Escapes, Dilema do Bonde, Operações op-1 a op-16, Limiar Ético um-dia sem sala): livres, sem este documento. Só entram se virarem atividade de grupo conduzida pelo professor.
+- **Eita!**: projeto à parte, em teste aberto, com imagens próprias.
 
 ## 10. Situação atual (20/12/2026)
 | Atividade | Falta para o padrão |
@@ -67,6 +72,6 @@ Todo jogo de sala tem `/simulador`: telão em cima, turma simulada embaixo, coma
 | Íon Race, Chaveamento, OSTEON | tela inicial Participar/Conduzir, preparo com liberar entrada, expulsar e reentrada completos, `/simulador`, trocar a lista de ícones (tirar 🐸) |
 | Limiar Ético (sala) | liberar entrada, expulsar, telão completo, `/simulador` |
 | DERIVA Tripulação | entrada do aluno, preparo, liberar, expulsar, telão |
-| Eita! | entrada por código/QR, preparo, expulsar |
 
-Ordem de implantação: Íon Race, Chaveamento, OSTEON, Comitê, Mosaicos, Limiar, DERIVA, Eita!. Um jogo por vez, testado do começo ao fim (celular, telão, professor).
+Escopo agora: **só as atividades que estão no PRISMA**. Ordem: Íon Race, Chaveamento, OSTEON, depois as demais de grupo do PRISMA. Um jogo por vez, testado do começo ao fim (celular, telão, professor). Dúvida na implantação: perguntar ao professor.
+Unidade 4: ainda falta criar a atividade de grupo. Unidade 5 e demais: o professor informa qual será. Nota mínima das escalas: fica como está (atividade competitiva).
