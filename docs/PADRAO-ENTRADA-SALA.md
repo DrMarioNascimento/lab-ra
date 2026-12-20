@@ -1,0 +1,72 @@
+# Padrão de entrada, preparo e condução de sala
+
+Vale para todo jogo/atividade de sala (Ética e Fisiologia). Modelo: Comitê de Ética Profissional. Só muda a paleta de cada jogo.
+
+## 1. Tela inicial (igual em todos)
+- Dois cartões: **Participar** (código da sala + botão Entrar) e **Conduzir** (professor).
+- Conduzir: botão roxo com cadeado, "Só o Professor tem a chave" (login Google autorizado), e botão **Abrir telão**.
+- Aluno não precisa de cadastro. Entra por código ou QR.
+- Linguagem coloquial, direta, sem marca de gênero. Marca do jogo por extenso.
+
+## 2. Três modos de condução (o professor escolhe ao criar a sala)
+| Modo | Quem comanda | Telão | Entrada dos alunos |
+|---|---|---|---|
+| **Só celular** | celular do professor | não usa | liberada na hora; QR e código aparecem no celular |
+| **Só telão** | o próprio telão (PC/TV, mouse ou teclado) | é o painel do professor | liberada pelo botão no telão; QR e código ficam no telão |
+| **Celular + telão** | celular do professor | público, só mostra | sala nasce travada; o professor conecta o telão e libera |
+
+Regra: o painel do professor tem **as mesmas funções** em qualquer modo. O que muda é só onde ele aparece. No modo Só telão, os controles ficam num menu recolhível que não aparece para a turma (ou em tela do professor separada do que se projeta).
+
+## 3. Preparo da sala (professor, antes de liberar)
+1. Escolher caso/versão, tempo e opções do jogo.
+2. Escolher o modo (seção 2).
+3. Ver a lista de quem já abriu o link e aguarda (sem entrar).
+4. Organizar a turma quando o jogo pedir (grupos, funções, sorteio).
+5. Tocar em **Liberar entrada**. Antes disso ninguém entra.
+6. **Iniciar** só habilita com o mínimo de pessoas que o jogo exige.
+
+## 4. Entrada do aluno
+- Digita o **nome** (mínimo 2 letras) e escolhe **um emoji** numa grade única.
+- Grade única para todos os jogos, **sem 🐸**, sem repetir emoji dentro da sala (o já escolhido aparece apagado). Fisiologia pode ter emojis do corpo (🫀🫁🦴💪🧠), sem sapo.
+- O emoji é o ícone do aluno no telão, nas listas e nos rankings.
+- Nome repetido na sala: o app pergunta "Sou eu, voltar" ou "Não sou eu, mudar o nome".
+- Depois de entrar: o **manual curto** abre com botão "Entendi" e fica no "i". Deve instigar a curiosidade.
+- Mensagem de espera: "Você está na sala. Aguarde o professor começar."
+
+## 5. Poderes do professor (iguais em todos os jogos)
+- **Expulsar da sala** (o nome fica livre).
+- **Liberar reentrada** de quem caiu da internet (mesmo nome e emoji).
+- **Ver quem está online** e há quanto tempo sem sinal.
+- **Pausar / retomar**.
+- **Ir para outra etapa**, com confirmação.
+- **Encerrar a aula**: celulares e telão mostram "Aula encerrada". Os dados ficam guardados e dá para reabrir.
+- **Sair** do painel sem encerrar a sala.
+- Ação destrutiva sempre pede confirmação em frase clara.
+
+## 6. Telão (opcional)
+- Mostra só informação pública. Gabarito e avisos ficam no painel do professor.
+- Botão de **tela cheia** sempre visível; em tela cheia ocupa toda a tela disponível.
+- Conecta digitando o código da sala.
+- Telas muito visuais: cores, ícones, desenhos; conteúdo separado por tema em páginas navegáveis.
+
+## 7. Simulador
+Todo jogo de sala tem `/simulador`: telão em cima, turma simulada embaixo, comandado pelo celular. Serve para testar o jogo sem alunos reais.
+
+## 8. Proteção do professor
+- Login Google só para o professor, com lista de autorizados no Firebase do projeto.
+- Nunca copiar a proteção das Atividades Extras para os escapes públicos, nunca removê-la.
+- Domínio de cada site precisa estar autorizado no Firebase Authentication do projeto usado.
+
+## 9. Fora do padrão
+- Atividades **individuais** (Escapes, Dilema do Bonde, Operações op-1 a op-16, Limiar Ético um-dia sem sala): continuam com o portão atual. Entram no padrão só se virarem atividade de sala.
+
+## 10. Situação atual (20/12/2026)
+| Atividade | Falta para o padrão |
+|---|---|
+| Comitê, Mosaico Vila / Vila Ética | emoji do aluno; modo Só telão |
+| Íon Race, Chaveamento, OSTEON | tela inicial Participar/Conduzir, preparo com liberar entrada, expulsar e reentrada completos, `/simulador`, trocar a lista de ícones (tirar 🐸) |
+| Limiar Ético (sala) | liberar entrada, expulsar, telão completo, `/simulador` |
+| DERIVA Tripulação | entrada do aluno, preparo, liberar, expulsar, telão |
+| Eita! | entrada por código/QR, preparo, expulsar |
+
+Ordem de implantação: Íon Race, Chaveamento, OSTEON, Comitê, Mosaicos, Limiar, DERIVA, Eita!. Um jogo por vez, testado do começo ao fim (celular, telão, professor).
