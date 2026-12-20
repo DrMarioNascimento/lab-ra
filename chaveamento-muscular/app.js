@@ -55,7 +55,7 @@ function rules(){
  <ul><li>Sua equipe disputa confrontos de fisiologia do músculo, uma pergunta por vez.</li>
  <li>Responda no seu aparelho: marque uma alternativa e toque em <strong>Confirmar resposta</strong>.</li>
  <li>Vence o confronto quem acerta mais. Rapidez não dá ponto.</li>
- <li>Quem perde segue acompanhando os outros confrontos.</li></ul>
+ <li>Perdeu uma vez? Sua equipe segue na repescagem. Na segunda derrota, você acompanha os outros confrontos.</li></ul>
  <p>Repare: cada pergunta tem uma situação de treino por trás. Descubra o que o músculo está fazendo.</p>
  ${button('close','Entendi','primary')}`
  modal('Como jogar',`${quick}<details><summary>Regras completas</summary><p><strong>Pense com sua equipe. A resposta é sua.</strong> Cada aluno entra pelo código, escolhe apelido e figurinha e responde no próprio aparelho.</p>
