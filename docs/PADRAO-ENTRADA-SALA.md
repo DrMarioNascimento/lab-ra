@@ -71,7 +71,7 @@ Todo jogo de sala tem `/simulador`: telão em cima, turma simulada embaixo, coma
 | Comitê, Mosaico Vila / Vila Ética | emoji do aluno; modo Só telão |
 | Íon Race, Chaveamento, OSTEON | tela inicial Participar/Conduzir, preparo com liberar entrada, expulsar e reentrada completos, `/simulador`, trocar a lista de ícones (tirar 🐸) |
 | Limiar Ético (sala) | liberar entrada, expulsar, telão completo, `/simulador` |
-| DERIVA Tripulação | entrada do aluno, preparo, liberar, expulsar, telão |
+| DERIVA Tripulação | **no padrão desde 20/12/2026** (mantém a sala própria `salasEtica`) |
 
 Escopo agora: **só as atividades que estão no PRISMA**. Ordem: Íon Race, Chaveamento, OSTEON, depois as demais de grupo do PRISMA. Um jogo por vez, testado do começo ao fim (celular, telão, professor). Dúvida na implantação: perguntar ao professor.
 Unidade 4: ainda falta criar a atividade de grupo. Unidade 5 e demais: o professor informa qual será. Nota mínima das escalas: fica como está (atividade competitiva).

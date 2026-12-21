@@ -37,3 +37,6 @@ Limites desta etapa: o manual do solo ("você comanda") continua só no solo.
 - Estoque e Barco mostram os números só para o capitão e para quem cuida de Provisões e do Casco. Para as demais funções a aba indica com quem falar. A navegação vê a distância na aba Barco.
 - A bolinha vermelha de alerta segue a mesma regra: Gente pelas barras que a pessoa enxerga (as próprias, ou as de todos para o capitão e Provisões); Estoque e Barco só para quem cuida deles.
 - Casco e água no barco: só o capitão e quem cuida do Casco enxergam os números. Estoque: só o capitão e quem cuida de Provisões e cuidado. Para os demais, as listas de informações, o relatório da hora, o diário, o texto da cena e o "Espiar" omitem esses números (`lib/engine/visao.ts`). A fala de uma personagem que diz o número em voz alta continua, porque é conversa dentro da história.
+
+## Padrão de sala (20/12/2026)
+Entrada, preparo e condução seguem o PADRAO-ENTRADA-SALA.md: 40 figurinhas sem 🐸, nome com 2 letras, três modos (celular + telão com entrada travada até o telão conectar, só celular, só telão com menu recolhível), manual com "Entendi" e botão "i", online/sem sinal, expulsar com "Liberar volta", "Encerrar aula" e "Sair sem encerrar", telão com tela cheia e `/simulador` com figurinha única por participante.
