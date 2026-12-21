@@ -1,3 +1,4 @@
+import { EMOJIS } from "../content/emojis.js";
 // Aluno: entra pelo código (ou QR), recebe o estado publicado pelo Mestre e manda as ações como pedidos.
 import { renderAluno, acaoAluno, novoLocal, temaFamilia } from "../views/aluno.js";
 import { ico } from "../views/desenho.js";
@@ -13,6 +14,7 @@ const FORMAS = [{ k: "m", e: "👨", l: "Bem-vindo" }, { k: "f", e: "👩", l: "
 function telaEntrada(msg, focarNome = false) {
   const nomeSalvo = localStorage.getItem("vila-nome") || "";
   let forma = localStorage.getItem("vila-forma") || "";
+  let emoji = localStorage.getItem("vila-emoji") || "";
   app.innerHTML = `<div class="al-entrada"><div class="row">${ico("app-mosaico-vila", "g")}<div><div class="ent-kicker">Sala de jogo</div><h1 class="ent-titulo">Mosaico Vila</h1></div></div>
     <form class="ent-card" id="entrada" novalidate><p class="ent-rot">Participar</p><h2>Entrar com o código</h2>
     <label class="ent-field" for="cod">Código da sala</label>
@@ -20,7 +22,9 @@ function telaEntrada(msg, focarNome = false) {
     <label class="ent-field" for="nome">Seu nome para a sala</label><input class="ent-nome" id="nome" maxlength="24" placeholder="Seu nome" value="${esc(nomeSalvo)}" autocomplete="given-name" aria-label="Seu nome">
     <div id="formas" role="radiogroup" aria-label="Como o jogo deve receber você"><p class="ent-aviso" style="margin:2px 0 6px">Como o jogo deve receber você?</p>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${FORMAS.map((x) => `<button type="button" class="btn sec${forma === x.k ? " ok on" : ""}" data-forma="${x.k}" role="radio" aria-checked="${forma === x.k}" style="display:flex;flex-direction:column;align-items:center;gap:4px;min-height:82px;padding:8px 4px"><span style="font-size:26px;line-height:1">${x.e}</span><span style="white-space:nowrap;font-size:14px">${x.l}</span></button>`).join("")}</div></div>
+    <div id="figs"><p class="ent-aviso" style="margin:8px 0 6px">Escolha sua figurinha (ela é você no jogo).</p><div class="figs-grade" role="radiogroup" aria-label="Figurinha">${EMOJIS.map((e) => `<button type="button" class="fig${emoji === e ? " on" : ""}" data-emoji="${e}" role="radio" aria-checked="${emoji === e}">${e}</button>`).join("")}</div></div>
     <button class="btn block" type="submit" id="ir">Entrar</button><p class="ent-erro" id="erro" role="alert">${esc(msg || "")}</p><p class="ent-aviso">Não precisa de cadastro.</p><a class="ent-link" href="../index.html">Voltar à abertura</a></form></div>`;
+  document.querySelectorAll("#figs [data-emoji]").forEach((b) => { b.onclick = () => { emoji = b.dataset.emoji; document.querySelectorAll("#figs [data-emoji]").forEach((o) => { const on = o === b; o.classList.toggle("on", on); o.setAttribute("aria-checked", on); o.classList.remove("ocupada"); }); document.getElementById("erro").textContent = ""; }; });
   const c = document.getElementById("cod"), n = document.getElementById("nome"), ir = document.getElementById("ir");
   c.oninput = () => { c.value = normalizar(c.value); document.getElementById("erro").textContent = ""; };
   if (focarNome) n.focus();
@@ -30,10 +34,11 @@ function telaEntrada(msg, focarNome = false) {
     if (cod.length < 5) { erro.textContent = "Digite o código de 5 letras ou números."; return; }
     if (!nome) { erro.textContent = "Digite seu nome."; return; }
     if (!forma) { erro.textContent = "Escolha: Bem-vindo, Bem-vinda ou Tanto faz."; return; }
+    if (!emoji) { erro.textContent = "Escolha uma figurinha."; return; }
     ir.disabled = true; erro.textContent = "Entrando…"; document.getElementById("eu-box")?.remove();
     try {
-      const id = await entrarNaSala(cod, nome, !!reassumir, forma);
-      localStorage.setItem("vila-nome", nome); localStorage.setItem("vila-forma", forma); sessionStorage.setItem("vila-aluno-" + cod, id);
+      const id = await entrarNaSala(cod, nome, !!reassumir, forma, emoji);
+      localStorage.setItem("vila-nome", nome); localStorage.setItem("vila-forma", forma); localStorage.setItem("vila-emoji", emoji); sessionStorage.setItem("vila-aluno-" + cod, id);
       if (cod !== codigo) { location.search = "?sala=" + cod; return; }
       jogar(id);
     } catch (e) {

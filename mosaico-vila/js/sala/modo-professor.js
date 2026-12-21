@@ -1,3 +1,4 @@
+import { EMOJIS } from "../content/emojis.js";
 // Professor: o "cérebro" do jogo roda neste aparelho. Entra com Google (lista de mestres), abre a sala, publica o estado
 // para o telão e para os celulares e processa os pedidos da turma. O desenho é o mesmo do Comitê de Ética.
 import { estadoInicial, reduzir, progresso } from "../engine.js";
@@ -74,7 +75,7 @@ async function abrir(codigo) {
 }
 
 let seq = 0;
-function aoEntrar(nome, uid, reassumir, atual, forma) {
+function aoEntrar(nome, uid, reassumir, atual, forma, emoji) {
   if (st.encerrada) return { ok: false, erro: "Esta aula foi encerrada pelo Mestre." };
   if (atual && st.alunos[atual]) return { ok: true, id: atual };   // o mesmo celular de volta
   if (!nome) return { ok: false, erro: "Digite seu nome." };
@@ -87,11 +88,14 @@ function aoEntrar(nome, uid, reassumir, atual, forma) {
     return { ok: true, id: ex };
   }
   if (!liberada) return { ok: false, erro: "Novas entradas estão fechadas. Fale com o Mestre." };
+  if (!EMOJIS.includes(emoji)) return { ok: false, erro: "Escolha uma figurinha." };
+  const humanosN = st.ordem.filter((i) => !st.alunos[i]?.auto).length;
+  if (humanosN < EMOJIS.length && st.ordem.some((i) => !st.alunos[i]?.auto && st.alunos[i]?.emoji === emoji)) return { ok: false, erro: "Essa figurinha já foi escolhida. Escolha outra." };
   if (st.fase !== "entrada") return { ok: false, erro: "As famílias já foram formadas. Fale com o Mestre." };
   seq = Math.max(seq, ...st.ordem.map((i) => (/^a\d+$/.test(i) ? +i.slice(1) : 0))) + 1;   // ids nunca se repetem, mesmo depois de expulsões
   const id = `a${seq}`;
   localStorage.setItem(CHAVE + ":seq:" + sala.codigo, String(seq));
-  dispatch({ t: "entrar", id, nome, forma });
+  dispatch({ t: "entrar", id, nome, forma, emoji });
   return { ok: true, id };
 }
 function aoAcao(a, id) { if (!st.encerrada && st.alunos[id]) dispatch(a); }
@@ -122,6 +126,7 @@ function painel() {
   let aba = "painel", formAberto = false, assinatura = "";
   const FORMAS = [{ k: "m", l: "Bem-vindo" }, { k: "f", l: "Bem-vinda" }, { k: "n", l: "Tanto faz" }];
   let formaHost = localStorage.getItem("vila-forma") || "";
+      let emojiHost = localStorage.getItem("vila-emoji") || "";
   const mostrarAba = (forcar) => {
     const tem = !!hostId;
     if (!tem) aba = "painel";
@@ -147,19 +152,22 @@ function painel() {
       document.getElementById("host-quero").onclick = () => { formAberto = true; assinatura = ""; caixaHost(); };
     } else {
       box.innerHTML = `<b>Entrar na vila como participante</b><label class="ent-field" for="host-nome">Seu nome na sala</label><input class="ent-nome" id="host-nome" maxlength="24" value="${esc(localStorage.getItem("vila-nome") || "")}" placeholder="Seu nome" autocomplete="given-name">
-        <div id="host-formas" role="radiogroup" aria-label="Como o jogo deve receber você" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0">${FORMAS.map((x) => `<button type="button" class="btn sec${formaHost === x.k ? " ok on" : ""}" data-forma="${x.k}" role="radio" aria-checked="${formaHost === x.k}">${x.l}</button>`).join("")}</div>
+        <div id="host-formas" role="radiogroup" aria-label="Como o jogo deve receber você" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0">${FORMAS.map((x) => `<button type="button" class="btn sec${formaHost === x.k ? " ok on" : ""}" data-forma="${x.k}" role="radio" aria-checked="${formaHost === x.k}">${x.l}</button>`).join("")}</div><div id="host-figs" class="figs-grade" role="radiogroup" aria-label="Figurinha" style="margin:8px 0">${EMOJIS.map((e) => `<button type="button" class="fig${emojiHost === e && !st.ordem.some((i) => !st.alunos[i]?.auto && st.alunos[i]?.emoji === e) ? " on" : ""}${st.ordem.some((i) => !st.alunos[i]?.auto && st.alunos[i]?.emoji === e) ? " ocupada" : ""}" data-emoji="${e}" ${st.ordem.some((i) => !st.alunos[i]?.auto && st.alunos[i]?.emoji === e) ? "disabled" : ""}>${e}</button>`).join("")}</div>
         <p class="ent-erro" id="host-erro" role="alert"></p><div class="row" style="gap:8px"><button class="btn sm" id="host-entrar">Entrar na vila</button><button class="btn sm sec" id="host-cancelar">Cancelar</button></div>`;
+      document.querySelectorAll("#host-figs [data-emoji]").forEach((b) => { b.onclick = () => { emojiHost = b.dataset.emoji; document.querySelectorAll("#host-figs [data-emoji]").forEach((o) => o.classList.toggle("on", o === b)); }; });
       document.querySelectorAll("#host-formas [data-forma]").forEach((b) => { b.onclick = () => { formaHost = b.dataset.forma; document.querySelectorAll("#host-formas [data-forma]").forEach((o) => { const on = o === b; o.className = "btn sec" + (on ? " ok on" : ""); o.setAttribute("aria-checked", String(on)); }); }; });
       document.getElementById("host-cancelar").onclick = () => { formAberto = false; assinatura = ""; caixaHost(); };
       document.getElementById("host-entrar").onclick = () => {
         const nome = document.getElementById("host-nome").value.trim(), erro = document.getElementById("host-erro");
         if (!nome) { erro.textContent = "Digite seu nome."; return; }
         if (!formaHost) { erro.textContent = "Escolha: Bem-vindo, Bem-vinda ou Tanto faz."; return; }
+        if (!emojiHost) { erro.textContent = "Escolha uma figurinha."; return; }
         if (st.ordem.some((i) => !st.alunos[i]?.auto && String(st.alunos[i]?.nome || "").trim().toLowerCase() === nome.toLowerCase())) { erro.textContent = "Esse nome já está na sala. Use outro nome."; return; }
         seq = Math.max(seq, ...st.ordem.map((i) => (/^a\d+$/.test(i) ? +i.slice(1) : 0))) + 1;
         localStorage.setItem(CHAVE + ":seq:" + sala.codigo, String(seq));
         const id = `a${seq}`;
-        dispatch({ t: "entrar", id, nome, forma: formaHost });
+        localStorage.setItem("vila-emoji", emojiHost);
+        dispatch({ t: "entrar", id, nome, forma: formaHost, emoji: emojiHost });
         hostId = id; localStorage.setItem(CHAVE + ":host:" + sala.codigo, id); localStorage.setItem("vila-nome", nome); localStorage.setItem("vila-forma", formaHost);
         formAberto = false; aba = "meu"; assinatura = ""; caixaHost(); mostrarAba(true);
       };

@@ -1,3 +1,4 @@
+import { EMOJIS } from "./content/emojis.js";
 // Mosaico Vila · motor da sala: estado único + redutor puro (mesma casca da Ângulos e da Viagem do O₂).
 import { FAMILIAS, EVENTOS } from "./content/vila.js";
 import { carta, cartaAno4, distribuirSituacoes, distribuirFalas, sortearCartas, GANHO_PEQUENA, GANHO_GRANDE, GANHO_HONESTIDADE, RISCO_CONFIANCA, CHANCE_GOLPE, ESTRAGO_MATA } from "./content/cartas.js";
@@ -66,7 +67,7 @@ export function estadoInicial() {
     props: {}, lances: {}, previsao: {}, mente: {}, dado: {}, alvara: { pessoa: null, votos: {}, aceito: null, aceitariam: null },
     pequena: { votos: {}, aceitaram: null, n: 0, estrago: null }, golpe: {}, quem: {}, palpitePct: {}, prev5: {},
     voto: {}, votoTrocou: null, votoPct: null, leilao: null, pessoal: {}, historico: [], final: {}, pulados: {},
-    controle: {}, palpite: {}, semTroco: false, conversaFinal: false, cartas: null, painel: null,
+    controle: {}, palpite: {}, semTroco: false, conversaFinal: false, semTelao: false, cartas: null, painel: null,
   };
 }
 
@@ -109,7 +110,7 @@ export function reduzir(st, a) {
   switch (a.t) {
     case "entrar":
       if (s.fase !== "entrada" || s.alunos[a.id]) break;
-      s.alunos[a.id] = { id: a.id, nome: String(a.nome).trim().slice(0, 24), fam: null, achou: false, forma: ["m", "f"].includes(a.forma) ? a.forma : "n" };
+      s.alunos[a.id] = { id: a.id, nome: String(a.nome).trim().slice(0, 24), fam: null, achou: false, forma: ["m", "f"].includes(a.forma) ? a.forma : "n", emoji: EMOJIS.includes(a.emoji) ? a.emoji : null };
       s.ordem.push(a.id); s.pessoal[a.id] = 0;
       break;
     case "sortear": {
@@ -211,6 +212,7 @@ export function reduzir(st, a) {
     case "palpite": if (s.fase === "lances" && s.alunos[a.id]) (s.palpite[s.ano] ??= {})[a.id] = a.v; break;
     case "config":
       if (typeof a.semTroco === "boolean" && !(s.ano >= 4 && s.fase !== "abertura")) s.semTroco = a.semTroco;
+      if (typeof a.semTelao === "boolean") s.semTelao = a.semTelao;   // sem telão: o celular carrega tudo (exemplos, vila, voto)
       if (typeof a.conversaFinal === "boolean") s.conversaFinal = a.conversaFinal;   // fim de partida com conversa final (opcional)
       if (typeof a.curto === "boolean") s.curto = a.curto;   // R17: aula atrasada: conversa do voto em 60 s e da família em 30 s nos anos 4 e 5
       break;

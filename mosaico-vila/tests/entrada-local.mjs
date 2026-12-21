@@ -17,6 +17,7 @@ await ctx.addInitScript(()=>{localStorage.setItem('SALA_FALSA','1');if(!sessionS
 function listen(p){p.on('pageerror',e=>errs.push(e.message));p.on('dialog', d=>d.accept());return p;}
 const page=async(u)=>{const p=listen(await ctx.newPage());await p.goto(base+u);return p;};
 const seen=async(p,t)=>p.getByText(t,{exact:false}).first().waitFor({state:'visible',timeout:12000});
+const fig=async(p,i)=>{const l=p.locator('#figs [data-emoji]');if(await l.count())await l.nth(i).click();};
 const b=async(p,name)=>p.getByRole('button',{name,exact:true}).click();
 const home=await page('');
 await b(home,'Entrar'); await seen(home,'Digite o código de 5');
@@ -48,19 +49,19 @@ await tv.waitForFunction(()=>{const t=document.querySelector('#telao');return (d
 console.log('ok criação explícita após autorização, QR idêntico no painel e no telão, inclusive em tela cheia, copiar e telão manual');
 await home.locator('#cod').fill(code.toLowerCase());await home.locator('#cod').press('Enter');
 await home.waitForURL('**/aluno/index.html?sala='+code);assert.equal(await home.locator('#cod').inputValue(),code);
-await home.locator('#nome').fill('Teste Um');if (!etica) await home.locator('[data-forma=n]').click();await b(home,'Entrar');await seen(home,'Você entrou. Aguarde o início');
-const direct=listen(await ctx.newPage());await direct.goto(invite);assert.equal(await direct.locator('#cod').inputValue(),code);await direct.locator('#nome').fill('Teste Dois');await b(direct,'Entrar');await seen(direct,'Você entrou. Aguarde o início');
+await home.locator('#nome').fill('Teste Um');if (!etica) await home.locator('[data-forma=n]').click();await fig(home,0);await b(home,'Entrar');await seen(home,'Você entrou. Aguarde o início');
+const direct=listen(await ctx.newPage());await direct.goto(invite);assert.equal(await direct.locator('#cod').inputValue(),code);await direct.locator('#nome').fill('Teste Dois');await fig(direct,1);await b(direct,'Entrar');await seen(direct,'Você entrou. Aguarde o início');
 await seen(prof,'2 participantes');assert.equal(await tv.getByText('Teste Dois').count(),0);
 const original=await home.evaluate(()=>window.__aluno.id);
 await b(prof,'Fechar novas entradas');
-const newp=await page('aluno/?sala='+code);await newp.locator('#nome').fill('Ainda não entrou');await b(newp,'Entrar');await seen(newp,'Novas entradas estão fechadas');
+const newp=await page('aluno/?sala='+code);await newp.locator('#nome').fill('Ainda não entrou');await fig(newp,2);await b(newp,'Entrar');await seen(newp,'Novas entradas estão fechadas');
 await home.reload();await seen(home,'Você entrou. Aguarde o início');assert.equal(await home.evaluate(()=>window.__aluno.id),original);
 await home.evaluate(k=>sessionStorage.removeItem('vila-aluno-'+k),code);
 await home.reload();await home.locator('#nome').fill('Teste Um');await b(home,'Entrar');try { await seen(home,'Você entrou. Aguarde o início'); } catch (e) { console.log(await home.locator('body').innerText(), await prof.evaluate(()=>window.__sala.st.ordem),errs, await prof.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('SF:')).map(([k,v])=>[k,v.slice(0,90)]))); throw e; }
 assert.equal(await home.evaluate(()=>window.__aluno.id),original);
 await b(prof,'Reabrir entradas');
 await prof.getByRole('button',{name:'Ações para Teste Um'}).click();await b(prof,'Expulsar da sala');await seen(home,'Você saiu desta sala');
-await b(home,'Entrar de novo');await home.locator('#nome').fill('Teste Um');await b(home,'Entrar');try { await seen(home,'Você entrou. Aguarde o início'); } catch (e) { console.log(await home.locator('body').innerText(), await prof.evaluate(()=>window.__sala.st.ordem),errs, await prof.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('SF:')).map(([k,v])=>[k,v.slice(0,90)]))); throw e; }
+await b(home,'Entrar de novo');await home.locator('#nome').fill('Teste Um');await fig(home,0);await b(home,'Entrar');try { await seen(home,'Você entrou. Aguarde o início'); } catch (e) { console.log(await home.locator('body').innerText(), await prof.evaluate(()=>window.__sala.st.ordem),errs, await prof.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('SF:')).map(([k,v])=>[k,v.slice(0,90)]))); throw e; }
 assert.notEqual(await home.evaluate(()=>window.__aluno.id),original);await seen(prof,'2 participantes');
 console.log('ok manual e QR direto, confirmação, fechamento, reentrada inclusive sem sessão anterior, expulsão e retorno com ID novo');
 await b(prof,'Formar as famílias');
