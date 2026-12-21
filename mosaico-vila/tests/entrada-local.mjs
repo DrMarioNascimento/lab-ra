@@ -50,7 +50,7 @@ console.log('ok criação explícita após autorização, QR idêntico no painel
 await home.locator('#cod').fill(code.toLowerCase());await home.locator('#cod').press('Enter');
 await home.waitForURL('**/aluno/index.html?sala='+code);assert.equal(await home.locator('#cod').inputValue(),code);
 await home.locator('#nome').fill('Teste Um');if (!etica) await home.locator('[data-forma=n]').click();await fig(home,0);await b(home,'Entrar');await seen(home,'Você entrou. Aguarde o início');
-const direct=listen(await ctx.newPage());await direct.goto(invite);assert.equal(await direct.locator('#cod').inputValue(),code);await direct.locator('#nome').fill('Teste Dois');await fig(direct,1);await b(direct,'Entrar');await seen(direct,'Você entrou. Aguarde o início');
+const direct=listen(await ctx.newPage());await direct.goto(invite);assert.equal(await direct.locator('#cod').inputValue(),code);await direct.locator('#nome').fill('Teste Dois');if(await direct.locator('#figs [data-emoji]').count())await direct.waitForFunction(()=>document.querySelector('#figs [data-emoji]').disabled,null,{timeout:10000});await fig(direct,1);await b(direct,'Entrar');await seen(direct,'Você entrou. Aguarde o início');
 await seen(prof,'2 participantes');assert.equal(await tv.getByText('Teste Dois').count(),0);
 const original=await home.evaluate(()=>window.__aluno.id);
 await b(prof,'Fechar novas entradas');

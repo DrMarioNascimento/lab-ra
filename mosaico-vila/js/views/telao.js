@@ -148,7 +148,7 @@ export function renderTelao(st, convite = "") {
     }
     case "decidir":
       body = topo(st, "Cada família decide") + (st.ano === 5 ? bannerGrande(st) : "") + `<div class="lado ${st.ano === 5 && st.cartas ? "compacto" : ""}"><div class="card mapa-card">${mapaVila(st, { menor: st.ano === 5 && !!st.cartas })}</div>
-        <div class="col centro">${cronometro(st, vizSozinhos(st) ? "Pensem na proposta" : "Conversem na família", st.curto && st.ano >= 4 ? 30 : 45)}<p class="big" style="text-align:center;margin:0">${vizSozinhos(st) ? "Cada pessoa decide pela sua família;<br>os parentes automáticos seguem." : "Cada um envia a sua proposta.<br>Vale a mediana da família."}</p>${st.ano >= 4 && st.leilao?.ano === st.ano && st.leilao.vendidos.length ? `<p class="rodape" style="text-align:center;margin:0">A meta já desconta os lances do mercado.</p>` : ""}</div></div>`;   // R22
+        <div class="col centro">${cronometro(st, vizSozinhos(st) ? "Pensem na proposta" : "Conversem na família", st.curto && st.ano >= 4 ? 30 : 45)}<p class="big" style="text-align:center;margin:0">${vizSozinhos(st) ? "Cada pessoa decide pela sua família;<br>os parentes automáticos seguem." : "Cada um envia a sua proposta.<br>Vale o valor do meio (a mediana) das propostas da família."}</p>${st.ano >= 4 && st.leilao?.ano === st.ano && st.leilao.vendidos.length ? `<p class="rodape" style="text-align:center;margin:0">A meta já desconta os lances do mercado.</p>` : ""}</div></div>`;   // R22
       break;
     case "pequena":
       { const c = carta(st.cartas.pequena), ef = textoCarta({ ...c, x: "{efeito}" }, "x", { rel: true });
@@ -168,7 +168,7 @@ export function renderTelao(st, convite = "") {
     case "lances": {
       const livres = st.lotes.filter((x) => !x).length;
       // R30: as regras do mercado numa lista curta, uma por linha (antes, um parágrafo com cinco regras); lotes e lance mínimo num cartão só
-      const regras = ["Lance secreto; vale a <b>mediana da família</b> (sem lance, 0).", "O maior lance leva.",
+      const regras = ["Lance secreto; vale o <b>valor do meio (a mediana) da família</b> (sem lance, 0).", "O maior lance leva.",
         ...(st.regra === "prosperidade" ? ["Na Prosperidade, o que passa do mínimo conta pela metade."] : []), "Cada família, até a moradia + 1 lote."];
       body = topo(st, "Mercado de lotes") + `<div class="lado compacto"><div class="card mapa-card">${mapaVila(st, { menor: true })}</div><div class="col">
         <div class="card row" style="flex-wrap:nowrap;gap:1.2cqw">${ico("mercado-lotes", "g")}<div class="big">${st.ano === 5 ? "Voltem às famílias: " : ""}<b class="mono">${Math.min(3, livres)}</b> lotes à venda · lance mínimo <b class="mono">${lanceMinimo(st.ano)}</b></div></div>
