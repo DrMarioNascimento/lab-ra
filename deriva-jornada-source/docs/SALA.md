@@ -24,7 +24,7 @@ Limites desta etapa: o manual do solo ("você comanda") continua só no solo.
 
 ## Notas de conferência (rodadas das escalas, 04/12/2026)
 
-- Votação sobre o comando: em barco com pessoas, só as pessoas abrem (pelo celular); a simulação não abre por elas. A cena automática de motim (m1) só existe sem pessoas definidas.
+- Votação sobre o comando: em barco com pessoas, só as pessoas abrem (pelo celular); a simulação não abre por elas. Uma votação sobre o comando já feita (aberta por uma pessoa na 1ª ilha ou no mar) conta como a votação da 2ª ilha: a votação automática da chegada não se repete (o motor marca `c1-capitao` como vista). Decisão registrada em 20/12/2026. A cena automática de motim (m1) só existe sem pessoas definidas.
 - Troca de capitão: dois turnos quando há mais de dois nomes (primeiro turno: os dois mais votados passam). Em barco de 3 pessoas, com o capitão fora restam dois nomes e a votação é direta. A escolha do novo capitão vem antes de qualquer outra cena.
 - Eleição do capitão: o diário registra o placar, o sorteio (se houve empate) e quem passa a comandar.
 - Barco com menos de 5 pessoas: os personagens sem pessoa votam e agem pela simulação, e o manual avisa isso.
