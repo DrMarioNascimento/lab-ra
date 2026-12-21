@@ -146,6 +146,7 @@ ok(!confiaram || (golpes / confiaram > 0.1 && golpes / confiaram < 0.45), `golpe
   // dado (semente 5): pergunta 4 do fechamento
   const P = partida(5, 20, () => false);
   ok(carta(P.st.cartas.ano4).tipo === "dado", "semente 5 sorteia o dado");
+  P.d({ t: "config", conversaFinal: true });
   for (let k = 0; k < 3; k++) P.d({ t: "pergunta", dir: 1 });
   const h4 = renderTelao(P.st);
   // R29: com as duas falas da pequena, a linha de apoio da pergunta 4 fica com as falas e o aviso do carimbo (a carta do ano 4 já teve o seu painel)

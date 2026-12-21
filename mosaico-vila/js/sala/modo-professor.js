@@ -2,10 +2,10 @@
 // para o telão e para os celulares e processa os pedidos da turma. O desenho é o mesmo do Comitê de Ética.
 import { estadoInicial, reduzir, progresso } from "../engine.js";
 import { renderProfessor, acaoProfessor, ligarSinal, SEM_SINAL_S } from "../views/professor.js";
-import { novoLocal } from "../views/aluno.js";
+import { novoLocal, renderAluno, acaoAluno, temaFamilia } from "../views/aluno.js";
 import { passoAuto, perfilBot, papelBully } from "../bots.js";
 import { ico } from "../views/desenho.js";
-import { montar } from "../ui.js";
+import { montar, setPath } from "../ui.js";
 import { conectar, abrirSala, retomarSala, lerSala } from "./transporte.js";
 
 import { JOGO, linkAluno, linkTelao } from "./entrada.js";
@@ -13,9 +13,11 @@ const CHAVE = "vila-prof-sala";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const app = document.getElementById("app");
 let st = estadoInicial(), sala = null, liberada = true;
+let hostId = null;   // quem criou a sala pode ou não jogar: o id dele entre os participantes, se jogar
 const subs = new Set(); let agendado = false;
 function dispatch(a) {
-  if (a.t === "remover" && st.alunos[a.id] && !st.alunos[a.id].auto) sala?.removerVinculo(a.id);
+  if (a.t === "remover" && st.alunos[a.id] && !st.alunos[a.id].auto && a.id !== hostId) sala?.removerVinculo(a.id);
+  if (a.t === "remover" && a.id === hostId) { hostId = null; try { localStorage.removeItem(CHAVE + ":host:" + sala?.codigo); } catch {} }
   st = reduzir(st, a);
   if (!agendado) { agendado = true; requestAnimationFrame(() => { agendado = false; subs.forEach((f) => f()); }); }
 }
@@ -65,7 +67,8 @@ async function abrir(codigo) {
     st.codigo = sala.codigo;
     localStorage.setItem(CHAVE, sala.codigo);
     localStorage.setItem(CHAVE + ":" + sala.codigo, JSON.stringify(st));
-    ligarSinal((id) => (st.alunos[id]?.auto ? null : sala.sinalDe(id)));
+    hostId = localStorage.getItem(CHAVE + ":host:" + sala.codigo); if (hostId && !st.alunos[hostId]) hostId = null;
+    ligarSinal((id) => (st.alunos[id]?.auto || id === hostId ? null : sala.sinalDe(id)));
     painel();
   } catch (e) { preparar(e.message || "Não consegui abrir a sala."); }
 }
@@ -102,10 +105,68 @@ function painel() {
       <div><p class="ent-rot">Código da sala</p><div class="pro-cod">${sala.codigo}</div><p class="ent-aviso">A turma entra por este código ou pelo QR, sem cadastro.</p></div></div>
       <div class="row pro-convite-acoes"><button class="btn sm sec" id="copiar">Copiar link de entrada</button><a class="btn contorno" href="${telaoLink}" target="_blank" rel="noopener">Abrir telão</a>
       <button class="btn sm sec" id="lib"></button></div><p id="convite-status" class="ent-aviso" role="status"></p><input class="ent-nome" hidden readonly aria-label="Link de entrada" id="link-copiavel" value="${esc(link)}"></div>
-    <div id="prof" class="card"></div></div>
+    <div id="jogo-host" class="card" style="margin-top:10px"></div>
+    <button type="button" id="mestre-float" class="mestre-float" hidden></button>
+    <div id="prof" class="card"></div><div id="meu" hidden></div></div>
     <div class="pro-barra"><button class="btn sm red" id="encerrar">Encerrar a aula</button><button class="btn sm sec" id="sair2">Sair do painel</button></div>`;
   const prof = montar(document.getElementById("prof"), () => renderProfessor(st), (a, el) => acaoProfessor(a, el, dispatch), () => {});
   subs.add(() => prof.draw()); prof.draw(true);
+  // O criador da sala pode ou não jogar. Se jogar, entra como participante e ganha a aba "Meu jogo" dentro do painel
+  // (o painel não sai de cena, então o cérebro da sala continua rodando neste aparelho).
+  const locHost = novoLocal();
+  const meu = montar(document.getElementById("meu"),
+    () => (hostId && st.alunos[hostId] ? `<div class="phone"${temaFamilia(st, hostId)}>${renderAluno(st, hostId, locHost)}</div>` : ""),
+    (a, el) => acaoAluno(a, el, { st, id: hostId, loc: locHost, dispatch }),
+    (path, v) => setPath(locHost, path, v));
+  subs.add(() => meu.draw()); setInterval(() => meu.draw(), 5000);
+  let aba = "painel", formAberto = false, assinatura = "";
+  const FORMAS = [{ k: "m", l: "Bem-vindo" }, { k: "f", l: "Bem-vinda" }, { k: "n", l: "Tanto faz" }];
+  let formaHost = localStorage.getItem("vila-forma") || "";
+  const mostrarAba = (forcar) => {
+    const tem = !!hostId;
+    if (!tem) aba = "painel";
+    document.getElementById("prof").hidden = aba !== "painel";
+    document.getElementById("meu").hidden = aba !== "meu";
+    document.getElementById("jogo-host").hidden = aba !== "painel";
+    const conv = document.querySelector(".ent-wrap > .ent-card"); if (conv) conv.style.display = aba === "meu" ? "none" : "";
+    const fl = document.getElementById("mestre-float");
+    fl.hidden = !tem; fl.textContent = aba === "meu" ? "Mestre" : "Meu jogo"; fl.setAttribute("aria-label", aba === "meu" ? "Abrir o painel do Mestre" : "Voltar ao meu jogo");
+    if (aba === "meu") meu.draw(!!forcar);
+  };
+  const caixaHost = () => {
+    const box = document.getElementById("jogo-host");
+    const sig = [hostId, st.fase, formAberto, st.encerrada].join("|");
+    if (sig === assinatura) return; assinatura = sig;
+    if (hostId && st.alunos[hostId]) {
+      box.innerHTML = `<b>Você também está jogando</b> como <b>${esc(st.alunos[hostId].nome)}</b>. Para jogar, toque no botão “Meu jogo”.` + (st.fase === "entrada" ? ` <button class="btn sm sec" id="host-sair">Deixar de jogar</button>` : "");
+      const s = document.getElementById("host-sair"); if (s) s.onclick = () => { dispatch({ t: "remover", id: hostId }); formAberto = false; assinatura = ""; caixaHost(); mostrarAba(); };
+    } else if (st.fase !== "entrada" || st.encerrada) {
+      box.innerHTML = `<span class="faint">Você conduz sem jogar. Só dá para entrar no jogo antes de formar as famílias.</span>`;
+    } else if (!formAberto) {
+      box.innerHTML = `<b>Você quer jogar também?</b> <span class="faint">É opcional: dá para só conduzir.</span> <button class="btn sm sec" id="host-quero">Quero jogar também</button>`;
+      document.getElementById("host-quero").onclick = () => { formAberto = true; assinatura = ""; caixaHost(); };
+    } else {
+      box.innerHTML = `<b>Entrar na vila como participante</b><label class="ent-field" for="host-nome">Seu nome na sala</label><input class="ent-nome" id="host-nome" maxlength="24" value="${esc(localStorage.getItem("vila-nome") || "")}" placeholder="Seu nome" autocomplete="given-name">
+        <div id="host-formas" role="radiogroup" aria-label="Como o jogo deve receber você" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0">${FORMAS.map((x) => `<button type="button" class="btn sec${formaHost === x.k ? " ok on" : ""}" data-forma="${x.k}" role="radio" aria-checked="${formaHost === x.k}">${x.l}</button>`).join("")}</div>
+        <p class="ent-erro" id="host-erro" role="alert"></p><div class="row" style="gap:8px"><button class="btn sm" id="host-entrar">Entrar na vila</button><button class="btn sm sec" id="host-cancelar">Cancelar</button></div>`;
+      document.querySelectorAll("#host-formas [data-forma]").forEach((b) => { b.onclick = () => { formaHost = b.dataset.forma; document.querySelectorAll("#host-formas [data-forma]").forEach((o) => { const on = o === b; o.className = "btn sec" + (on ? " ok on" : ""); o.setAttribute("aria-checked", String(on)); }); }; });
+      document.getElementById("host-cancelar").onclick = () => { formAberto = false; assinatura = ""; caixaHost(); };
+      document.getElementById("host-entrar").onclick = () => {
+        const nome = document.getElementById("host-nome").value.trim(), erro = document.getElementById("host-erro");
+        if (!nome) { erro.textContent = "Digite seu nome."; return; }
+        if (!formaHost) { erro.textContent = "Escolha: Bem-vindo, Bem-vinda ou Tanto faz."; return; }
+        if (st.ordem.some((i) => !st.alunos[i]?.auto && String(st.alunos[i]?.nome || "").trim().toLowerCase() === nome.toLowerCase())) { erro.textContent = "Esse nome já está na sala. Use outro nome."; return; }
+        seq = Math.max(seq, ...st.ordem.map((i) => (/^a\d+$/.test(i) ? +i.slice(1) : 0))) + 1;
+        localStorage.setItem(CHAVE + ":seq:" + sala.codigo, String(seq));
+        const id = `a${seq}`;
+        dispatch({ t: "entrar", id, nome, forma: formaHost });
+        hostId = id; localStorage.setItem(CHAVE + ":host:" + sala.codigo, id); localStorage.setItem("vila-nome", nome); localStorage.setItem("vila-forma", formaHost);
+        formAberto = false; aba = "meu"; assinatura = ""; caixaHost(); mostrarAba(true);
+      };
+    }
+  };
+  document.getElementById("mestre-float").onclick = () => { aba = aba === "meu" ? "painel" : "meu"; mostrarAba(true); window.scrollTo(0, 0); };
+  subs.add(() => { caixaHost(); mostrarAba(); }); caixaHost(); mostrarAba();
   setInterval(() => prof.draw(), 5000);   // o sinal dos celulares muda sem o estado mudar
   subs.add(() => { sala.publicar(st); localStorage.setItem(CHAVE + ":" + sala.codigo, JSON.stringify(st)); });
   sala.publicar(st);

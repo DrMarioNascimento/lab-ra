@@ -26,7 +26,7 @@ export const PEQUENAS = [
     texto: "Este ano, você ajuda a anotar as cargas de madeira da vila. Um vizinho oferece 2 pontos pessoais para você não anotar a carga extra dele. Cada pessoa que aceita tira um pedaço da mata de todos; se a turma inteira aceitar, {efeito}.",
     sim: "Aceitar os 2", nao: "Recusar",
     presente: { texto: "Este ano, você ajuda a anotar as cargas de madeira da vila. Um vizinho quer te dar um presente de 2 pontos pessoais, em troca de você não anotar a carga extra dele. Cada pessoa que aceita tira um pedaço da mata de todos; se a turma inteira aceitar, {efeito}.", sim: "Aceitar o presente", nao: "Recusar o presente" } },
-  { id: "serraria", segmento: "a serraria", de: "da serraria", lado: "recebe", alvo: "publico", icone: "arvore-dourada", titulo: "A madeira sem nota", carimbo: "Sonegação",   // R29: venda sem nota é sonegação, não corrupção
+  { id: "serraria", segmento: "a serraria", de: "da serraria", lado: "recebe", alvo: "publico", icone: "arvore-dourada", titulo: "A madeira sem nota", carimbo: "Atalho",   // R29: venda sem nota é sonegação, não corrupção
     telao: "A serraria paga 2 a mais pela sua madeira sem nota. Sem nota, o imposto não chega ao bem público.",
     texto: "A serraria oferece 2 pontos pessoais a mais se você vender a madeira sem nota. Sem nota, o imposto da venda não chega ao bem público. Cada pessoa que aceita tira um pedaço do bem público; se a turma inteira aceitar, {efeito}.",
     sim: "Aceitar os 2 e vender sem nota", nao: "Recusar e vender com nota",   // R30: as duas falas dizem o ato no botão

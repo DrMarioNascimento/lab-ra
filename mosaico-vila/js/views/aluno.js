@@ -4,6 +4,7 @@ import { LIMITES, lanceMinimo, CARGA_RENDE, CARGA_TIRA, REPLANTA_POR, REPLANTA_D
 import { carta, cartaAno4, cartaPequena, cartaComFala, textoCarta, QUEM_GOLPE, FAIXAS_PCT, GANHO_PEQUENA, GANHO_GRANDE } from "../content/cartas.js";
 import { iconeFamilia, ico, pctL, nL } from "./desenho.js";
 import { decorrido, tempoResultado } from "./telao.js";
+import { tituloDaVila, selosDaVila, selosDaPessoa } from "../content/selos.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const n0 = (x) => Math.round(x).toLocaleString("pt-BR");
@@ -172,6 +173,17 @@ function telaManual() {
     <button class="btn ok block" data-a="manual">Entendi</button><p class="faint" style="text-align:center;margin:0">Para reler, toque no <b>i</b> no alto da tela.</p>`;
 }
 
+
+// Fim da partida como jogo: título da vila, selos da vila (todos veem) e selos pessoais (só quem jogou vê).
+const seloHtml = (s) => `<div class="selo${s.ganho ? "" : " apagado"}">${ico(s.icone, "g")}<b>${esc(s.nome)}</b><span>${esc(s.desc)}</span></div>`;
+function fimDaVila(st, id) {
+  const t = tituloDaVila(st), v = selosDaVila(st), p = selosDaPessoa(st, id);
+  const ganhos = v.filter((s) => s.ganho).length;
+  return `<div class="card titulo-vila"><span class="faint">Título da vila</span><h3>${esc(t.nome)}</h3><p class="muted" style="margin:0">${esc(t.frase)}</p></div>
+    <div class="card"><b>Selos da vila: ${ganhos} de ${v.length}</b><div class="selos">${v.map(seloHtml).join("")}</div></div>
+    <div class="card"><b>Seus selos <span class="faint">(só você vê)</span></b><div class="selos">${p.map(seloHtml).join("")}</div></div>`;
+}
+
 export function renderAluno(st, id, loc) {
   idAtual = id;
   if (st.encerrada) return `<div class="hd painel"><div class="p-topo">${ico("app-mosaico-vila", "m")}<div class="p-quem"><b>Mosaico Vila</b></div></div></div><div class="bd fim-tela" style="display:flex;flex-direction:column;justify-content:center;min-height:60vh"><div class="fim-ico" aria-hidden="true">✓</div><h2>Aula encerrada</h2><p class="muted">O Mestre encerrou a sessão. Obrigado pela participação, ${esc((st.alunos[id]?.nome || "").split(" ")[0])}!</p></div>`;
@@ -184,7 +196,7 @@ export function renderAluno(st, id, loc) {
   const f = me?.fam ? st.fams[me.fam] : null;
   let bd = "";
   switch (st.fase) {
-    case "entrada": bd = `<h2>Você entrou. Aguarde o início</h2><p class="muted">Você está na sala como <b>${esc(me?.nome)}</b>. O Mestre vai formar as famílias antes de iniciar.</p><button class="btn sec" data-a="manual">Como jogar</button><div class="card"><p class="muted" style="margin:0">O jogo fala de dinheiro, aluguel, herança e propostas de corrupção, sempre de famílias e personagens inventados. Os pontos são de mentira. Se algum tema pesar, você pode só observar ou falar com quem conduz.</p></div>`; break;
+    case "entrada": bd = `<h2>Você entrou. Aguarde o início</h2><p class="muted">Você está na sala como <b>${esc(me?.nome)}</b>. O Mestre vai formar as famílias antes de iniciar.</p><button class="btn sec" data-a="manual">Como jogar</button><div class="card"><p class="muted" style="margin:0">O jogo fala de dinheiro, aluguel, herança e atalhos com preço para a vila (como suborno e vista grossa), sempre de famílias e personagens inventados. Os pontos são de mentira. Se algum tema pesar, você pode só observar ou falar com quem conduz.</p></div>`; break;
     case "familias":
       bd = `<div class="card col" style="align-items:center;text-align:center">${iconeFamilia(f, 72)}<h2>${esc(f.nome)}</h2><p class="muted">${sozinho(st, f) ? "Você chefia esta família. Os 2 parentes automáticos seguem as suas decisões: a proposta do ano, o lance e o voto." : "Procure as pessoas com este símbolo e sentem juntas."}</p></div>
         ${me.achou ? enviado("Família encontrada.") : `<button class="btn ok block" data-a="achei">Achei minha família</button>`}`;
@@ -319,11 +331,11 @@ export function renderAluno(st, id, loc) {
       // R10: placar da pessoa = a parte dela no patrimônio da família + os pontos pessoais; só ela vê
       const parte = patrimonio(f, st.publico) / f.membros.length, pes = st.pessoal[id] || 0;
       // R21: os pontos pessoais (que podem entregar quem aceitou a proposta grande) ficam atrás de um toque
-      bd = `<h2>Fechamento</h2><div class="card" style="font-size:13px;background:#10223b;padding:8px;border-radius:8px;margin-bottom:8px"><b>Teoria dos jogos</b><br>Tragédia dos comuns (mata) · Free-rider · Votação de regra · Honestidade · Equilíbrio contrafactual · Equilíbrio de Nash</div><div class="card" style="font-size:13px;background:#10223b;padding:8px;border-radius:8px;margin-bottom:8px"><b>Dinâmica de grupos</b><br>Identidade da família · Norma social · Comparação · Sanção coletiva · Reputação</div><div class="card" style="font-size:13px;background:#10223b;padding:8px;border-radius:8px;margin-bottom:8px"><b>Gini do patrimônio:</b> ${st.historico?.length ? (st.historico[st.historico.length-1].gini?.toFixed(2) || "—") : "—"}<br><span style="font-size:11px">Índice de Gini do patrimônio por pessoa: mede a desigualdade. 0 = igualdade total · 1 = desigualdade máxima (uma família detém tudo).</span></div><div class="card"><b>A família</b><table class="vals" style="margin-top:6px"><tr><td>Sua parte no patrimônio da família (${n0(patrimonio(f, st.publico))} ÷ ${f.membros.length})</td><td class="n">${n0(parte)}</td></tr></table>` +
+      bd = `<h2 class="row">${ico(st.vitoria ? "trofeu" : "meta", "g")}Fim da partida</h2>${fimDaVila(st, id)}<div class="card"><b>Sua família</b><table class="vals" style="margin-top:6px"><tr><td>Sua parte no patrimônio da família (${n0(patrimonio(f, st.publico))} ÷ ${f.membros.length})</td><td class="n">${n0(parte)}</td></tr></table>` +
         (loc.verPessoal === "fim" ? `<table class="vals" style="margin-top:6px"><tr><td>Seus pontos pessoais</td><td class="n">${n0(pes)}</td></tr><tr><td><b>Seu placar</b></td><td class="n"><b>${n0(parte + pes)}</b></td></tr></table><p class="faint" style="margin:6px 0 0">Os pontos pessoais não entram no caixa da família, nas metas nem no telão.</p><button class="btn sec block" data-a="verPessoal" data-val="0" style="margin-top:8px">Esconder</button>`
           : `<button class="btn sec block" data-a="verPessoal" data-val="fim" style="margin-top:8px">Ver seu placar pessoal (incline a tela)</button>`) + `</div>` +
-        (ja ? enviado("Obrigado!") : `<div class="card"><b>O que mais te guiou hoje?</b><div class="row" style="margin-top:6px">${GUIAS.map((g) => `<button class="btn sm ${loc.guia === g ? "on" : "sec"} grow" data-a="guia" data-val="${g}">${g}</button>`).join("")}</div>
-          <b style="display:block;margin-top:10px">E o que mais pesou?</b><div class="row" style="margin-top:6px">${MOTIVOS.map((m) => `<button class="btn sm ${loc.motivo === m ? "on" : "sec"}" data-a="motivo" data-val="${m}">${m}</button>`).join("")}</div>
+        (ja ? enviado("Obrigado!") : `<div class="card"><b>Se quiser contar: como você jogou?</b><div class="row" style="margin-top:6px">${GUIAS.map((g) => `<button class="btn sm ${loc.guia === g ? "on" : "sec"} grow" data-a="guia" data-val="${g}">${g}</button>`).join("")}</div>
+          <b style="display:block;margin-top:10px">E o que mais pesou nas suas escolhas?</b><div class="row" style="margin-top:6px">${MOTIVOS.map((m) => `<button class="btn sm ${loc.motivo === m ? "on" : "sec"}" data-a="motivo" data-val="${m}">${m}</button>`).join("")}</div>
           <button class="btn ok block" style="margin-top:10px" data-a="final" ${loc.guia && loc.motivo ? "" : "disabled"}>Enviar</button></div>`);
       break;
     }

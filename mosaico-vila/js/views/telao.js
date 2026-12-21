@@ -1,3 +1,4 @@
+import { tituloDaVila, selosDaVila } from "../content/selos.js";
 import { nomeFase, progresso, agregadoOk, contagem, vista } from "../engine.js";
 import { NOVIDADE_DO_ANO, EXEMPLO_DO_ANO, EXEMPLO_VOTO, REGRAS_TXT, MOTIVOS, GUIAS, NIVEIS_PUBLICO } from "../content/vila.js";
 import { carta, cartaAno4, CONFIANCA, textoCarta, QUEM_GOLPE, FAIXAS_PCT, faixaDe, CHANCE_GOLPE, falaDe } from "../content/cartas.js";
@@ -51,7 +52,7 @@ function barra(st0) {
 function rotuloFase(st) {
   if (st.fase === "pequena") return "Proposta pequena · cada um por si";
   if (st.fase === "alvara") return "Proposta grande · uma pessoa sorteada";
-  if (st.fase === "mente" && st.cartas) return carta(st.cartas.ano4).grupo === "confianca" ? "Confiança" : "Honestidade";
+  if (st.fase === "mente" && st.cartas) return carta(st.cartas.ano4).grupo === "confianca" ? "Confiança" : "Atalho";
   return nomeFase(st);
 }
 
@@ -126,7 +127,7 @@ export function renderTelao(st, convite = "") {
   let body = "";
   switch (st.fase) {
     case "entrada":
-      body = topo(st, "Mosaico Vila") + `<div class="grid" style="grid-template-columns:1.1fr 1fr;flex:1;min-height:0"><div class="card col tl-convite" style="justify-content:center"><div class="row" style="gap:1.6cqw">${convite || ico("app-mosaico-vila", "xl")}<div><div class="fase">Código da sala</div><div class="mono" style="font-size:7cqw;font-weight:800;letter-spacing:.1em">${esc(st.codigo || "SIM-01")}</div></div></div><p class="big">Entre pelo celular. A turma vira uma vila; os grupos, famílias.</p><p class="rodape">O jogo fala de dinheiro, aluguel, herança e propostas de corrupção, sempre de famílias e personagens inventados. Se algum tema pesar, dá para só observar ou falar com quem conduz.</p></div>
+      body = topo(st, "Mosaico Vila") + `<div class="grid" style="grid-template-columns:1.1fr 1fr;flex:1;min-height:0"><div class="card col tl-convite" style="justify-content:center"><div class="row" style="gap:1.6cqw">${convite || ico("app-mosaico-vila", "xl")}<div><div class="fase">Código da sala</div><div class="mono" style="font-size:7cqw;font-weight:800;letter-spacing:.1em">${esc(st.codigo || "SIM-01")}</div></div></div><p class="big">Entre pelo celular. A turma vira uma vila; os grupos, famílias.</p><p class="rodape">O jogo fala de dinheiro, aluguel, herança e atalhos com preço para a vila (como suborno e vista grossa), sempre de famílias e personagens inventados. Se algum tema pesar, dá para só observar ou falar com quem conduz.</p></div>
         <div class="card" style="overflow:hidden"><h2>${st.ordem.length} na sala</h2><p class="muted" style="margin-top:1cqw">Aguarde a formação das famílias.</p></div></div>`;
       break;
     case "familias": {
@@ -414,7 +415,7 @@ export function paineisResultado(st) {
     // R14: a grande foi revelada antes das decisões (bannerGrande); aqui, a recapitulação ao lado da pequena
     const c = carta(st.cartas.grande), vs = Object.values(st.alvara.votos), ok = agregadoOk(vs.length), p = vs.length ? vs.filter(Boolean).length / vs.length : 0;
     const pq = st.pequena.n ? st.pequena.aceitaram / st.pequena.n : null;   // R16: mesma base (quem respondeu)
-    paineis.push({ nome: c.titulo, carta: true, dur: extra, html: `<div class="card col" style="flex:1;justify-content:center;gap:.9cqw">${carimbo("Corrupção", "", `grande-${st.seed}`)}
+    paineis.push({ nome: c.titulo, carta: true, dur: extra, html: `<div class="card col" style="flex:1;justify-content:center;gap:.9cqw">${carimbo("Atalho", "", `grande-${st.seed}`)}
       ${fato(c.icone, esc(textoCarta(c, st.alvara.aceito ? "aceito" : "recusado", { ...st.alvara.antes, teto: st.teto, perdido: st.alvara.estrago?.pontos })), st.alvara.aceito ? "mal" : "bom")}
       ${ok && !(pq != null && agregadoOk(st.pequena.n)) ? fato("ideia", `<b>${Math.round(100 * p)}%</b> aceitariam os 8 pontos ${esc(c.de)}.`) : ""}
       ${pq != null && agregadoOk(st.pequena.n) && ok ? fato("balanca", `Na proposta pequena do ano 2, <b>${Math.round(100 * pq)}%</b> aceitaram; na grande, <b>${Math.round(100 * p)}%</b> aceitariam.`) : ""}
@@ -447,7 +448,7 @@ function telaoResultado(st) {
 }
 
 // Cinco perguntas encadeadas, uma por tema, montadas com os dados da própria turma; R14: cada uma puxa a anterior.
-const TEMAS = ["Aluguel", "Voto", "Mata", "Honestidade", "Profissão"];
+const TEMAS = ["Aluguel", "Voto", "Mata", "Atalhos", "Vida real"];
 const ARTIGO = { monopolio: "o Monopólio", prosperidade: "a Prosperidade" };
 function perguntasFechamento(st) {
   const H = st.historico, g = (k) => H[k]?.gini ?? 0, gr = (k) => H[k]?.giniRenda ?? 0;
@@ -492,7 +493,7 @@ function perguntasFechamento(st) {
           ? `Na pequena, ${pq}% aceitaram${semNivel || !fe ? "" : ` (${fe}% do estrago de uma grande)`}. Na grande, em que uma pessoa só decidiria, ${pg}% aceitariam. Por que mais gente toparia a grande?`
           : `Na pequena, ${pq}% aceitaram${semNivel ? "" : fe >= 100 ? " (todos: o estrago inteiro de uma grande)" : ` (${fe}% do estrago de uma grande; se todos aceitassem, seria o estrago inteiro)`}. Na grande, ${pg}% aceitariam. Por que a pequena parece menos grave?`)
       : "Das propostas: na pequena, cada um decidiu por si; na grande, uma pessoa tinha o poder. Qual pareceu mais grave, e por quê?",
-    "Fora da vila: na profissão de vocês, onde estão a \"mata comum\" e as propostas pequenas?",
+    "Fora da vila: no dia a dia de vocês, onde existe uma \"mata comum\" e atalhos pequenos que todo mundo pensa em pegar?",
   ];
 }
 
@@ -573,7 +574,7 @@ const FALA_MIN = 10;
 function pctFala(x) { const p = pct(x.a, x.n); return { txt: `${p}%`, w: p }; }
 // R34: o carimbo bate uma vez só em cada lugar; nos redesenhos seguintes do telão (cada envio, cada clique), fica parado
 const carimbados = new Set();
-const carimbo = (txt = "Corrupção", cls = "", chave = "") => {
+const carimbo = (txt = "Atalho", cls = "", chave = "") => {
   const parado = chave && carimbados.has(chave);
   if (chave) carimbados.add(chave);
   return `<div class="carimbo${cls ? ` ${cls}` : ""}${parado ? " parado" : ""}">${esc(txt)}</div>`;
@@ -583,7 +584,7 @@ function barrasFalas(F, grande = false) {
 }
 function painelFalas(st) {
   const F = falasPequena(st), c = carta(st.cartas.pequena);
-  return `<div class="card col" style="justify-content:safe center;gap:1cqw;min-height:0">${carimbo(c.carimbo || "Corrupção", "md", `pequena-${st.seed}`)}
+  return `<div class="card col" style="justify-content:safe center;gap:1cqw;min-height:0">${carimbo("Atalho", "md", `pequena-${st.seed}`)}
     <p class="big" style="margin:0;font-size:2.15cqw">Metade leu <b>“presente em troca de”</b>; metade, às claras. Mesmos pontos, mesmo estrago: o carimbo é da proposta, não de quem aceitou.</p>
     ${F.ok ? `${barrasFalas(F, true)}<p class="rodape" style="margin:0">${F.igual ? "Mesmo resultado nas duas falas. Fora do jogo, a palavra muda decisões?" : F.acaso ? "Com tão poucas pessoas, diferença assim é comum por acaso. A palavra muda decisões?" : "Diferença maior que a do acaso, mas é pista, não prova. A palavra mudou a decisão?"}</p>` : `<p class="rodape" style="margin:0">A comparação das duas falas aparece com 10 ou mais respostas em cada uma e nenhuma perto de todos ou de ninguém, para não entregar respostas.</p>`}</div>`;
 }
@@ -602,10 +603,19 @@ function guiouTurma(st) {
   const nG = GUIAS.reduce((a, g) => a + (guias[g] || 0), 0) || 1, nM = MOTIVOS.reduce((a, m) => a + (motivos[m] || 0), 0) || 1;
   const top = MOTIVOS.slice().sort((a, b) => (motivos[b] || 0) - (motivos[a] || 0)).slice(0, 2);
   // R22: barras com porcentagem (antes, contagens soltas em letra pequena)
-  return `<div class="col fech-barras" style="gap:.7cqw"><b>O que guiou a turma (Platão e Hume)</b>${GUIAS.map((g) => `<div class="barra-rot" style="grid-template-columns:11cqw 1fr 6cqw;font-size:2cqw"><span>${g}</span><div class="barra"><i style="width:${pct(guias[g] || 0, nG)}%"></i></div><b class="mono">${pct(guias[g] || 0, nG)}%</b></div>`).join("")}</div>`;   // R22: "o que mais pesou" fica ao lado, embaixo da pergunta 5
+  return `<div class="col fech-barras" style="gap:.7cqw"><b>Como a turma jogou</b>${GUIAS.map((g) => `<div class="barra-rot" style="grid-template-columns:11cqw 1fr 6cqw;font-size:2cqw"><span>${g}</span><div class="barra"><i style="width:${pct(guias[g] || 0, nG)}%"></i></div><b class="mono">${pct(guias[g] || 0, nG)}%</b></div>`).join("")}</div>`;   // R22: "o que mais pesou" fica ao lado, embaixo da pergunta 5
+}
+
+// Fim de partida como jogo: título da vila e selos (só o que é da vila inteira; nada de escolha individual).
+function telaoFimDePartida(st) {
+  const t = tituloDaVila(st), v = selosDaVila(st), ganhos = v.filter((s) => s.ganho).length;
+  return topo(st, "Fim da partida") + `<div class="grid fim-tv" style="grid-template-columns:1fr 1.6fr;flex:1;min-height:0">
+    <div class="card col titulo-vila" style="justify-content:center;gap:1.2cqw">${ico(st.vitoria ? "trofeu" : "meta", "g")}<span class="faint" style="font-size:1.7cqw">Título da vila</span><h3 style="font-size:4.4cqw">${esc(t.nome)}</h3><p class="muted" style="margin:0;font-size:2cqw">${esc(t.frase)}</p></div>
+    <div class="card col" style="gap:1cqw;min-height:0"><b style="font-size:2.1cqw">Selos da vila: ${ganhos} de ${v.length}</b><div class="selos">${v.map((s) => `<div class="selo${s.ganho ? "" : " apagado"}">${ico(s.icone, "g")}<b>${esc(s.nome)}</b><span>${esc(s.desc)}</span></div>`).join("")}</div></div></div>`;
 }
 
 function telaoFechamento(st) {
+  if (!st.conversaFinal) return telaoFimDePartida(st);
   const ranking = porPatrimonio(st), vz = vezes(ranking);
   const k = st.pergunta || 0, qs = perguntasFechamento(st), apoio = apoioPergunta(st, k);
   const fin = Object.values(st.final);
@@ -613,29 +623,9 @@ function telaoFechamento(st) {
   const tam = qs[k].length + apoio.length, longa = tam > 170;
   return topo(st, "Fechamento") + `<div class="grid" style="grid-template-columns:1fr 1.25fr;flex:1;min-height:0">
     <div class="card col" style="min-height:0;gap:.7cqw;overflow:hidden"><h2 class="row" style="color:var(${st.vitoria ? "--ok" : "--warn"})">${ico(st.vitoria ? "trofeu" : "meta", "g")}${st.vitoria ? "O Mosaico Vila bateu a meta!" : "O Mosaico Vila não bateu a meta"}</h2>
-      ${k === 3 ? `<div class="col" style="gap:.6cqw;align-items:flex-start">${st.cartas && carta(st.cartas.pequena).carimbo ? carimbo(`${carta(st.cartas.pequena).carimbo} e corrupção`, "pq longo", `q4-${st.seed}`) : `${carimbo("Corrupção", "pq", `q4-${st.seed}`)}<span class="big" style="margin:0">as duas propostas</span>`}</div>` : `<p class="big" style="margin:0;font-size:2.1cqw">${vz.txt}</p>`}
-      <div class="linha-media">${k === 3 ? barrasPropostas(st) : k === 4 ? guiouTurma(st) : linhaDoTempo(st.historico, { F: 30, alto: 240, so: k === 2 ? "mata" : "desig" })}</div><p class="rodape teoria">De onde vem: ${esc(teoria(st, k))}</p>
-      <div class="teoria-jogos" style="margin-top:8px;padding:8px;background:rgba(0,0,0,.25);border-radius:8px;font-size:11px;line-height:1.4">
-        <b>Teoria dos jogos nesta vila</b><br>
-        • <b>Tragédia dos comuns:</b> a mata regenera, mas a extração de madeira reduz o estoque comum.<br>
-        • <b>Free-rider:</b> famílias que contribuíram abaixo da média para o bem público.<br>
-        • <b>Votação como escolha de regra:</b> Monopólio (eficiência) vs. Prosperidade (equidade).<br>
-        • <b>Honestidade como jogo:</b> a carta pequena testa cooperação individual; a grande testa confiança.<br>
-        • <b>Equilíbrio contrafactual:</b> se todas tivessem contribuído a mediana, o bem público e a mata estariam em outro nível.<br>
-        • <b>Equilíbrio de Nash:</b> ponto estável em que nenhuma família melhora sozinha mudando sua contribuição (dado o que as outras fazem). Representa uma situação em que as escolhas se equilibram.
+      ${k === 3 ? `<div class="col" style="gap:.6cqw;align-items:flex-start"><span class="big" style="margin:0">os dois atalhos</span></div>` : `<p class="big" style="margin:0;font-size:2.1cqw">${vz.txt}</p>`}
+      <div class="linha-media">${k === 3 ? barrasPropostas(st) : k === 4 ? guiouTurma(st) : linhaDoTempo(st.historico, { F: 30, alto: 240, so: k === 2 ? "mata" : "desig" })}</div>
       </div>
-      <div class="dinamica-grupos" style="margin-top:6px;padding:8px;background:rgba(0,0,0,.2);border-radius:8px;font-size:11px;line-height:1.4">
-        <b>Dinâmica de grupos nesta vila</b><br>
-        • <b>Identidade:</b> cada família decide por mediana (ninguém manda sozinho).<br>
-        • <b>Norma social:</b> a expectativa de contribuir e não ser free-rider.<br>
-        • <b>Comparação intergrupal:</b> as famílias veem o resultado da vila e ajustam.<br>
-        • <b>Sanção coletiva:</b> o colapso da mata prejudica a todos.<br>
-        • <b>Reputação:</b> ao longo dos 5 anos o grupo constrói (ou perde) confiança.
-      </div>
-      <div class="gini-box" style="margin-top:6px;padding:8px;background:rgba(0,0,0,.15);border-radius:8px;font-size:12px">
-        <b>Gini do patrimônio:</b> ${st.historico?.length ? st.historico[st.historico.length-1].gini?.toFixed(2) : "—"}<br>
-        <span style="font-size:11px;color:#a9bfd6">Índice de Gini do patrimônio por pessoa: mede a desigualdade da distribuição.<br>0 = igualdade total (todos com o mesmo) · 1 = desigualdade máxima (uma família detém tudo). Número do modelo da vila.</span>
-      </div></div>
     <div class="col" style="min-height:0"><div class="card pergunta" style="flex:1;min-height:0;overflow:hidden"><div class="temas">${TEMAS.map((t, i) => `<span class="${i === k ? "agora" : i < k ? "feito" : ""}">${t}</span>`).join("")}</div>
       <p class="pergunta-txt ${tam > 250 ? "longa longa2" : longa ? "longa" : ""}">${esc(qs[k])}</p>${apoio ? `<p class="rodape apoio">${esc(apoio)}</p>` : ""}${k === 0 ? `<div class="crono-mini">${cronometro(st, "Dupla, depois da síntese", 60, 90)}</div>` : ""}</div>
       </div></div>`;
