@@ -50,3 +50,19 @@ export function selosDaPessoa(st, id) {
   if (respostas.length >= 2) out.push({ id: "reto", icone: "meta", nome: "Fora dos atalhos", desc: "Recusou os atalhos que apareceram.", ganho: atalhos === 0 });
   return out;
 }
+
+// Estilo de jogo da pessoa (só no celular dela): um apelido pelo que mais fez na vila. É brincadeira de jogo, não avaliação.
+export function estiloDaPessoa(st, id) {
+  const anos = Object.keys(st.props || {}).filter((a) => st.props[a]?.[id] && !st.props[a][id].auto);
+  if (!anos.length) return null;
+  const media = (c) => anos.reduce((a, k) => a + (st.props[k][id][c] || 0), 0) / anos.length;
+  const rep = media("rep"), pub = media("pub"), car = media("car");
+  const lances = Object.values(st.lances || {}).filter((l) => l?.[id]).length;
+  const pontos = [
+    ["Guardião da mata", "Você cuidou da mata: replantou e pensou na vila antes de pensar no caixa.", rep / 10],
+    ["Construtor da praça", "Você pôs a mão no bolso para o bem público, e todo mundo ganhou com isso.", pub / 25],
+    ["Lenhador de risco", "Você apostou na madeira. Rendeu para a família, mas a mata sentiu.", car / 2],
+    ["Comerciante de lotes", "Você foi ao mercado e disputou lotes. Sabia o que queria.", lances / 2],
+  ].sort((a, b) => b[2] - a[2]);
+  return pontos[0][2] < 0.3 ? { nome: "Equilibrista", desc: "Você não foi para nenhum extremo: mexeu um pouco em tudo." } : { nome: pontos[0][0], desc: pontos[0][1] };
+}
