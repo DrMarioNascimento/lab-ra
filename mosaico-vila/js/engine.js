@@ -213,8 +213,8 @@ export function reduzir(st, a) {
     case "palpite": if (s.fase === "lances" && s.alunos[a.id]) (s.palpite[s.ano] ??= {})[a.id] = a.v; break;
     case "config":
       if (typeof a.semTroco === "boolean" && !(s.ano >= 4 && s.fase !== "abertura")) s.semTroco = a.semTroco;
-      if (typeof a.semTelao === "boolean") s.semTelao = a.semTelao;   // sem telão: o celular carrega tudo (exemplos, vila, voto)
-      if (typeof a.conversaFinal === "boolean") s.conversaFinal = a.conversaFinal;   // fim de partida com conversa final (opcional)
+      if (typeof a.semTelao === "boolean") { s.semTelao = a.semTelao; if (a.semTelao) s.conversaFinal = false; }   // sem telão: o celular carrega tudo (exemplos, vila, voto)
+      if (typeof a.conversaFinal === "boolean" && !s.semTelao) s.conversaFinal = a.conversaFinal;   // fim de partida com conversa final (opcional)
       if (typeof a.curto === "boolean") s.curto = a.curto;   // R17: aula atrasada: conversa do voto em 60 s e da família em 30 s nos anos 4 e 5
       break;
     case "lance": {
