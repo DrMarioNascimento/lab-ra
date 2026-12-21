@@ -391,7 +391,7 @@ export function progresso(s) {
     case "abertura": return s.ano <= 4 ? { rot: "responderam a pergunta", feito: Object.keys(s.controle[s.ano] || {}).length, total: n } : { rot: "deram o palpite", feito: Object.keys(s.prev5).length, total: n };
     case "conversa": return { rot: "conferiram a regra", feito: Object.keys(s.controle.voto || {}).length, total: n };
     case "voto": return { rot: "votaram", feito: Object.keys(s.voto).length, total: n };
-    case "fechamento": return { rot: "responderam", feito: Object.keys(s.final).length, total: n };
+    case "fechamento": if (!s.conversaFinal) return null; return { rot: "responderam", feito: Object.keys(s.final).length, total: n };
     default: return null;
   }
 }
