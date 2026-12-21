@@ -4,7 +4,7 @@ import { LIMITES, lanceMinimo, CARGA_RENDE, CARGA_TIRA, REPLANTA_POR, REPLANTA_D
 import { carta, cartaAno4, cartaPequena, cartaComFala, textoCarta, QUEM_GOLPE, FAIXAS_PCT, GANHO_PEQUENA, GANHO_GRANDE } from "../content/cartas.js";
 import { iconeFamilia, ico, pctL, nL } from "./desenho.js";
 import { decorrido, tempoResultado } from "./telao.js";
-import { tituloDaVila, selosDaVila, selosDaPessoa, estiloDaPessoa } from "../content/selos.js";
+import { tituloDaVila, selosDaVila, selosDaPessoa, estiloDaPessoa, naVidaReal } from "../content/selos.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const n0 = (x) => Math.round(x).toLocaleString("pt-BR");
@@ -187,6 +187,8 @@ function fimDaVila(st, id) {
 
 // Sem telão: o celular carrega o que o telão mostraria (exemplo do ano, vila, exemplo do voto).
 const exemploCel = (ex, tit = "Um exemplo", st) => ex ? `<div class="card"><b>${tit}</b><ul style="margin:6px 0 0 18px;padding:0">${(typeof ex.linhas === "function" ? ex.linhas(st) : ex.linhas || []).map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>` : "";
+const MARCAS = [["Guardião da mata", "arvore-dourada", "cuidar da mata"], ["Construtor da praça", "publico-1-praca", "investir no bem público"], ["Lenhador de risco", "toco", "apostar na madeira"], ["Comerciante de lotes", "moradia-cabana", "disputar lotes"]];
+const marcaCel = (st, id) => st.marca?.[id] ? `<div class="card missao"><b>${ico(MARCAS.find((m) => m[0] === st.marca[id])?.[1] || "meta", "g")} Sua marca na vila: ${esc(st.marca[id])}</b></div>` : `<div class="card"><b>Que marca você quer deixar na vila?</b><p class="faint" style="margin:2px 0 8px">Escolha uma só. Não muda nenhuma regra: no fim, a vila mostra se você cumpriu.</p><div class="opcoes-iguais">${MARCAS.map((m) => `<button class="opt" data-a="marca" data-val="${m[0]}">${ico(m[1], "g")}<b>${m[0]}</b><span class="faint">${m[2]}</span></button>`).join("")}</div></div>`;
 const vilaCel = (st) => `<div class="card"><b>A vila agora</b><table class="vals" style="margin-top:6px"><tr><td>Mata</td><td class="n">${st.teto ? Math.round((st.mata / st.teto) * 100) : 0}%</td></tr><tr><td>Bem público (nível)</td><td class="n">${st.publico}</td></tr><tr><td>Lotes livres</td><td class="n">${(st.lotes || []).filter((x) => x == null).length}</td></tr></table></div>`;
 
 // Placar da família ao longo dos anos (patrimônio por pessoa) contra a média da vila. Só totais: ninguém vê outra família.
@@ -226,7 +228,7 @@ export function renderAluno(st, id, loc) {
         ${r.imposto ? `<tr><td>Imposto ao bem público (lotes e pessoas)</td><td class="n">${sinal(-L.imposto)}</td></tr>` : ""}
         ${r.piso ? `<tr><td>Piso de renda</td><td class="n">${sinal(L.piso)}</td></tr>` : ""}
         ${r.aluguel || r.recebido || r.imposto || r.piso ? `<tr><td><b>Renda do ano</b></td><td class="n"><b>${sinal(L.total)}</b></td></tr>` : ""}
-        <tr><td>Lotes</td><td class="n">${f.lotes}</td></tr></table></div>${st.semTelao ? exemploCel(EXEMPLO_DO_ANO[st.ano], "Um exemplo", st) + vilaCel(st) : ""}${st.ano >= 3 ? `<p class="faint">Regra: ${REGRAS_TXT[st.regra].nome}. ${esc(REGRAS_TXT[st.regra].curto)}</p>` : ""}${st.ano === 5 ? prev5(st, id) : controle(st, id)}`;
+        <tr><td>Lotes</td><td class="n">${f.lotes}</td></tr></table></div>${st.semTelao ? exemploCel(EXEMPLO_DO_ANO[st.ano], "Um exemplo", st) + vilaCel(st) : ""}${st.ano <= 2 && !me?.auto ? marcaCel(st, id) : ""}${st.ano >= 3 ? `<p class="faint">Regra: ${REGRAS_TXT[st.regra].nome}. ${esc(REGRAS_TXT[st.regra].curto)}</p>` : ""}${st.ano === 5 ? prev5(st, id) : controle(st, id)}`;
       break;
     }
     case "decidir": {
@@ -346,7 +348,7 @@ export function renderAluno(st, id, loc) {
       // R10: placar da pessoa = a parte dela no patrimônio da família + os pontos pessoais; só ela vê
       const parte = patrimonio(f, st.publico) / f.membros.length, pes = st.pessoal[id] || 0;
       // R21: os pontos pessoais (que podem entregar quem aceitou a proposta grande) ficam atrás de um toque
-      bd = `<h2 class="row">${ico(st.vitoria ? "trofeu" : "meta", "g")}Fim da partida</h2>${fimDaVila(st, id)}${evolucaoCel(st, f)}<div class="card"><b>Sua família</b><table class="vals" style="margin-top:6px"><tr><td>Sua parte no patrimônio da família (${n0(patrimonio(f, st.publico))} ÷ ${f.membros.length})</td><td class="n">${n0(parte)}</td></tr></table>` +
+      bd = `<h2 class="row">${ico(st.vitoria ? "trofeu" : "meta", "g")}Fim da partida</h2>${fimDaVila(st, id)}${evolucaoCel(st, f)}<div class="card"><b>Na vida real</b><ul style="margin:6px 0 0 18px;padding:0">${naVidaReal(st).map((l) => `<li style="margin:4px 0">${esc(l)}</li>`).join("")}</ul></div><div class="card"><b>Sua família</b><table class="vals" style="margin-top:6px"><tr><td>Sua parte no patrimônio da família (${n0(patrimonio(f, st.publico))} ÷ ${f.membros.length})</td><td class="n">${n0(parte)}</td></tr></table>` +
         (loc.verPessoal === "fim" ? `<table class="vals" style="margin-top:6px"><tr><td>Seus pontos pessoais</td><td class="n">${n0(pes)}</td></tr><tr><td><b>Seu placar</b></td><td class="n"><b>${n0(parte + pes)}</b></td></tr></table><p class="faint" style="margin:6px 0 0">Os pontos pessoais não entram no caixa da família, nas metas nem no telão.</p><button class="btn sec block" data-a="verPessoal" data-val="0" style="margin-top:8px">Esconder</button>`
           : `<button class="btn sec block" data-a="verPessoal" data-val="fim" style="margin-top:8px">Ver seu placar pessoal (incline a tela)</button>`) + `</div>` +
         (ja ? enviado("Obrigado!") : `<div class="card"><b>Se quiser contar: como você jogou?</b><div class="row" style="margin-top:6px">${GUIAS.map((g) => `<button class="btn sm ${loc.guia === g ? "on" : "sec"} grow" data-a="guia" data-val="${g}">${g}</button>`).join("")}</div>
@@ -368,6 +370,7 @@ export function acaoAluno(a, el, { st, id, loc, dispatch }) {
     case "car": loc.car = +val; return true;
     case "propor": dispatch({ t: "propor", id, p: { pub: loc.pub, rep: loc.rep, car: loc.car } }); return true;
     case "prever": dispatch({ t: "prever", id, v: val }); return true;
+    case "marca": dispatch({ t: "marca", id, v: val }); return true;
     case "rolar": loc.face = 1 + Math.floor(Math.random() * 6); return true;
     case "mente": dispatch({ t: "mente", id, face: loc.face, acertei: val === "1" }); return true;   // dado: "acertei"; carta: ficar/confiar
     case "controle": dispatch({ t: "controle", id, op: +val }); return true;

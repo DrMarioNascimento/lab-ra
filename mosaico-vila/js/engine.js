@@ -194,6 +194,7 @@ export function reduzir(st, a) {
       };
       break;
     }
+    case "marca": if (s.alunos[a.id] && !(s.marca?.[a.id]) && ["Guardião da mata", "Construtor da praça", "Lenhador de risco", "Comerciante de lotes"].includes(a.v)) (s.marca ??= {})[a.id] = a.v; break;   // marca escolhida: só identidade, não muda nenhuma regra
     case "prever": if (s.fase === "decidir") (s.previsao[s.ano] ??= {})[a.id] = a.v; break;
     // carta do ano 4: "acertei" no dado, "ficar" na honestidade, "confiar" na confiança (todas pessoais e secretas)
     case "mente": if (s.fase === "mente" && s.alunos[a.id] && s.mente[a.id] == null) { s.mente[a.id] = !!a.acertei; if (a.face) s.dado[a.id] = a.face; } break;

@@ -45,6 +45,8 @@ export function selosDaPessoa(st, id) {
   const respostas = [st.pequena?.votos?.[id], st.alvara?.votos?.[id]].filter((v) => v != null);
   const atalhos = respostas.filter(Boolean).length;
   const out = [];
+  const e = estiloDaPessoa(st, id);
+  if (st.marca?.[id]) out.push({ id: "marca", icone: "meta", nome: "Palavra cumprida", desc: `Sua marca era ${st.marca[id]}, e foi isso que você fez.`, ganho: e?.nome === st.marca[id] });
   out.push({ id: "plantou", icone: "arvore-redonda", nome: "Mão na terra", desc: "Propôs replantio em 3 anos ou mais.", ganho: rep >= 3 });
   out.push({ id: "pub", icone: "publico-1-praca", nome: "Pé na praça", desc: "Propôs 20% ou mais para o bem público em 3 anos ou mais.", ganho: pub >= 3 });
   if (respostas.length >= 2) out.push({ id: "reto", icone: "meta", nome: "Fora dos atalhos", desc: "Recusou os atalhos que apareceram.", ganho: atalhos === 0 });
@@ -65,4 +67,15 @@ export function estiloDaPessoa(st, id) {
     ["Comerciante de lotes", "Você foi ao mercado e disputou lotes. Sabia o que queria.", lances / 2],
   ].sort((a, b) => b[2] - a[2]);
   return pontos[0][2] < 0.3 ? { nome: "Equilibrista", desc: "Você não foi para nenhum extremo: mexeu um pouco em tudo." } : { nome: pontos[0][0], desc: pontos[0][1] };
+}
+
+// "Na vida real": até 3 frases do dia a dia ligadas ao que aconteceu nesta vila. Sem nome de teoria, sem autor, sem data.
+export function naVidaReal(st) {
+  const L = [], g = giniFinal(st), m = mataFrac(st);
+  if (st.colapsouAlguma || m < 0.3) L.push("Quando cada um tira só um pouquinho do que é de todos, acaba mais rápido do que parece. Pense na água da casa, na quadra, na fila do laboratório.");
+  else L.push("Quando a turma combinou de cuidar do que é de todos, sobrou para todo mundo. Isso acontece em condomínio, em time e em grupo de trabalho.");
+  if (g >= 0.2) L.push("Quem começa na frente tende a ficar mais na frente, porque o aluguel e os lotes juntam em poucas mãos. Na vida, regras diferentes dão resultados diferentes para os mesmos jogadores.");
+  else L.push("Com as famílias mais perto umas das outras, a vila aguentou melhor os sustos. Quando muita gente fica para trás, o grupo inteiro paga.");
+  L.push(st.votoTrocou ? "A turma mudou a regra no meio do caminho. Regra não é natureza: quem joga pode votar e trocar." : "A turma manteve a regra. Manter também é escolher, e dá para mudar na próxima votação.");
+  return L;
 }

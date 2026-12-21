@@ -111,7 +111,7 @@ export async function conectar() {
 
 // ---------------------------------------------------------------- professor (anfitrião)
 const PUB_MIN_MS = 250;
-const ACOES_DO_ALUNO = new Set(['achei', 'alvara', 'controle', 'lance', 'mente', 'palpite', 'palpitePct', 'pequena', 'prever', 'propor', 'quem', 'voto', 'final']);
+const ACOES_DO_ALUNO = new Set(['achei', 'alvara', 'controle', 'lance', 'mente', 'palpite', 'palpitePct', 'pequena', 'prever', 'propor', 'quem', 'voto', 'final', 'marca']);
 
 export async function abrirSala(jogo, aoEntrar, aoAcao) {
   const b = await conectar();
