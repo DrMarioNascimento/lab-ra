@@ -191,15 +191,15 @@ function render(state){
  if(admin)reportState=state
 }
 function csv(){
- const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos do time','Caso individual','Respostas']]
+ const rows=[['Apelido','Time','Lance','Tema','Papel','Previsão ou voto','Sugestão','Gabarito','Acertou','Pontos do time','Caso individual','Respostas','Pergunta','Frase defendida','Veredito']]
  for(const p of Object.values(reportState.people)){
  const name=[p.name,s.teams[p.team].name]
- p.history.forEach((h,i)=>rows.push([...name,i+1,s.log[i].topic,h.host?'Mandante':'Visitante',h.host?h.answer:verdict(h.answer),h.aim,s.log[i].correct,h.answer==null?'':h.hit?'Sim':'Não',s.log[i].delta[p.team]]))
+ p.history.forEach((h,i)=>rows.push([...name,i+1,s.log[i].topic,h.host?'Mandante':'Visitante',h.host?h.answer:verdict(h.answer),h.aim,s.log[i].correct,h.answer==null?'':h.hit?'Sim':'Não',s.log[i].delta[p.team],'','',s.log[i].q,s.log[i].phrase,verdict(s.log[i].goal)]))
  if(p.previous)rows.push([...name,'','','','','','','','','Revisão anterior',p.previous.join(' / ')])
  if(p.review)rows.push([...name,'','','','','','','','','Parecer',p.review])
  p.exit?.forEach((words,j)=>rows.push([...name,'','','','','','','','',j<2?E.challenge(unit,p.k,j)[0]:'Revisão final',words.join(' / ')]))
  }
- const data=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')
+ const data=rows.map(r=>rows[0].map((_,j)=>r[j]).map(v=>'"'+String(v??'').replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));a.download='VAR-'+code+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 app.onsubmit=async e=>{
