@@ -46,6 +46,17 @@ Data: 24/12/2026. Uma rodada com correção e reavaliação. Escalas de `mosaico
 
 Só chuta 0%; iniciante 62%; mediano 99%; bom 100% chegam ao fim.
 
-## Pendência
+## Reavaliação com as três fases (24/12/2026, noite)
 
-Dedução só passa quando a cor deixar de dar a resposta (fase 2). É mudança de regra: decisão do autor.
+Fase 1: cor e forma. Fase 2: encaixe cinza, só a forma. Fase 3: o trecho mostra só a situação do osso e todas as vagas têm o mesmo sinal. Cada fase abre quando a anterior é concluída; `?fases=abertas` libera todas para o professor testar.
+
+- Dedução: de 7,0 para 9,0 (mínimo 9,0). Vale para a fase 3; as fases 1 e 2 são preparação.
+- GAMS: de 4,5 para 4,6. Demais critérios sem mudança. Nenhum abaixo do mínimo nesta passagem.
+- Rodadas limpas: 0 de 15, porque houve correção. Autoavaliação, sem alunos.
+
+| Simulação (500 corridas por perfil) | Chega ao fim |
+|---|---|
+| Fase 2: iniciante / mediano / bom | 63% / 99% / 100% |
+| Fase 3: não sabe a ordem | 0% |
+| Fase 3: sabe 3 de 5 / 4 de 5 | 24% / 63% |
+| Fase 3: sabe e às vezes erra / sabe tudo | 88% / 100% |
