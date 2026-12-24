@@ -60,3 +60,27 @@ Fase 1: cor e forma. Fase 2: encaixe cinza, só a forma. Fase 3: o trecho mostra
 | Fase 3: não sabe a ordem | 0% |
 | Fase 3: sabe 3 de 5 / 4 de 5 | 24% / 63% |
 | Fase 3: sabe e às vezes erra / sabe tudo | 88% / 100% |
+
+## Avaliação da versão completa, do zero (24/12/2026, noite)
+
+Duas passagens sobre o jogo com três fases, na ordem das escalas. A primeira teve correção obrigatória; a segunda fechou sem. **Rodadas limpas seguidas: 1 de 15.** Autoavaliação, sem avaliador independente e sem alunos.
+
+| Critério | 1ª | 2ª | Mínimo | Justificativa |
+|---|---|---|---|---|
+| Premissa | 9,0 | 9,0 | 9,0 | Osso forte depende de conserto e de carga na medida |
+| Estrutura | 9,0 | 9,0 | 9,0 | Reconhecer, comparar forma, decidir pela situação |
+| Jogo limpo | 8,5 | 9,0 | 9,0 | Em 5 de 10 perguntas a certa era a mais longa; agora em 2. A ordem é lembrada antes da fase 3 |
+| Prosa | 8,5 | 8,5 | 8,0 | Frases curtas e diretas |
+| Consistência | 8,0 | 9,0 | 9,0 | O README não citava as fases |
+| Fichas de personagem | não se aplica | | | Ninguém fala |
+| Perfis (Big Five), média | 4,5 | 4,5 | 4,5 | Abertura 4,6; conscienciosidade 4,7; extroversão 4,3; amabilidade 4,3; estabilidade 4,6 |
+| GAMS, média | 4,5 | 4,6 | 4,5 | Intrínseca 4,6; integrada 4,3; identificada 4,7; externa inv. 4,7; amotivação inv. 4,6 |
+| Conferência técnica | não passa | passa | passa | Perguntas, textos, telas e toque conferidos |
+| 3D: pertencimento, segurança, celular | 9,0 | 9,0 | 9,0 | Toda peça é parte da remodelação; só toque |
+| 3D: dedução | 9,0 | 9,0 | 9,0 | Fase 3: não saber a ordem 0%; combinar a cor do desenho 0% |
+| 3D: ambiente, dinâmica, novidade, viabilidade | 8,5 a 9,0 | 8,5 a 9,0 | 8,0 | Cada fase muda o que observar |
+| 3D: persistência | não se aplica | | | Sem inventário entre capítulos |
+
+Curva de aprendizagem simulada na fase 3 (conhece 1 das 5 situações e aprende com o retorno): passa em 1 a 2 corridas na mediana; os 10% mais lentos, em até 3. A chance de aprender a cada retorno (30% a 70%) é suposição, não dado de aluno.
+
+No limite, sem folga: média dos perfis (4,5), premissa, jogo limpo e dedução (9,0).

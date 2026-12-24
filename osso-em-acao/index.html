@@ -107,15 +107,15 @@ window.Motor={novo,passo,guarda,reforco,SEQ,DUR}
 
 const PERG=[
  {q:'O salto abriu uma microfissura. Quem retira o tecido danificado?',o:['Osteoclasto','Osteoblasto','Osteócito'],p:'O osteoclasto retira o tecido danificado. Depois o osteoblasto forma matriz nova.'},
- {q:'Cálcio e fosfato chegaram a um trecho vazio. Por que não endurece?',o:['Falta a matriz que recebe o mineral','Falta mais cálcio no sangue','Falta o osteoclasto voltar'],p:'O mineral se deposita na matriz. Primeiro vem o osteoide, depois o cristal.'},
+ {q:'Cálcio e fosfato chegaram a um trecho vazio. Por que não endurece?',o:['Falta a matriz que recebe o mineral','Falta mais cálcio circulando no sangue','Falta o osteoclasto voltar'],p:'O mineral se deposita na matriz. Primeiro vem o osteoide, depois o cristal.'},
  {q:'Quem percebe a carga do salto lá de dentro do osso?',o:['Osteócito','Osteoclasto','Osteoblasto'],p:'O osteócito vive dentro da matriz. Com seus prolongamentos, percebe a carga e avisa as outras células.'},
  {q:'Alguém fica meses sem se mexer e perde osso. O que aconteceu ali?',o:['A retirada passou a formação','A retirada parou de vez','A formação passou a retirada'],p:'Com menos carga, o osso perde mais do que repõe.'},
  {q:'Um osteoblasto ficou preso na matriz que ajudou a formar. O que ele vira?',o:['Osteócito','Osteoclasto','Osteoide'],p:'Parte dos osteoblastos fica na matriz e se torna osteócito. O osteoclasto tem outra origem.'},
  {q:'O osteoide já está no lugar. Por que o trecho ainda é fraco?',o:['Falta o mineral endurecer','Falta retirar o osteoide','Falta colágeno na matriz'],p:'O osteoide já tem colágeno, que dá flexibilidade. O mineral dá a dureza.'},
  {q:'Correr e saltar na medida certa, por meses, faz o que com o osso?',o:['Estimula a ficar mais resistente','Só desgasta, pouco a pouco','Nada, depois da fase adulta'],p:'O osso responde à carga. O problema é carga demais sem tempo para o conserto.'},
  {q:'No corpo, quanto tempo leva a renovação de um trecho?',o:['Alguns meses','Alguns dias','Mais de dez anos'],p:'Aqui leva segundos. No corpo, são meses. Por isso o treino aumenta aos poucos.'},
- {q:'A pessoa aumentou os saltos rápido demais, sem descanso. Qual é o risco?',o:['A microfissura crescer antes do conserto','O osso mineralizar rápido demais','O osteócito retirar o osso'],p:'Se o dano passa do conserto, pode surgir uma lesão por estresse no osso.'},
- {q:'Por que um trecho em reforma aguenta menos o salto?',o:['O tecido velho saiu e o novo não endureceu','O mineral novo é duro demais','O osteoblasto retirou a matriz'],p:'Primeiro sai o tecido danificado. Até a matriz nova mineralizar, o trecho fica mais fraco.'}]
+ {q:'A pessoa aumentou os saltos rápido demais, sem descanso. Qual é o risco?',o:['A microfissura crescer antes do conserto','O osso ficar com mineral demais no lugar','O osteócito retirar o osso'],p:'Se o dano passa do conserto, pode surgir uma lesão por estresse no osso.'},
+ {q:'Por que um trecho em reforma aguenta menos o salto?',o:['O tecido velho saiu e o novo não endureceu','O mineral novo deixou o trecho duro demais','O osteoblasto retirou a matriz'],p:'Primeiro sai o tecido danificado. Até a matriz nova mineralizar, o trecho fica mais fraco.'}]
 
 // ===== Tela =====
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -255,8 +255,8 @@ let leva=0
 function acaba(){rodando=false;const m=Math.floor(s.dist),novoR=m>recorde;if(novoR){recorde=m;grava(chave(nivel),m)}
  const passou=s.fim==='chegou'&&nivel<3;if(passou&&aberta<=nivel){aberta=nivel+1;grava('osso-em-acao-aberta',aberta)}$('proxima').hidden=!passou;$('proxima').textContent='Ir para a fase '+(nivel+1);$('denovo').className=passou?'segunda':''
  toca(s.fim==='chegou'?660:200,.5,.1,'triangle',s.fim==='chegou'?990:60)
- setTimeout(()=>{$('ftit').textContent=s.fim==='chegou'?nivel===3?'Você leu o osso e ele aguentou!':'O osso aguentou a corrida!':'O osso quebrou';$('fm').textContent=m+' m';$('ftx').textContent=(novoR?'Novo recorde! ':'Recorde: '+recorde+' m. ')+s.prontos+(s.prontos===1?' trecho ficou forte':' trechos ficaram fortes')+' e a maior sequência foi '+s.maior+'.'
- const pior=Object.entries(s.falhou).sort((a,b)=>b[1]-a[1])[0];$('fdica').textContent=pior?DICA[pior[0]]:LEVA[leva++%LEVA.length];$('fim').hidden=false},700)}
+ setTimeout(()=>{$('ftit').textContent=s.fim==='chegou'?nivel===3?'Você leu o osso e ele aguentou!':'O osso aguentou a corrida!':'O osso quebrou';$('fm').textContent=m+' m';$('ftx').textContent=(novoR?'Novo recorde! ':'Recorde: '+recorde+' m. ')+(s.prontos?s.prontos+(s.prontos===1?' trecho ficou forte':' trechos ficaram fortes')+' e a maior sequência foi '+s.maior+'.':'Ainda sem trecho forte. Complete as cinco peças de um mesmo pedaço.')
+ const pior=Object.entries(s.falhou).sort((a,b)=>b[1]-a[1])[0];$('fdica').textContent=passou&&nivel===2?'Guarde a ordem para a fase 3: retira, chega o osteoblasto, forma a matriz, prende o osteócito, endurece.':pior?DICA[pior[0]]:LEVA[leva++%LEVA.length];$('fim').hidden=false},700)}
 const col=(e,fixa)=>{const r=cv.getBoundingClientRect(),v=(e.clientX-r.left)/R.cel,c=s.peca.c;if(fixa&&v>c-.16&&v<c+1.16)return c;return Math.max(0,Math.min(3,Math.floor(v)))}// folga na divisa: a peça não treme entre dois trechos
 let bolhaVista=false
 const AQUI='Toque no osso, aqui embaixo'
@@ -278,7 +278,7 @@ $('jogar').onclick=$('denovo').onclick=comeca
 $('proxima').onclick=()=>{nivel++;capa();s=novo(nivel);$('fim').hidden=true;$('inicio').hidden=false}
 $('fases').onclick=()=>{capa();s=novo(nivel);$('fim').hidden=true;$('inicio').hidden=false}
 $('guardar').onclick=()=>{if(rodando&&guarda(s))toca(420,.09,.05)}
-$('som').onclick=()=>{som=!som;$('som').style.opacity=som?1:.45}
+$('som').onclick=()=>{som=!som;$('som').style.opacity=som?1:.6;$('som').textContent=som?'Som':'Mudo'}
 document.addEventListener('visibilitychange',()=>{ant=performance.now()})
 window.Jogo={get s(){return s},comeca,pergunta,set r(v){rodando=v}}
 Promise.all([...SEQ.map(k=>new Promise(ok=>{const i=img[k]=new Image();i.onload=ok;i.src=PECAS[k]})),new Promise(ok=>{COR.onload=ok;COR.src=CORREDOR.src}),...ARV.map((m,i)=>new Promise(ok=>{m.onload=ok;m.src=ARVORES[i]}))]).then(()=>{mede();prepara();capa();requestAnimationFrame(quadro)})
