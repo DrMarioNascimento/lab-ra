@@ -51,7 +51,9 @@ export class Partida {
     this.humano = this.ch.find((c) => !c.bot) || null;
     const M = { dominio: Dominio, zero: Zero, resgate: Resgate, treino: Treino }[this.o.modo];
     this.modo = new M(this); this.nRodadas = this.modo.rodadas; this.rodada = 0; this.placar = [0, 0]; this.historico = [];
-    this.cerebros = this.ch.map((c) => (c.bot ? new Cerebro(this, c) : null));
+    // 'piloto': um jogador simulado no lugar da pessoa (só para as baterias de avaliação; o jogo publicado não usa)
+    if (this.o.piloto && this.humano) { this.humano.sim = this.o.piloto; this.humano.nivel = this.o.piloto.nivelEq ?? 2; this.humano.perfil = this.o.piloto.perfil || 'estrategista'; }
+    this.cerebros = this.ch.map((c) => (c.bot || c.sim ? new Cerebro(this, c) : null));
     this.iniciaRodada();
   }
   emite(e) { this.ev.push(e); }
@@ -85,7 +87,7 @@ export class Partida {
     if (this.fase === 'fim') return;
     this.tRodada += dt;
     // todos decidem olhando o mesmo instante; só depois todos agem (ninguém leva vantagem pela ordem)
-    for (const c of this.ch) if (c.bot) this.cerebros[c.id].pensa(dt);
+    for (const c of this.ch) if (this.cerebros[c.id]) this.cerebros[c.id].pensa(dt);
     this.nTick = (this.nTick || 0) + 1; const ordem = this.nTick & 1 ? this.ch : this.ordemInv || (this.ordemInv = this.ch.slice().reverse());
     for (const c of ordem) {
       if (c.estado === 'ativo' && !c.parado) { this.move(c, dt); this.atira(c, dt); this.interage(c, dt); c.st.ativo += dt; }

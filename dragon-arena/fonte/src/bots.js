@@ -9,8 +9,8 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Cerebro {
   constructor(m, c) { this.m = m; this.c = c; this.nav = m.world.nav; this.visitou = new Set(); this.reinicia(); }
-  reinicia() { this.meta = null; this.cam = null; this.ic = 0; this.tDec = 0; this.tPerc = 0; this.ini = null; this.tReage = 0; this.ey = 0; this.ep = 0; this.ordem = null; this.tPreso = 0; this.ultAndou = this.c.andou; this.tCam = 0; this.lado = this.m.rand() < 0.5 ? 1 : -1; this.tLado = 0; this.quedasRec = []; this.tSair = null; this.espalha = this.m.rand(); this.tMira = 0; this.avanca = false; }
-  nivel() { return NIVEIS[this.c.nivel]; }
+  reinicia() { this.meta = null; this.cam = null; this.ic = 0; this.tDec = 0; this.tPerc = 0; this.ini = null; this.tReage = 0; this.ey = 0; this.ep = 0; this.ordem = null; this.tPreso = 0; this.ultAndou = this.c.andou; this.tCam = 0; this.lado = this.m.rand() < 0.5 ? 1 : -1; this.tLado = 0; this.quedasRec = []; this.tSair = null; this.espalha = this.m.rand(); this.tMira = 0; this.avanca = false; this.tHesita = 0; }
+  nivel() { return this.c.sim || NIVEIS[this.c.nivel]; }
   recebeOrdem(de, ordem, pos) {
     const c = this.c; if (c.estado !== 'ativo') return;
     let resp = 'Entendido'; if (c.carrega) resp = 'Estou transportando'; else if (c.inter && c.inter.t > 0.2) resp = 'Preciso terminar aqui primeiro';
@@ -19,7 +19,8 @@ export class Cerebro {
   }
   // ---------- percepção: só o que está visível no cone, ou quem acabou de me acertar
   percebe() {
-    const m = this.m, c = this.c; if (m.o.modo === 'treino') { this.ini = null; return; } // alvo de treino só anda const olho = m.olho(c, _a); const frente = m.direcao(c.yaw, 0, _b); let melhor = null, bd = 1e9;
+    const m = this.m, c = this.c; if (m.o.modo === 'treino') { this.ini = null; return; } // alvo de treino só anda
+    const olho = m.olho(c, _a); const frente = m.direcao(c.yaw, 0, _b); let melhor = null, bd = 1e9;
     for (const e of m.ch) {
       if (e.time === c.time || e.estado !== 'ativo') continue; const d = d2(c.pos, e.pos); if (d > 26) continue;
       _c.set(e.pos.x - c.pos.x, 0, e.pos.z - c.pos.z).normalize(); const noCone = _c.dot(frente) > 0.42 || d < 4.5 || (c.ultPor === e.id && m.t - c.ultDano < 1.5);
@@ -46,7 +47,10 @@ export class Cerebro {
     if (!this.eraAtivo) { this.eraAtivo = true; this.voltou = m.t; this.meta = null; this.cam = null; this.tDec = 0; c.no = this.noDe(c.pos); cmd.yaw = c.yaw; cmd.pitch = 0; }
     if (m.fase === 'jogo' || m.fase === 'preparo') { this.tPerc -= dt; if (this.tPerc <= 0) { this.tPerc = 0.1; c.no = this.noDe(c.pos); this.percebe(); } }
     if (c.parado) { cmd.mx = cmd.mz = 0; return; }
-    this.tDec -= dt; if (this.tDec <= 0) { this.tDec = 0.45 + m.rand() * 0.2; this.decide(); }
+    const sim = c.sim;
+    if (sim && sim.estrategia === 'parado') { cmd.mx = cmd.mz = 0; return; }
+    if (sim && this.tHesita > 0) { this.tHesita -= dt; cmd.mx = cmd.mz = 0; this.mira(dt); return; }
+    this.tDec -= dt; if (this.tDec <= 0) { this.tDec = 0.45 + m.rand() * 0.2; if (sim && m.rand() < (sim.hesita || 0)) this.tHesita = 0.7 + m.rand() * 0.8; this.decide(); }
     this.anda(dt); this.mira(dt);
   }
 
@@ -60,6 +64,8 @@ export class Cerebro {
       if (o.tipo === 'acompanhe' || o.tipo === 'reagrupar' || o.tipo === 'ajuda' || o.tipo === 'proteja') { if (h.estado === 'ativo' || h.estado === 'caido') { const alvo = this.noDe(h.pos); if (d2(c.pos, h.pos) > (o.tipo === 'proteja' ? 3.5 : 2.2)) this.vaiPara(alvo, { ordem: true }); else this.meta = { no: c.no, parado: true }; if (h.estado === 'caido' && d2(c.pos, h.pos) < 1.4) this.meta.inter = true; return; } }
       if (o.tipo === 'investigue') { const alvo = this.noDe(o.pos); if (this.dist(alvo) > 1.5) { this.vaiPara(alvo, { ordem: true }); return; } this.ordem = null; }
     }
+    if (c.sim && c.sim.estrategia === 'cacador') { // só caça: vai atrás de quem viu por último ou ronda a casa, sem ligar para a missão
+      if (this.visto && m.t - this.visto.t < 6) this.vaiPara(this.noDe(this.visto.pos), { caca: true }); else if (!this.meta || this.chegou(1)) { const S = m.mapa.setores; const s2 = S[Math.floor(m.rand() * S.length)]; this.vaiPara(s2.nos[Math.floor(m.rand() * s2.nos.length)], { caca: true }); } return; }
     if (m.o.modo === 'dominio') this.decideDominio(); else if (m.o.modo === 'zero') this.decideZero(); else this.decideResgate();
   }
   chegou(r = 0.7) { return !this.meta || (this.c.no >= 0 && this.dist(this.meta.no) < r); }
@@ -102,7 +108,7 @@ export class Cerebro {
         if (this.baseEsc === undefined || !z.bases.includes(this.baseEsc)) { const ord = z.bases.slice().sort((a, b) => this.dist(m.mapa.zero[a].no) - this.dist(m.mapa.zero[b].no)); const cabe = ord.filter((b) => this.dist(m.mapa.zero[b].no) / C.SPEED < 15); const op = cabe.length ? cabe : ord.slice(0, 1); this.baseEsc = op[Math.min(op.length - 1, Math.floor(this.espalha * Math.min(3, op.length)))]; }
         const b = m.mapa.zero[this.baseEsc]; const humanoNoTime = m.humano && m.humano.time === A && m.humano.estado === 'ativo';
         const primeiro = !m.cerebros.some((o) => o && o !== this && o.c.time === A && o.c.estado === 'ativo' && o.c.id < c.id);
-        if (this.dist(b.no) > 0.9) this.vaiPara(b.no, {}); else { this.meta = { no: c.no, parado: true }; if ((!humanoNoTime && primeiro) || z.prep < 9) this.meta.inter = true; }
+        if (this.dist(b.no) > 0.9) this.vaiPara(b.no, {}); else { this.meta = { no: c.no, parado: true }; if ((!humanoNoTime && primeiro) || z.prep < 9 || !c.bot) this.meta.inter = true; }
         if (!humanoNoTime && !primeiro) { const lider = m.cerebros.find((o) => o && o.c.time === A && o.c.estado === 'ativo'); if (lider && lider.baseEsc !== undefined) this.baseEsc = lider.baseEsc; }
         return;
       }
@@ -127,7 +133,7 @@ export class Cerebro {
       const avancando = m.cerebros.some((o) => o && o !== this && o.c.time === c.time && o.c.estado === 'ativo' && o.avanca);
       this.avanca = humanoEntrou || avancando || vivos === 1 && z.relogio < 60 || z.relogio <= hora && (junto || vivos === 1) || z.relogio <= 30 || this.avanca && z.relogio <= hora + 5;
       if (!this.avanca) { if (dn < 9 || dn > 14 || !this.meta || !this.meta.cerco) { const alvo = this.aleatorioPerto(nuc.no, 13); if (this.m.mapa.distancia(alvo, nuc.no) > 9) this.vaiPara(alvo, { cerco: true }); else if (dn >= 9) this.meta = { no: c.no, parado: true, cerco: true }; } else if (this.chegou(0.8)) this.meta = { no: c.no, parado: true, cerco: true, guarda: -1 }; return; }
-      if (!z.painel && maisPerto && !humanoPerto) { if (dn > 0.8) this.vaiPara(nuc.no, { painel: true }); else this.meta = { no: c.no, parado: true, inter: true, painel: true }; return; }
+      if (!z.painel && (maisPerto || !c.bot) && (!humanoPerto || !c.bot)) { if (dn > 0.8) this.vaiPara(nuc.no, { painel: true }); else this.meta = { no: c.no, parado: true, inter: true, painel: true }; return; }
       if (!this.meta || this.meta.guarda !== z.nucleo || this.chegou(0.8) && m.rand() < 0.2) this.vaiPara(this.aleatorioPerto(nuc.no, 4.5), { guarda: z.nucleo });
       return;
     }
@@ -226,7 +232,7 @@ export class Cerebro {
       this.tReage -= dt;
     } else if (this.visto && m.t - this.visto.t < 2.5 && !(c.cmd.mx || c.cmd.mz)) { ty = Math.atan2(-(this.visto.pos.x - c.pos.x), -(this.visto.pos.z - c.pos.z)); }
     else if (this.meta && this.meta.parado && this.meta.guarda !== undefined) { this.tMira -= dt; if (this.tMira <= 0) { this.tMira = 1.5 + m.rand() * 2; this.varre = c.yaw + (m.rand() * 2 - 1) * 1.8; } ty = this.varre ?? c.yaw; }
-    const giro = (e ? 7 : 4.5) * dt; const dyaw = ang(ty - cmd.yaw); cmd.yaw += Math.max(-giro, Math.min(giro, dyaw)); cmd.pitch += Math.max(-giro, Math.min(giro, tp - cmd.pitch));
+    const giro = (e ? 7 : 4.5) * dt * ((c.sim && c.sim.giro) || 1); const dyaw = ang(ty - cmd.yaw); cmd.yaw += Math.max(-giro, Math.min(giro, dyaw)); cmd.pitch += Math.max(-giro, Math.min(giro, tp - cmd.pitch));
     if (e && this.tReage <= 0 && !(c.carrega && c.carrega.tipo === 'transporte') && !(c.inter && c.inter.aberto)) {
       const dist = d2(c.pos, e.pos);
       if (dist <= C.RANGE - 0.4 && Math.abs(dyaw) < 0.05 && c.cargas > 0 && c.tTiro <= 0 && m.world.livre(m.olho(c, _a), m.peito(e, _b))) { cmd.tiro = true; this.sorteiaErro(); }

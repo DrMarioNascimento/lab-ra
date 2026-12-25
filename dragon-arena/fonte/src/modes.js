@@ -80,7 +80,7 @@ export class Zero {
     // pulso de proximidade: confirma (ou descarta) o núcleo na região explorada
     for (const c of m.ativos(D)) for (const b of this.bases) { if (this.vistas.has(b)) continue; if (perto(c.pos, this.basePos(b), C.ZERO_PULSE_RANGE)) { this.vistas.add(b); if (b === this.nucleo) { this.achado = true; this.tAchou = this.relogio0 - this.relogio; m.emite({ t: 'nucleo', achou: true, base: b, por: c.id }); } else m.emite({ t: 'nucleo', achou: false, base: b, por: c.id }); } }
     // quem abriu o painel e saiu do alcance, caiu ou foi interrompido libera o painel
-    if (this.painel) { const c = m.ch[this.painel.por]; if (c.estado !== 'ativo' || !perto(c.pos, this.basePos(this.nucleo), C.INTERACT_RANGE + 0.3) || !c.inter || !c.inter.aberto) { this.painel = null; if (c.inter) c.inter = null; m.emite({ t: 'painelFecha', id: c.id }); } else if (c.bot) { this.painel.t -= dt; if (this.painel.t <= 0) { if (m.rand() < this.painel.erro) { this.erros++; this.painel.t = 2 + this.painel.base * 0.4; this.painel.erro *= 0.5; } else this.resolve(c); } } }
+    if (this.painel) { const c = m.ch[this.painel.por]; if (c.estado !== 'ativo' || !perto(c.pos, this.basePos(this.nucleo), C.INTERACT_RANGE + 0.3) || !c.inter || !c.inter.aberto) { this.painel = null; if (c.inter) c.inter = null; m.emite({ t: 'painelFecha', id: c.id }); } else if (c.bot || c.sim) { this.painel.t -= dt; if (this.painel.t <= 0) { if (m.rand() < this.painel.erro) { this.erros++; this.painel.t = 2 + this.painel.base * 0.4; this.painel.erro *= 0.5; } else this.resolve(c); } } }
     if (this.relogio <= 0) { // tempo zero: quem não confirmou a saída fica exposto ao efeito final
       const ev = m.ch.filter((c) => c.time === A && c.estado === 'salvo').length;
       for (const c of m.ch) if (c.estado !== 'salvo' && c.estado !== 'fora') { c.estado = 'fora'; }
@@ -107,7 +107,7 @@ export class Zero {
     const m = this.m;
     if (a.tipo === 'plantar') { this.nucleo = a.base; m.fase = 'jogo'; for (const x of m.ch) x.parado = false; c.st.objetivo++; m.emite({ t: 'ativado', por: c.id, base: a.base }); return false; }
     if (a.tipo === 'sair') { if (this.relogio <= 0) return false; c.estado = 'salvo'; m.emite({ t: 'saiu', id: c.id }); return false; }
-    if (a.tipo === 'painel') { const base = 4 + m.rand() * 3; this.painel = { por: c.id, t: base, base, erro: [0.45, 0.35, 0.25, 0.15, 0.08][c.nivel] }; m.emite({ t: 'painelAbre', id: c.id }); return true; }
+    if (a.tipo === 'painel') { const base = c.sim ? c.sim.painel[0] * (0.85 + m.rand() * 0.3) : 4 + m.rand() * 3; this.painel = { por: c.id, t: base, base, erro: c.sim ? c.sim.painel[1] : [0.45, 0.35, 0.25, 0.15, 0.08][c.nivel] }; m.emite({ t: 'painelAbre', id: c.id }); return true; }
   }
 }
 
