@@ -3,6 +3,12 @@ import {inicia,$} from './kit.js'
 import {T,V,PI,P,J,esf,cx,cil,mat,cor,malha,tubo,afina,placa,luz,base,faiscas,lote} from './k3.js'
 import {corredor} from './corredor.js'
 import {floresta} from './floresta.js'
+import a_redonda from './arvores/redonda.webp'
+import a_copada from './arvores/copada.webp'
+import a_ipe from './arvores/ipe.webp'
+import a_dourada from './arvores/dourada.webp'
+import a_macieira from './arvores/macieira.webp'
+import a_cubos from './arvores/cubos.webp'
 import {lim} from './comum.js'
 import DADOS from './corredor.glb'
 const VER='#ffb02e',INI='#38b6ff'
@@ -11,7 +17,7 @@ async function cena(cv,A){const k=base(cv,{sombra:true}),r=k.r;r.autoClear=false
  const pi=k.cena('#8fd0f5',.45),cp=new T.PerspectiveCamera(34,1.6,.1,80);luz(pi,{sombra:7,pos:[-3,7,5],sol:2.6});pi.fog=new T.Fog('#8fd0f5',16,40)
  const chao=malha(new T.PlaneGeometry(80,9).rotateX(-PI/2),cor('#d9603f',{roughness:.85}));chao.receiveShadow=true;chao.castShadow=false;pi.add(chao);const gr=malha(new T.PlaneGeometry(120,50).rotateX(-PI/2),cor('#58b04a',{roughness:.95}));gr.position.y=-.03;gr.castShadow=false;pi.add(gr)
  for(const z of[-3.6,-1.4,1.4,3.6]){const l=new T.Mesh(new T.PlaneGeometry(80,.09).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#fff'}));l.position.set(0,.012,z);pi.add(l)}
- const arq=lote(pi,J([P(cx(5.6,2.2,2.4,.2),'#e8edf7',0,1.1),P(cx(5.6,.3,2.6,.1),'#7a4fd0',0,2.35),...Array.from({length:14},(_,i)=>P(esf(.24,10,8),['#ffb02e','#ff5b6e','#38b6ff','#fff'][i%4],-2.4+(i%7)*.8,1.0+(i>6?.75:0),1.3))]),mat(),10,true),arv=floresta(pi,8)
+ const arq=lote(pi,J([P(cx(5.6,2.2,2.4,.2),'#e8edf7',0,1.1),P(cx(5.6,.3,2.6,.1),'#7a4fd0',0,2.35),...Array.from({length:14},(_,i)=>P(esf(.24,10,8),['#ffb02e','#ff5b6e','#38b6ff','#fff'][i%4],-2.4+(i%7)*.8,1.0+(i>6?.75:0),1.3))]),mat(),10,true),arv=floresta(pi,8,[a_redonda,a_copada,a_ipe,a_dourada,a_macieira,a_cubos])
  const cz=await corredor(DADOS);pi.add(cz.g)
  const barG=J([P(cx(.1,.95,.1),'#f4f6fb',0,.48,-.62),P(cx(.1,.95,.1),'#f4f6fb',0,.48,.62),P(cx(.12,.24,1.5),'#ffd23e',0,.9),P(cx(.13,.24,.3),'#22284f',0,.9,-.3),P(cx(.13,.24,.3),'#22284f',0,.9,.4),P(cx(.5,.07,.12),'#8c95b8',.1,.03,-.62),P(cx(.5,.07,.12),'#8c95b8',.1,.03,.62)]),altG=J([P(cil(.07,.08,2.75),'#f4f6fb',0,1.37,-.95),P(cil(.07,.08,2.75),'#f4f6fb',0,1.37,.95),P(cx(.2,.62,2.1),'#ff4b5c',0,2.42),P(cx(.22,.18,2.12),'#fff',0,2.42)]),mo=mat();let ob=[]
  const zona=new T.Mesh(new T.PlaneGeometry(1,2.5).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#19f07a',transparent:true,opacity:.7,depthWrite:false,toneMapped:false,fog:false}));zona.position.y=.045;zona.renderOrder=3;pi.add(zona);const lz=placa('PULE AQUI',{fundo:'#0d7a3c',w:300});lz.tam(.42);pi.add(lz);const nao=placa('NÃO PULE',{fundo:'#c21f35',w:300});nao.tam(.46);pi.add(nao)

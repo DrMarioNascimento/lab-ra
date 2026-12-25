@@ -1,6 +1,16 @@
 import * as T from 'three'
-import {floresta,ARV} from './floresta.js'
-const NA0=170
+import {floresta} from './floresta.js'
+import a_coqueiro from './arvores/coqueiro.webp'
+import a_bananeira from './arvores/bananeira.webp'
+import a_redonda from './arvores/redonda.webp'
+import a_chorao from './arvores/chorao.webp'
+import a_pinheiro from './arvores/pinheiro.webp'
+import a_dourada from './arvores/dourada.webp'
+import a_copada from './arvores/copada.webp'
+import a_ipe from './arvores/ipe.webp'
+import a_cubos from './arvores/cubos.webp'
+const ARV=[a_coqueiro,a_bananeira,a_redonda,a_chorao,a_pinheiro,a_dourada,a_copada,a_ipe,a_cubos]
+const NA0=110
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -53,7 +63,7 @@ export function cria3D(cv){
  const PF=[[-9,-9,'#8a6a3a'],[-2,1.5,'#ffffff'],[2,3,'#e8cf95'],[12,11,'#f3dca4'],[18,17,'#e0c07c'],[21,21,'#4fae46'],[60,25,'#5cbb4e'],[150,38,'#4ea545'],[330,72,'#3f9340'],[640,120,'#357f3b']],NL=92,PASSO=20,margens=[-1,1].map(l=>{const n=PF.length,g=new T.BufferGeometry(),pos=new Float32Array(NL*n*3),uv=new Float32Array(NL*n*2),co=new Float32Array(NL*n*3),ix=[];for(let j=0;j<NL;j++)for(let i=0;i<n;i++){const c=new T.Color(PF[i][2]);co.set([c.r,c.g,c.b],(j*n+i)*3);if(j<NL-1&&i<n-1){const a=j*n+i,b=a+1,c2=a+n,e=c2+1;l>0?ix.push(a,b,c2,b,e,c2):ix.push(a,c2,b,b,c2,e)}}g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(co,3));g.setIndex(ix);const m=new T.Mesh(g,Mt);m.receiveShadow=true;m.frustumCulled=false;s3.add(m);return{l,g,m}})
  const ruido=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v)},alt=o=>{for(let i=1;i<PF.length;i++)if(o<PF[i][0]){const u=(o-PF[i-1][0])/(PF[i][0]-PF[i-1][0]);return PF[i-1][1]+(PF[i][1]-PF[i-1][1])*u}return 120}
  function terra(s){const y0=Math.floor((s.d-300)/PASSO)*PASSO,n=PF.length;for(const{l,g}of margens){const p=g.attributes.position.array,u=g.attributes.uv.array;for(let j=0;j<NL;j++){const y=y0+j*PASSO,[a,b]=rio(s,y),e=l<0?a:b;for(let i=0;i<n;i++){const k=j*n+i,o=PF[i][0],on=i>5?(ruido(j+y0/PASSO+i*31)-.5)*PF[i][1]*.22:0,x=e+l*o;p[k*3]=x-195;p[k*3+1]=PF[i][1]+on;p[k*3+2]=s.d-y;u[k*2]=x/90;u[k*2+1]=(y%9000)/90}}g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=true;g.computeVertexNormals()}}
- const mata=floresta(s3,NA0),NA=230,flor=arvG.map(f=>{const o=new T.InstancedMesh(f(),Mf,NA);o.castShadow=true;o.frustumCulled=false;s3.add(o);return o}),mx=new T.Matrix4(),qt=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3(),EY=new T.Vector3(0,1,0)
+ const mata=floresta(s3,NA0,ARV),NA=230,flor=arvG.map(f=>{const o=new T.InstancedMesh(f(),Mf,NA);o.castShadow=true;o.frustumCulled=false;s3.add(o);return o}),mx=new T.Matrix4(),qt=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3(),EY=new T.Vector3(0,1,0)
  const poe=(o,i,x,y,z,e,g=0)=>{qt.setFromAxisAngle(EY,g);o.setMatrixAt(i,mx.compose(v1.set(x,y,z),qt,typeof e==='number'?v2.set(e,e,e):v2.set(...e)))}
  function mato(s){const c=[0,0,0];mata.ini();for(let n=Math.floor((s.d-190)/52);n<(s.d+1060)/52;n++)for(let l=0;l<2;l++)for(let k=0;k<3;k++){const h=ruido(n*3+l*13+k*57),y=n*52+h*40;if(h<.17||s.pt.some(p=>Math.abs(p.y-y)<46))continue;const o=[36,92,175][k]+h*[34,58,120][k],[a,b]=rio(s,y),x=l?b+o:a-o,t=h>.88?2:h>.5?1:0;if(t<2)mata.poe(Math.floor(ruido(n*7+l*5+k*11)*ARV.length),x-195,alt(o)-3,s.d-y,62+ruido(n+k)*26,-.42);else if(c[t]<NA)poe(flor[t],c[t]++,x-195,alt(o)-3,s.d-y,(t===2?22:30)+ruido(n+k)*13,h*6)}for(const i of s.ilha)for(let j=1;j<5;j++){const y=i.y+i.l*j/5;if(y<s.d-300||y>s.d+1100)continue;const[a,b]=rio(s,y);mata.poe(j,(a+b)/2-195,17,s.d-y,50+j*4,-.42)}mata.fim();flor.forEach((o,i)=>{o.count=c[i];o.instanceMatrix.needsUpdate=true})}
  // pontes de verdade, com as duas folhas que sobem
