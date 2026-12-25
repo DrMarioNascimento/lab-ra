@@ -143,34 +143,59 @@ export class Hud {
     for (let i = 0; i < nav.n; i++) { const a = nav.y(i) < 3 ? 0 : 1; const x = nav.x(i), z = nav.z(i); this.nos[a].push(i); if (this.J.mapa.setorNo[i] < 0) continue; const c = cx[a]; c[0] = Math.min(c[0], x); c[1] = Math.max(c[1], x); c[2] = Math.min(c[2], z); c[3] = Math.max(c[3], z); }
     // a planta enquadra os cômodos e os jardins que valem ponto; do terreno em volta entra só uma faixa
     this.pCx = cx;
-    const M = 2.2, G = 26, TOPO = 30, BASE = 16; const w = cx.map((c) => c[1] - c[0] + 2 * M), hgt = cx.map((c) => c[3] - c[2] + 2 * M); const k = Math.min((1500 - G * 3) / (w[0] + w[1]), 13); this.pk = k; this.pP = P;
+    const M = 2.2, G = 30, TOPO = 52, BASE = 34; const w = cx.map((c) => c[1] - c[0] + 2 * M), hgt = cx.map((c) => c[3] - c[2] + 2 * M); const k = Math.min((1500 - G * 3) / (w[0] + w[1]), 13); this.pk = k; this.pP = P;
     const H = Math.ceil(Math.max(hgt[0], hgt[1]) * k) + TOPO + BASE; const W = Math.ceil((w[0] + w[1]) * k) + G * 3; this.pW = W; this.pH = H;
     this.pOrig = [0, 1].map((a) => ({ x: G + (a ? w[0] * k + G : 0) - (cx[a][0] - M) * k, z: TOPO + (H - TOPO - BASE - hgt[a] * k) / 2 - (cx[a][2] - M) * k, cx: G + (a ? w[0] * k + G : 0) + w[a] * k / 2 }));
     // centro de cada setor em cada andar (para o nome ficar em cima do cômodo)
     this.pCentro = [{}, {}]; for (const a of [0, 1]) { const ac = {}; for (const i of this.nos[a]) { const s = this.J.mapa.setorNo[i]; if (s < 0) continue; const q = ac[s] || (ac[s] = [0, 0, 0]); q[0] += nav.x(i); q[1] += nav.z(i); q[2]++; } for (const s in ac) if (ac[s][2] > 60) this.pCentro[a][s] = [ac[s][0] / ac[s][2], ac[s][1] / ac[s][2]]; }
     this.plantas = true; this.pFundo = document.createElement('canvas'); this.pFundo.width = W; this.pFundo.height = H;
   }
-  // chão pintado pela cor de quem domina; só refaz quando um setor muda de dono
+  // fundo de pergaminho, feito uma vez: papel envelhecido, moldura dupla, títulos e rosa dos ventos
+  fazPergaminho() {
+    const W = this.pW, H = this.pH; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#dcc79c'; g.fillRect(0, 0, W, H); let gr = g.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.62); gr.addColorStop(0, 'rgba(240,226,190,.9)'); gr.addColorStop(1, 'rgba(150,112,62,.75)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    let r = 7; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; }; for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${90 + rnd() * 40 | 0},${60 + rnd() * 30 | 0},30,${0.03 + rnd() * 0.05})`; const t = 1 + rnd() * 5; g.fillRect(rnd() * W, rnd() * H, t, t * (0.4 + rnd())); }
+    for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(110,78,40,${0.05 + rnd() * 0.06})`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); const y = rnd() * H; g.moveTo(0, y); g.bezierCurveTo(W * 0.3, y + rnd() * 30 - 15, W * 0.7, y + rnd() * 30 - 15, W, y + rnd() * 20 - 10); g.stroke(); }
+    g.strokeStyle = '#3a2a18'; g.lineWidth = 4; g.strokeRect(8, 8, W - 16, H - 16); g.lineWidth = 1.5; g.strokeRect(15, 15, W - 30, H - 30);
+    for (const [x, y] of [[15, 15], [W - 15, 15], [15, H - 15], [W - 15, H - 15]]) { g.fillStyle = '#3a2a18'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 9, y); g.lineTo(x, y + 9); g.lineTo(x - 9, y); g.closePath(); g.fill(); g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+    const titulo = (t, x) => { g.font = '900 23px Cinzel,Georgia,serif'; g.textAlign = 'center'; g.fillStyle = '#2c1e10'; g.fillText(t, x, 40); const w = g.measureText(t).width / 2 + 12; g.strokeStyle = '#2c1e10'; g.lineWidth = 2; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * w, 32); g.lineTo(x + s * (w + 44), 32); g.stroke(); g.beginPath(); g.arc(x + s * (w + 50), 32, 3, 0, 7); g.fill(); } };
+    titulo('TÉRREO E JARDINS', this.pOrig[0].cx); titulo('1º ANDAR', this.pOrig[1].cx);
+    // rosa dos ventos, no canto de baixo do lado do piso de cima
+    { const x = W - 62, y = H - 62; g.save(); g.translate(x, y); g.strokeStyle = '#3a2a18'; g.fillStyle = '#3a2a18'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 24, 0, 7); g.stroke(); for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); const L = i % 2 ? 36 : 20; g.beginPath(); g.moveTo(0, -L); g.lineTo(5, 0); g.lineTo(-5, 0); g.closePath(); if (i % 2) g.fill(); else g.stroke(); } g.restore(); g.font = '900 15px Cinzel,serif'; g.textAlign = 'center'; g.fillStyle = '#2c1e10'; g.fillText('N', x, y - 40); }
+    g.font = '900 13px Cinzel,serif'; g.textAlign = 'left'; g.fillStyle = 'rgba(44,30,16,.8)'; g.fillText('A CASA DA COSTA · 1867', 30, H - 26);
+    return c;
+  }
+  // paredes a tinta: toda borda de piso sem vizinho vira um traço (as portas ficam abertas sozinhas); feito uma vez
+  fazParedes() {
+    const nav = this.J.world.nav, k = this.pk, P = this.pP; const c = document.createElement('canvas'); c.width = this.pW; c.height = this.pH; const g = c.getContext('2d'); g.lineCap = 'round';
+    for (const a of [0, 1]) { const o = this.pOrig[a], cx = this.pCx[a]; const tem = new Set(); const q = (v) => Math.round(v / P); for (const i of this.nos[a]) tem.add(q(nav.x(i)) + ',' + q(nav.z(i)));
+      const seg = []; for (const i of this.nos[a]) { const x = nav.x(i), z = nav.z(i); if (x < cx[0] - 2 || x > cx[1] + 2 || z < cx[2] - 2 || z > cx[3] + 2) continue; const ix = q(x), iz = q(z); const X = o.x + ix * P * k, Z = o.z + iz * P * k, h = P * k / 2;
+        if (!tem.has((ix - 1) + ',' + iz)) seg.push([X - h, Z - h, X - h, Z + h]); if (!tem.has((ix + 1) + ',' + iz)) seg.push([X + h, Z - h, X + h, Z + h]); if (!tem.has(ix + ',' + (iz - 1))) seg.push([X - h, Z - h, X + h, Z - h]); if (!tem.has(ix + ',' + (iz + 1))) seg.push([X - h, Z + h, X + h, Z + h]); }
+      for (const [cor, lw, dy] of [['rgba(60,38,16,.45)', 5, 5], ['#2c1e10', 3.2, 0]]) { g.strokeStyle = cor; g.lineWidth = lw; g.beginPath(); for (const s2 of seg) { g.moveTo(s2[0], s2[1] + dy); g.lineTo(s2[2], s2[3] + dy); } g.stroke(); } }
+    return c;
+  }
+  // chão pintado pela cor de quem domina, por cima do pergaminho; só refaz quando um setor muda de dono
   pintaChao() {
     const m = this.m, nav = this.J.world.nav, eq = m.equipes, k = this.pk, lado = Math.ceil(this.pP * k) + 1; const dom = m.o.modo === 'dominio'; const chave = dom ? m.modo.s.map((s) => s.dono).join('') : 'x'; if (chave === this.plantaKey) return; this.plantaKey = chave;
-    const g = this.pFundo.getContext('2d'); g.clearRect(0, 0, this.pW, this.pH);
-    for (const passo of [0, 1]) for (const a of [0, 1]) { const o = this.pOrig[a], cx = this.pCx[a]; for (const i of this.nos[a]) { const s = this.J.mapa.setorNo[i]; if (s < 0) { const x0 = nav.x(i), z0 = nav.z(i); if (passo === 0 || x0 < cx[0] - 2 || x0 > cx[1] + 2 || z0 < cx[2] - 2 || z0 > cx[3] + 2) continue; } const dono = dom && s >= 0 ? m.modo.s[s].dono : -1;
-      if (passo === 0) g.fillStyle = 'rgba(4,8,20,.85)'; else g.fillStyle = dono >= 0 ? eq[dono].cor : (s >= 0 ? '#d3dcf0' : '#5c6a8a');
-      const x = Math.round(o.x + nav.x(i) * k - lado / 2), z = Math.round(o.z + nav.z(i) * k - lado / 2); if (passo === 0) g.fillRect(x - 2, z - 2, lado + 4, lado + 9); else g.fillRect(x, z, lado, lado); } }
+    if (!this.pPerg) { this.pPerg = this.fazPergaminho(); this.pPar = this.fazParedes(); }
+    const g = this.pFundo.getContext('2d'); g.clearRect(0, 0, this.pW, this.pH); g.drawImage(this.pPerg, 0, 0);
+    for (const a of [0, 1]) { const o = this.pOrig[a], cx = this.pCx[a]; for (const i of this.nos[a]) { const s = this.J.mapa.setorNo[i]; const x0 = nav.x(i), z0 = nav.z(i); if (x0 < cx[0] - 2 || x0 > cx[1] + 2 || z0 < cx[2] - 2 || z0 > cx[3] + 2) continue; const dono = dom && s >= 0 ? m.modo.s[s].dono : -1;
+      g.fillStyle = dono >= 0 ? eq[dono].cor : (s >= 0 ? '#f4ead0' : '#cdb98d'); const x = Math.round(o.x + x0 * k - lado / 2), z = Math.round(o.z + z0 * k - lado / 2); g.fillRect(x, z, lado, lado); } }
+    g.drawImage(this.pPar, 0, 0);
   }
   desenhaMapa() {
     const m = this.m, h = m.humano, cv = this.el.mapa, eq = m.equipes, a = this.J.ajustes; if (cv.width !== this.pW || cv.height !== this.pH) { cv.width = this.pW; cv.height = this.pH; this.pCaixa = ''; }
     { const cx2 = this.el.planta, aw = cx2.clientWidth - 16, ah = cx2.clientHeight - 14, ch = aw + 'x' + ah; if (ch !== this.pCaixa) { this.pCaixa = ch; const e2 = Math.min(aw / this.pW, ah / this.pH); cv.style.width = Math.floor(this.pW * e2) + 'px'; cv.style.height = Math.floor(this.pH * e2) + 'px'; } }
     this.pintaChao(); const g = cv.getContext('2d'); g.clearRect(0, 0, this.pW, this.pH); g.drawImage(this.pFundo, 0, 0); const k = this.pk; const an = (y) => (y < 3 ? 0 : 1); const X = (p) => this.pOrig[an(p.y)].x + p.x * k, Z = (p) => this.pOrig[an(p.y)].z + p.z * k;
-    const texto = (t, x, y, cor = '#fff', tam = 19) => { g.font = `900 ${tam}px Nunito,sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(6,12,28,.92)'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = cor; g.fillText(t, x, y); };
-    texto('TÉRREO E JARDINS', this.pOrig[0].cx, 22, '#f2c66a', 18); texto('PISO DE CIMA', this.pOrig[1].cx, 22, '#f2c66a', 18);
-    if (m.o.modo === 'dominio' && a.mapaNomes !== false) for (const an2 of [0, 1]) for (const s in this.pCentro[an2]) { const c = this.pCentro[an2][s], S = m.mapa.setores[s], o = this.pOrig[an2]; texto(S.nome, o.x + c[0] * k, o.z + c[1] * k - 3, '#fff', 19); texto(S.peso + '%', o.x + c[0] * k, o.z + c[1] * k + 17, '#ffd98a', 17); }
-    if (m.o.modo === 'zero') { const z = m.modo; const eu = h.time === z.ativa(); for (const b of z.bases) { const p = m.mapa.zero[b].pos; const sei = z.nucleo === b && (eu || z.achado); const vazia = !eu && z.vistas.has(b) && z.nucleo !== b; g.fillStyle = sei ? '#ff4a3d' : (vazia ? '#667' : '#66e6ff'); g.strokeStyle = '#0a1226'; g.lineWidth = 3; g.beginPath(); g.arc(X(p), Z(p), sei ? 15 : 11, 0, 7); g.fill(); g.stroke(); if (a.mapaNomes !== false) texto(m.mapa.zero[b].nome, X(p), Z(p) - 18); } }
-    if (m.o.modo === 'zero' || m.o.modo === 'resgate') m.mapa.portais.forEach((p, i) => { if (m.o.modo === 'resgate' && i) return; g.strokeStyle = '#58f29a'; g.lineWidth = 6; g.beginPath(); g.arc(X(p.pos), Z(p.pos), 16, 0, 7); g.stroke(); texto(m.o.modo === 'zero' ? 'Saída' : 'Extração', X(p.pos), Z(p.pos) - 22, '#b6ffd6'); });
+    const texto = (t, x, y, cor = '#2c1e10', tam = 19, fonte = 'Nunito,sans-serif') => { g.font = `900 ${tam}px ${fonte}`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = cor === '#2c1e10' || cor === '#7a2414' ? 'rgba(246,236,208,.92)' : 'rgba(30,20,10,.9)'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = cor; g.fillText(t, x, y); };
+    
+    if (m.o.modo === 'dominio' && a.mapaNomes !== false) for (const an2 of [0, 1]) for (const s in this.pCentro[an2]) { const c = this.pCentro[an2][s], S = m.mapa.setores[s], o = this.pOrig[an2]; texto(S.nome, o.x + c[0] * k, o.z + c[1] * k - 3, '#2c1e10', 18, 'Cinzel,Georgia,serif'); texto(S.peso + '%', o.x + c[0] * k, o.z + c[1] * k + 17, '#7a2414', 17); }
+    if (m.o.modo === 'zero') { const z = m.modo; const eu = h.time === z.ativa(); for (const b of z.bases) { const p = m.mapa.zero[b].pos; const sei = z.nucleo === b && (eu || z.achado); const vazia = !eu && z.vistas.has(b) && z.nucleo !== b; g.fillStyle = sei ? '#ff4a3d' : (vazia ? '#667' : '#66e6ff'); g.strokeStyle = '#0a1226'; g.lineWidth = 3; g.beginPath(); g.arc(X(p), Z(p), sei ? 15 : 11, 0, 7); g.fill(); g.stroke(); if (a.mapaNomes !== false) texto(m.mapa.zero[b].nome, X(p), Z(p) - 18, '#2c1e10', 17, 'Cinzel,Georgia,serif'); } }
+    if (m.o.modo === 'zero' || m.o.modo === 'resgate') m.mapa.portais.forEach((p, i) => { if (m.o.modo === 'resgate' && i) return; g.strokeStyle = '#1f9a52'; g.lineWidth = 6; g.beginPath(); g.arc(X(p.pos), Z(p.pos), 16, 0, 7); g.stroke(); texto(m.o.modo === 'zero' ? 'Saída' : 'Extração', X(p.pos), Z(p.pos) - 22, '#0e5a2c'); });
     if (m.o.modo === 'resgate') for (const v of m.modo.v) { if (v.estado === 'extraida' || (!v.vista && h.time === m.modo.resgate())) continue; g.fillStyle = { autonoma: '#7dffa8', assustada: '#ffd65a', transporte: '#ff7a7a' }[v.tipo]; g.strokeStyle = '#0a1226'; g.lineWidth = 3; g.fillRect(X(v.pos) - 9, Z(v.pos) - 9, 18, 18); g.strokeRect(X(v.pos) - 9, Z(v.pos) - 9, 18, 18); }
     for (const s of m.sinais) if (s.time === h.time) { g.strokeStyle = '#ffd24a'; g.lineWidth = 5; g.beginPath(); g.arc(X(s.pos), Z(s.pos), 15 + (8 - s.t) % 2 * 7, 0, 7); g.stroke(); }
     // só a equipe aparece na planta
-    for (const c of m.ch) { if (c.time !== h.time || (c.estado !== 'ativo' && c.estado !== 'caido')) continue; g.save(); g.translate(X(c.pos), Z(c.pos)); g.rotate(-c.yaw); g.fillStyle = c === h ? '#fff' : eq[c.time].cor; g.strokeStyle = '#0a1226'; g.lineWidth = 3.5; const e2 = c === h ? 1.25 : 1; g.beginPath(); g.moveTo(0, -17 * e2); g.lineTo(12 * e2, 12 * e2); g.lineTo(0, 6 * e2); g.lineTo(-12 * e2, 12 * e2); g.closePath(); g.fill(); g.stroke(); g.restore(); texto(c === h ? 'VOCÊ' : c.nome, X(c.pos), Z(c.pos) + 32, '#fff', 16); }
+    for (const c of m.ch) { if (c.time !== h.time || (c.estado !== 'ativo' && c.estado !== 'caido')) continue; g.save(); g.translate(X(c.pos), Z(c.pos)); g.rotate(-c.yaw); g.fillStyle = c === h ? '#fff' : eq[c.time].cor; g.strokeStyle = '#1a1008'; g.lineWidth = 4; const e2 = c === h ? 1.25 : 1; g.beginPath(); g.moveTo(0, -17 * e2); g.lineTo(12 * e2, 12 * e2); g.lineTo(0, 6 * e2); g.lineTo(-12 * e2, 12 * e2); g.closePath(); g.fill(); g.stroke(); g.restore(); texto(c === h ? 'VOCÊ' : c.nome, X(c.pos), Z(c.pos) + 32, '#2c1e10', 16); }
   }
 
   // ---------- sinais para os aliados

@@ -73,19 +73,36 @@ export class Cena {
     poe('LeftLeg', G.esf, M.preto, [0.128, 0.508, 0.038], [0.05, 0.064, 0.03]); poe('RightLeg', G.esf, M.preto, [-0.121, 0.512, 0.038], [0.05, 0.064, 0.03]);
     poe('RightUpLeg', G.cx, M.preto, [-0.185, 0.69, 0.01], [0.04, 0.15, 0.085]); poe('RightUpLeg', G.cx, M.preto, [-0.1, 0.735, 0.0], [0.19, 0.022, 0.17]);
   }
-  lancador(cor, pequeno = false) { // "lançador de pulsos": provisório, feito de formas simples
-    const g = new THREE.Group(); const metal = new THREE.MeshStandardMaterial({ color: 0x39404f, metalness: 0.75, roughness: 0.32 }); const ouro = new THREE.MeshStandardMaterial({ color: 0xd2aa4e, metalness: 0.9, roughness: 0.28 });
-    const luz = new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 2.2, roughness: 0.3 });
-    const corpo = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.095, 0.36), metal); g.add(corpo);
-    const trilho = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, 0.3), ouro); trilho.position.set(0, 0.058, -0.02); g.add(trilho);
-    const cano = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.26, 16), metal); cano.rotation.x = Math.PI / 2; cano.position.set(0, 0.005, -0.3); g.add(cano);
-    const boca = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.012, 10, 22), ouro); boca.position.set(0, 0.005, -0.43); g.add(boca);
-    const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), luz); nucleo.position.set(0, 0.005, -0.43); g.add(nucleo);
-    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.009, 8, 22), ouro); aro.position.set(0, 0.005, -0.2); g.add(aro);
-    const cabo = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.15, 0.07), metal); cabo.position.set(0, -0.11, 0.1); cabo.rotation.x = 0.28; g.add(cabo);
-    const cargas = []; for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.022, 0.04), luz.clone()); c.position.set(-0.039, 0.012, -0.11 + i * 0.07); g.add(c); cargas.push(c); const c2 = c.clone(); c2.material = c.material; c2.position.x = 0.039; g.add(c2); }
+  // "lançador dragão": corpo torneado e curto, núcleo de energia à vista, coroa de garras na boca e três cristais de carga virados para o jogador
+  lancador(cor, pequeno = false) {
+    const g = new THREE.Group(); const M = (o) => new THREE.MeshStandardMaterial(o);
+    const aco = M({ color: 0x1b2334, metalness: 0.88, roughness: 0.28 }), aco2 = M({ color: 0x34415c, metalness: 0.8, roughness: 0.35 }), ouro = M({ color: 0xe0b552, metalness: 0.95, roughness: 0.22 }), couro = M({ color: 0x2a1c14, metalness: 0.1, roughness: 0.85 });
+    const luz = M({ color: cor, emissive: cor, emissiveIntensity: 2.2, roughness: 0.3 }), vidro = M({ color: cor, emissive: cor, emissiveIntensity: 0.8, roughness: 0.12, metalness: 0.1 });
+    const deitado = (m) => { m.rotation.x = -Math.PI / 2; return m; }; const P = (r, y) => new THREE.Vector2(r, y);
+    // corpo torneado: culatra, câmara larga, pescoço e boca (o eixo Y do torno vira a frente da arma)
+    const corpo = deitado(new THREE.Mesh(new THREE.LatheGeometry([P(0, -0.15), P(0.03, -0.15), P(0.041, -0.135), P(0.043, -0.06), P(0.05, -0.045), P(0.052, 0.03), P(0.044, 0.05), P(0.031, 0.07), P(0.029, 0.17), P(0.036, 0.185), P(0.038, 0.215), P(0.03, 0.225), P(0.022, 0.2), P(0, 0.2)], 28), aco)); g.add(corpo);
+    // escamas: três anéis dourados na câmara e um friso no pescoço
+    for (const [z, r] of [[0.05, 0.0445], [0.0, 0.0535], [-0.025, 0.0535]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0045, 8, 28), ouro); a.position.z = z; g.add(a); }
+    for (const z of [-0.1, -0.13, -0.16]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.0305, 0.003, 6, 24), aco2); a.position.z = z; g.add(a); }
+    // boca: coroa dourada com três garras e o brilho lá dentro
+    const boca = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0075, 10, 26), ouro); boca.position.z = -0.218; g.add(boca);
+    for (let i = 0; i < 3; i++) { const a = Math.PI / 2 + i * Math.PI * 2 / 3; const gr = new THREE.Mesh(new THREE.ConeGeometry(0.0085, 0.05, 8), ouro); gr.position.set(Math.cos(a) * 0.036, Math.sin(a) * 0.036, -0.243); gr.rotation.x = -Math.PI / 2; g.add(gr); }
+    const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 12), luz); nucleo.position.z = -0.205; g.add(nucleo);
+    // núcleo de energia: esfera de vidro presa por um berço dourado, em cima da câmara
+    const orbe = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 14), vidro); orbe.position.set(0, 0.052, 0.012); g.add(orbe);
+    const berco = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.005, 8, 24), ouro); berco.position.copy(orbe.position); berco.rotation.x = Math.PI / 2; g.add(berco);
+    for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.05, 6), ouro); h.position.set(s * 0.027, 0.07, 0.03); h.rotation.set(0.9, 0, -s * 0.45); g.add(h); } // dois chifres atrás do núcleo
+    // cristais de carga, em fila, do núcleo até a culatra: é o que o jogador vê de cima
+    const cargas = []; for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.012), luz.clone()); c.scale.set(0.8, 1.15, 1.5); c.position.set(0, 0.05, 0.062 + i * 0.034); g.add(c); cargas.push(c); const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.006, 0.026), ouro); b2.position.set(0, 0.042, 0.062 + i * 0.034); g.add(b2); }
+    // asas laterais (aletas douradas inclinadas para trás)
+    for (const s of [-1, 1]) { const f = new THREE.Shape(); f.moveTo(0, 0); f.lineTo(0.08, 0.004); f.lineTo(0.115, 0.034); f.lineTo(0.065, 0.022); f.lineTo(0.015, 0.024); f.closePath(); const asa = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.004, bevelEnabled: false }), ouro); asa.rotation.y = Math.PI / 2; asa.position.set(s * 0.05 - 0.002, -0.012, -0.03); asa.rotation.z = s * 0.5; g.add(asa); }
+    // cabo de couro com guarda dourada
+    const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.025, 0.13, 12), couro); cabo.position.set(0, -0.1, 0.09); cabo.rotation.x = 0.32; cabo.scale.x = 0.8; g.add(cabo);
+    for (const y of [-0.07, -0.1, -0.13]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0028, 6, 14), ouro); a.position.set(0, y, 0.09 + (y + 0.1) * -0.33); a.rotation.x = Math.PI / 2 + 0.32; a.scale.x = 0.8; g.add(a); }
+    const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), ouro); pomo.position.set(0, -0.165, 0.112); pomo.scale.set(0.8, 0.7, 1); g.add(pomo);
+    const guarda = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0045, 8, 18, Math.PI), ouro); guarda.position.set(0, -0.048, 0.035); guarda.rotation.set(Math.PI, Math.PI / 2, 0); g.add(guarda);
     if (pequeno) g.scale.setScalar(0.9);
-    return { g, nucleo, cargas, boca };
+    return { g, nucleo, cargas, boca, orbe };
   }
 
   preparaPartida(m) {
@@ -99,7 +116,7 @@ export class Cena {
       return b;
     });
     // lançador em primeira pessoa
-    if (hum) { const eq = m.equipes[hum.time]; this.vm = this.lancador(eq.cor); this.vm.g.position.set(0.33, -0.235, -0.46); this.vm.g.rotation.y = 0.2; this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, 0.5, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
+    if (hum) { const eq = m.equipes[hum.time]; this.vm = this.lancador(eq.cor); this.vm.cor = new THREE.Color(eq.cor); this.vm.g.position.set(0.25, -0.2, -0.4); this.vm.g.rotation.y = 0.24; this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, 0.5, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
     this.objetosDeMissao();
   }
   limpaPartida() {
@@ -171,8 +188,8 @@ export class Cena {
       const mostra = visao.primeira && hum.estado === 'ativo' && !(hum.carrega && hum.carrega.tipo === 'transporte'); this.vm.g.visible = mostra && !this.semArma; this.vmLuz.visible = mostra;
       this.vm.recuo = Math.max(0, this.vm.recuo - dt * 5); const and = Math.hypot(hum.vel.x, hum.vel.z) / C.SPEED;
       this.vm.g.position.set(this.vm.base.x + Math.sin(this.relogio * 9) * 0.006 * and, this.vm.base.y + Math.abs(Math.cos(this.relogio * 9)) * 0.008 * and - this.vm.recuo * 0.02, this.vm.base.z + this.vm.recuo * 0.09);
-      this.vm.g.rotation.x = this.vm.recuo * 0.25 + 0.03; this.vm.nucleo.scale.setScalar(1 + 0.12 * Math.sin(this.relogio * 6));
-      this.vm.cargas.forEach((cg, i) => { cg.material.emissiveIntensity = i < hum.cargas ? 2.4 : 0.05; cg.material.color.setHex(i < hum.cargas ? 0xffffff : 0x222222); });
+      this.vm.g.rotation.x = this.vm.recuo * 0.25 + 0.03; this.vm.nucleo.scale.setScalar(1 + 0.12 * Math.sin(this.relogio * 6)); this.vm.orbe.material.emissiveIntensity = 0.75 + 0.25 * Math.sin(this.relogio * 3) + this.vm.recuo * 2.5; this.vm.orbe.rotation.y += dt * 1.5;
+      this.vm.cargas.forEach((cg, i) => { cg.material.emissiveIntensity = i < hum.cargas ? 1.0 : 0.05; if (i < hum.cargas) cg.material.color.copy(this.vm.cor); else cg.material.color.setHex(0x222222); });
     }
     this.r.render(this.cena, this.cam);
   }

@@ -227,7 +227,7 @@ body.sem-painel #h-obj,body.sem-painel #h-dica,body.sem-feed #h-feed{display:non
 body.sem-ponto #mira i{display:none}body.sem-cargas #h-cargas{display:none}
 /* planta: aparece no centro enquanto o Mapa está apertado */
 #planta{position:absolute;left:0;right:0;top:calc(56px + var(--st));bottom:calc(6px + var(--sbt));display:grid;place-items:center;pointer-events:none;perspective:900px;z-index:5}
-#planta canvas{position:static;transform:rotateX(14deg) scale(var(--pt,1));transform-origin:50% 55%;opacity:var(--po,.82);border-radius:18px;background:rgba(6,12,28,.5);border:2px solid rgba(255,255,255,.3);box-shadow:0 12px 0 rgba(4,8,20,.5),0 22px 28px rgba(0,0,0,.45)}
+#planta canvas{position:static;transform:rotateX(14deg) scale(var(--pt,1));transform-origin:50% 55%;opacity:var(--po,.82);border-radius:10px;box-shadow:0 10px 0 rgba(70,48,22,.75),0 22px 28px rgba(0,0,0,.55)}
 body.planta-reta #planta canvas{transform:scale(var(--pt,1));box-shadow:0 6px 16px rgba(0,0,0,.5)}
 /* mais contraste e menos movimento */
 body.contraste #botoes .bt,body.contraste .dir{opacity:1!important}body.contraste #h-dica,body.contraste #h-obj .o,body.contraste #h-feed div{background:#000}body.contraste #mira::before,body.contraste #mira::after{box-shadow:0 0 0 1px #000}
