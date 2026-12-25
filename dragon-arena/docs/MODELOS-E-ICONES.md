@@ -36,29 +36,14 @@ Hoje os botões usam desenhos de linha. Gerar em 3D, fundo transparente, 512 px:
 | Botão | Prompt |
 |---|---|
 | Atirar | "3D icon, glowing crosshair target, red and gold, glossy, transparent background" |
-| Esquiva | "3D icon, dash arrow with motion trail, blue and gold, glossy, transparent background" |
-| Interagir | "3D icon, open hand reaching, gold, glossy, transparent background" |
+| Esquiva (escudo) | "3D icon, small knight shield, dark blue steel with gold trim, glossy, transparent background" |
+| Interagir (balão de fala) | "3D icon, rounded speech bubble, pearl white with gold rim, glossy, transparent background" |
 | Mapa | "3D icon, folded treasure map with a pin, blue and gold, glossy, transparent background" |
-| Sinal | "3D icon, signal beacon with waves, gold, glossy, transparent background" |
+| Sinal (mão) | "3D icon, raised open hand in a dark blue tactical glove, gold details, glossy, transparent background" |
 | Rescue | "3D icon, heart with a medical cross and two hands, green and gold, glossy, transparent background" |
 | Zero | "3D icon, stopwatch at zero with glowing core, red and gold, glossy, transparent background" |
 | Domination | "3D icon, dragon banner flag on a pole, blue and gold, glossy, transparent background" |
 | Pausa, ajustes, tela cheia, manual | "3D icon, [pause bars / gear / four corners frame / letter i], gold, glossy, transparent background" |
-
-### Ícones dos controles (0.5.0, provisórios em traço)
-
-Os botões da partida usam desenhos em traço. Para trocar pelo padrão 3D, gerar cada um em PNG ou WebP de 256 px, fundo transparente, visto de frente, luz de cima à esquerda, sem texto:
-
-| Botão | Prompt |
-|---|---|
-| Atirar | Ícone 3D de uma mira circular com cruz, metal vermelho brilhante com borda dourada, estilo de jogo, fundo transparente |
-| Esquiva | Ícone 3D de um escudo medieval pequeno, aço azul-escuro com friso dourado, estilo de jogo, fundo transparente |
-| Interagir | Ícone 3D de um balão de fala arredondado, branco perolado com borda dourada, estilo de jogo, fundo transparente |
-| Sinal | Ícone 3D de uma mão aberta erguida, luva tática azul-escura, estilo de jogo, fundo transparente |
-| Mapa | Ícone 3D de um mapa dobrado em três partes, pergaminho com traços azuis, estilo de jogo, fundo transparente |
-| Ajustes | Ícone 3D de uma engrenagem dourada, estilo de jogo, fundo transparente |
-| Pausa | Ícone 3D de duas barras verticais douradas, estilo de jogo, fundo transparente |
-| Tela cheia | Ícone 3D de quatro cantos dourados apontando para fora, estilo de jogo, fundo transparente |
 
 ## Som
 
