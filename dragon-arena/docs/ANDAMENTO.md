@@ -7,7 +7,7 @@ Documento de projeto, não vai para o jogador.
 | 0.1.0 | 25/12/2026 | Primeira pessoa na Casa da Costa, três missões, solo, treino. **Saiu com erro:** os virtuais paravam nas três missões. |
 | 0.1.1 | 25/12/2026 | Correção do erro e teste de fumaça antes de publicar. |
 | 0.2.0 | 25/12/2026 | Zero equilibrada, comando para quem sai da rodada, plano de busca, ajuda nos níveis de entrada, botões de 46 px, menu de ordens corrigido. |
-| 0.3.0 | 25/12/2026 | Rescue equilibrado, estrelas por missão e nível, letra mínima, vestimenta tática, relatório das escalas e simulação de ponta a ponta. |
+| 0.3.0 e 0.3.1 | 25/12/2026 | Rescue equilibrado, estrelas por missão e nível, letra mínima, vestimenta tática, relatório das escalas e simulação de ponta a ponta. |
 
 ## Feito
 

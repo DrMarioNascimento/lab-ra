@@ -86,9 +86,9 @@ Dois alvos ficaram no limite: iniciante no Rescue e mediano em Domination. O "ap
 
 | F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | F9 | F10 | F11 | F12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 9,8 | 10 | 10* | 9,3 | 9,3 | 9,5* | não se aplica | 9,5 | 9,8 | 10 | pendente | 9,5 |
+| 9,4 | 10 | 10* | 9,3 | 9,3 | 9,5* | não se aplica | 9,5 | 9,8 | 10 | pendente | 9,5 |
 
-- **F1 Concentração 9,8:** aviso central junto com três linhas ou mais do registro lateral em 1,7 a 3,7% do tempo; nenhuma caixa cobre outra. Perde no tempo sem ação de Domination (3 de 9 células acima de 15%, por causa da espera de retorno do GDD).
+- **F1 Concentração 9,4:** aviso central junto com três linhas ou mais do registro lateral em 0 a 3,7% do tempo em quatro partidas e 6% numa (alvo 5%); nenhuma caixa cobre outra. Perde também no tempo sem ação de Domination (3 de 9 células acima de 15%, por causa da espera de retorno do GDD).
 - **F2 Clareza da meta 10:** frase da missão na capa, aviso de papel a cada rodada, painel de objetivo sempre visível, conta do placar no resultado, manual na entrada e no "i".
 - **F3 Retorno 10\*:** nove tipos de ação com retorno visível; vida e placar da tela iguais aos do motor; ordem com resposta. \*Os sons não foram ouvidos.
 - **F4 Desafio 9,3:** cinco níveis; alvos cumpridos, dois deles no limite.
@@ -119,14 +119,15 @@ Diversão, imersão e gratificação avaliam só as condições; o sentimento de
 
 Toques reais em: Entendi, missão, nível, Começar, pausa, Continuar, Sinal e ordem, plano de busca, Comandar, Avancem, Acelerar, painel (desafio, cilindros, Confirmar), Próximo confronto, Revanche, Sair e Treino. Durante a ação, um jogador simulado comandou o personagem; o passo de jogo é o mesmo do laço real.
 
-| Partida | Resultado | Rodadas |
+| Partida (na versão publicada 0.3.0) | Resultado | Rodadas |
 |---|---|---|
-| Domination, Fogo × Gelo, Normal | Gelo 6.875 × 3.197 | uma, 186 s |
-| Zero, Gelo × Água, Normal | empate 150 × 150 | tempo zero com evacuação nas duas |
-| Rescue, Água × Fogo, Normal | Fogo 150 × 75 | resgate sem jogadores ativos nas duas |
-| Zero, Fogo × Gelo, Aprendiz | Fogo 400 × 0 | evacuação com três; painel resolvido pela tela (Sincronia, código 4 1 1) |
+| Domination, Fogo × Gelo, Normal | Gelo 6.403 × 2.480 | uma, 187 s |
+| Zero, Gelo × Água, Normal | Gelo 300 × 0 | evacuação com três; painel concluído por um aliado |
+| Rescue, Água × Fogo, Normal | Água 150 × 0 | contenção sem jogadores (0 × 0, ninguém extraído); resgate sem jogadores |
+| Zero, Fogo × Gelo, Aprendiz | Fogo 200 × 100 | evacuação nas duas |
+| Zero, Gelo × Água, Aprendiz | Gelo 250 × 0 | evacuação; painel resolvido pela tela (Memória, código 4 3 6) |
 
-O rodízio das equipes andou a cada confronto, a capa mostrou o resumo da última partida, a tabela "Quem fez o quê" bateu com o motor nas quatro partidas e não houve erro de console.
+O rodízio das equipes andou a cada confronto, a capa mostrou o resumo da última partida, a tabela "Quem fez o quê" bateu com o motor nas cinco partidas e não houve erro de console.
 
 ## Limites e pendências
 

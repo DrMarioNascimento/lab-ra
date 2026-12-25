@@ -173,3 +173,4 @@ body.mouse #botoes .bt em{display:none}body.mouse #botoes{opacity:.0;pointer-eve
 /* letra mínima de 10,5 px no painel de objetivo */
 #h-obj .g9 i{font-size:10.5px;min-height:30px;line-height:1.08}#h-obj,#h-obj .o,#h-obj .vit i{font-size:max(10.5px,1em)}#h-obj{font-size:11.5px!important}
 #h-aviso small{font-size:max(11px,.5em)}
+@media (max-height:420px){.duelo img{width:clamp(72px,19vh,130px);height:clamp(72px,19vh,130px)}.ultimo{margin:0 0 3px;padding:3px 10px}}
