@@ -3,7 +3,7 @@ import {rng,responde,segue,lim} from './comum.js'
 import {JG,pessoa} from './agentes.js'
 import * as BS from './sinapse.bots.mjs'
 const [,,qual='todos',N0='300',S0='0',VAR='']=process.argv,N=+N0,S=+S0
-const PS={sabe:{er:.06,cad:.17,dist:1,seg:.93,mira:.96,q:.9},mediano:{er:.11,cad:.2,dist:.6,seg:.65,mira:.9,q:.65},iniciante:{er:.2,cad:.27,dist:.25,seg:.6,mira:.82,q:.45},'nao sabe: distancia':{er:.07,cad:.17,dist:0,seg:.93,mira:.96},'nao sabe: inibir':{er:.07,cad:.17,dist:1,seg:0,mira:.96},'um tiro so':{er:.07,cad:9,dist:1,seg:.9,mira:.96},metralha:{met:1,cad:.17,mira:.95}}
+const PS={sabe:{er:.06,cad:.17,dist:1,seg:.93,mira:.98,q:.9},mediano:{er:.11,cad:.2,dist:.8,seg:.8,mira:.94,q:.65},iniciante:{er:.2,cad:.27,dist:.6,seg:.6,mira:.88,q:.45},'nao sabe: distancia':{er:.07,cad:.17,dist:0,seg:.93,mira:.98},'nao sabe: inibir':{er:.07,cad:.17,dist:1,seg:0,mira:.98},'um tiro so':{er:.07,cad:9,dist:1,seg:.9,mira:.98},metralha:{met:1,cad:.17,mira:.95}}
 const varia=b=>{if(!VAR)return b;b={...b};const f=VAR==='lento'?1.15:VAR==='apressado'?.85:1,c=VAR==='apressado'?.95:VAR==='cauteloso'?1.05:1;for(const k of['rea','cad'])if(b[k]&&b[k]<100)b[k]*=f;for(const k of['e','er'])if(b[k])b[k]*=VAR==='apressado'?1.12:VAR==='cauteloso'?.9:1;for(const k of['c','mi','mira','dist','seg'])if(typeof b[k]==='number')b[k]=Math.min(1,b[k]*c);return b}
 const quem=(b,n,i)=>varia(['sabe','mediano','iniciante'].includes(n)?pessoa(b,i):b)
 async function um(j,f,n,i,M){let s,min=1,vida;

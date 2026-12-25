@@ -2,7 +2,7 @@ import * as M from './sinapse.m.js'
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const G=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.283*r())
 // er: erro de tempo (s); cad: intervalo entre toques; dist: sabe atirar antes na sinapse longe; seg: usa a inibitória; mira: acerto do toque
-const P={sabe:{er:.06,cad:.17,dist:1,seg:.93,mira:.96},mediano:{er:.11,cad:.2,dist:.6,seg:.65,mira:.9},iniciante:{er:.2,cad:.27,dist:.25,seg:.6,mira:.82},'não sabe distância':{er:.07,cad:.17,dist:0,seg:.93,mira:.96},'nunca inibe':{er:.07,cad:.17,dist:1,seg:0,mira:.96},'um tiro só':{er:.07,cad:9,dist:1,seg:.9,mira:.96},metralha:{met:1,cad:.17,mira:.95}}
+const P={sabe:{er:.06,cad:.17,dist:1,seg:.93,mira:.98},mediano:{er:.11,cad:.2,dist:.8,seg:.8,mira:.94},iniciante:{er:.2,cad:.27,dist:.6,seg:.6,mira:.88},'não sabe distância':{er:.07,cad:.17,dist:0,seg:.93,mira:.98},'nunca inibe':{er:.07,cad:.17,dist:1,seg:0,mira:.98},'um tiro só':{er:.07,cad:9,dist:1,seg:.9,mira:.98},metralha:{met:1,cad:.17,mira:.95}}
 export function joga(fase,b,seed){b={...b,pr:0};const r=rng(seed*7+1),s=M.novo(fase,rng(seed+99));let alvo=-1,plano=[],prox=0,g=0
  while(s.est!=='fim'&&g++<9e4){if(s.est==='q'){M.responde(s,r()<(b.q??.6)?s.q.o.indexOf(0):s.q.o.findIndex(x=>x))}if(s.est==='le')M.segue(s)
   const o=s.obst[s.ob],toca=i=>{if(r()<b.mira)M.atira(s,i)}

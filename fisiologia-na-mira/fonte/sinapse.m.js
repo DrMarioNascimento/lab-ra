@@ -6,8 +6,8 @@ export const LIM=15,REP=-70,SALTO=.78,JAN=[.14,.62]
 const S=(x,y,at,a)=>({x,y,at,a})
 export const FASES=[null,
  {n:'Rajada',amp:0.95,vel:5.6,jan:0,n_:8,gap:5.2,tau:1.03,ves:4,rec:0.83,sin:[S(.2,.44,.28,8.6),S(.5,.24,.32,8.6),S(.8,.42,.28,8.6)],osc:.012},
- {n:'Fogo cruzado',amp:1.36,vel:6,n_:10,gap:5.2,tau:0.98,ves:1,rec:1.12,sin:[S(.27,.58,.25,6.4),S(.74,.6,.25,6.4),S(.5,.32,.5,5.6),S(.13,.2,.8,5),S(.87,.18,.8,5)],osc:.018},
- {n:'Segura!',altas:5,amp:1.2,vel:6.4,n_:10,gap:5.2,tau:0.58,ves:2,rec:1.15,sin:[S(.2,.36,.4,7),S(.5,.22,.5,7),S(.82,.34,.4,7),S(.13,.72,.16,-11),S(.87,.72,.16,-11)],osc:.024,ruido:1}]
+ {n:'Fogo cruzado',amp:1.25,vel:6,n_:10,gap:5.2,tau:0.98,ves:1,rec:1.12,sin:[S(.27,.58,.25,6.4),S(.74,.6,.25,6.4),S(.5,.32,.5,5.6),S(.13,.2,.8,5),S(.87,.18,.8,5)],osc:.018},
+ {n:'Segura!',cedo:0,altas:5,amp:1.22,vel:6.4,n_:10,gap:5.2,tau:0.55,ves:1,rec:1.45,sin:[S(.2,.36,.35,7),S(.5,.22,.8,7),S(.82,.34,.35,7),S(.13,.72,.16,-11),S(.87,.72,.16,-11)],osc:.024,ruido:1}]
 export const PERG=[null,[
 ['Dois tiros iguais juntos funcionaram. Espaçados, falharam. Por quê?',['O primeiro efeito já tinha sumido','O segundo tiro saiu bem mais fraco','O limiar subiu entre os dois tiros'],'O PEPS some em pouco tempo. Se o próximo chega logo, eles se somam: é a somação temporal.'],
 ['O que decide se o neurônio dispara?',['A soma chegar ao limiar','O último sinal que chegou','O tamanho do corpo celular'],'O neurônio soma tudo o que chega. Passou do limiar no começo do axônio, dispara.'],
@@ -28,7 +28,7 @@ export function novo(fase=1,sem=Math.random){const F=FASES[fase],s={F,fase,t:0,r
  let t=4.6;const alt=[];if(fase===3)for(let i=1;i<F.n_;i++)alt.push(i);for(let i=alt.length-1;i>0;i--){const j=Math.floor(sem()*(i+1));[alt[i],alt[j]]=[alt[j],alt[i]]}const A=new Set(alt.slice(0,F.altas||5));
  for(let i=0;i<F.n_;i++){s.obst.push({t,alta:A.has(i),i});t+=F.gap*(.9+sem()*.3)}
  // fase 3: rajadas fora de hora. Junto da barra alta, ou cedo demais antes da barreira
- s.ruido=[];if(F.ruido)for(const o of s.obst){if(o.alta)s.ruido.push({t:o.t-1.98-sem()*.15});else if(o.i>0&&sem()<.2)s.ruido.push({t:o.t-2.55})}
+ s.ruido=[];if(F.ruido)for(const o of s.obst){if(o.alta)s.ruido.push({t:o.t-1.98-sem()*.15});else if(o.i>0&&sem()<(F.cedo??.2))s.ruido.push({t:o.t-2.55})}
  s.fim=t-F.gap+2.2;s.premio=()=>{if(fase<3&&s.vidas<5)s.vidas++};return s}
 export const V=s=>s.pico>0?30:REP+s.u
 export const onde=(s,q)=>{const a=s.t*1.1+q.fase;return[q.x+Math.cos(a)*s.F.osc,q.y+Math.sin(a*1.3)*s.F.osc*.9]}

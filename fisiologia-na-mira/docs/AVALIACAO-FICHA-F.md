@@ -18,18 +18,18 @@ A tolerância de empate do alvo 2 foi acrescentada durante o ajuste.
 
 | Dimensão | Fogo cruzado | Precisão cardíaca | Missão Hematose | Operação Ruptura | Zona de invasão | Rio da Força |
 |---|---:|---:|---:|---:|---:|---:|
-| F1. Concentração | 9,5 | 10 | 10 | 10 | 10 | 10 |
+| F1. Concentração | 10 | 10 | 10 | 10 | 10 | 10 |
 | F2. Clareza da meta | 10 | 10 | 10 | 10 | 10 | 10 |
 | F3. Retorno | 10 | 10 | 9,8 | 10 | 10 | 10 |
-| F4. Desafio | 9,7 | 10 | 10 | 10 | 10 | 9,7 |
+| F4. Desafio | 10 | 10 | 10 | 10 | 10 | 9,7 |
 | F5. Autonomia | 10 | 10 | 10 | 10 | 10 | 10 |
 | F6. Imersão (condições) | 10 | 10 | 10 | 10 | 10 | 10 |
-| F7. Ganho de conhecimento | 9,4 | 9,9 | 9,9 | 9,9 | 10 | 9,6 |
+| F7. Ganho de conhecimento | 9,9 | 9,9 | 9,9 | 9,9 | 10 | 9,6 |
 | F8. Facilidade de jogar | 10 | 10 | 10 | 10 | 10 | 10 |
 | F9. Diversão (condições) | 10 | 10 | 10 | 10 | 10 | 10 |
 | F10. Gratificação (condições) | 10 | 10 | 10 | 10 | 10 | 10 |
 | F11. Som | 10* | 10* | 10* | 10* | 10* | 10* |
-| F12. Visual | 9,5 | 9,5 | 10 | 10 | 10 | 10 |
+| F12. Visual | 10 | 10 | 10 | 10 | 10 | 10 |
 
 *O conforto do som não foi ouvido e está pendente. Narrativa e liberdade criativa: não aplicáveis.
 
@@ -39,7 +39,7 @@ F4 no diagnóstico, antes das correções: 7,3 / 7,7 / 4,7 / 9,3 / 7,7 / 8,0. F2
 
 | Jogo | Experiente | Mediano | Iniciante |
 |---|---|---|---|
-| Fogo cruzado | 100/100/99% | 98/99/85% | 82/51/42% |
+| Fogo cruzado | 100/100/100% | 99/100/92% | 87/78/50% |
 | Precisão cardíaca | 100/100/87% | 100/100/90% | 93/58/44% |
 | Missão Hematose | 100/100/100% | 100/99/99% | 94/57/40% |
 | Operação Ruptura | 100/100/100% | 100/100/99% | 83/63/61% |
@@ -48,10 +48,9 @@ F4 no diagnóstico, antes das correções: 7,3 / 7,7 / 4,7 / 9,3 / 7,7 / 8,0. F2
 
 ## Alvos não cumpridos por inteiro
 
-- **Fogo cruzado:** quem ignora a distância das sinapses conclui a fase 3. A distância virou bônus de pontos, não barreira. Quem não usa a inibição não conclui (0%); quem toca sem parar conclui 14%. Para o experiente, a fase 2 é um pouco mais fácil que a 1.
 - **Rio da Força:** quem pega sempre o combustível mais perto conclui a fase 3 em 32%; quem chuta a ponte ou não atira, 12%. Dos iniciantes que passam a fase 2, 38% passam a 3.
 - **Missão Hematose:** quem olha só o ar conclui a fase 3 em 12%.
-- **Confirmação com outros perfis (lento, apressado, cauteloso):** o iniciante lento conclui a fase 1 da Operação Ruptura em 59% e perde mais da metade na fase 2 da Precisão, da Hematose e da Zona de invasão. O iniciante apressado perde mais da metade na fase 2 do Fogo cruzado. O Rio não foi medido com o perfil lento.
+- **Confirmação com outros perfis (lento, apressado, cauteloso):** o iniciante lento conclui a fase 1 da Operação Ruptura em 59% e perde mais da metade na fase 2 da Precisão, da Hematose e da Zona de invasão. No Fogo cruzado, o iniciante apressado perde mais da metade na fase 3 (passam 41%), e o mediano cauteloso quase não passa aperto. O Rio não foi medido com o perfil lento.
 
 ## O que mudou
 
@@ -60,7 +59,13 @@ F4 no diagnóstico, antes das correções: 7,3 / 7,7 / 4,7 / 9,3 / 7,7 / 8,0. F2
 - Fogo cruzado: acertos seguidos devolvem uma chance; na fase 3, só quem salta e também segura.
 - Rio da Força: segunda tentativa nas pontes das fases 1 e 2; combustível errado repetido custa lancha; a escolha é julgada só entre os dois oferecidos.
 - 3D: dendritos arredondados, capilares do azul ao rosado, alvéolos mais vivos, flagelos ondulados.
-- Conteúdo comparado com as aulas de Sangue, Respiratório, Coração, Balanço simpatovagal, Histo-Fisiologia e Linfático. "Válvula" virou "valva". A aula de Neurofisiologia não abriu como texto: as perguntas do Fogo cruzado não foram comparadas com ela.
+- Conteúdo comparado com as aulas de Sangue, Respiratório, Coração, Balanço simpatovagal, Histo-Fisiologia e Linfático. "Válvula" virou "valva". As perguntas do Fogo cruzado foram comparadas com o PDF de Neurofisiologia da pasta, de 2026/2, sem divergência.
+
+## Segunda rodada: Fogo cruzado e Precisão cardíaca (25/12/2026)
+
+- Fogo cruzado, notas antes: F1 9,5; F4 9,7; F7 9,4; F12 9,5. Na fase 3 cada sinapse passou a ter um tiro e a de cima ficou mais longe: quem ignora a distância conclui 4% (antes 100%), quem não inibe 0%, quem toca sem parar 6%.
+- Área de toque das sinapses maior (de 52 para 64 px de raio). Por isso o acerto de toque simulado subiu nos três perfis (iniciante de 82% para 88%). O conhecimento simulado também subiu: iniciante, distância de 25% para 60%; mediano, distância de 60% para 80% e inibição de 65% para 80%. Parte da melhora vem dessas suposições.
+- Precisão cardíaca, nota antes: F12 9,5. O coração ganhou espaço próprio e a mensagem não o cobre mais. As regras não mudaram.
 
 ## Jogador simulado (tudo suposição)
 
