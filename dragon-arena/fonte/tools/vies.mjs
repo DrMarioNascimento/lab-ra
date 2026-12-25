@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import { World } from '../src/world.js'; import { Mapa, Partida } from '../src/sim.js'; import casa from '../src/maps/casa.js';
 const ab = (f) => { const b = fs.readFileSync('../' + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const world = new World({ col: ab(casa.arquivos.col), los: ab(casa.arquivos.los), nav: ab(casa.arquivos.nav) }); const mapa = new Mapa(world, casa);
+const world = new World({ col: ab(casa.arquivos.col.split('?')[0]), los: ab(casa.arquivos.los.split('?')[0]), nav: ab(casa.arquivos.nav.split('?')[0]) }); const mapa = new Mapa(world, casa);
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('=')));
 const T = [0, 1].map(() => ({ tiros: 0, acertos: 0, quedas: 0, andou: 0, v: 0, conq: 0, bruto: 0 })); const N = +(args.n || 16); const porPerfil = {};
 for (let k = 0; k < N; k++) { const m = new Partida(world, mapa, { modo: 'dominio', humano: false, nivel: 2, seed: (+args.base || 4000) + k * 53, trocaBases: k % 2 === 1 }); let p = 0; while (m.fase !== 'fim' && p++ < 30 * 400) { m.passo(); m.ev.length = 0; }

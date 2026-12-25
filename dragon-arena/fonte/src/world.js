@@ -18,6 +18,13 @@ export class Nav {
     this.g = new Float32Array(n); this.from = new Int32Array(n); this.stamp = new Uint32Array(n); this.closed = new Uint32Array(n); this.tick = 0;
     this.heap = new Int32Array(n * 12); this.heapF = new Float32Array(n * 12);
   }
+  // retira as ligações que cruzam um segmento (grade ou pilar que a malha deixou passar)
+  corta(x1, z1, x2, z2) {
+    const { p, off, adj } = this; const cruza = (ax, az, bx, bz) => { const d = (bx - ax) * (z2 - z1) - (bz - az) * (x2 - x1); if (Math.abs(d) < 1e-9) return false; const t = ((x1 - ax) * (z2 - z1) - (z1 - az) * (x2 - x1)) / d, u = ((x1 - ax) * (bz - az) - (z1 - az) * (bx - ax)) / d; return t >= 0 && t <= 1 && u >= 0 && u <= 1; };
+    const lx = Math.min(x1, x2) - 0.6, hx = Math.max(x1, x2) + 0.6, lz = Math.min(z1, z2) - 0.6, hz = Math.max(z1, z2) + 0.6; let n = 0;
+    for (let i = 0; i < this.n; i++) { const ax = p[i * 3], az = p[i * 3 + 2]; if (ax < lx || ax > hx || az < lz || az > hz) continue; for (let k = off[i]; k < off[i + 1]; k++) { const j = adj[k]; if (j !== i && cruza(ax, az, p[j * 3], p[j * 3 + 2])) { adj[k] = i; n++; } } }
+    return n;
+  }
   key(x, z) { return Math.round(x * 2) * 4096 + Math.round(z * 2); }
   x(i) { return this.p[i * 3]; } y(i) { return this.p[i * 3 + 1]; } z(i) { return this.p[i * 3 + 2]; }
   pos(i, out = new THREE.Vector3()) { return out.set(this.p[i * 3], this.p[i * 3 + 1], this.p[i * 3 + 2]); }

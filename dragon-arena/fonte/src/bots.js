@@ -9,11 +9,15 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Cerebro {
   constructor(m, c) { this.m = m; this.c = c; this.nav = m.world.nav; this.visitou = new Set(); this.reinicia(); }
-  reinicia() { this.meta = null; this.cam = null; this.ic = 0; this.tDec = 0; this.tPerc = 0; this.ini = null; this.tReage = 0; this.ey = 0; this.ep = 0; this.ordem = null; this.tPreso = 0; this.ultAndou = this.c.andou; this.tCam = 0; this.lado = this.m.rand() < 0.5 ? 1 : -1; this.tLado = 0; this.quedasRec = []; this.tSair = null; this.espalha = this.m.rand(); this.tMira = 0; this.avanca = false; this.tHesita = 0; }
+  reinicia() { this.meta = null; this.cam = null; this.ic = 0; this.tDec = 0; this.tPerc = 0; this.ini = null; this.tReage = 0; this.ey = 0; this.ep = 0; this.ordem = null; this.tPreso = 0; this.ultAndou = this.c.andou; this.tCam = 0; this.lado = this.m.rand() < 0.5 ? 1 : -1; this.tLado = 0; this.quedasRec = []; this.tSair = null; this.espalha = this.m.rand(); this.tMira = 0; this.avanca = false; this.noCerco = false; this.tHesita = 0; }
   nivel() { return this.c.sim || NIVEIS[this.c.nivel]; }
   recebeOrdem(de, ordem, pos) {
     const c = this.c; if (c.estado !== 'ativo') return;
+    const z = this.m.o.modo === 'zero' ? this.m.modo : null; const seguir = ordem === 'acompanhe' || ordem === 'reagrupar' || ordem === 'ajuda' || ordem === 'proteja';
     let resp = 'Entendido'; if (c.carrega) resp = 'Estou transportando'; else if (c.inter && c.inter.t > 0.2) resp = 'Preciso terminar aqui primeiro';
+    else if (this.meta && this.meta.sair) resp = 'Preciso sair agora';
+    else if (ordem === 'avance') { this.ordem = null; if (z && c.time !== z.ativa() && z.achado) this.avanca = true; else if (z && c.time !== z.ativa()) resp = 'Ainda procurando'; }
+    else if (de === c && seguir) resp = 'Fico aqui';
     else this.ordem = { tipo: ordem, de: de.id, pos: pos.clone(), ate: this.m.t + 14 };
     this.m.emite({ t: 'resposta', id: c.id, texto: resp, ordem }); this.tDec = 0;
   }
@@ -27,10 +31,12 @@ export class Cerebro {
       if (!noCone) continue; if (!m.world.ve(olho, m.peito(e, _c))) continue;
       if (d < bd) { bd = d; melhor = e; }
     }
-    if (melhor !== this.ini) { this.ini = melhor; if (melhor) { this.tReage = this.nivel().reacao * (0.85 + m.rand() * 0.3); this.sorteiaErro(); } }
+    if (melhor !== this.ini) { this.ini = melhor; if (melhor) { this.tReage = this.nivel().reacao * (0.85 + m.rand() * 0.3) * this.folga(melhor); this.sorteiaErro(); } }
     if (melhor) this.visto = { pos: melhor.pos.clone(), t: m.t, id: melhor.id };
   }
-  sorteiaErro() { const e = this.nivel().erro * Math.PI / 180; this.ey = (this.m.rand() * 2 - 1) * e; this.ep = (this.m.rand() * 2 - 1) * e * 0.5; }
+  // nos dois níveis de entrada, o adversário virtual hesita mais e erra mais quando o alvo é a pessoa (a ajuda é para quem joga, não para os aliados)
+  folga(alvo) { const f = this.m.o.folga ?? [2, 1.3, 1, 1, 1][this.c.nivel]; return alvo && !alvo.bot && this.c.bot ? f : 1; }
+  sorteiaErro() { const e = this.nivel().erro * Math.PI / 180 * this.folga(this.ini); this.ey = (this.m.rand() * 2 - 1) * e; this.ep = (this.m.rand() * 2 - 1) * e * 0.5; }
 
   vaiPara(no, extra = {}) { if (no < 0) return; if (!this.meta || this.meta.no !== no) { this.meta = Object.assign({ no }, extra); this.cam = null; } else Object.assign(this.meta, extra); }
   noDe(p) { return this.nav.nearest(p.x, p.y, p.z, 4); }
@@ -43,10 +49,11 @@ export class Cerebro {
 
   pensa(dt) {
     const m = this.m, c = this.c, cmd = c.cmd; cmd.tiro = false; cmd.interagir = false;
+    if (c.sim && (c.estado === 'fora' || c.estado === 'salvo') && m.fase === 'jogo' && c.sim.ordens) { this.tOrd = (this.tOrd || 0) - dt; if (this.tOrd <= 0) { this.tOrd = 9; const al = m.ativos(c.time); if (al.length) { const z = m.o.modo === 'zero' ? m.modo : null; const ord = z && c.time !== z.ativa() && z.achado && z.relogio < 80 ? 'avance' : (al.length > 1 ? 'reagrupar' : null); if (ord) { m.sinal(c, ord, al[0].pos, al[0]); c.st.ordens = (c.st.ordens || 0) + 1; } } } }
     if (c.estado !== 'ativo') { cmd.mx = cmd.mz = 0; this.ini = null; if (this.eraAtivo) { this.eraAtivo = false; this.quedasRec.push(m.t); this.meta = null; this.cam = null; } return; }
     if (!this.eraAtivo) { this.eraAtivo = true; this.voltou = m.t; this.meta = null; this.cam = null; this.tDec = 0; c.no = this.noDe(c.pos); cmd.yaw = c.yaw; cmd.pitch = 0; }
     if (m.fase === 'jogo' || m.fase === 'preparo') { this.tPerc -= dt; if (this.tPerc <= 0) { this.tPerc = 0.1; c.no = this.noDe(c.pos); this.percebe(); } }
-    if (c.parado) { cmd.mx = cmd.mz = 0; return; }
+    if (c.parado) { cmd.mx = cmd.mz = 0; if (c.sim && m.o.modo === 'zero' && m.modo.plano[c.id] === undefined && m.fase === 'preparo' && m.modo.prep < C.ZERO_PREP - 2 - c.sim.reacao * 3) { const z = m.modo; const ord = z.bases.slice().sort((a, b) => this.dist(m.mapa.zero[a].no) - this.dist(m.mapa.zero[b].no)); z.planeja(c, c.sim.nivelEq >= 2 ? ord[0] : ord[Math.floor(m.rand() * ord.length)]); } return; }
     const sim = c.sim;
     if (sim && sim.estrategia === 'parado') { cmd.mx = cmd.mz = 0; return; }
     if (sim && this.tHesita > 0) { this.tHesita -= dt; cmd.mx = cmd.mz = 0; this.mira(dt); return; }
@@ -57,6 +64,7 @@ export class Cerebro {
   // ---------- decisão por missão
   decide() {
     const m = this.m, c = this.c; if (this.ordem && m.t > this.ordem.ate) this.ordem = null;
+    if (this.ordem && m.o.modo === 'zero' && m.fase === 'jogo' && c.time === m.modo.ativa() && m.modo.relogio < 36) this.ordem = null; // a saída vem antes de qualquer ordem
     if (m.o.modo === 'treino') { if (!this.meta || this.chegou()) this.vaiPara(this.aleatorioPerto(this.casa ?? (this.casa = this.noDe(c.pos)), 5)); return; }
     if (this.ordem && !c.carrega) {
       const o = this.ordem, h = m.ch[o.de];
@@ -115,9 +123,13 @@ export class Cerebro {
       // depois de ativar: defender e decidir quando sair
       const [pt, dp] = portalPerto(); const margem = { cauteloso: 22, ousado: 7, estrategista: 12, imprevisivel: 7 + this.espalha * 14 }[p] ?? 13;
       const precisa = dp / C.SPEED * 1.3 + margem + C.ZERO_EVAC;
-      const ninguemSaiu = !m.time(A).some((x) => x.estado === 'salvo'); const urgente = z.relogio <= precisa || (ninguemSaiu && c.hp <= 50 && z.relogio <= precisa + 20);
+      const ninguemSaiu = !m.time(A).some((x) => x.estado === 'salvo'); const semRisco = m.ativos(1 - A).length === 0; const urgente = semRisco || z.relogio <= precisa || (ninguemSaiu && c.hp <= 50 && z.relogio <= precisa + 20);
       if (urgente && pt) { if (dp > 1.0) this.vaiPara(pt.no, { sair: true }); else this.meta = { no: c.no, parado: true, inter: true, sair: true }; return; }
-      const nuc = m.mapa.zero[z.nucleo]; if (!this.meta || this.meta.sair || this.chegou(0.8) && m.rand() < 0.25 || this.meta.guarda !== z.nucleo) this.vaiPara(this.aleatorioPerto(nuc.no, p === 'explorador' ? 9 : 5.5), { guarda: z.nucleo });
+      // papéis: um guarda o núcleo de perto, outro vigia os acessos mais longe e, sem pessoa na equipe, o terceiro sai cedo para garantir a pontuação
+      const meus = m.cerebros.filter((o) => o && o.c.bot && o.c.time === A && o.c.estado === 'ativo'); const papel = meus.indexOf(this); const temPessoa = m.humano && m.humano.time === A;
+      if (papel === 2 && !temPessoa && ninguemSaiu && z.relogio <= z.relogio0 * 0.6 && pt) { if (dp > 1.0) this.vaiPara(pt.no, { sair: true }); else this.meta = { no: c.no, parado: true, inter: true, sair: true }; return; }
+      const nuc = m.mapa.zero[z.nucleo]; const raio = papel === 0 ? 5 : (papel === 1 ? 11 : 8);
+      if (!this.meta || this.meta.sair || this.chegou(0.8) && m.rand() < 0.25 || this.meta.guarda !== z.nucleo) { let alvo = this.aleatorioPerto(nuc.no, raio); if (papel > 0) for (let k = 0; k < 6 && m.mapa.distancia(alvo, nuc.no) < raio * 0.55; k++) alvo = this.aleatorioPerto(nuc.no, raio); this.vaiPara(alvo, { guarda: z.nucleo }); }
       return;
     }
     // equipe de desativação
@@ -126,13 +138,26 @@ export class Cerebro {
       const nuc = m.mapa.zero[z.nucleo]; const humanoPerto = m.humano && m.humano.time === c.time && m.humano.estado === 'ativo' && d2(m.humano.pos, nuc.pos) < 6;
       const maisPerto = !m.cerebros.some((o) => o && o !== this && o.c.time === c.time && o.c.estado === 'ativo' && o.dist(nuc.no) < this.dist(nuc.no) - 0.5);
       if (z.painel && z.painel.por === c.id) { this.meta = { no: c.no, parado: true, inter: true, painel: true }; return; }
-      // cerco: espera perto, fora da sala, e entra junto na hora certa (cada perfil tem a sua pressa)
-      const dn = this.dist(nuc.no); const vivos = m.ativos(c.time).length; const junto = m.ativos(c.time).some((x) => x !== c && d2(x.pos, c.pos) < 7);
-      const hora = { ousado: 95, competitivo: 75, imprevisivel: 45 + this.espalha * 40, cauteloso: 48, estrategista: 52 }[p] ?? 62;
-      const humanoEntrou = m.humano && m.humano.time === c.time && m.humano.estado === 'ativo' && d2(m.humano.pos, nuc.pos) < 8;
+      // cerco: cada um espera num acesso diferente, fora do alcance, e todos entram ao mesmo tempo
+      const dn = this.dist(nuc.no); const vivos = m.ativos(c.time).length; const temPessoa = m.humano && m.humano.time === c.time && m.humano.estado === 'ativo';
+      const lider = m.cerebros.find((o) => o && o.c.time === c.time && o.c.estado === 'ativo'); const hl = { ousado: 104, competitivo: 100, imprevisivel: 80 + lider.espalha * 22, cauteloso: 86, estrategista: 92 }[lider.c.perfil] ?? 95;
+      const hora = temPessoa ? 42 : hl; // com uma pessoa na equipe, os aliados esperam por ela (até um limite)
+      const humanoEntrou = temPessoa && d2(m.humano.pos, nuc.pos) < 8;
+      const prontos = m.cerebros.filter((o) => o && o.c.bot && o.c.time === c.time && o.c.estado === 'ativo').every((o) => o.noCerco);
       const avancando = m.cerebros.some((o) => o && o !== this && o.c.time === c.time && o.c.estado === 'ativo' && o.avanca);
-      this.avanca = humanoEntrou || avancando || vivos === 1 && z.relogio < 60 || z.relogio <= hora && (junto || vivos === 1) || z.relogio <= 30 || this.avanca && z.relogio <= hora + 5;
-      if (!this.avanca) { if (dn < 9 || dn > 14 || !this.meta || !this.meta.cerco) { const alvo = this.aleatorioPerto(nuc.no, 13); if (this.m.mapa.distancia(alvo, nuc.no) > 9) this.vaiPara(alvo, { cerco: true }); else if (dn >= 9) this.meta = { no: c.no, parado: true, cerco: true }; } else if (this.chegou(0.8)) this.meta = { no: c.no, parado: true, cerco: true, guarda: -1 }; return; }
+      this.avanca = this.avanca || humanoEntrou || avancando || (c.sim && z.relogio <= (c.sim.entra || 60)) || z.relogio <= hora && (prontos || z.relogio <= hora - 12) || z.relogio <= 30;
+      if (!this.avanca) {
+        if (!this.meta || !this.meta.cerco) { // escolhe o ponto de espera mais longe dos pontos dos colegas
+          const outros = m.cerebros.filter((o) => o && o !== this && o.c.time === c.time && o.c.estado === 'ativo' && o.meta && o.meta.cerco).map((o) => o.meta.no); let best = -1, bv = -1e9;
+          for (let k = 0; k < 28; k++) { const a = this.aleatorioPerto(nuc.no, 13); const da = m.mapa.distancia(a, nuc.no); if (da < 9.5 || da > 13) continue; _a.set(nav.x(a), nav.y(a) + 1.5, nav.z(a)); _b.set(nuc.pos.x, nuc.pos.y + 1.2, nuc.pos.z); if (_a.distanceTo(_b) < 8.6) continue; let v = -this.dist(a) * 0.15; for (const q of outros) v += Math.min(14, m.mapa.distancia(a, q)); if (v > bv) { bv = v; best = a; } }
+          if (best >= 0) this.vaiPara(best, { cerco: true }); else this.meta = { no: c.no, parado: true, cerco: true };
+          this.noCerco = false;
+        } else if (this.chegou(0.9)) { this.noCerco = true; this.meta = { no: this.meta.no, parado: true, cerco: true, guarda: -1 }; }
+        return;
+      }
+      // na entrada, só abre o painel quem está mais perto e sem adversário à vista (ou quando o tempo aperta)
+      const limpo = !this.ini && (!this.visto || m.t - this.visto.t > 2.2) || z.relogio < 14;
+      if (!z.painel && (maisPerto || !c.bot) && (!humanoPerto || !c.bot) && !limpo && dn < 3) { this.meta = { no: c.no, parado: true, guarda: z.nucleo }; return; }
       if (!z.painel && (maisPerto || !c.bot) && (!humanoPerto || !c.bot)) { if (dn > 0.8) this.vaiPara(nuc.no, { painel: true }); else this.meta = { no: c.no, parado: true, inter: true, painel: true }; return; }
       if (!this.meta || this.meta.guarda !== z.nucleo || this.chegou(0.8) && m.rand() < 0.2) this.vaiPara(this.aleatorioPerto(nuc.no, 4.5), { guarda: z.nucleo });
       return;
@@ -140,7 +165,7 @@ export class Cerebro {
     // procurar: bases ainda não conferidas, espalhando a equipe
     const falta = z.bases.filter((b) => !z.vistas.has(b)); if (!falta.length) return;
     if (this.meta && this.meta.busca !== undefined && falta.includes(this.meta.busca)) return;
-    let esc = falta[0], bv = 1e9; for (const b of falta) { const indo = m.cerebros.filter((o) => o && o !== this && o.c.time === c.time && o.c.estado === 'ativo' && o.meta && o.meta.busca === b).length; let v = this.dist(m.mapa.zero[b].no) + indo * 14; if (p === 'explorador') v -= 6 * (indo === 0); if (p === 'imprevisivel') v += m.rand() * 10; if (v < bv) { bv = v; esc = b; } }
+    let esc = falta[0], bv = 1e9; for (const b of falta) { const indo = m.cerebros.filter((o) => o && o !== this && o.c.time === c.time && o.c.estado === 'ativo' && o.meta && o.meta.busca === b).length; const planos = Object.entries(z.plano).filter(([id, pb]) => pb === b && +id !== c.id && m.ch[+id].time === c.time && m.ch[+id].estado === 'ativo').length; let v = this.dist(m.mapa.zero[b].no) + indo * 14 + planos * 14; if (z.plano[c.id] === b) v -= 30; if (p === 'explorador') v -= 6 * (indo === 0); if (p === 'imprevisivel') v += m.rand() * 10; if (v < bv) { bv = v; esc = b; } }
     this.vaiPara(m.mapa.zero[esc].no, { busca: esc });
   }
 

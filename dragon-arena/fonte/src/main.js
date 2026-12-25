@@ -13,7 +13,7 @@ const VERSAO = VER;
 const guarda = { le(k, d) { try { const v = localStorage.getItem('dragon-arena:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, grava(k, v) { try { localStorage.setItem('dragon-arena:' + k, JSON.stringify(v)); } catch (e) { } } };
 const toque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const ajustes = Object.assign({ sens: 1, bs: 1, bo: 0.9, canhoto: false, assist: toque, qualidade: 'media', volume: 0.8, vibra: true }, guarda.le('ajustes', {}));
-const J = { ajustes, guarda, toque, VERSAO, partida: null, pausado: false, vel: 1, confronto: guarda.le('confronto', 0) % CONFRONTOS.length, escolha: Object.assign({ modo: 'dominio', nivel: 2, lado: 0 }, guarda.le('escolha', {})) };
+const J = { ajustes, guarda, toque, VERSAO, partida: null, pausado: false, vel: 1, confronto: guarda.le('confronto', 0) % CONFRONTOS.length, escolha: Object.assign({ modo: 'dominio', nivel: 0, lado: 0 }, guarda.le('escolha', {})) };
 window.__J = J;
 
 const $ = (s) => document.querySelector(s);
@@ -62,10 +62,11 @@ J.pausa = pausa;
 
 // ---------- começa uma partida
 J.comeca = (o) => {
+  if (J.tComeca && performance.now() - J.tComeca < 700) return; J.tComeca = performance.now(); // dois toques seguidos valem um
   som.liga(); const par = CONFRONTOS[J.confronto]; const eq = o.treino ? [par[o.lado], par[1 - o.lado]] : par.slice();
   const lado = o.treino ? 0 : o.lado; const seed = (Date.now() & 0xfffffff) + Math.floor(Math.random() * 1000);
-  const m = new Partida(world, mapa, { modo: o.modo, equipes: eq, lado, humano: true, nivel: o.nivel, seed, assist: ajustes.assist, perfis: o.perfis });
-  J.partida = m; J.opcoes = o; J.pausado = false; J.vel = 1; acum = 0;
+  const m = new Partida(world, mapa, { modo: o.modo, equipes: eq, lado, humano: true, nivel: o.nivel, seed, assist: ajustes.assist, perfis: o.perfis, piloto: window.__piloto || undefined }); // __piloto: só nos testes automáticos
+  J.partida = m; J.opcoes = o; J.pausado = false; J.vel = 1; J.visto = 0; J.rapido = false; acum = 0;
   const h = m.humano; controles.yaw = h.yaw; controles.pitch = 0; controles.solta();
   cena.preparaPartida(m); hud.prepara(m); telas.fecha(); $('#jogo').hidden = false; controles.ativo = true;
   guarda.grava('escolha', { modo: o.modo, nivel: o.nivel, lado: o.lado });
@@ -74,6 +75,16 @@ J.sai = () => { J.partida = null; controles.ativo = false; controles.solta(); if
 J.proximoConfronto = () => { J.confronto = (J.confronto + 1) % CONFRONTOS.length; guarda.grava('confronto', J.confronto); };
 J.sorteiaPerfis = () => { const l = PERFIS.map((p) => p.id); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l.slice(0, 5); };
 
+// um passo de jogo: lê os controles, anda a simulação e entrega os eventos à cena e à tela (o laço e os testes usam este mesmo caminho)
+J.passo = () => {
+  const m = J.partida, h = m.humano;
+  controles.ativo = (m.fase === 'jogo' || m.fase === 'preparo' || m.fase === 'contagem') && !hud.painelAberto && !hud.radialAberto;
+  if (controles.ativo) controles.aplica(h.cmd); else { h.cmd.mx = h.cmd.mz = 0; h.cmd.tiro = false; h.cmd.interagir = hud.painelAberto ? true : false; }
+  if (hud.painelAberto) h.cmd.interagir = true;
+  m.passo();
+  for (const e of m.ev) { cena.aoEvento(e); hud.aoEvento(e); }
+  m.ev.length = 0;
+};
 // ---------- laço principal
 let ant = performance.now(), acum = 0, tMenu = 0;
 function quadro(agora) {
@@ -83,22 +94,15 @@ function quadro(agora) {
   const h = m.humano;
   if (!J.pausado) {
     // depois da eliminação definitiva, a simulação acelera até o fim da rodada
-    J.vel = (h.estado === 'fora' || h.estado === 'salvo') && (m.fase === 'jogo') ? 2 : 1;
+    // fora da rodada: com aliados em jogo, tempo normal (o jogador comanda) ou 4× se pedir; sem ninguém, 6× até o fim
+    { const fora = (h.estado === 'fora' || h.estado === 'salvo') && m.fase === 'jogo'; J.vel = !fora ? 1 : (m.ativos(h.time).length ? (J.rapido ? 4 : 1) : 6); }
     acum += dt * J.vel; let n = 0;
-    while (acum >= C.STEP && n++ < 6) {
-      acum -= C.STEP;
-      controles.ativo = (m.fase === 'jogo' || m.fase === 'preparo' || m.fase === 'contagem') && !hud.painelAberto && !hud.radialAberto;
-      if (controles.ativo) controles.aplica(h.cmd); else { h.cmd.mx = h.cmd.mz = 0; h.cmd.tiro = false; h.cmd.interagir = hud.painelAberto ? true : false; }
-      if (hud.painelAberto) h.cmd.interagir = true;
-      m.passo();
-      for (const e of m.ev) { cena.aoEvento(e); hud.aoEvento(e); }
-      m.ev.length = 0;
-    }
-    if (n >= 6) acum = 0;
+    while (acum >= C.STEP && n++ < 8) { acum -= C.STEP; J.passo(); }
+    if (n >= 8) acum = 0;
   }
   const ativo = h.estado === 'ativo'; const balanco = ativo ? Math.sin(m.t * 11) * 0.025 * Math.min(1, Math.hypot(h.vel.x, h.vel.z) / C.SPEED) : 0;
   let visao = { primeira: ativo, balanco };
-  if (!ativo) { const al = h.estado === 'caido' ? h : (m.ativos(h.time)[0] || m.ch.find((c) => c.estado === 'ativo') || h); visao = { primeira: false, alvo: al, balanco: 0 }; }
+  if (!ativo) { const al = h.estado === 'caido' ? h : (hud.aliadoVisto() || m.ch.find((c) => c.estado === 'ativo') || h); visao = { primeira: false, alvo: al, balanco: 0 }; }
   cena.desenha(J.pausado ? 0 : dt * J.vel, visao);
   hud.atualiza(dt);
 }

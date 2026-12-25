@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import { World } from '../src/world.js'; import { Mapa, Partida } from '../src/sim.js'; import casa from '../src/maps/casa.js';
 const ab = (f) => { const b = fs.readFileSync('../' + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const world = new World({ col: ab(casa.arquivos.col), los: ab(casa.arquivos.los), nav: ab(casa.arquivos.nav) }); const mapa = new Mapa(world, casa);
+const world = new World({ col: ab(casa.arquivos.col.split('?')[0]), los: ab(casa.arquivos.los.split('?')[0]), nav: ab(casa.arquivos.nav.split('?')[0]) }); const mapa = new Mapa(world, casa);
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('=')));
 const m = new Partida(world, mapa, { modo: args.modo, humano: false, nivel: 2, seed: +args.seed });
 const ate = +(args.ate || 60), cada = +(args.cada || 5); let prox = 0;

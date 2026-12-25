@@ -2,6 +2,8 @@
 import { VER } from '../config.js';
 const q = '?v=' + VER;
 export default {
+  // grade do alpendre oeste: a malha deixava descer por cima dela
+  navCortes: [[-14.3, -3.4, -14.3, 0.85]],
   id: 'casa', nome: 'A Casa da Costa', arquivos: { glb: 'assets/casa.glb' + q, col: 'assets/casa-col.bin' + q, los: 'assets/casa-los.bin' + q, nav: 'assets/casa-nav.bin' + q },
   limites: { x: [-21, 20.8], z: [-21.7, 25.9] },
   ceu: 0x9ec3e6, neblina: [0xb9d3ea, 40, 110],

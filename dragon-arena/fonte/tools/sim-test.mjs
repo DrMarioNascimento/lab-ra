@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { World } from '../src/world.js'; import { Mapa, Partida } from '../src/sim.js'; import casa from '../src/maps/casa.js';
 const ab = (f) => { const b = fs.readFileSync('../' + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const t0 = Date.now(); const world = new World({ col: ab(casa.arquivos.col), los: ab(casa.arquivos.los), nav: ab(casa.arquivos.nav) }); const mapa = new Mapa(world, casa);
+const t0 = Date.now(); const world = new World({ col: ab(casa.arquivos.col.split('?')[0]), los: ab(casa.arquivos.los.split('?')[0]), nav: ab(casa.arquivos.nav.split('?')[0]) }); const mapa = new Mapa(world, casa);
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('=')));
 const modos = (args.modo || 'dominio,zero,resgate').split(','); const N = +(args.n || 3); const nivel = +(args.nivel ?? 2); const verb = !!args.v;
 if (args.mapa) { console.log('carregou em', Date.now() - t0, 'ms'); console.log('setores:', mapa.setores.map((s) => `${s.nome} ${s.peso}%`).join(' | ')); const dA = mapa.setores.map((s) => (mapa.distancia(mapa.bases[0].nos[1], s.centro) / 4).toFixed(1)), dB = mapa.setores.map((s) => (mapa.distancia(mapa.bases[1].nos[1], s.centro) / 4).toFixed(1)); console.log('segundos da base A:', dA.join(' ')); console.log('segundos da base B:', dB.join(' ')); let wa = 0, wb = 0; mapa.setores.forEach((s, i) => { if (+dA[i] < +dB[i]) wa += s.peso; else wb += s.peso; }); console.log('peso mais perto de A:', wa, '| de B:', wb);

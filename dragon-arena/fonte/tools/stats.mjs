@@ -1,7 +1,7 @@
 // Muitas partidas só com virtuais: resumo por modo (quem vence, como as rodadas terminam).
 import fs from 'node:fs'; import { World } from '../src/world.js'; import { Mapa, Partida } from '../src/sim.js'; import casa from '../src/maps/casa.js';
 const ab = (f) => { const b = fs.readFileSync('../' + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const world = new World({ col: ab(casa.arquivos.col), los: ab(casa.arquivos.los), nav: ab(casa.arquivos.nav) }); const mapa = new Mapa(world, casa);
+const world = new World({ col: ab(casa.arquivos.col.split('?')[0]), los: ab(casa.arquivos.los.split('?')[0]), nav: ab(casa.arquivos.nav.split('?')[0]) }); const mapa = new Mapa(world, casa);
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('='))); const N = +(args.n || 12); const nivel = +(args.nivel ?? 2);
 for (const modo of (args.modo || 'dominio,zero,resgate').split(',')) {
   const motivos = {}; let v = [0, 0, 0], dur = 0, presos = 0, papel = { a: 0, b: 0, na: 0, nb: 0 }, ext = 0, rod = 0, pont = [];

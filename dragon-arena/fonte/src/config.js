@@ -1,5 +1,5 @@
 // Números do GDD 1.2 (atributos comuns aos seis participantes e regras das três missões).
-export const VER = '0.1.1';
+export const VER = '0.2.0';
 export const C = {
   STEP: 1 / 30,
   HP: 100, SPEED: 4, EYE: 1.55, RADIUS: 0.27, HEIGHT: 1.7,
@@ -11,7 +11,7 @@ export const C = {
   // Domination
   DOM_TIME: 180, DOM_CAPTURE: [0, 5, 3, 2], DOM_NEUTRALIZE: 3, DOM_OVERTIME: 30,
   // Zero
-  ZERO_PREP: 30, ZERO_CLOCK: 120, ZERO_PLANT: 2, ZERO_PANEL_OPEN: 1, ZERO_EVAC: 1, ZERO_PULSE_RANGE: 6,
+  ZERO_PREP: 30, ZERO_CLOCK: 120, ZERO_PLANT: 2, ZERO_PANEL_OPEN: 1, ZERO_EVAC: 1, ZERO_PULSE_RANGE: 8.5,
   // Rescue
   RES_TIME: 180, RES_HELP: { autonoma: 1, assustada: 3, transporte: 2 }, RES_EXTRACT: 2, RES_CARRY_SLOW: 0.8,
   RES_DOWN: 5, RES_REVIVE: 2, RES_REVIVE_HP: 40,

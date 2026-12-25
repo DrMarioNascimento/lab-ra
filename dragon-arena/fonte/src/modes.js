@@ -62,9 +62,11 @@ export class Zero {
   baseDe(time) { return time === this.ativa() ? 0 : 1; }
   iniciaRodada() {
     this.prep = C.ZERO_PREP; this.relogio = this.relogio0; this.nucleo = -1; this.achado = false; this.vistas = new Set(); this.painel = null; this.avisos = new Set();
-    this.tAchou = null; this.erros = 0; const r = this.m.rand; this.codigo = [Math.floor(r() * 10), Math.floor(r() * 10), Math.floor(r() * 10)]; this.oculto = Math.floor(r() * 3); this.mini = ['memoria', 'percepcao', 'sincronia'][Math.floor(r() * 3)]; this.revelado = false;
+    this.tAchou = null; this.erros = 0; this.plano = {}; const r = this.m.rand; this.codigo = [Math.floor(r() * 10), Math.floor(r() * 10), Math.floor(r() * 10)]; this.oculto = Math.floor(r() * 3); this.mini = ['memoria', 'percepcao', 'sincronia'][Math.floor(r() * 3)]; this.revelado = false;
   }
   aposNascer() { for (const c of this.m.ch) c.parado = c.time !== this.ativa(); }
+  // enquanto espera a liberação, quem vai desativar escolhe por onde começa a busca; os aliados dividem o resto
+  planeja(c, base) { if (c.time === this.ativa() || !this.bases.includes(base) || this.nucleo >= 0 && this.m.fase === 'jogo') return false; this.plano[c.id] = base; this.m.emite({ t: 'plano', id: c.id, base }); return true; }
   podeAgir(c) { return c.time === this.ativa(); }
   basePos(i) { return this.m.mapa.zero[i].pos; }
   update(dt) {
@@ -76,11 +78,15 @@ export class Zero {
     }
     if (m.fase !== 'jogo') return;
     this.relogio -= dt;
+    // GDD: quem é da desativação e não entra na instalação fica em espera, sem direito ao multiplicador
+    for (const c of m.ativos(D)) if (!c.entrou && c.nasceu && Math.hypot(c.pos.x - c.nasceu.x, c.pos.z - c.nasceu.z) > 8) c.entrou = true;
     for (const s of [30, 20, 10, 5]) if (this.relogio <= s && !this.avisos.has(s)) { this.avisos.add(s); m.emite({ t: 'alerta', s }); }
     // pulso de proximidade: confirma (ou descarta) o núcleo na região explorada
     for (const c of m.ativos(D)) for (const b of this.bases) { if (this.vistas.has(b)) continue; if (perto(c.pos, this.basePos(b), C.ZERO_PULSE_RANGE)) { this.vistas.add(b); if (b === this.nucleo) { this.achado = true; this.tAchou = this.relogio0 - this.relogio; m.emite({ t: 'nucleo', achou: true, base: b, por: c.id }); } else m.emite({ t: 'nucleo', achou: false, base: b, por: c.id }); } }
     // quem abriu o painel e saiu do alcance, caiu ou foi interrompido libera o painel
-    if (this.painel) { const c = m.ch[this.painel.por]; if (c.estado !== 'ativo' || !perto(c.pos, this.basePos(this.nucleo), C.INTERACT_RANGE + 0.3) || !c.inter || !c.inter.aberto) { this.painel = null; if (c.inter) c.inter = null; m.emite({ t: 'painelFecha', id: c.id }); } else if (c.bot || c.sim) { this.painel.t -= dt; if (this.painel.t <= 0) { if (m.rand() < this.painel.erro) { this.erros++; this.painel.t = 2 + this.painel.base * 0.4; this.painel.erro *= 0.5; } else this.resolve(c); } } }
+    if (this.painel) { const c = m.ch[this.painel.por]; if (c.estado !== 'ativo' || !perto(c.pos, this.basePos(this.nucleo), C.INTERACT_RANGE + 0.3) || !c.inter || !c.inter.aberto) { this.painel = null; if (c.inter) c.inter = null; m.emite({ t: 'painelFecha', id: c.id }); } else if (c.bot || (c.sim && !c.sim.painelNaTela)) { this.painel.t -= dt; if (this.painel.t <= 0) { if (m.rand() < this.painel.erro) { this.erros++; this.painel.t = 2 + this.painel.base * 0.4; this.painel.erro *= 0.5; } else this.resolve(c); } } }
+    // ninguém mais em jogo (todos salvos ou fora): nada pode mudar, então a apuração do tempo zero vem já
+    if (this.relogio > 0 && !m.ch.some((c) => c.estado === 'ativo')) { this.relogio = 0; this.antecipou = true; }
     if (this.relogio <= 0) { // tempo zero: quem não confirmou a saída fica exposto ao efeito final
       const ev = m.ch.filter((c) => c.time === A && c.estado === 'salvo').length;
       for (const c of m.ch) if (c.estado !== 'salvo' && c.estado !== 'fora') { c.estado = 'fora'; }
@@ -91,7 +97,7 @@ export class Zero {
   pts(time, sobre) { const p = [0, 0]; p[time] = 100 * multSobreviventes(sobre); return p; }
   det(time, sobre) { return { vencedor: time, sobreviventes: sobre, fator: multSobreviventes(sobre), ativa: this.ativa(), nucleo: this.nucleo >= 0 ? this.m.mapa.zero[this.nucleo].nome : null, achouEm: this.tAchou, erros: this.erros, restou: Math.max(0, Math.round(this.relogio)), evacuados: [0, 1].map((t) => this.m.ch.filter((c) => c.time === t && c.estado === 'salvo').length) }; }
   resolve(c) { // painel concluído antes de zero: conta ativos e evacuados da equipe que desativou
-    const D = c.time; const n = this.m.ch.filter((x) => x.time === D && (x.estado === 'ativo' || x.estado === 'salvo')).length; c.st.objetivo++;
+    const D = c.time; const n = this.m.ch.filter((x) => x.time === D && (x.estado === 'salvo' || x.estado === 'ativo' && x.entrou)).length; c.st.objetivo++;
     this.painel = null; this.m.emite({ t: 'desativado', por: c.id }); this.m.encerraRodada({ pontos: this.pts(D, n), motivo: 'Painel concluído antes de zero', detalhe: this.det(D, n) });
   }
   aoCair(c) { c.estado = 'fora'; }

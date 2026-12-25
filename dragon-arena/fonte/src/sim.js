@@ -12,6 +12,7 @@ const _d = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3
 export class Mapa {
   constructor(world, def) {
     this.world = world; this.def = def; const nav = world.nav;
+    if (!nav.cortado) { nav.cortado = true; for (const c of def.navCortes || []) nav.corta(c[0], c[1], c[2], c[3]); }
     this.no = (x, y, z) => nav.nearest(x, y, z, 4);
     this.bases = def.bases.map((b) => ({ ...b, nos: b.pontos.map((p) => this.no(p[0], 0, p[1])) }));
     this.portais = def.portais.map((p) => { const n = this.no(p.p[0], 0, p.p[1]); return { nome: p.nome, no: n, pos: nav.pos(n) }; });
@@ -42,7 +43,7 @@ export class Partida {
     for (let tm = 0; tm < 2; tm++) for (let k = 0; k < 3; k++) {
       const humano = this.o.humano && tm === this.o.lado && k === 0;
       const perfil = humano ? null : (this.o.perfis && this.o.perfis[pk] ? this.o.perfis[pk++] : perfis[pk++ % perfis.length]);
-      this.ch.push({ id: this.ch.length, time: tm, vaga: k, nome: humano ? 'Você' : NOMES[this.o.equipes[tm]][k], bot: !humano, perfil, nivel: this.o.nivel,
+      this.ch.push({ id: this.ch.length, time: tm, vaga: k, nome: humano ? 'Você' : NOMES[this.o.equipes[tm]][k], bot: !humano, perfil, nivel: this.o.humano && tm === this.o.lado ? Math.max(this.o.nivel, this.o.nivelAliados ?? this.o.nivel) : this.o.nivel,
         pos: new THREE.Vector3(), yaw: 0, pitch: 0, vy: 0, chao: true, hp: C.HP, estado: 'ativo', cargas: C.CHARGES, tTiro: 0, tRecarga: 0, tEsquiva: 0, esqT: 0, esqDir: new THREE.Vector3(),
         prot: 0, quedas: 0, espera: 0, carrega: null, inter: null, revivido: false, vel: new THREE.Vector3(), andou: 0, setor: -1, no: -1,
         cmd: { mx: 0, mz: 0, yaw: 0, pitch: 0, tiro: false, esquiva: false, interagir: false },
@@ -64,7 +65,7 @@ export class Partida {
   nasce(c, base = this.baseDe(c.time)) {
     const b = this.mapa.bases[base]; const n = b.nos[c.vaga]; this.world.nav.pos(n, c.pos);
     c.yaw = Math.atan2(-b.olhar[0], -b.olhar[1]); c.pitch = 0; c.cmd.yaw = c.yaw; c.cmd.pitch = 0; c.vy = 0; c.hp = C.HP; c.cargas = C.CHARGES; c.tTiro = 0; c.tRecarga = 0; c.esqT = 0; c.tEsquiva = 0;
-    c.estado = 'ativo'; c.prot = C.SPAWN_PROTECT; c.carrega = null; c.inter = null; c.no = n; c.precisaSoltar = false; c.chao = true;
+    c.estado = 'ativo'; c.prot = C.SPAWN_PROTECT; c.carrega = null; c.inter = null; c.no = n; c.precisaSoltar = false; c.chao = true; c.nasceu = c.pos.clone(); c.entrou = false;
   }
   iniciaRodada() {
     this.pulsos.length = 0; this.fase = 'contagem'; this.tFase = 3; this.tRodada = 0;
@@ -187,5 +188,6 @@ export class Partida {
     c.inter.t += dt;
     if (c.inter.t >= c.inter.tempo) { const fica = this.modo.concluiInteracao(c, alvo); if (fica) c.inter.aberto = true; else { c.inter = null; c.precisaSoltar = true; } }
   }
-  sinal(c, ordem, pos) { this.sinais.push({ de: c.id, time: c.time, ordem, pos: (pos || c.pos).clone(), t: 8 }); this.emite({ t: 'sinal', de: c.id, ordem }); for (const b of this.cerebros) if (b && b.c.time === c.time) b.recebeOrdem(c, ordem, pos || c.pos); }
+  // ref: a quem a ordem se refere. Quem está fora da rodada comanda a partir do aliado que acompanha.
+  sinal(c, ordem, pos, ref) { const r = ref || c; this.sinais.push({ de: c.id, time: c.time, ordem, pos: (pos || r.pos).clone(), t: 8 }); this.emite({ t: 'sinal', de: c.id, ordem }); for (const b of this.cerebros) if (b && b.c.bot && b.c.time === c.time) b.recebeOrdem(r, ordem, pos || r.pos); }
 }

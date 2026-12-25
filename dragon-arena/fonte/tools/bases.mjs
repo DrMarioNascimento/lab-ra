@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import { World } from '../src/world.js'; import { Mapa } from '../src/sim.js'; import casa from '../src/maps/casa.js';
 const ab = (f) => { const b = fs.readFileSync('../' + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const world = new World({ col: ab(casa.arquivos.col), los: ab(casa.arquivos.los), nav: ab(casa.arquivos.nav) }); const mapa = new Mapa(world, casa); const nav = world.nav;
+const world = new World({ col: ab(casa.arquivos.col.split('?')[0]), los: ab(casa.arquivos.los.split('?')[0]), nav: ab(casa.arquivos.nav.split('?')[0]) }); const mapa = new Mapa(world, casa); const nav = world.nav;
 console.log(mapa.setores.map((s) => `${s.nome} ${s.peso}`).join(' | '));
 const cands = []; for (let x = -19; x <= 19; x += 2) for (let z = -20; z <= 24; z += 2) { if (x > -15 && x < 15 && z > -14 && z < 18) continue; const n = nav.nearest(x, 0, z, 1.2); if (n < 0 || Math.abs(nav.y(n)) > 0.4) continue; if (mapa.setorNo[n] >= 0) continue; cands.push({ x, z, n, f: mapa.campo(n) }); }
 const tempo = (c, s) => { let t = 1e9; const l = s.nos; for (let k = 0; k < l.length; k += 7) t = Math.min(t, c.f[l[k]]); return t / 4; }; // até a borda do setor

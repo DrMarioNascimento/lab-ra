@@ -37,7 +37,7 @@ export class Hud {
       case 'tiro': if (e.id === h.id) { som.toca('tiro'); } else som.toca('tiroLonge', perto(e.p)); break;
       case 'acerto': if (e.dono === h.id) { this.el.hit.classList.remove('on'); void this.el.hit.offsetWidth; this.el.hit.classList.add('on'); som.toca('acerto'); } break;
       case 'dano': if (e.id === h.id) { this.el.dano.style.opacity = 1; this.tDano = 0.5; som.toca('dano'); } break;
-      case 'queda': { const c = m.ch[e.id], p = e.por >= 0 ? m.ch[e.por] : null; this.feed(`${p ? this.nome(p) + ' derrubou ' : ''}${this.nome(c)}${p ? '' : ' caiu'}`); if (c === h) { som.toca('queda'); if (m.o.modo === 'resgate' && h.estado === 'caido') this.aviso('Você caiu', 'Um aliado tem 5 s para ajudar.', 3); else if (m.o.modo !== 'dominio' && m.o.modo !== 'treino') this.aviso('Você está fora desta rodada', 'A partida segue em 2× enquanto você acompanha.', 3.5); } break; }
+      case 'queda': { const c = m.ch[e.id], p = e.por >= 0 ? m.ch[e.por] : null; this.feed(`${p ? this.nome(p) + ' derrubou ' : ''}${this.nome(c)}${p ? '' : ' caiu'}`); if (c === h) { som.toca('queda'); if (m.o.modo === 'resgate' && h.estado === 'caido') this.aviso('Você caiu', 'Um aliado tem 5 s para ajudar.', 3); else if (m.o.modo !== 'dominio' && m.o.modo !== 'treino') this.aviso('Você está fora desta rodada', 'Agora você comanda os aliados.', 3.5); } break; }
       case 'recarga': if (e.id === h.id) som.toca('recarga'); break;
       case 'esquiva': if (e.id === h.id) som.toca('esquiva'); break;
       case 'captura': { const s = m.mapa.setores[e.setor]; this.feed(`<b style="color:${m.equipes[e.time].cor}">${m.equipes[e.time].curto}</b> conquistou ${s.nome}`, m.equipes[e.time].cor); som.toca(e.time === h.time ? 'captura' : 'perda'); break; }
@@ -45,12 +45,12 @@ export class Hud {
       case 'fator': this.feed(`Fator da <b style="color:${m.equipes[e.time].cor}">${m.equipes[e.time].curto}</b>: ×${e.antes.toFixed(2)} → ×${e.depois.toFixed(2)}`); break;
       case 'retorno': if (e.id === h.id) { this.aviso('De volta', 'Você fica 2 s com proteção.', 1.6); som.toca('confirma'); this.J.controles.yaw = h.yaw; this.J.controles.pitch = 0; } break;
       case 'prorrogacao': this.aviso('Empate exato', 'Mais 30 s, uma única vez.', 3); som.toca('alerta'); break;
-      case 'ativado': { const eu = h.time === m.modo.ativa(); this.aviso(eu ? 'Núcleo ativado' : 'O núcleo foi ativado', eu ? 'Defenda e confirme a saída no portal verde antes do zero.' : 'Entre, ache a base certa e segure Interagir para abrir o painel.', 4.5); som.toca('alerta'); if (e.por !== h.id && eu) this.feed(`${this.nome(m.ch[e.por])} ativou em ${m.mapa.zero[e.base].nome}`); this.objKey = ''; break; }
+      case 'ativado': { const eu = h.time === m.modo.ativa(); this.aviso(eu ? 'Núcleo ativado' : 'O núcleo foi ativado', eu ? 'Defenda e confirme a saída no portal verde antes do zero.' : 'Entre, ache a base certa e segure Interagir para abrir o painel. Quem fica na base não conta no placar.', 4.5); som.toca('alerta'); if (e.por !== h.id && eu) this.feed(`${this.nome(m.ch[e.por])} ativou em ${m.mapa.zero[e.base].nome}`); this.objKey = ''; break; }
       case 'nucleo': if (m.ch[e.por].time === h.time) { if (e.achou) { this.aviso('Núcleo encontrado', m.mapa.zero[e.base].nome, 3); som.toca('confirma'); } else this.feed(`${m.mapa.zero[e.base].nome}: vazia`); } break;
       case 'painelAbre': if (e.id === h.id) this.abrePainel(); else this.feed(`${this.nome(m.ch[e.id])} abriu o painel`); break;
       case 'painelFecha': if (e.id === h.id) this.fechaPainel(); break;
       case 'desativado': this.aviso('Núcleo desligado', '', 2.5); som.toca('fim'); break;
-      case 'saiu': { const c = m.ch[e.id]; this.feed(`${this.nome(c)} confirmou a saída`); if (c === h) { this.aviso('Você está em segurança', 'A partida segue em 2× até o fim da rodada.', 3); som.toca('confirma'); } break; }
+      case 'saiu': { const c = m.ch[e.id]; this.feed(`${this.nome(c)} confirmou a saída`); if (c === h) { this.aviso('Você está em segurança', 'Agora você comanda os aliados que ficaram.', 3); som.toca('confirma'); } break; }
       case 'alerta': this.aviso(`${e.s} s`, m.humano.estado === 'ativo' && m.humano.time === m.modo.ativa() ? 'Confirme a saída no portal verde.' : '', 1.4); som.toca('alerta'); break;
       case 'zero': this.aviso('TEMPO ZERO', '', 2.5); som.toca('queda'); break;
       case 'vitimaVista': if (m.ch[e.por].time === h.time) { this.feed(`Pedido de ajuda: ${m.modo.v[e.id].local}`); som.toca('ajuda'); } break;
@@ -58,7 +58,8 @@ export class Hud {
       case 'entrega': this.feed(`${this.nome(m.ch[e.de])} entregou a ${this.nome(m.ch[e.para])}`); break;
       case 'extraida': this.aviso(`Extração confirmada · ${e.total} de 3`, '', 2.4); som.toca('confirma'); break;
       case 'reanimado': this.feed(`${this.nome(m.ch[e.por])} ajudou ${this.nome(m.ch[e.id])}`); if (e.id === h.id) { this.aviso('Você voltou com 40 de vida', '', 2); this.J.controles.yaw = h.yaw; } break;
-      case 'eliminado': if (e.id === h.id) this.aviso('Você está fora desta rodada', 'A partida segue em 2× enquanto você acompanha.', 3.5); break;
+      case 'plano': if (e.id === h.id) this.feed(`Você começa por <b>${m.mapa.zero[e.base].nome}</b>`); break;
+      case 'eliminado': if (e.id === h.id) this.aviso('Você está fora desta rodada', 'Agora você comanda os aliados.', 3.5); break;
       case 'resposta': this.feed(`${this.nome(m.ch[e.id])}: “${e.texto}”`); break;
       case 'sinal': if (e.de !== h.id) this.feed(`${this.nome(m.ch[e.de])}: ${ORDENS.find((o) => o.id === e.ordem).nome}`); som.toca('ajuda'); break;
       case 'fimRodada': { this.fechaPainel(); this.fechaRadial(); const r = e.res; const eq = m.equipes; this.aviso(e.final ? 'Fim da partida' : 'Fim da rodada', `${r.motivo} · ${eq[0].curto} ${Math.round(r.pontos[0])} × ${Math.round(r.pontos[1])} ${eq[1].curto}`, 5.5); som.toca('fim'); if (e.final) setTimeout(() => { if (this.J.partida === m) { this.J.controles.ativo = false; if (document.pointerLockElement) document.exitPointerLock(); this.J.telas.resultado(m); } }, 3200); break; }
@@ -98,6 +99,17 @@ export class Hud {
     e.mira.classList.toggle('alvo', alvoNaMira && !longe); e.mira.classList.toggle('longe', alvoNaMira && longe);
     // espera
     if (h.estado === 'espera') { e.espera.hidden = false; e.espera.innerHTML = `Você volta em<b>${Math.ceil(h.espera)} s</b>Próxima espera: ${esperaRetorno(h.quedas + 1)} s`; } else if (h.estado === 'caido') { e.espera.hidden = false; e.espera.innerHTML = `Aguardando ajuda<b>${Math.ceil(h.espera)} s</b>${h.revivido ? 'Você já foi ajudado nesta rodada.' : 'Um aliado precisa ficar 2 s com você.'}`; } else e.espera.hidden = true;
+    // Zero, antes da liberação: quem vai desativar escolhe a primeira base da busca
+    { const P = this.elPlano || (this.elPlano = document.getElementById('h-plano')); const z = m.o.modo === 'zero' ? md : null; const mostra = !!z && m.fase === 'preparo' && h.time !== z.ativa() && h.estado === 'ativo';
+      if (mostra) { const k = z.bases.join(',') + '|' + (z.plano[h.id] ?? '-') + '|' + m.rodada; if (k !== this.planoKey) { this.planoKey = k; P.innerHTML = '<span>Por onde você começa a busca?</span><div>' + z.bases.map((b) => `<button class="b3 ${z.plano[h.id] === b ? '' : 'escuro'}" data-b="${b}">${m.mapa.zero[b].nome}</button>`).join('') + '</div>'; P.onclick = (ev) => { const b = ev.target.closest('button'); if (b) { z.planeja(h, +b.dataset.b); this.J.som.toca('toque'); } }; } }
+      else this.planoKey = '';
+      P.hidden = !mostra; document.getElementById('jogo').classList.toggle('travado', mostra); }
+    // fora da rodada: comando da equipe (ou relógio acelerado, se não sobrou ninguém)
+    { const fora = (h.estado === 'fora' || h.estado === 'salvo') && m.fase === 'jogo'; const al = fora ? this.aliadoVisto() : null; const F = this.elFora || (this.elFora = document.getElementById('h-fora'));
+      if (!this.foraPronto) { this.foraPronto = true; F.onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const J = this.J; if (b.dataset.f === 'ordem') this.radial(); if (b.dataset.f === 'troca') { J.visto = (J.visto || 0) + 1; } if (b.dataset.f === 'rapido') { J.rapido = !J.rapido; b.setAttribute('aria-pressed', J.rapido ? 'true' : 'false'); } }; }
+      document.getElementById('jogo').classList.toggle('fora', fora); F.hidden = !fora;
+      if (fora) { const n = m.ativos(h.time).length; F.querySelector('span').innerHTML = al ? `Você ${h.estado === 'salvo' ? 'saiu em segurança' : 'está fora desta rodada'}. Agora você comanda: vendo <b>${al.nome}</b>.` : `Sua equipe ${h.estado === 'salvo' ? 'já saiu' : 'está fora'}. O relógio corre acelerado até o fim da rodada.`; F.querySelector('div').hidden = !al; F.querySelector('[data-f=troca]').hidden = n < 2; }
+      else if (this.J.rapido) { this.J.rapido = false; F.querySelector('[data-f=rapido]').setAttribute('aria-pressed', 'false'); } }
     // painel de objetivo
     let html = '';
     if (m.o.modo === 'dominio') {
@@ -107,7 +119,7 @@ export class Hud {
       if (h.setor >= 0) { const s = md.s[h.setor]; const txt = s.disputa ? 'Setor em disputa: o progresso parou.' : (s.dono === h.time ? 'Setor da sua equipe.' : (s.dono < 0 ? 'Conquistando…' : 'Tirando o setor da outra equipe…')); html += `<div class="o" style="margin-top:5px">${S[h.setor].nome}: ${txt}</div>`; } else html += '<div class="o" style="margin-top:5px">Fora dos setores. Entre na casa ou vá para um dos jardins laterais.</div>';
     } else if (m.o.modo === 'zero') {
       const A = md.ativa(), eu = h.time === A; let txt;
-      if (m.fase === 'preparo' || m.fase === 'contagem') txt = eu ? 'Vá até uma base azul e segure Interagir para ativar o núcleo.' : 'Aguarde: a outra equipe está escondendo o núcleo.';
+      if (m.fase === 'preparo' || m.fase === 'contagem') txt = eu ? 'Vá até uma base azul e segure Interagir para ativar o núcleo.' : (md.plano[h.id] !== undefined ? `Você começa por <b>${m.mapa.zero[md.plano[h.id]].nome}</b>. Os aliados dividem as outras bases.` : 'A outra equipe está escondendo o núcleo. Escolha por onde você começa a busca.');
       else if (eu) txt = h.estado === 'salvo' ? 'Você saiu. Falta o tempo zerar.' : `Núcleo em <b>${m.mapa.zero[md.nucleo].nome}</b>. Defenda e saia pelo portal verde antes do zero.`;
       else txt = md.achado ? `Núcleo em <b>${m.mapa.zero[md.nucleo].nome}</b>. Segure Interagir lá e resolva o painel.` : 'Chegue perto das bases azuis para descobrir onde está o núcleo.';
       html = `<div class="o">${txt}</div><div class="vit" style="flex-wrap:wrap">` + md.bases.map((b) => { const z = m.mapa.zero[b]; const sei = (eu && md.nucleo === b) || (!eu && md.achado && md.nucleo === b); const vazia = !eu && md.vistas.has(b) && md.nucleo !== b; return `<i style="flex:1 1 30%;border-color:${sei ? '#ff4a3d' : (vazia ? '#555' : '#66e6ff')};opacity:${vazia ? .5 : 1}">${sei ? '● ' : (vazia ? '✕ ' : '')}${z.nome}</i>`; }).join('') + '</div>';
@@ -139,12 +151,23 @@ export class Hud {
   }
 
   // ---------- sinais para os aliados
+  // quem o jogador acompanha depois de sair da rodada
+  aliadoVisto() { const m = this.m, h = m.humano; const al = m.ativos(h.time); if (!al.length) return null; return al[(this.J.visto || 0) % al.length]; }
   radial() {
-    const m = this.m; if (!m || m.fase === 'fim' || m.humano.estado !== 'ativo' || this.painelAberto) return; if (this.radialAberto) return this.fechaRadial();
+    const m = this.m; if (!m || m.fase === 'fim' || this.painelAberto) return; const h0 = m.humano; const fora = h0.estado === 'fora' || h0.estado === 'salvo';
+    if (h0.estado !== 'ativo' && !(fora && m.fase === 'jogo' && this.aliadoVisto())) return; if (this.radialAberto) return this.fechaRadial();
+    if (fora) { if (this.tSinal && performance.now() - this.tSinal < 2000) { this.feed('Espere 2 s entre uma ordem e outra.'); return; }
+      this.radialAberto = true; this.radialNovo = false; this.tRadial = performance.now(); const r = this.el.radial; r.hidden = false; const al = this.aliadoVisto();
+      const L = [['reagrupar', '🔁', 'Reagrupar em ' + al.nome], ['aguarde', '✋', 'Aguardem'], ['avance', '⚡', 'Avancem']];
+      r.innerHTML = '<div class="com">' + L.map((o) => `<button class="b3" data-o="${o[0]}">${o[1]} ${o[2]}</button>`).join('') + '</div>';
+      r.onclick = (e) => { if (performance.now() - this.tRadial < 350) return; const b = e.target.closest('button'); const a2 = this.aliadoVisto(); if (b && a2) { m.sinal(h0, b.dataset.o, a2.pos, a2); this.feed('Você: ' + b.textContent.trim().replace(/^\S+\s/, '')); this.tSinal = performance.now(); } this.fechaRadial(); };
+      return; }
     if (this.tSinal && performance.now() - this.tSinal < 2000) { this.feed('Espere 2 s entre um sinal e outro.'); return; }
     this.radialAberto = true; this.tRadial = performance.now(); this.J.controles.solta(); if (document.pointerLockElement) document.exitPointerLock(); const r = this.el.radial; r.hidden = false;
+    // o toque que abriu o menu não pode fechá-lo ao soltar o dedo (mesmo num toque demorado): só vale o próximo toque
+    this.radialNovo = true; addEventListener('pointerdown', () => { this.radialNovo = false; }, { once: true, capture: true });
     r.innerHTML = '<div>' + ORDENS.map((o) => `<button class="b3" data-o="${o.id}">${o.icone} ${o.nome}</button>`).join('') + '</div>';
-    r.onclick = (e) => { if (performance.now() - this.tRadial < 350) return; const b = e.target.closest('button'); if (b) { const h = m.humano; let pos = h.pos; if (b.dataset.o === 'investigue') { const o = m.olho(h, _a), d = m.direcao(h.cmd.yaw, h.cmd.pitch, _d); const hit = m.world.raySolid(o, d, 40); pos = hit ? hit.point.clone() : o.clone().addScaledVector(d, 12); } m.sinal(h, b.dataset.o, pos); this.feed(`Você: ${ORDENS.find((o) => o.id === b.dataset.o).nome}`); this.tSinal = performance.now(); } this.fechaRadial(); };
+    r.onclick = (e) => { if (this.radialNovo || performance.now() - this.tRadial < 350) return; const b = e.target.closest('button'); if (b) { const h = m.humano; let pos = h.pos; if (b.dataset.o === 'investigue') { const o = m.olho(h, _a), d = m.direcao(h.cmd.yaw, h.cmd.pitch, _d); const hit = m.world.raySolid(o, d, 40); pos = hit ? hit.point.clone() : o.clone().addScaledVector(d, 12); } m.sinal(h, b.dataset.o, pos); this.feed(`Você: ${ORDENS.find((o) => o.id === b.dataset.o).nome}`); this.tSinal = performance.now(); } this.fechaRadial(); };
   }
   fechaRadial() { this.radialAberto = false; this.el.radial.hidden = true; }
 

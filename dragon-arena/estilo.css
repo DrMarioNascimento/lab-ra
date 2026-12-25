@@ -144,3 +144,28 @@ body.mouse #botoes .bt em{display:none}body.mouse #botoes{opacity:.0;pointer-eve
 @media (orientation:portrait) and (max-width:900px){#gire{display:grid}}
 @media (max-height:420px){.modo{min-height:80px}.duelo img{width:clamp(84px,24vh,150px);height:clamp(84px,24vh,150px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* fora da rodada: o jogador vira comando da equipe */
+#h-fora{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;background:rgba(6,12,28,.86);border-radius:18px;padding:8px 12px 10px;border:2px solid var(--ouro);font-weight:800;max-width:min(92vw,560px);z-index:6}
+#h-fora span{display:block;font-size:clamp(12px,3.6vh,15px);margin-bottom:6px}
+#h-fora div{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap}
+#h-fora button{min-height:46px;min-width:46px;padding:0 14px;font-size:clamp(12px,3.6vh,15px);white-space:nowrap}
+#h-fora button[aria-pressed=true]{background:var(--ouro);color:#0a1226}
+#jogo.fora #botoes,#jogo.fora #joy,#jogo.fora #mira,#jogo.fora #h-cargas{display:none!important}
+#radial div.com{grid-template-columns:1fr;width:min(320px,82vw)}#radial div.com button{min-height:50px;font-size:15px}
+/* Zero: plano de busca durante a preparação */
+#h-plano{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);text-align:center;background:rgba(6,12,28,.88);border-radius:18px;padding:10px 12px 12px;border:2px solid #66e6ff;font-weight:800;width:min(92vw,520px);z-index:6}
+#h-plano span{display:block;font-size:clamp(13px,4vh,16px);margin-bottom:8px}
+#h-plano div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#h-plano button{min-height:46px;font-size:clamp(11px,3.4vh,14px);padding:0 6px}
+.ultimo{font-size:clamp(10.5px,3vh,13px);font-weight:700;opacity:.9;background:rgba(6,12,28,.55);border-radius:10px;padding:5px 10px;margin:0 0 6px;text-align:center}
+/* alvos de toque: nenhum botão com menos de 46 px */
+.tela button.b3,#pausa button,#radial button,.chips button,.lados button{min-height:46px}
+/* Zero, aguardando a liberação: sem controles de movimento, o plano ocupa o espaço livre à direita da lista */
+#jogo.travado #botoes,#jogo.travado #joy,#jogo.travado #mira,#jogo.travado #h-cargas{display:none!important}
+#h-plano{left:max(232px,29vw);right:calc(12px + env(safe-area-inset-right));width:auto;transform:translateY(-50%);top:58%}
+/* telas estreitas: botões do topo não encolhem e o resultado empilha */
+.b3.mini{flex:0 0 46px;width:46px;height:46px;min-width:46px}
+#h-vida{min-width:0;flex-shrink:1}#h-estado{flex-shrink:1;min-width:56px}
+@media (max-width:720px){.grade2{grid-template-columns:1fr}#h-modo{display:none}}
+#radial{z-index:8}
