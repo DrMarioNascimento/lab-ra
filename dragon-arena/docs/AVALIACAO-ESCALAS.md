@@ -174,6 +174,8 @@ Toques reais em: Entendi, missão, nível, Começar, pausa, Continuar, Sinal e o
 | Zero, Fogo × Gelo, Aprendiz | Fogo 200 × 100 | evacuação nas duas |
 | Zero, Gelo × Água, Aprendiz | Gelo 250 × 0 | evacuação; painel resolvido pela tela (Memória, código 4 3 6) |
 
+Repetida na 0.4.0 publicada: quatro partidas (Domination 6.864 × 5.461; Zero 350 × 0 e 250 × 0, com o painel resolvido pela tela nas duas, em Sincronia e em Memória; Rescue 150 × 100), nenhum toque falhou, nenhum erro, e o aviso central nunca dividiu a tela com três linhas.
+
 O rodízio das equipes andou a cada confronto, a capa mostrou o resumo da última partida, a tabela "Quem fez o quê" bateu com o motor nas cinco partidas e não houve erro de console.
 
 ## Limites e pendências
