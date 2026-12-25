@@ -2,6 +2,7 @@ import * as M from './sinapse.m.js'
 import {inicia,$} from './kit.js'
 import {T,V,PI,P,J,esf,cx,cil,mat,cor,malha,tubo,afina,placa,luz,base,faiscas,lote} from './k3.js'
 import {corredor} from './corredor.js'
+import {floresta} from './floresta.js'
 import {lim} from './comum.js'
 import DADOS from './corredor.glb'
 const VER='#ffb02e',INI='#38b6ff'
@@ -10,7 +11,7 @@ async function cena(cv,A){const k=base(cv,{sombra:true}),r=k.r;r.autoClear=false
  const pi=k.cena('#8fd0f5',.45),cp=new T.PerspectiveCamera(34,1.6,.1,80);luz(pi,{sombra:7,pos:[-3,7,5],sol:2.6});pi.fog=new T.Fog('#8fd0f5',16,40)
  const chao=malha(new T.PlaneGeometry(80,9).rotateX(-PI/2),cor('#d9603f',{roughness:.85}));chao.receiveShadow=true;chao.castShadow=false;pi.add(chao);const gr=malha(new T.PlaneGeometry(120,50).rotateX(-PI/2),cor('#58b04a',{roughness:.95}));gr.position.y=-.03;gr.castShadow=false;pi.add(gr)
  for(const z of[-3.6,-1.4,1.4,3.6]){const l=new T.Mesh(new T.PlaneGeometry(80,.09).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#fff'}));l.position.set(0,.012,z);pi.add(l)}
- const arq=lote(pi,J([P(cx(5.6,2.2,2.4,.2),'#e8edf7',0,1.1),P(cx(5.6,.3,2.6,.1),'#7a4fd0',0,2.35),...Array.from({length:14},(_,i)=>P(esf(.24,10,8),['#ffb02e','#ff5b6e','#38b6ff','#fff'][i%4],-2.4+(i%7)*.8,1.0+(i>6?.75:0),1.3))]),mat(),10,true),arv=lote(pi,J([P(cil(.12,.18,1.1,8),'#7b5230',0,.5),P(esf(.8,12,9),'#2f9e4a',0,1.6),P(esf(.55,10,8),'#3db55a',.5,1.35,.2),P(esf(.5,10,8),'#27883e',-.45,1.5,.2)]),mat({roughness:.85}),16,true)
+ const arq=lote(pi,J([P(cx(5.6,2.2,2.4,.2),'#e8edf7',0,1.1),P(cx(5.6,.3,2.6,.1),'#7a4fd0',0,2.35),...Array.from({length:14},(_,i)=>P(esf(.24,10,8),['#ffb02e','#ff5b6e','#38b6ff','#fff'][i%4],-2.4+(i%7)*.8,1.0+(i>6?.75:0),1.3))]),mat(),10,true),arv=floresta(pi,8)
  const cz=await corredor(DADOS);pi.add(cz.g)
  const barG=J([P(cx(.1,.95,.1),'#f4f6fb',0,.48,-.62),P(cx(.1,.95,.1),'#f4f6fb',0,.48,.62),P(cx(.12,.24,1.5),'#ffd23e',0,.9),P(cx(.13,.24,.3),'#22284f',0,.9,-.3),P(cx(.13,.24,.3),'#22284f',0,.9,.4),P(cx(.5,.07,.12),'#8c95b8',.1,.03,-.62),P(cx(.5,.07,.12),'#8c95b8',.1,.03,.62)]),altG=J([P(cil(.07,.08,2.75),'#f4f6fb',0,1.37,-.95),P(cil(.07,.08,2.75),'#f4f6fb',0,1.37,.95),P(cx(.2,.62,2.1),'#ff4b5c',0,2.42),P(cx(.22,.18,2.12),'#fff',0,2.42)]),mo=mat();let ob=[]
  const zona=new T.Mesh(new T.PlaneGeometry(1,2.5).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#19f07a',transparent:true,opacity:.7,depthWrite:false,toneMapped:false,fog:false}));zona.position.y=.045;zona.renderOrder=3;pi.add(zona);const lz=placa('PULE AQUI',{fundo:'#0d7a3c',w:300});lz.tam(.42);pi.add(lz);const nao=placa('NÃO PULE',{fundo:'#c21f35',w:300});nao.tam(.46);pi.add(nao)
@@ -39,7 +40,7 @@ async function cena(cv,A){const k=base(cv,{sombra:true}),r=k.r;r.autoClear=false
    const vx=F.vel*.5,corre=on&&s.est==='corre';const a=s.salto,y=a>=0?4*1.0*a*(1-a):0;cz.g.position.set(0,y*.98,0);cz.g.rotation.z=s.tombo>0?-Math.sin(Math.min(1,s.tombo)*PI)*.42:0;cz.anda(corre?dt:0,s.tombo>0?.7:1.25,a);cho=Math.max(0,cho-dt)
    const prox=s.obst[s.ob];for(const{o,g}of ob){const x=(o.t-s.t)*vx;g.position.x=x;g.visible=x>-6&&x<16;g.rotation.z=o.ok===false&&!o.alta?-1.35:0}
    zona.visible=lz.visible=!!prox&&!prox.alta;nao.visible=!!prox&&prox.alta;if(prox){if(prox.alta)nao.position.set((prox.t-s.t)*vx+.1,.35,1.7);else{const[t0,t1]=M.janela(prox),d=(t0+t1)/2-s.t,dentro=s.t>=t0&&s.t<=t1;zona.scale.x=(t1-t0)*vx;zona.position.x=d*vx+.1;zona.material.opacity=dentro?1:.72;lz.position.set(d*vx+.1,.35,1.7)}}
-   const bs=(s.t*vx)%9;arq.ini();for(let i=0;i<7;i++)arq.poe(V(-14+i*9-bs,0,-7.6),1);arq.fim();arv.ini();const b2=(s.t*vx)%5;for(let i=0;i<9;i++)arv.poe(V(-13+i*5-b2,0,-5.1),.8+(i%3)*.05);arv.fim();fp.anda(dt)
+   const bs=(s.t*vx)%9;arq.ini();for(let i=0;i<7;i++)arq.poe(V(-14+i*9-bs,0,-7.6),1);arq.fim();arv.ini();const b2=(s.t*vx)%5;for(let i=0;i<9;i++){const n=Math.floor(s.t*vx/5)+i;arv.poe(n,-13+i*5-b2,0,-5.1,2.15+(n%4)*.12)};arv.fim();fp.anda(dt)
    const tr1=cho*.16;cp.position.set(2.55+(Math.random()-.5)*tr1,2.35,8.6);cp.lookAt(2.55,1.18,0)
    // neurônio
    const n01=lim(s.u/M.LIM,0,1);flash=Math.max(0,flash-dt*2.6);mn.emissive.set('#5a2fa0').lerp(new T.Color('#ff9d00'),n01*.75).lerp(new T.Color('#fff'),flash*.8);mn.emissiveIntensity=.35+n01*.7+flash*1.6;lk.intensity=n01*8+flash*40;corpo.scale.setScalar(1).multiply(V(1.08+flash*.12,.95+flash*.12,.85));cone.scale.setScalar(1+n01*.18+flash*.5)

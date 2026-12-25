@@ -2,7 +2,7 @@ import subprocess,sys,os
 css=open('kit.css',encoding='utf8').read()
 T={'sinapse':('Fogo cruzado','#1a1140'),'pulso':('Precisão cardíaca','#3a0d1e'),'hematose':('Missão Hematose','#0c2b45'),'ruptura':('Operação Ruptura','#3d0a12'),'imune':('Zona de invasão','#12301f')}
 for j in sys.argv[1:] or T:
-    subprocess.run(f'npx esbuild {j}.js --bundle --minify --format=iife --target=safari15 --loader:.glb=binary --outfile=/tmp/{j}.js --log-level=warning',shell=True,check=True)
+    subprocess.run(f'npx esbuild {j}.js --bundle --minify --format=iife --target=safari15 --loader:.glb=binary --loader:.webp=dataurl --outfile=/tmp/{j}.js --log-level=warning',shell=True,check=True)
     js=open(f'/tmp/{j}.js',encoding='utf8').read().replace('</script','<\\/script');n,c=T[j];os.makedirs(f'saida/{j}',exist_ok=True)
     extra=open(f'{j}.css',encoding='utf8').read() if os.path.exists(f'{j}.css') else ''
     def pag(antes):return f'''<!DOCTYPE html>
