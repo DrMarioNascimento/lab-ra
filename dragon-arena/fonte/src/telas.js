@@ -1,6 +1,7 @@
 // Telas fora da partida: início, preparo, manual, ajustes e resultado.
 import { EQUIPES, CONFRONTOS, NIVEIS, PERFIS } from './config.js';
 import { CT, lugar, aplicaLayout } from './layout.js';
+import { ARMAS } from './armas.js';
 
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const IC = {
@@ -55,8 +56,9 @@ export class Telas {
             <p class="nota" style="margin:8px 0 0">Todo mundo tem a mesma vida, velocidade e arma. O nível muda só a rapidez da reação e a pontaria. No Aprendiz e no Iniciante, os adversários demoram mais para reagir a você.</p></div>
           <div class="cx"><h3>Formato</h3><div class="chips"><button class="b3">Solo</button><button class="b3 escuro trava" disabled>Cooperativo</button><button class="b3 escuro trava" disabled>Competitivo</button><button class="b3 escuro trava" disabled>Sala</button></div><p class="nota" style="margin:8px 0 0">Você, dois aliados virtuais e três adversários virtuais.</p></div>
           <div class="cx"><h3>Cenário</h3><div class="chips"><button class="b3">A Casa da Costa</button><button class="b3 escuro trava" disabled>Agência 0688</button><button class="b3 escuro trava" disabled>VestChip</button><button class="b3 escuro trava" disabled>Museu Mosaico</button></div></div>
-        </div>`);
-      t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2 || b2.disabled) return; if (b2.dataset.lado !== undefined) { lado = +b2.dataset.lado; desenha(); } if (b2.dataset.nivel !== undefined) { nivel = +b2.dataset.nivel; desenha(); } if (b2.dataset.a === 'volta') this.inicio(); if (b2.dataset.a === 'vai') { J.escolha.lado = lado; J.escolha.nivel = nivel; J.comeca({ modo, nivel, lado, perfis }); } };
+        </div>
+        <div class="cx" style="margin-top:10px"><h3>Sua arma</h3><div class="armas">${(() => { const ret = J.cena.retratosArmas(eq[lado].cor); return ARMAS.map((w) => `<button class="b3 ${J.ajustes.armaTipo === w.id ? 'sel' : 'escuro'}" data-arma="${w.id}"><img src="${ret[w.id + ':perfil']}" alt=""><b>${w.nome}</b><span>${w.frase}</span></button>`).join(''); })()}</div><p class="nota" style="margin:8px 0 0">Só muda a aparência. Alcance, cargas e força do disparo são iguais para todo mundo.</p></div>`);
+      t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2 || b2.disabled) return; if (b2.dataset.lado !== undefined) { lado = +b2.dataset.lado; desenha(); } if (b2.dataset.nivel !== undefined) { nivel = +b2.dataset.nivel; desenha(); } if (b2.dataset.arma) { J.ajustes.armaTipo = b2.dataset.arma; J.aplica(); desenha(); } if (b2.dataset.a === 'volta') this.inicio(); if (b2.dataset.a === 'vai') { J.escolha.lado = lado; J.escolha.nivel = nivel; J.comeca({ modo, nivel, lado, perfis }); } };
     };
     desenha();
   }

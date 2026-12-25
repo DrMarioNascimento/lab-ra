@@ -13,7 +13,7 @@ export const AJ_PADRAO = () => ({
   v: 5, modo: 'lado', sens: 1, sg: 1, zm: 0.2, bs: 1, bo: 0.9, b: {}, canhoto: false, flutua: true, invY: false, nivela: true, legenda: 'completa',
   assist: true, miraT: 1, miraO: 0.9, miraCor: '#ffffff', miraPonto: true, cargas: true,
   mapaO: 0.82, mapaT: 1, mapaReto: false, mapaNomes: true, mapaToque: false,
-  painel: true, feed: true, arma: true, fov: 74, calmo: false, contraste: false, qualidade: 'media', volume: 0.8, mudo: false, vibra: true,
+  painel: true, feed: true, arma: true, armaTipo: 'fuzil', fov: 74, calmo: false, contraste: false, qualidade: 'media', volume: 0.8, mudo: false, vibra: true,
 });
 let sonda = null;
 // margens seguras do aparelho (entalhe e barra de gestos), lidas de um elemento escondido

@@ -11,6 +11,8 @@ Documento de projeto, não vai para o jogador.
 | 0.4.0 | 25/12/2026 | Pontuação de Domination (teto de 15%, retorno de 3 s), controle que anda e vira, meia-volta, ajustes dentro da partida, atirar menor, arma à direita, som mais alto. |
 | 0.5.0 | 25/12/2026 | Dois direcionais (o esquerdo anda, o direito gira; para trás dá 180° e as diagonais de trás 135°, uma vez só), cinco botões em anel em volta do direcional de girar, ícones novos (mão no Sinal, balão no Interagir, escudo na Esquiva), placar com volume e a equipe do jogador sempre à direita, painel de setores compacto com a dica no centro, planta da casa no botão Mapa (térreo e piso de cima lado a lado, só enquanto segura), ajustes em cinco abas e editor para arrastar cada controle. |
 | 0.5.1 | 25/12/2026 | Arma nova (lançador dragão: corpo torneado e mais curto, núcleo de energia à vista, coroa de garras, cristais de carga, asas e cabo de couro) e planta em estilo de pergaminho, com paredes a tinta, títulos e rosa dos ventos. |
+| 0.5.2 | 25/12/2026 | Planta: nomes dos cômodos em duas linhas, em plaquinhas. |
+| 0.6.0 | 25/12/2026 | Quatro armas para escolher na tela de preparo (Fuzil de pulso, Compacta, Carabina de precisão e Lançador dragão), só de aparência; retrato de perfil de cada uma. |
 
 ## Feito
 

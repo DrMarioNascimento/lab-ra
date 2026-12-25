@@ -253,3 +253,7 @@ body.calmo *{animation:none!important}
 #jogo.editando #botoes{opacity:1!important;pointer-events:auto}
 @media (max-height:400px){#h-feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#h-feed div:not(:last-child){display:none}}
 @media (max-width:700px){#h-dica{right:calc(150px + 14px + var(--sb));font-size:11px}}
+.armas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.armas button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:14px;text-align:center}
+.armas img{width:100%;height:auto;aspect-ratio:12/5;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}.armas b{font-size:13px}.armas span{font-size:11px;font-weight:700;opacity:.85;line-height:1.15}
+.armas button.sel{background:linear-gradient(180deg,#4b6296,#2a3d70 55%,#1a2850);color:#fff;text-shadow:none;box-shadow:0 6px 0 #0a1226,0 10px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.3)}
+@media (max-width:720px){.armas{grid-template-columns:repeat(2,1fr)}}

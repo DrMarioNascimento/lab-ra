@@ -19,7 +19,7 @@ const J = { ajustes, guarda, toque, VERSAO, partida: null, pausado: false, vel: 
 window.__J = J;
 
 const $ = (s) => document.querySelector(s);
-function aplicaAjustes() { aplicaTela(ajustes); document.body.classList.toggle('mouse', !toque); aplicaLayout(ajustes); guarda.grava('ajustes', ajustes); if (J.cena) { J.cena.fovBase = ajustes.fov; J.cena.semArma = !ajustes.arma; J.cena.redimensiona(); } if (J.partida) { J.partida.o.assist = ajustes.assist; J.partida.o.assistV = ajustes.assist && toque; } }
+function aplicaAjustes() { aplicaTela(ajustes); document.body.classList.toggle('mouse', !toque); aplicaLayout(ajustes); guarda.grava('ajustes', ajustes); if (J.cena) { J.cena.fovBase = ajustes.fov; J.cena.semArma = !ajustes.arma; J.cena.armaTipo = ajustes.armaTipo; J.cena.redimensiona(); } if (J.partida) { J.partida.o.assist = ajustes.assist; J.partida.o.assistV = ajustes.assist && toque; } }
 J.aplica = aplicaAjustes; J.padrao = AJ_PADRAO;
 aplicaAjustes();
 
@@ -34,7 +34,7 @@ async function inicia() {
     const [col, los, nav] = await Promise.all([busca(casa.arquivos.col), busca(casa.arquivos.los), busca(casa.arquivos.nav)]);
     telas.carregando(0.3, 'Montando A Casa da Costa…');
     world = new World({ col, los, nav }); mapa = new Mapa(world, casa); J.world = world; J.mapa = mapa;
-    cena = new Cena($('#cena'), ajustes.qualidade); J.cena = cena; cena.fovBase = ajustes.fov; cena.semArma = !ajustes.arma; cena.redimensiona();
+    cena = new Cena($('#cena'), ajustes.qualidade); J.cena = cena; cena.fovBase = ajustes.fov; cena.semArma = !ajustes.arma; cena.armaTipo = ajustes.armaTipo; cena.redimensiona();
     await cena.carrega(mapa, (p) => telas.carregando(0.3 + 0.6 * Math.min(1, p), 'Montando A Casa da Costa…'));
     controles = new Controles($('#jogo'), ajustes); J.controles = controles; hud = new Hud(J); J.hud = hud;
     controles.aoPausa = (forca) => pausa(forca); controles.aoTela = () => telaCheia(); controles.aoSinal = () => hud.radial();
