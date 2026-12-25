@@ -19,15 +19,17 @@ export class Hud {
     if (!this.plantas) this.fazPlantas();
   }
   // ---------- avisos
-  aviso(txt, sub = '', dur = 2.6) { const a = this.el.aviso; a.innerHTML = txt + (sub ? `<small>${sub}</small>` : ''); a.classList.add('on'); this.tAviso = dur; }
-  feed(txt, cor) { const f = this.el.feed; const d = document.createElement('div'); d.innerHTML = txt; if (cor) d.style.borderRight = '4px solid ' + cor; f.appendChild(d); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => d.remove(), 5200); }
+  aviso(txt, sub = '', dur = 2.6) { const a = this.el.aviso; a.innerHTML = txt + (sub ? `<small>${sub}</small>` : ''); a.classList.add('on'); this.tAviso = dur; this.aparaFeed(); }
+  // registro lateral: até 4 linhas; com aviso central na tela, até 2 (para não juntar mensagem demais)
+  feed(txt, cor) { const f = this.el.feed; const d = document.createElement('div'); d.innerHTML = txt; if (cor) d.style.borderRight = '4px solid ' + cor; f.appendChild(d); this.aparaFeed(); setTimeout(() => d.remove(), 5200); }
+  aparaFeed() { const f = this.el.feed; const max = this.el.aviso && this.el.aviso.classList.contains('on') ? 2 : 4; while (f.children.length > max) f.firstChild.remove(); }
   nome(c) { const m = this.m; return `<b style="color:${m.equipes[c.time].cor}">${c.nome}</b>`; }
   papelTexto() {
     const m = this.m, h = m.humano, md = m.modo;
     if (m.o.modo === 'dominio') return ['Conquiste os setores', 'Fique dentro de um setor para pintar com a cor da sua equipe.'];
     if (m.o.modo === 'zero') return h.time === md.ativa() ? ['Esconda o núcleo', 'Vá até uma base azul e segure Interagir. Sua equipe tem 30 s.'] : ['Aguarde a ativação', 'A outra equipe está escondendo o núcleo.'];
     if (m.o.modo === 'resgate') return h.time === md.resgate() ? ['Leve as três pessoas até a extração', 'Procure pela casa, segure Interagir perto de cada uma e volte ao portal verde.'] : ['Não deixe ninguém sair', 'Feche o caminho até o portal verde da outra equipe.'];
-    return ['Treino de 60 s', this.J.toque ? 'Polegar esquerdo anda. Polegar direito olha. Botão vermelho atira.' : 'W A S D anda. Mouse olha. Clique atira.'];
+    return ['Treino de 60 s', this.J.toque ? 'Polegar esquerdo anda e vira. Polegar direito mira. Botão vermelho atira.' : 'W A S D anda. Mouse olha. Clique atira.'];
   }
   aoEvento(e) {
     const m = this.m, h = m.humano, som = this.J.som; const perto = (p) => p ? Math.max(0, 1 - h.pos.distanceTo(p) / 30) : 1;
@@ -98,7 +100,7 @@ export class Hud {
     let alvoNaMira = false, longe = true; if (h.estado === 'ativo') { const o = m.olho(h, _a), d = m.direcao(h.cmd.yaw, h.cmd.pitch, _d); for (const c of m.ch) { if (c.time === h.time || c.estado !== 'ativo') continue; const p = m.peito(c, _b); const v = p.clone().sub(o); const dist = v.length(); if (dist > C.RANGE + 6) continue; if (v.normalize().angleTo(d) < 0.07 + 0.35 / dist && m.world.livre(o, p)) { alvoNaMira = true; longe = dist > C.RANGE; } } }
     e.mira.classList.toggle('alvo', alvoNaMira && !longe); e.mira.classList.toggle('longe', alvoNaMira && longe);
     // espera
-    if (h.estado === 'espera') { e.espera.hidden = false; e.espera.innerHTML = `Você volta em<b>${Math.ceil(h.espera)} s</b>Próxima espera: ${esperaRetorno(h.quedas + 1)} s`; } else if (h.estado === 'caido') { e.espera.hidden = false; e.espera.innerHTML = `Aguardando ajuda<b>${Math.ceil(h.espera)} s</b>${h.revivido ? 'Você já foi ajudado nesta rodada.' : 'Um aliado precisa ficar 2 s com você.'}`; } else e.espera.hidden = true;
+    if (h.estado === 'espera') { e.espera.hidden = false; e.espera.innerHTML = `Você volta em<b>${Math.ceil(h.espera)} s</b>Cada queda tira um pouco do bônus da equipe.`; } else if (h.estado === 'caido') { e.espera.hidden = false; e.espera.innerHTML = `Aguardando ajuda<b>${Math.ceil(h.espera)} s</b>${h.revivido ? 'Você já foi ajudado nesta rodada.' : 'Um aliado precisa ficar 2 s com você.'}`; } else e.espera.hidden = true;
     // Zero, antes da liberação: quem vai desativar escolhe a primeira base da busca
     { const P = this.elPlano || (this.elPlano = document.getElementById('h-plano')); const z = m.o.modo === 'zero' ? md : null; const mostra = !!z && m.fase === 'preparo' && h.time !== z.ativa() && h.estado === 'ativo';
       if (mostra) { const k = z.bases.join(',') + '|' + (z.plano[h.id] ?? '-') + '|' + m.rodada; if (k !== this.planoKey) { this.planoKey = k; P.innerHTML = '<span>Por onde você começa a busca?</span><div>' + z.bases.map((b) => `<button class="b3 ${z.plano[h.id] === b ? '' : 'escuro'}" data-b="${b}">${m.mapa.zero[b].nome}</button>`).join('') + '</div>'; P.onclick = (ev) => { const b = ev.target.closest('button'); if (b) { z.planeja(h, +b.dataset.b); this.J.som.toca('toque'); } }; } }

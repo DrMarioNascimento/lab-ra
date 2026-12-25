@@ -23,6 +23,8 @@ Documento de projeto. 25/12/2026. Decisão do autor: o jogo é de tiro em primei
 - Zero: durante a preparação, quem vai desativar escolhe por onde começa a busca. Sem ninguém em jogo, a apuração do tempo zero é antecipada (o resultado é o mesmo).
 - Zero: pulso de proximidade com 8,5 unidades (o GDD não dá o número).
 - Aprendiz e Iniciante: o adversário virtual reage mais devagar e erra mais contra a pessoa (×2 e ×1,3). Entre virtuais vale a tabela do GDD.
+- Domination (0.4.0, pedido do autor): bônus por cair menos com teto de 15% e retorno fixo de 3 s, dentro das faixas de sala do GDD. Com 30% e retorno progressivo, só caçar rendia o mesmo que conquistar setores. Ajuda de entrada de ×2,8 e ×1,4 nesta missão.
+- Controles de toque (0.4.0, pedido do autor): o controle esquerdo anda e vira por padrão; "Anda de lado" é opção. Botão de meia-volta. Engrenagem de ajustes dentro da partida.
 - Estrelas por missão e nível vencidos e resumo da última partida na capa (o progresso completo do GDD continua por fazer).
 
 ## Mantido sem mudança
@@ -43,7 +45,7 @@ Vida 100, deslocamento 4, esquiva de 2 unidades em 0,2 s com recarga de 4 s, 3 c
 1. Os emblemas são três equipes e o GDD fala em duas. Aqui: duas por partida, com rodízio Fogo × Gelo, Gelo × Água, Água × Fogo.
 2. A ajuda de mira ligada no toque vale também para o ranking clássico, quando houver?
 3. Em Rescue, a contenção acampar no portal de extração deve ser permitido? Os virtuais não fazem isso; uma pessoa pode fazer.
-4. Em Domination e em Rescue, só caçar adversários rende o mesmo que cumprir a missão (medido com jogadores simulados). O GDD pede esse teste para o Rescue. Mexer na pontuação ou deixar assim?
-5. A espera de retorno em Domination deixa quem cai mais sem jogar em 14 a 18% do tempo. Manter a tabela do GDD?
+4. Em Rescue, só caçar rende quase o mesmo que cumprir a missão (34 × 39% de vitórias). Mexer na pontuação do Rescue também, como foi feito em Domination?
+5. Domination ficou com teto de 15% e retorno fixo de 3 s. Vale como o novo clássico ou só para o solo?
 6. Quem sai da rodada pode comandar os aliados, como está, ou deve só assistir, como no GDD?
 7. A ajuda contra a pessoa nos dois níveis de entrada vale também quando houver ranking?

@@ -34,8 +34,9 @@ export class Cerebro {
     if (melhor !== this.ini) { this.ini = melhor; if (melhor) { this.tReage = this.nivel().reacao * (0.85 + m.rand() * 0.3) * this.folga(melhor); this.sorteiaErro(); } }
     if (melhor) this.visto = { pos: melhor.pos.clone(), t: m.t, id: melhor.id };
   }
+  // em Domination a pessoa volta sempre ao jogo, então a ajuda de entrada é maior (2,8 e 1,4)
   // nos dois níveis de entrada, o adversário virtual hesita mais e erra mais quando o alvo é a pessoa (a ajuda é para quem joga, não para os aliados)
-  folga(alvo) { const f = this.m.o.folga ?? [2, 1.3, 1, 1, 1][this.c.nivel]; return alvo && !alvo.bot && this.c.bot ? f : 1; }
+  folga(alvo) { const f = this.m.o.folga ?? (this.m.o.modo === 'dominio' ? [2.8, 1.4, 1, 1, 1] : [2, 1.3, 1, 1, 1])[this.c.nivel]; return alvo && !alvo.bot && this.c.bot ? f : 1; }
   sorteiaErro() { const e = this.nivel().erro * Math.PI / 180 * this.folga(this.ini); this.ey = (this.m.rand() * 2 - 1) * e; this.ep = (this.m.rand() * 2 - 1) * e * 0.5; }
 
   vaiPara(no, extra = {}) { if (no < 0) return; if (!this.meta || this.meta.no !== no) { this.meta = Object.assign({ no }, extra); this.cam = null; } else Object.assign(this.meta, extra); }

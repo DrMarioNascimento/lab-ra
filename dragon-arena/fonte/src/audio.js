@@ -1,7 +1,8 @@
 // Sons sintetizados (sem arquivos). Cada aviso sonoro tem um equivalente visual na tela.
 export class Som {
   constructor(ajustes) { this.a = ajustes; this.ctx = null; }
-  liga() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.g = this.ctx.createGain(); this.g.connect(this.ctx.destination); } catch (e) { this.ctx = null; } }
+  // ganho geral 2,4 (os sons saíam baixos, com pico de 0,04 a 0,17) e limitador contra estouro
+  liga() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.g = this.ctx.createGain(); this.g.gain.value = 2.4; const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.1; this.g.connect(lim); lim.connect(this.ctx.destination); } catch (e) { this.ctx = null; } }
   tom(freq, dur, tipo = 'sine', vol = 0.2, ate = null, atraso = 0) {
     if (!this.ctx || !(this.a.volume > 0)) return; const t = this.ctx.currentTime + atraso; const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(freq, t); if (ate) o.frequency.exponentialRampToValueAtTime(ate, t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * this.a.volume, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(this.g); o.start(t); o.stop(t + dur + 0.02);

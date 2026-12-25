@@ -99,7 +99,7 @@ export class Cena {
       return b;
     });
     // lançador em primeira pessoa
-    if (hum) { const eq = m.equipes[hum.time]; this.vm = this.lancador(eq.cor); this.vm.g.position.set(0.19, -0.2, -0.42); this.vm.g.rotation.y = 0.06; this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, 0.5, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
+    if (hum) { const eq = m.equipes[hum.time]; this.vm = this.lancador(eq.cor); this.vm.g.position.set(0.33, -0.235, -0.46); this.vm.g.rotation.y = 0.2; this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, 0.5, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
     this.objetosDeMissao();
   }
   limpaPartida() {

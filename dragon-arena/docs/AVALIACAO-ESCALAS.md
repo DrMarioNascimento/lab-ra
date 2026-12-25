@@ -1,6 +1,6 @@
 # Dragon Arena · rodadas com as escalas (solo, A Casa da Costa)
 
-Documento de projeto, não vai para o jogador. 25/12/2026. Versões 0.1.1 (diagnóstico) a 0.3.0 (confirmação).
+Documento de projeto, não vai para o jogador. 25/12/2026. Versões 0.1.1 (diagnóstico) a 0.4.0 (pontuação de Domination e controles).
 Régua: guia "Réguas, fichas e escalas de avaliação" (versão 1.0 encontrada no Drive; a 1.1 não foi achada) e a ficha F dos jogos solo, como aplicada em Fisio Arena, Osso em Ação e Fisiologia na Mira. Cortes: mais de 4 em 5, mais de 9 em 10.
 
 **Tudo aqui é simulado. Quem avaliou é quem fez o jogo. Não houve pessoas jogando nem iPhone físico, e o som não foi ouvido.**
@@ -101,6 +101,53 @@ Dois alvos ficaram no limite: iniciante no Rescue e mediano em Domination. O "ap
 
 Diversão, imersão e gratificação avaliam só as condições; o sentimento de quem joga não se simula.
 
+## Rodada 4 · pontuação de Domination e controles (0.4.0)
+
+Pedido do professor depois de jogar: atualizar a pontuação e melhorar as notas.
+
+| Onde | O que mudou |
+|---|---|
+| Domination, pontuação | Bônus por cair menos com teto de 15% (era 30%) e retorno fixo de 3 s (era 2 + quedas, até 10 s). Os dois valores estão nas faixas de sala do GDD. |
+| Domination, entrada | Ajuda contra a pessoa de ×2,8 no Aprendiz e ×1,4 no Iniciante (nas outras missões segue ×2 e ×1,3). |
+| Tela | Com aviso central, o registro lateral mostra no máximo duas linhas. |
+| Som | Volume geral ×2,4 com limitador. Os picos ficavam entre 0,04 e 0,17 de 1. |
+| Controles (pedido do professor) | Controle esquerdo sempre à vista; por padrão anda para a frente e para trás e vira para os lados ("Anda de lado" fica nos ajustes). Botão de meia-volta. Engrenagem no topo abre os ajustes no meio da partida. Atirar de 92 para 76 px. Arma mais à direita. |
+
+Domination refeita (dez sessões por perfil; reteste / confirmação):
+
+| Perfil · nível | C1 | Vence | Sem ação |
+|---|---|---|---|
+| iniciante · Aprendiz | 4,99 / 4,97 | 50 / 90% | 2 / 3% |
+| mediano · Normal | 4,99 / 5,00 | 60 / 20% | 10 / 10% |
+| experiente · Especialista | 4,98 / 4,98 | 30 / 40% | 9 / 10% |
+| lento · apressado · cauteloso | 4,98 · 5,00 · 4,88 | 80 · 30 · 40% | 1 · 11 · 8% |
+
+| Alvo em Domination | Antes (0.3.0) | Agora (0.4.0) |
+|---|---|---|
+| Iniciante no Aprendiz ≥ 60% | 70% | 75% em 40 partidas (73% somando as baterias) |
+| Mediano no Normal, 35 a 65% | 33% (37%) | 50% (47%) |
+| Experiente no Especialista, 30 a 70% | 48% | 38% (37%) |
+| Só caçar × cumprir a missão (mediano) | 33 × 33% | 35 × 50% |
+| Ficar parado | 0% | 0% |
+| Tempo sem ação possível | 4 a 18% | 1 a 11% |
+
+Zero e Rescue não mudaram nesta rodada. Em Rescue, medindo de novo com as mesmas sementes, cumprir a missão rendeu 34% de vitórias e só caçar 23%; somando com a medida anterior (44 × 48%), fica 39 × 34%.
+
+C2 repetida com os controles novos: 10 de 10 nas dez combinações. Toque real: para a frente anda 3,6 unidades por segundo sem virar; para os lados vira 2,4 rad por segundo sem andar; para trás dá ré; na diagonal anda e vira; meia-volta gira 3,14; arrastar 80 px na metade direita gira 0,46.
+
+Sons, medidos sem ouvir: os 17 sons saem audíveis, três sons fortes juntos no volume máximo chegam a 0,61 de 1 (sem estouro) e volume zero dá silêncio.
+
+**Ficha F na 0.4.0**
+
+| F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8 | F9 | F10 | F11 | F12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | 10 | 10* | 9,7 | 9,3 | 9,5* | não se aplica | 9,5 | 10 | 10 | pendente | 9,5 |
+
+- F1 e F9 subiram porque o tempo sem ação ficou em 15% ou menos nas três missões e o aviso não divide mais a tela com três linhas.
+- F4 subiu porque o mediano saiu do limite em Domination. O iniciante no Rescue segue no limite (61%).
+- F5, F6, F8 e F12 não mudaram: dependem de aparelho de verdade, de arte definitiva e de menos destravamentos.
+- F11 segue pendente: a medida mostra que os sons existem e não estouram, não que soam bem.
+
 ## Régua de produção (0 a 100)
 
 | Eixo | Peso | Nota | Pontos |
@@ -134,8 +181,7 @@ O rodízio das equipes andou a cada confronto, a capa mostrou o resumo da últim
 - **Pessoas e aparelho:** nada foi jogado por pessoas, nem em iPhone físico. O desempenho no aparelho é desconhecido.
 - **Som:** nunca ouvido. F11 fica pendente.
 - **Jogadores simulados:** são os mesmos virtuais com outros números. Não usam cobertura como uma pessoa usaria.
-- **Caçar × cumprir a missão:** em Domination e em Rescue, só caçar adversários rende o mesmo que cumprir a missão (33 × 33% e 48 × 44%). Em Zero, não (20 × 53%). O GDD pede esse teste para o Rescue; a regra é do autor.
-- **Espera de retorno em Domination:** 14 a 18% do tempo para quem cai mais. É a tabela do GDD.
+- **Caçar × cumprir a missão:** resolvido em Domination na 0.4.0 (35 × 50%). Em Rescue a diferença é pequena (34 × 39%) e a pontuação do GDD não foi mexida. Em Zero a missão rende bem mais (53 × 20%).
 - **Destravamentos:** 13 em 15 partidas de virtuais, espalhados pela casa.
 - **Partida em andamento** não sobrevive a recarregar a página; ajustes, escolha, rodízio, estrelas e última partida sobrevivem.
 

@@ -8,6 +8,7 @@ Documento de projeto, não vai para o jogador.
 | 0.1.1 | 25/12/2026 | Correção do erro e teste de fumaça antes de publicar. |
 | 0.2.0 | 25/12/2026 | Zero equilibrada, comando para quem sai da rodada, plano de busca, ajuda nos níveis de entrada, botões de 46 px, menu de ordens corrigido. |
 | 0.3.0 e 0.3.1 | 25/12/2026 | Rescue equilibrado, estrelas por missão e nível, letra mínima, vestimenta tática, relatório das escalas e simulação de ponta a ponta. |
+| 0.4.0 | 25/12/2026 | Pontuação de Domination (teto de 15%, retorno de 3 s), controle que anda e vira, meia-volta, ajustes dentro da partida, atirar menor, arma à direita, som mais alto. |
 
 ## Feito
 

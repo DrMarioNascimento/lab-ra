@@ -12,7 +12,7 @@ import casa from './maps/casa.js';
 const VERSAO = VER;
 const guarda = { le(k, d) { try { const v = localStorage.getItem('dragon-arena:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, grava(k, v) { try { localStorage.setItem('dragon-arena:' + k, JSON.stringify(v)); } catch (e) { } } };
 const toque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-const ajustes = Object.assign({ sens: 1, bs: 1, bo: 0.9, canhoto: false, assist: toque, qualidade: 'media', volume: 0.8, vibra: true }, guarda.le('ajustes', {}));
+const ajustes = Object.assign({ modo: 'girar', sens: 1, bs: 1, bo: 0.9, canhoto: false, assist: toque, qualidade: 'media', volume: 0.8, vibra: true }, guarda.le('ajustes', {}));
 const J = { ajustes, guarda, toque, VERSAO, partida: null, pausado: false, vel: 1, confronto: guarda.le('confronto', 0) % CONFRONTOS.length, escolha: Object.assign({ modo: 'dominio', nivel: 0, lado: 0 }, guarda.le('escolha', {})) };
 window.__J = J;
 
@@ -35,6 +35,8 @@ async function inicia() {
     await cena.carrega(mapa, (p) => telas.carregando(0.3 + 0.6 * Math.min(1, p), 'Montando A Casa da Costa…'));
     controles = new Controles($('#jogo'), ajustes); J.controles = controles; hud = new Hud(J); J.hud = hud;
     controles.aoPausa = (forca) => pausa(forca); controles.aoTela = () => telaCheia(); controles.aoSinal = () => hud.radial();
+    // engrenagem no topo: abre os ajustes no meio da partida (o jogo fica parado enquanto isso)
+    controles.aoAjustes = () => { if (!J.partida || J.partida.fase === 'fim' || telas.raiz.classList.contains('on')) return; hud.pausa(false); J.pausado = true; controles.solta(); if (document.pointerLockElement) document.exitPointerLock(); telas.ajustes(() => { telas.fecha(); J.pausado = false; controles.repousa(); }); };
     addEventListener('resize', () => { cena.redimensiona(); hud.redimensiona(); });
     requestAnimationFrame(quadro);
     window.__pronto = true;
@@ -68,7 +70,7 @@ J.comeca = (o) => {
   const m = new Partida(world, mapa, { modo: o.modo, equipes: eq, lado, humano: true, nivel: o.nivel, seed, assist: ajustes.assist, perfis: o.perfis, piloto: window.__piloto || undefined }); // __piloto: só nos testes automáticos
   J.partida = m; J.opcoes = o; J.pausado = false; J.vel = 1; J.visto = 0; J.rapido = false; acum = 0;
   const h = m.humano; controles.yaw = h.yaw; controles.pitch = 0; controles.solta();
-  cena.preparaPartida(m); hud.prepara(m); telas.fecha(); $('#jogo').hidden = false; controles.ativo = true;
+  cena.preparaPartida(m); hud.prepara(m); telas.fecha(); $('#jogo').hidden = false; controles.ativo = true; controles.repousa();
   guarda.grava('escolha', { modo: o.modo, nivel: o.nivel, lado: o.lado });
 };
 J.sai = () => { J.partida = null; controles.ativo = false; controles.solta(); if (document.pointerLockElement) document.exitPointerLock(); $('#jogo').hidden = true; cena.limpaPartida(); cena.m = null; telas.inicio(); };

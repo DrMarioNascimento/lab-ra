@@ -174,3 +174,13 @@ body.mouse #botoes .bt em{display:none}body.mouse #botoes{opacity:.0;pointer-eve
 #h-obj .g9 i{font-size:10.5px;min-height:30px;line-height:1.08}#h-obj,#h-obj .o,#h-obj .vit i{font-size:max(10.5px,1em)}#h-obj{font-size:11.5px!important}
 #h-aviso small{font-size:max(11px,.5em)}
 @media (max-height:420px){.duelo img{width:clamp(72px,19vh,130px);height:clamp(72px,19vh,130px)}.ultimo{margin:0 0 3px;padding:3px 10px}}
+/* 0.4.0: atirar menor, meia-volta, controle de movimento sempre à vista */
+#b-tiro{width:calc(76px * var(--bs))!important;height:calc(76px * var(--bs))!important;right:calc(22px + var(--sb));bottom:calc(40px + var(--sbt))}
+#b-esq{right:calc(112px + var(--sb));bottom:calc(26px + var(--sbt))}#b-inter{right:calc(104px + var(--sb));bottom:calc(104px + var(--sbt))}
+#b-mapa{right:calc(26px + var(--sb));bottom:calc(136px + var(--sbt))}#b-sinal{right:calc(88px + var(--sb));bottom:calc(176px + var(--sbt))}
+#b-virar{right:calc(186px + var(--sb));bottom:calc(26px + var(--sbt));width:calc(50px * var(--bs))!important;height:calc(50px * var(--bs))!important}
+body.canhoto #b-virar{right:auto;left:calc(186px + var(--sa))}body.canhoto #b-esq{left:calc(112px + var(--sa))}body.canhoto #b-inter{left:calc(104px + var(--sa))}body.canhoto #b-tiro{left:calc(22px + var(--sa))}body.canhoto #b-mapa{left:calc(26px + var(--sa))}body.canhoto #b-sinal{left:calc(88px + var(--sa))}
+#joy{opacity:calc(var(--bo) * .6);transition:opacity .15s}#joy.on{opacity:var(--bo)}
+#joy b{position:absolute;left:50%;top:5px;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000}
+#jogo.fora #joy,#jogo.travado #joy{display:none!important}
+#h-fora{left:max(calc(clamp(168px,24vw,250px) + 20px + var(--sa)),calc(50% - 280px));right:calc(12px + var(--sb));transform:none;max-width:none;width:auto}
