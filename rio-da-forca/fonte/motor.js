@@ -3,9 +3,9 @@ export const FIB=['I','IIa','IIx'],COMB=['gordura','glicogenio','fosfocreatina']
 export const GANHO=[[74,10,0],[0,74,10],[0,0,74]]
 const SIT=[[],['Ficar em pé na fila','Caminhar com calma'],['Subir a ladeira de bicicleta','Acelerar na corrida'],['Largar nos 100 m','Saltar o mais alto possível']]
 export const FASES=[null,
- {n:'Combustível à vista',par:1,gasto:1.2,tre:[[1,1500],[2,2500],0,[1,1000],[3,2300],[2,1700],0,[2,1300],[3,2500],[1,800],0],mina:[0,330,250,190],muro:1500,vida:1,fechado:0,grade:0,vm:1},
- {n:'Abra caminho',nome:0,ritmo:1.45,dupla:.9,gasto:1.1,tre:[[1,900],[2,2700],0,[3,2300],[1,900],[2,2200],0,[2,1500],[3,2900],0],mina:[0,260,200,165],muro:820,vida:2,fechado:.45,grade:.45,vm:1.3},
- {n:'Vida real',nome:0,cinza:1,sit:1,ritmo:1.45,dupla:1,gasto:1.12,tre:[[2,1500],[3,2400],0,[1,1300],[3,2300],[2,1900],0,[3,2200],[1,900],[3,2500],0],mina:[0,220,170,140],muro:680,vida:3,fechado:.65,grade:.6,vm:1.7}]
+ {n:'Combustível à vista',par:1,gasto:1.37,tre:[[1,1500],[2,2500],0,[1,1000],[3,2300],[2,1700],0,[2,1300],[3,2500],[1,800],0],mina:[0,330,250,190],muro:1500,vida:1,fechado:0,grade:0,vm:1,segunda:1,dose:0.99},
+ {n:'Abra caminho',erros:12,bate:5.5,fraca:0.48,nome:0,ritmo:1.35,dupla:0.92,gasto:1.05,tre:[[1,900],[2,2700],0,[3,2300],[1,900],[2,2200],0,[2,1500],[3,2900],0],mina:[0,260,200,165],muro:930,vida:2,fechado:.45,grade:.45,vm:1.3,segunda:1,dose:1.22},
+ {n:'Vida real',bate:1.5,erros:4,fraca:0.6,nome:0,cinza:1,sit:1,ritmo:1.24,dupla:1,gasto:0.95,tre:[[2,1500],[3,2400],0,[1,1300],[3,2300],[2,1900],0,[3,2200],[1,900],[3,2500],0],mina:[0,220,170,140],muro:1000,vida:2,fechado:0.55,grade:.5,vm:1.7,premia:1,dose:1.2}]
 export const PERG=[null,[
 ['Qual fibra mais resiste ao cansaço?',['Tipo I','Tipo IIa','Tipo IIx'],'A tipo I tem muita mitocôndria e muitos capilares: trabalha por muito tempo.'],
 ['Qual fibra cansa primeiro?',['Tipo IIx','Tipo IIa','Tipo I'],'A IIx é a mais rápida, mas resiste pouco ao cansaço.'],
@@ -68,7 +68,7 @@ export function passo(s,dt){const E=(n,v)=>s.ev.push([n,v]);s.t+=dt;const p=s.pt
  if(p&&!p.sobe&&p.y-s.d<=210){s.est='q';s.tiro=[];abre(s);E('ponte');return}
  if(p&&p.sobe&&s.d>p.y+170){s.pi++;if(s.pi>=s.pt.length){s.est='fim';E('fim',true);return}}
  cria(s)
- for(const o of s.posto)if(!o.fim&&!o.gr&&Math.abs(o.y-s.d-12)<46&&Math.abs(o.x-s.x)<42){o.fim=1;for(const u of s.posto)if(u!==o&&(s.F.par?u.y===o.y:o.par&&u.par===o.par)){u.fim=1;E('some',u)}s.pegou[o.k]++;const q=[0,1,2].reduce((i,j)=>falta(s,i,s.d)<=falta(s,j,s.d)?i:j);for(let k=0;k<3;k++)s.tq[k]=Math.min(100,s.tq[k]+GANHO[o.k][k]);const bom=q===o.k;s.pontos+=bom?20:5;E('pegou',{k:o.k,bom,x:o.x,y:o.y})}
+ for(const o of s.posto)if(!o.fim&&!o.gr&&Math.abs(o.y-s.d-12)<46&&Math.abs(o.x-s.x)<42){o.fim=1;let par=null;for(const u of s.posto)if(u!==o&&(s.F.par?u.y===o.y:o.par&&u.par===o.par)){u.fim=1;par=u;E('some',u)}s.pegou[o.k]++;const q=[0,1,2].reduce((i,j)=>falta(s,i,s.d)<=falta(s,j,s.d)?i:j);const bom=par?[0,350].some(v=>falta(s,o.k,s.d-v)<=falta(s,par.k,s.d-v)+2):q===o.k,erro=par&&!bom;if(erro){s.nerr=(s.nerr||0)+1;s.nq=q}const dose=bom?s.F.dose||1:s.F.fraca||1;for(let k=0;k<3;k++)s.tq[k]=Math.min(100,s.tq[k]+GANHO[o.k][k]*dose);s.pontos+=bom?20:5;E('pegou',{k:o.k,bom,erro:!!erro,n:s.nerr||0,x:o.x,y:o.y});if(erro&&s.F.erros&&s.nerr%s.F.erros===0){s.vidas--;E('desgaste',q);if(s.vidas<=0){s.est='fim';E('fim',false);return}}}
  // a lancha atira sem parar enquanto o dedo está na tela
  s.cad-=dt;if(s.fogo&&s.cad<=0){s.cad=.17;s.tiro.push({x:s.x,y:s.d+58,y0:s.d});E('tiro')}
  for(const t of s.tiro){const y0=t.y;t.y+=(620+v)*dt;const bate=(o,w)=>!o.fim&&o.y>y0-14&&o.y<t.y+14&&Math.abs(o.x-t.x)<w
@@ -76,9 +76,9 @@ export function passo(s,dt){const E=(n,v)=>s.ev.push([n,v]);s.t+=dt;const p=s.pt
   else if(m=s.posto.find(o=>o.gr&&bate(o,38))){t.fim=1;m.gr--;m.lev=.12;if(!m.gr){s.pontos+=5;E('solta',m)}else E('acerta',m)}
   else if(m=s.mina.find(o=>bate(o,32))){t.fim=1;m.fim=1;s.pontos+=5;E('boom',m)}
   if(t.y>t.y0+520)t.fim=1}
- for(const m of s.mina){const[l,r]=rio(s,m.y);m.x+=m.vx*dt;if(m.x<l+26||m.x>r-26)m.vx*=-1,m.x=lim(m.x,l+26,r-26);if(!m.fim&&Math.abs(m.y-s.d)<52&&Math.abs(m.x-s.x)<34){m.fim=1;s.fad=2.4;for(let k=0;k<3;k++)if(g[k])s.tq[k]=Math.max(0,s.tq[k]-6);E('fadiga',m)}}
- for(const o of s.tora){o.lev-=dt;if(!o.fim&&Math.abs(o.y-s.d-8)<46&&Math.abs(o.x-s.x)<o.w+11){o.fim=1;s.fad=Math.max(s.fad,.9);for(let k=0;k<3;k++)if(g[k])s.tq[k]=Math.max(0,s.tq[k]-6);E('tora',o)}}
+ for(const m of s.mina){const[l,r]=rio(s,m.y);m.x+=m.vx*dt;if(m.x<l+26||m.x>r-26)m.vx*=-1,m.x=lim(m.x,l+26,r-26);if(!m.fim&&Math.abs(m.y-s.d)<52&&Math.abs(m.x-s.x)<34){m.fim=1;s.fad=2.4;for(let k=0;k<3;k++)if(g[k])s.tq[k]=Math.max(0,s.tq[k]-(s.F.bate??6));E('fadiga',m)}}
+ for(const o of s.tora){o.lev-=dt;if(!o.fim&&Math.abs(o.y-s.d-8)<46&&Math.abs(o.x-s.x)<o.w+11){o.fim=1;s.fad=Math.max(s.fad,.9);for(let k=0;k<3;k++)if(g[k])s.tq[k]=Math.max(0,s.tq[k]-(s.F.bate??6));E('tora',o)}}
  for(const n of['posto','mina','tora','tiro'])s[n]=s[n].filter(o=>!o.fim&&o.y>s.d-330)}
 function abre(s){const B=PERG[s.fase];let L=B.map((_,i)=>i).filter(i=>!s.usadas.includes(i));if(!L.length){s.usadas=[];L=B.map((_,i)=>i)}const i=L[Math.floor(s.sem()*L.length)];s.usadas.push(i);const o=[0,1,2];for(let a=2;a;a--){const b=Math.floor(s.sem()*(a+1));[o[a],o[b]]=[o[b],o[a]]}s.q={i,o,t:TQ}}
-export function responde(s,n){if(s.est!=='q')return;const ok=s.q.o[n]===0;if(ok){s.certas++;s.pontos+=50;s.pt[s.pi].sobe=true;s.est='abre';for(let k=0;k<3;k++)s.tq[k]=Math.min(100,s.tq[k]+35)}else{s.erradas++;s.tarde=false;s.est='bate'}return ok}
+export function responde(s,n){if(s.est!=='q'||n===s.q.risc)return;const ok=s.q.o[n]===0;if(!ok&&s.F.segunda&&s.q.risc===undefined){s.q.risc=n;s.q.t=Math.max(s.q.t,14);return'risc'}if(ok){s.certas++;if(s.F.premia&&s.vidas<3&&s.q.risc===undefined){s.vidas++;s.ev.push(['vida'])}s.pontos+=50;s.pt[s.pi].sobe=true;s.est='abre';for(let k=0;k<3;k++)s.tq[k]=Math.min(100,s.tq[k]+35)}else{s.erradas++;s.tarde=false;s.est='bate'}return ok}
 export function retoma(s){if(s.est!=='batido')return;if(s.vidas<=0){s.est='fim';s.ev.push(['fim',false]);return}abre(s);s.est='q';s.ev.push(['ponte'])}

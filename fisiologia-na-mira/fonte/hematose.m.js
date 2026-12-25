@@ -1,11 +1,11 @@
-import {lim,pergunta,espera} from './comum.js'
+import {lim,pergunta,espera,freio} from './comum.js'
 export {responde,segue} from './comum.js'
 export const hill=p=>{const a=Math.pow(Math.max(1,p)/27,2.7);return a/(1+a)}
 const A=(x,y)=>({x,y})
 export const FASES=[null,
- {n:'Repouso',pos:[A(.22,.42),A(.74,.33),A(.5,.7)],pmax:104,ar:3,resp:2.7,met:.8,troca:8.5,meta:.93,sv:.75,dur:58},
- {n:'Esforço',pos:[A(.2,.3),A(.68,.24),A(.82,.55),A(.42,.52),A(.24,.77)],pmax:104,ar:4,resp:2.2,met:.86,troca:8,meta:.895,sv:.45,dur:62,tampa:1},
- {n:'Altitude',pos:[A(.2,.3),A(.68,.24),A(.82,.55),A(.42,.52),A(.24,.77)],pmax:63,ar:4,resp:1.9,met:.92,troca:7,meta:.825,sv:.5,dur:64,tampa:1,embolia:1}]
+ {n:'Repouso',pos:[A(.22,.42),A(.74,.33),A(.5,.7)],pmax:104,ar:3,resp:2.6,met:.8,troca:8.5,meta:0.924,sv:.75,dur:58,dano:0.85},
+ {n:'Esforço',pos:[A(.2,.3),A(.68,.24),A(.82,.55),A(.42,.52),A(.24,.77)],pmax:104,ar:4,resp:2.5,met:.86,troca:8,meta:0.895,sv:.45,dur:62,dano:1.4,tampa:1},
+ {n:'Altitude',pe:0.45,pt:0.67,pos:[A(.2,.3),A(.68,.24),A(.82,.55),A(.42,.52),A(.24,.77)],pmax:63,ar:4,resp:2.5,met:.92,troca:8.2,meta:0.812,sv:.5,dur:59,dano:1.5,tampa:1,embolia:1}]
 export const PERG=[null,[
 ['Só sobrou um sopro. Em qual alvéolo ele rende mais?',['No que tem sangue e pouco ar','No que tem ar e pouco sangue','No maior, tanto faz o sangue'],'Troca de gás pede os dois juntos: ar chegando e sangue passando.'],
 ['O que faz o O₂ passar do alvéolo para o sangue?',['A diferença de pressão parcial','Uma bomba da membrana que gasta ATP','A força do batimento cardíaco'],'O O₂ se difunde de onde a pressão parcial é maior para onde é menor.'],
@@ -23,11 +23,11 @@ export const PERG=[null,[
 ['Dias na altitude: qual hormônio aumenta?',['Eritropoetina','Hormônio antidiurético','Calcitonina'],'O rim libera eritropoetina, e a medula óssea faz mais hemácias.'],
 ['Por que na altitude cada queda de pressão pesa mais?',['A curva da hemoglobina fica íngreme','A hemoglobina perde todo o seu ferro','O sangue para de carregar o CO₂ do corpo'],'Abaixo de 60 mmHg, pouca queda na pressão derruba muito a saturação.']]]
 export function novo(fase=1,sem=Math.random){const F=FASES[fase],s={F,fase,sem,t:0,est:'corre',ev:[],usadas:[],pontos:0,vida:.75,ar:F.ar,resp:0,sat:.95,prosQ:[F.dur*.33,F.dur*.68],troca:F.troca,usados:0,bons:0,perd:{tampa:0,seco:0,cheio:0},alv:F.pos.map((p,i)=>({...p,i,q:1,qa:1,p:F.pmax*.85,tampa:0,emb:0,b:0}))};s.premio=()=>{s.vida=Math.min(1,s.vida+.15)};sorteia(s,1);return s}
-function sorteia(s,ini){const n=s.alv.length,F=s.F,b=n===3?[1.9,.8,.25]:[1.9,1.4,.9,.5,.2];for(let i=n-1;i>0;i--){const j=Math.floor(s.sem()*(i+1));[b[i],b[j]]=[b[j],b[i]]}s.alv.forEach((a,i)=>{a.qa=b[i];a.tampa=0;a.emb=0;if(ini)a.q=b[i]});if(!ini){const L=[...s.alv].sort(()=>s.sem()-.5);if(F.tampa&&s.sem()<.75){const a=L.pop();a.tampa=1;a.tt=0;s.ev.push(['tampa',a])}if(F.embolia&&s.sem()<.6){const a=L.pop();a.emb=1;a.qa=0;s.ev.push(['emb',a])}s.ev.push(['troca'])}}
+function sorteia(s,ini){const n=s.alv.length,F=s.F,b=n===3?[1.9,.8,.25]:[1.9,1.4,.9,.5,.2];for(let i=n-1;i>0;i--){const j=Math.floor(s.sem()*(i+1));[b[i],b[j]]=[b[j],b[i]]}s.alv.forEach((a,i)=>{a.qa=b[i];a.tampa=0;a.emb=0;if(ini)a.q=b[i]});if(!ini){const L=[...s.alv].sort(()=>s.sem()-.5);if(F.tampa&&s.sem()<(F.pt||.75)){const a=L.pop();a.tampa=1;a.tt=0;s.ev.push(['tampa',a])}if(F.embolia&&s.sem()<(F.pe||.6)){const a=L.pop();a.emb=1;a.qa=0;s.ev.push(['emb',a])}s.ev.push(['troca'])}}
 export function adia(s,dt){s.troca+=dt;s.t-=dt}
 export function sopra(s,i){if(s.est!=='corre')return;if(s.ar<1){s.ev.push(['sem']);return}s.ar--;s.usados++;const a=s.alv[i];a.b=1;if(a.tampa){s.perd.tampa++;s.ev.push(['bloq',a]);return}if(a.q<.12)s.perd.seco++;else if(a.p>s.F.pmax*.86)s.perd.cheio++;else s.bons++;a.p+=(s.F.pmax-a.p)*.62;s.ev.push(['sopro',a])}
 export function passo(s,dt){if(espera(s,dt))return;s.t+=dt;const F=s.F;s.resp+=dt/F.resp;if(s.resp>=1){s.resp=0;s.ar=F.ar;s.ev.push(['inspira'])}s.troca-=dt;if(s.troca<=0){s.troca=F.troca*(.9+s.sem()*.25);sorteia(s)}
  let Q=0,C=0;for(const a of s.alv){a.b=Math.max(0,a.b-dt*3);if(a.tampa){a.tt+=dt;if(a.tt>3)a.qa=.15}a.q+=(a.qa-a.q)*dt*1.6;a.p-=(a.p-34)*dt*(.03+.23*a.q*F.met);a.s=Math.max(F.sv,hill(a.p));Q+=a.q;C+=a.q*a.s}
- s.sat+=(C/Q-s.sat)*Math.min(1,dt*1.6);const d=s.sat-F.meta;if(s.t>3){if(d>=0){s.vida=Math.min(1,s.vida+.022*dt);s.pf=(s.pf||0)+dt*8;if(s.pf>=1){s.pontos+=Math.floor(s.pf);s.pf%=1}}else s.vida-=dt*Math.min(.16,.03+Math.abs(d)*1.5)}
+ s.sat+=(C/Q-s.sat)*Math.min(1,dt*1.6);const d=s.sat-F.meta;if(s.t>3){if(d>=0){s.vida=Math.min(1,s.vida+.022*dt);s.pf=(s.pf||0)+dt*8;if(s.pf>=1){s.pontos+=Math.floor(s.pf);s.pf%=1}}else s.vida-=F.dano*freio(s.vida)*dt*Math.min(.16,.03+Math.abs(d)*1.5)}
  if(s.vida<=0){s.vida=0;s.est='fim';s.ev.push(['fim',false]);return}if(s.prosQ[0]<=s.t){s.prosQ.shift();pergunta(s,PERG[s.fase]);return}
  if(s.t>=F.dur){s.est='fim';s.pontos+=Math.round(s.vida*100);s.ev.push(['fim',true])}}
