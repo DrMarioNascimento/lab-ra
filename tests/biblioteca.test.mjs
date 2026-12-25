@@ -7,7 +7,7 @@ const root=new URL('../',import.meta.url);
 const page=readFileSync(new URL('bancadas.html',root),'utf8');
 test('biblioteca apresenta três áreas e duas ilustrações sem links',()=>{
  assert.equal((page.match(/class="card"/g)||[]).length,3);
- for(const id of ['dragon','fisiologia','etica','unidade-1','unidade-2','unidade-3','unidade-4','unidade-5','unidade-7','fisio-arena','rio-da-forca','var-coracao','mosaico-vila','limiar-etica'])assert.ok(page.includes(`id="${id}"`),id);
+ for(const id of ['dragon','dragon-arena','fisiologia','etica','unidade-1','unidade-2','unidade-3','unidade-4','unidade-5','unidade-7','fisio-arena','rio-da-forca','var-coracao','mosaico-vila','limiar-etica'])assert.ok(page.includes(`id="${id}"`),id);
  assert.equal((page.match(/class="emblema"/g)||[]).length,2);
  const emblemas=page.slice(page.indexOf('<div class="emblemas"'),page.indexOf('<nav class="ir-para"'));
  assert.doesNotMatch(emblemas,/<a\b/);
