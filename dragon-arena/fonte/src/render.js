@@ -30,18 +30,48 @@ export class Cena {
     g.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = true; const m = o.material; if (m && m.transparent) m.depthWrite = false; if (this.qualidade === 'baixa' && m) { m.envMapIntensity = 0; } } });
     this.cena.add(g.scene); this.mapaObj = g.scene;
     for (const p of def.props || []) { const m = new THREE.Mesh(new THREE.BoxGeometry(...p.tam), new THREE.MeshStandardMaterial({ color: p.cor, roughness: 0.8 })); m.position.set(...p.pos); this.cena.add(m); }
-    this.agente = ag;
+    this.agente = ag; const TL = new THREE.TextureLoader(); [this.texRoupa, this.texEquipe] = await Promise.all([TL.loadAsync('assets/agente-tatico.webp?v=' + VER), TL.loadAsync('assets/agente-equipe.webp?v=' + VER)]);
   }
 
   // ---------- personagens
-  criaBoneco(cor, escala = 1) {
-    const obj = SkeletonUtils.clone(this.agente.scene); const tint = new THREE.Color(cor);
-    obj.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) { o.material = o.material.clone(); o.material.color = new THREE.Color(0xffffff).lerp(tint, 0.45); o.material.emissive = tint.clone().multiplyScalar(0.07); o.material.roughness = 0.7; o.material.metalness = 0.05; o.frustumCulled = false; } });
+  criaBoneco(cor, escala = 1, tatico = true) {
+    const obj = SkeletonUtils.clone(this.agente.scene); const tint = new THREE.Color(cor); const mapa = tatico ? this.roupa(cor) : null;
+    obj.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) { o.material = o.material.clone(); if (mapa) { o.material.map = mapa; o.material.emissiveMap = null; o.material.color = new THREE.Color(0xffffff).lerp(tint, 0.06); o.material.emissive = tint.clone(); o.material.emissiveIntensity = 0; o.material.userData = { ei: 0, pisca: 0.14 }; o.material.roughness = 0.82; o.material.needsUpdate = true; } else { o.material.color = new THREE.Color(0xffffff).lerp(tint, 0.45); o.material.emissive = tint.clone().multiplyScalar(0.07); o.material.roughness = 0.7; } o.material.metalness = 0.05; o.frustumCulled = false; } });
+    if (tatico) this.equipa(obj, cor);
     obj.scale.setScalar(escala); const mixer = new THREE.AnimationMixer(obj); const acts = {};
     for (const a of this.agente.animations) { acts[a.name] = mixer.clipAction(a); }
     acts.Running.play(); acts.Walking.play(); acts.Running.weight = 0; acts.Walking.weight = 1; if (acts.Lie_Down_Hands_Spread) { acts.Lie_Down_Hands_Spread.setLoop(THREE.LoopOnce); acts.Lie_Down_Hands_Spread.clampWhenFinished = true; }
     const grupo = new THREE.Group(); const pivo = new THREE.Group(); obj.rotation.y = Math.PI; pivo.add(obj); grupo.add(pivo); this.cena.add(grupo);
     return { grupo, pivo, obj, mixer, acts, deitado: false, yaw: 0 };
+  }
+  // roupa tática: textura neutra + faixas na cor da equipe (peito, costas e braçadeiras); uma textura por cor, guardada
+  roupa(cor) {
+    this.roupas = this.roupas || {}; if (this.roupas[cor]) return this.roupas[cor]; const base = this.texRoupa.image, masc = this.texEquipe.image; const T = base.width;
+    const cv = document.createElement('canvas'); cv.width = cv.height = T; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(masc, 0, 0, T, T); const M = g.getImageData(0, 0, T, T).data; g.drawImage(base, 0, 0); const im = g.getImageData(0, 0, T, T), D = im.data; const c = new THREE.Color(cor); const r = c.r * 255, gg = c.g * 255, b = c.b * 255;
+    for (let i = 0; i < D.length; i += 4) { const k = M[i] / 255; if (k < 0.04) continue; const l = (D[i] * 0.3 + D[i + 1] * 0.59 + D[i + 2] * 0.11) / 153; D[i] = D[i] * (1 - k) + Math.min(255, r * l) * k; D[i + 1] = D[i + 1] * (1 - k) + Math.min(255, gg * l) * k; D[i + 2] = D[i + 2] * (1 - k) + Math.min(255, b * l) * k; }
+    g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (this.roupas[cor] = t);
+  }
+  // equipamento em volume preso aos ossos: capacete, placas do colete, bolsos, mochila de rádio, joelheiras e coldre
+  equipa(obj, cor) {
+    obj.updateMatrixWorld(true); const osso = (n) => obj.getObjectByName('mixamorig' + n) || obj.getObjectByName('mixamorig:' + n);
+    const M = this.matEquip || (this.matEquip = { esc: new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.78, metalness: 0.12 }), lona: new THREE.MeshStandardMaterial({ color: 0x3a4138, roughness: 0.9, metalness: 0.02 }), preto: new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.55, metalness: 0.25 }), visor: new THREE.MeshStandardMaterial({ color: 0x0c1320, roughness: 0.12, metalness: 0.85 }) });
+    const eq = new THREE.MeshStandardMaterial({ color: new THREE.Color(cor).multiplyScalar(0.4), emissive: cor, emissiveIntensity: 0.06, roughness: 0.6 }); eq.userData = { ei: 0.06, pisca: 1.2 }; for (const k in M) M[k].userData = { ei: -1 };
+    const G = this.geoEquip || (this.geoEquip = { casco: new THREE.SphereGeometry(0.129, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.57), aro: new THREE.TorusGeometry(0.127, 0.0125, 8, 28), cx: new THREE.BoxGeometry(1, 1, 1), esf: new THREE.SphereGeometry(1, 14, 10), cil: new THREE.CylinderGeometry(1, 1, 1, 10) });
+    const poe = (nome, geo, mat, p, e, r) => { const o = osso(nome); if (!o) return null; const m = new THREE.Mesh(geo, mat); m.position.set(p[0], p[1], p[2]); m.scale.set(e[0], e[1], e[2]); if (r) m.rotation.set(r[0], r[1], r[2]); m.castShadow = false; obj.add(m); m.updateMatrixWorld(true); o.attach(m); return m; };
+    // capacete com faixa da equipe, protetores de orelha e óculos erguidos na testa
+    poe('Head', G.casco, M.esc, [0.003, 1.64, -0.018], [0.95, 0.98, 1.1], [-0.12, 0, 0]); poe('Head', G.aro, eq, [0.003, 1.635, -0.018], [0.955, 1.105, 1.6], [Math.PI / 2 - 0.12, 0, 0]);
+    poe('Head', G.cx, M.esc, [0.106, 1.585, -0.03], [0.028, 0.075, 0.085]); poe('Head', G.cx, M.esc, [-0.1, 1.585, -0.03], [0.028, 0.075, 0.085]);
+    poe('Head', G.cx, M.visor, [0.003, 1.705, 0.092], [0.14, 0.038, 0.03], [-0.62, 0, 0]); poe('Head', G.cx, M.preto, [0.003, 1.69, 0.075], [0.19, 0.012, 0.05], [-0.62, 0, 0]);
+    // colete: placa da frente com a cor da equipe, placa das costas, bolsos e rádio
+    poe('Spine2', G.cx, M.esc, [0.003, 1.235, 0.098], [0.285, 0.235, 0.05], [0.1, 0, 0]); poe('Spine2', G.cx, eq, [0.003, 1.275, 0.126], [0.15, 0.075, 0.012], [0.1, 0, 0]);
+    poe('Spine2', G.cx, M.esc, [0.003, 1.22, -0.15], [0.275, 0.27, 0.05], [-0.06, 0, 0]); poe('Spine2', G.cx, eq, [0.003, 1.285, -0.178], [0.16, 0.06, 0.012], [-0.06, 0, 0]);
+    poe('Spine2', G.cx, M.lona, [0.085, 1.2, -0.2], [0.1, 0.16, 0.065]); poe('Spine2', G.cil, M.preto, [0.118, 1.36, -0.21], [0.005, 0.2, 0.005]);
+    for (const x of [-0.092, 0.003, 0.098]) { poe('Spine', G.cx, M.lona, [x, 1.085, 0.118], [0.078, 0.105, 0.05], [0.05, 0, 0]); poe('Spine', G.cx, M.preto, [x, 1.128, 0.122], [0.08, 0.022, 0.054], [0.05, 0, 0]); }
+    poe('Spine', G.cx, M.preto, [0.003, 0.93, 0.0], [0.345, 0.05, 0.25]);
+    // ombreiras, joelheiras e coldre na perna direita
+    poe('LeftArm', G.esf, eq, [0.205, 1.34, -0.05], [0.076, 0.048, 0.082], [0, 0, -0.35]); poe('RightArm', G.esf, eq, [-0.2, 1.34, -0.05], [0.076, 0.048, 0.082], [0, 0, 0.35]);
+    poe('LeftLeg', G.esf, M.preto, [0.128, 0.508, 0.038], [0.05, 0.064, 0.03]); poe('RightLeg', G.esf, M.preto, [-0.121, 0.512, 0.038], [0.05, 0.064, 0.03]);
+    poe('RightUpLeg', G.cx, M.preto, [-0.185, 0.69, 0.01], [0.04, 0.15, 0.085]); poe('RightUpLeg', G.cx, M.preto, [-0.1, 0.735, 0.0], [0.19, 0.022, 0.17]);
   }
   lancador(cor, pequeno = false) { // "lançador de pulsos": provisório, feito de formas simples
     const g = new THREE.Group(); const metal = new THREE.MeshStandardMaterial({ color: 0x39404f, metalness: 0.75, roughness: 0.32 }); const ouro = new THREE.MeshStandardMaterial({ color: 0xd2aa4e, metalness: 0.9, roughness: 0.28 });
@@ -96,7 +126,7 @@ export class Cena {
   criaVitimas() {
     const m = this.m; for (const v of this.vit || []) this.cena.remove(v.b.grupo);
     const cores = { autonoma: '#7dffa8', assustada: '#ffd65a', transporte: '#ff7a7a' }, sinais = { autonoma: 'Acompanha', assustada: 'Assustada', transporte: 'Precisa de transporte' };
-    this.vit = m.modo.v.map((v) => { const b = this.criaBoneco('#e9e2d0', 0.96); const r = rotulo(sinais[v.tipo], cores[v.tipo]); r.position.y = 2.05; b.grupo.add(r); b.r = r; b.grupo.visible = false; return { v, b }; });
+    this.vit = m.modo.v.map((v) => { const b = this.criaBoneco('#e9e2d0', 0.96, false); const r = rotulo(sinais[v.tipo], cores[v.tipo]); r.position.y = 2.05; b.grupo.add(r); b.r = r; b.grupo.visible = false; return { v, b }; });
   }
 
   efeito(pos, cor, tam = 0.5, dur = 0.28) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); o.position.copy(pos); this.cena.add(o); this.fx.push({ o, t: 0, dur, tam }); }
@@ -115,7 +145,7 @@ export class Cena {
       if (caido !== b.deitado) { b.deitado = caido; const L = b.acts.Lie_Down_Hands_Spread; if (L) { if (caido) { L.reset().play(); L.weight = 1; b.acts.Running.weight = 0; b.acts.Walking.weight = 0; } else { L.stop(); } } }
       if (!caido) { const corre = Math.min(1, v / C.SPEED); b.acts.Running.weight = corre; b.acts.Walking.weight = 1 - corre; b.acts.Walking.timeScale = v < 0.2 ? 0.02 : 1; b.acts.Running.timeScale = 1.05; }
       b.mixer.update(dt);
-      b.obj.traverse((o) => { if (o.isMesh && o.material.emissive) { const prot = c.prot > 0 ? 0.6 + 0.4 * Math.sin(this.relogio * 18) : 0; o.material.emissiveIntensity = 1 + prot * 4; } });
+      b.obj.traverse((o) => { if (o.isMesh && o.material.emissive) { const prot = c.prot > 0 ? 0.6 + 0.4 * Math.sin(this.relogio * 18) : 0; const u = o.material.userData; if (u.ei === undefined) o.material.emissiveIntensity = 1 + prot * 4; else if (u.ei >= 0) o.material.emissiveIntensity = u.ei + prot * u.pisca; } });
       if (b.nome) b.nome.visible = (c.estado === 'ativo' || caido) && this.cam.position.distanceToSquared(b.grupo.position) > 6;
     }
     // vítimas

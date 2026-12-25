@@ -5,7 +5,7 @@ const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', hea
 const p = await b.newPage(); await p.setViewport({ width: +W, height: +H, hasTouch: toque, isMobile: toque }); const erros = []; p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/GPU|WebGL|GL Driver|favicon/.test(m.text())) erros.push(m.text().slice(0, 160)); });
 const abre = async () => { await p.goto('http://localhost:8765/site/index.html'); await p.waitForFunction('window.__pronto===true', { timeout: 120000 }); await new Promise((r) => setTimeout(r, 300)); };
 const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
-const clica = (sel, txt) => p.evaluate((sel, txt) => { const e = [...document.querySelectorAll(sel)].find((x) => (!txt || x.textContent.includes(txt)) && x.offsetParent !== null); if (!e) return false; e.click(); return true; }, sel, txt || '');
+const clica = (sel, txt) => p.evaluate((sel, txt) => { const e = [...document.querySelectorAll(sel)].find((x) => (!txt || x.textContent.includes(txt)) && x.offsetParent !== null); if (!e) return false; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); e.click(); return true; }, sel, txt || '');
 // mede a tela atual: rolagem lateral, itens fora da tela, botões pequenos, botões sobrepostos
 const mede = (nome) => p.evaluate((nome) => {
   const vis = (e) => { if (e.offsetParent === null && getComputedStyle(e).position !== 'fixed') return false; const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < 0.05) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
@@ -17,8 +17,10 @@ const mede = (nome) => p.evaluate((nome) => {
   // caixas do HUD que se cobrem
   const caixas = ['#h-vida', '#h-estado', '#h-placar', '#h-modo', '#h-obj', '#h-feed', '#h-fora', '#h-plano', '#h-espera', '#botoes', '#h-inter'].map((s) => [s, document.querySelector(s)]).filter(([s, e]) => e && vis(e)).map(([s, e]) => [s, e.getBoundingClientRect()]); const cobre = [];
   for (let i = 0; i < caixas.length; i++) for (let j = i + 1; j < caixas.length; j++) { const a = caixas[i][1], c = caixas[j][1]; const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ox > 4 && oy > 4) cobre.push(caixas[i][0] + '/' + caixas[j][0]); }
+  // menor letra visível
+  let menor = 99, onde = ''; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { const t = nd.textContent.trim(); if (t.length < 2) continue; const e = nd.parentElement; if (!e || !vis(e) || e.closest('[hidden]')) continue; const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < menor) { menor = f; onde = t.slice(0, 24); } }
   const tela = document.querySelector('.tela'); const rolaV = tela ? tela.scrollHeight - tela.clientHeight : 0;
-  return { nome, rolagemLateral: document.documentElement.scrollWidth > innerWidth + 1 || (tela && tela.scrollWidth > tela.clientWidth + 1), peq, foraT, sobre, cobre, rolaV, botoes: bs.length };
+  return { nome, rolagemLateral: document.documentElement.scrollWidth > innerWidth + 1 || (tela && tela.scrollWidth > tela.clientWidth + 1), peq, foraT, sobre, cobre, rolaV, botoes: bs.length, menorLetra: menor, ondeLetra: onde };
 }, nome);
 const R = { tela: W + '×' + H, modo, medidas: [], itens: {} }; const nota = (k, ok, obs) => { R.itens[k] = { ok: !!ok, obs: obs || '' }; };
 const avanca = (n, cond) => p.evaluate((n, cond) => { const J = __J, m = J.partida; const f = cond ? new Function('m', 'return ' + cond) : null; let k = 0; while (k++ < n && m.fase !== 'fim' && (!f || f(m))) { m.passo(); for (const e of m.ev) { J.cena.aoEvento(e); J.hud.aoEvento(e); } m.ev.length = 0; } return m.fase; }, n, cond || '');
@@ -82,4 +84,4 @@ nota(7, res && res.linha && res.linha[2] === String(res.st.elim) && res.linha[3]
 nota(8, !dupla && erros.length === 0 && tA === tB, `dupla ${dupla} · erros ${erros.slice(0, 3).join(' | ')} · pausa ${tA === tB}`);
 nota(9, ini2.ult.length > 10 && ini2.eq.join() !== nomesEquipes.join(), ini2.ult.slice(0, 120) + ' · rodízio ' + nomesEquipes.join('×') + ' → ' + ini2.eq.join('×'));
 nota(10, res && res.hp && res.placar && res.placar.join() === res.soma.join() && limpa && (modo === 'dominio' || (fora && fora.f0.vis && fora.f0.bot === 'none' && fora.f1.sin === fora.f0.sin + 1 && (fora.f0.aliados === 0 || fora.vel4 === 4))), `limpa ${limpa} fora ${JSON.stringify(fora)}`.slice(0, 330));
-R.nota = Object.values(R.itens).filter((x) => x.ok).length; console.log(JSON.stringify(R)); await b.close();
+R.menorLetra = Math.min(...M.map((x) => x.menorLetra)); R.ondeLetra = M.find((x) => x.menorLetra === R.menorLetra).nome + ': ' + M.find((x) => x.menorLetra === R.menorLetra).ondeLetra; R.nota = Object.values(R.itens).filter((x) => x.ok).length; console.log(JSON.stringify(R)); await b.close();

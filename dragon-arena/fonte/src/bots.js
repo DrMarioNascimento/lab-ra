@@ -208,7 +208,8 @@ export class Cerebro {
     const levando = m.ativos(R).find((x) => x.carrega); if (levando && this.visto && this.visto.id === levando.id && m.t - this.visto.t < 6) { this.vaiPara(this.noDe(this.visto.pos), { caca: true }); return; }
     if (this.meta && this.meta.ronda !== undefined && !this.chegou(1.2)) return;
     if (!restam.length) { if (!this.meta || this.chegou()) this.vaiPara(this.aleatorioPerto(this.noDe(c.pos), 10), {}); return; }
-    const v = restam[(c.vaga + Math.floor(m.t / 25)) % restam.length]; const n = this.noDe(v.estado === 'espera' ? v.pos : m.mapa.vitimas[r.locais[v.id]].pos); this.vaiPara(this.aleatorioPerto(n, p === 'cauteloso' || p === 'protetor' ? 4 : 8), { ronda: v.id });
+    // a contenção guarda em dupla e deixa um vigia noutra pessoa; todos trocam de lugar juntos (os três separados caíam um a um; os três juntos fechavam a casa)
+    const v = restam[(m.rodada + (c.vaga === 2 ? 1 : 0) + Math.floor(m.t / 25)) % restam.length]; const n = this.noDe(v.estado === 'espera' ? v.pos : m.mapa.vitimas[r.locais[v.id]].pos); this.vaiPara(this.aleatorioPerto(n, p === 'cauteloso' || p === 'protetor' ? 4 : 8), { ronda: v.id });
   }
 
   // ---------- andar pelo caminho

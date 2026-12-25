@@ -15,9 +15,9 @@ Documento de projeto. Tudo abaixo funciona, mas foi feito com formas simples ou 
 1. **Lançador de pulsos** (hoje: caixas e cilindros). Um modelo, três acabamentos.
    - Prompt: "Sci-fi fantasy pulse launcher pistol, compact, dark gunmetal body with gold dragon-scale trim, glowing crystal core at the muzzle, three small energy cells along the side, game-ready low poly, PBR, no text, held in one hand"
    - Variações do núcleo: brasa laranja (Fogo), cristal branco-azulado (Gelo), gota azul-turquesa (Água).
-2. **Participante por equipe** (hoje: o mesmo boneco tingido). Três modelos com o mesmo esqueleto Mixamo, mesma altura (1,70) e mesma silhueta.
-   - Prompt Fogo: "Stylized game character, athletic arena fighter, dark armor with gold trim and ember-orange glowing accents, dragon motif shoulder plate, helmet with small horns, T-pose, low poly, PBR"
-   - Gelo: trocar por "silver armor with ice-crystal blue accents". Água: "deep blue armor with turquoise wave accents".
+2. **Participante por equipe** (hoje: o mesmo boneco com vestimenta tática provisória, feita por pintura da textura por região do corpo e por peças simples presas aos ossos: capacete, colete, bolsos, rádio, joelheiras e coldre; a cor da equipe está na faixa do capacete, nas ombreiras, nas braçadeiras e nas placas do peito e das costas). Três modelos com o mesmo esqueleto Mixamo, mesma altura (1,70) e mesma silhueta.
+   - Prompt Fogo: "Stylized tactical operator game character, combat helmet with goggles, plate carrier vest with pouches, combat shirt and cargo pants, gloves, knee pads, boots, dark olive and charcoal, ember-orange team armband, shoulder pads and chest patch with small dragon crest, T-pose, low poly, PBR, no text"
+   - Gelo: trocar a cor por "ice-white and pale blue team armband, shoulder pads and chest patch". Água: "bright blue and turquoise team armband, shoulder pads and chest patch".
 3. **Pessoas do Rescue** (hoje: o mesmo boneco em tom claro). Três civis diferentes, T-pose, mesmo esqueleto.
    - Prompt: "Stylized civilian character, casual clothes, friendly, T-pose, low poly, PBR" (uma pessoa idosa, uma jovem, uma de meia-idade).
 4. **Base holográfica do Zero** (hoje: pedestal e octaedro).

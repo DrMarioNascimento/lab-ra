@@ -35,11 +35,13 @@ async function resolvePainel() { // lê o painel como uma pessoa leria: descobre
 
 async function joga(modo, rotulo, extras = {}) {
   const P = { modo, eventos: [] }; P.equipes = await p.evaluate(() => [...document.querySelectorAll('.duelo figcaption')].map((e) => e.textContent)); P.ultimaNaCapa = await p.evaluate(() => (document.querySelector('.ultimo') || {}).textContent || '');
-  P.toqueModo = await toca(`[data-modo=${modo}]`); await dorme(300); await foto(rotulo + '-1-preparo'); P.toqueNivel = await toca('[data-nivel="2"]'); P.toqueComecar = await toca('[data-a=vai]'); await dorme(700);
+  P.toqueModo = await toca(`[data-modo=${modo}]`); await dorme(300); await foto(rotulo + '-1-preparo'); P.toqueNivel = await toca(`[data-nivel="${extras.nivel ?? 2}"]`); P.toqueComecar = await toca('[data-a=vai]'); await dorme(700);
+  // registra, no tempo do jogo, cada aviso central e cada linha do registro lateral (para medir quantas mensagens aparecem juntas)
+  await p.evaluate(() => { const H = __J.hud; window.__msg = []; if (!H.__orig) { H.__orig = [H.aviso.bind(H), H.feed.bind(H)]; } H.aviso = (a, b, d) => { window.__msg.push(['a', __J.partida ? __J.partida.t : 0, d || 3]); return H.__orig[0](a, b, d); }; H.feed = (t, c) => { window.__msg.push(['f', __J.partida ? __J.partida.t : 0, 5.2]); return H.__orig[1](t, c); }; });
   await p.evaluate(() => { __J.pausado = true; }); // o teste dá os passos; a pausa interna só segura o laço automático
   let fez = { pausa: false, sinal: false, plano: false, comando: false, painel: null, fotoJogo: false, rodada2: false }; let guarda = 0;
   while (guarda++ < 900) {
-    const f = await passos(45); const e = await estado(); if (!e) break;
+    const f = await passos(45); await dorme(70); const e = await estado(); if (!e) break;
     if (e.hudVida !== String(Math.max(0, Math.round(e.hp))) && e.est === 'ativo') P.eventos.push(`vida na tela ${e.hudVida} ≠ ${e.hp} em t=${e.t}`);
     if (!fez.fotoJogo && e.fase === 'jogo' && e.t > 14) { fez.fotoJogo = true; await dorme(300); await foto(rotulo + '-2-jogo'); }
     if (e.plano && !fez.plano) { fez.plano = true; await dorme(300); await foto(rotulo + '-plano'); P.planoToque = await toca('#h-plano button:nth-child(2)'); await dorme(200); P.planoEscolhido = await p.evaluate(() => { const m = __J.partida; const b = m.modo.plano[m.humano.id]; return b === undefined ? null : m.mapa.zero[b].nome; }); }
@@ -53,11 +55,16 @@ async function joga(modo, rotulo, extras = {}) {
   }
   await p.evaluate(() => { __J.pausado = false; }); await dorme(6500); await foto(rotulo + '-9-resultado');
   P.resultado = await p.evaluate(() => { const m = __J.partida, t = document.querySelector('.tela'); if (!m || !t) return null; const h = m.humano; const linha = [...t.querySelectorAll('table.res tr')].find((r) => r.textContent.includes('Você')); return { titulo: (t.querySelector('.faixa b') || {}).textContent, placar: m.placar.map(Math.round), tabelaVoce: linha ? [...linha.children].map((c) => c.textContent.trim()) : null, st: { tiros: h.st.tiros, acertos: h.st.acertos, elim: h.st.elim, quedas: h.st.quedas, missao: h.st.objetivo + h.st.ajuda }, rodadas: m.historico.map((r) => r.motivo + ' ' + r.pontos.map(Math.round).join('×')), dur: Math.round(m.t), presos: m.presos || 0 }; });
+  { const msg = await p.evaluate(() => window.__msg); const dur = P.resultado ? P.resultado.dur : 1; let n = 0, tres = 0, dois = 0, mx = 0; for (let t = 0; t < dur; t += 0.5) { const av = msg.some((x) => x[0] === 'a' && t >= x[1] && t < x[1] + x[2]) ? 1 : 0; const fd = Math.min(4, msg.filter((x) => x[0] === 'f' && t >= x[1] && t < x[1] + x[2]).length); n++; mx = Math.max(mx, fd); if (av && fd >= 3) tres++; if (av && fd >= 1) dois++; } P.mensagens = { avisos: msg.filter((x) => x[0] === 'a').length, linhas: msg.filter((x) => x[0] === 'f').length, avisoComTresLinhasOuMais: +(tres / n * 100).toFixed(1), avisoComAlgumaLinha: +(dois / n * 100).toFixed(1), maxLinhas: mx }; }
   P.fez = fez; R.partidas.push(P); log(JSON.stringify(P)); return P;
 }
 await joga('dominio', 'dom'); R.toques.proximo1 = await toca('[data-a=prox]'); await dorme(500);
 await joga('zero', 'zero'); R.toques.proximo2 = await toca('[data-a=prox]'); await dorme(500);
-await joga('resgate', 'res'); await foto('res-resultado'); R.toques.revanche = await toca('[data-a=rev]'); await dorme(900); R.revancheComecou = await p.evaluate(() => !!__J.partida && __J.partida.t < 2 && __J.partida.o.modo === 'resgate');
+await joga('resgate', 'res'); R.toques.proximo3 = await toca('[data-a=prox]'); await dorme(500);
+// partida extra de Zero no Aprendiz, com um jogador simulado experiente, para chegar ao painel e resolvê-lo pela tela
+await p.evaluate(() => { window.__piloto = { reacao: 0.34, erro: 3.5, giro: 1, hesita: 0.02, nivelEq: 4, painel: [5.5, 0.08], ordens: false, entra: 100, painelNaTela: true }; });
+for (let k = 0; k < 3; k++) { const P = await joga('zero', 'zero-painel' + k, { nivel: 0 }); if (P.painel && P.painel.confirmou) break; await toca('[data-a=prox]'); await dorme(500); }
+await foto('res-resultado'); R.toques.revanche = await toca('[data-a=rev]'); await dorme(900); R.revancheComecou = await p.evaluate(() => !!__J.partida && __J.partida.t < 2 && __J.partida.o.modo === 'zero');
 // sai pela pausa e confere a capa
 await toca('[data-btn=pausa]'); await dorme(300); R.toques.sair = await toca('#pausa button', 'Sair'); await dorme(500); R.capaDepois = await p.evaluate(() => ({ equipes: [...document.querySelectorAll('.duelo figcaption')].map((e) => e.textContent), ultima: (document.querySelector('.ultimo') || {}).textContent || '' })); await foto('99-capa-final');
 // treino

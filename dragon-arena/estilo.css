@@ -169,3 +169,7 @@ body.mouse #botoes .bt em{display:none}body.mouse #botoes{opacity:.0;pointer-eve
 #h-vida{min-width:0;flex-shrink:1}#h-estado{flex-shrink:1;min-width:56px}
 @media (max-width:720px){.grade2{grid-template-columns:1fr}#h-modo{display:none}}
 #radial{z-index:8}
+.modo .estrelas{display:block;font-style:normal;letter-spacing:2px;font-size:clamp(11px,3.2vh,15px);margin-top:2px}.modo .estrelas u{text-decoration:none;opacity:.28}.modo .estrelas u.on{opacity:1;color:var(--ouro);text-shadow:0 0 8px rgba(255,210,90,.7)}.est1{color:#fff3b0}
+/* letra mínima de 10,5 px no painel de objetivo */
+#h-obj .g9 i{font-size:10.5px;min-height:30px;line-height:1.08}#h-obj,#h-obj .o,#h-obj .vit i{font-size:max(10.5px,1em)}#h-obj{font-size:11.5px!important}
+#h-aviso small{font-size:max(11px,.5em)}

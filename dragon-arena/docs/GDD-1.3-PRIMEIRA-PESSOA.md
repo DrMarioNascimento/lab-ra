@@ -19,7 +19,11 @@ Documento de projeto. 25/12/2026. Decisão do autor: o jogo é de tiro em primei
 - Degrau: o personagem sobe sozinho desníveis de até 0,55 (alpendre, soleira, móvel baixo). Não há pulo.
 - Ajuda de mira de até 4° ligada por padrão no toque (o GDD a permite em treino e sala personalizada). Pode ser desligada em Ajustes.
 - O pulso é um projétil visível (34 unidades por segundo), não um acerto instantâneo. Alcance, dano, cargas e recarga são os do GDD.
-- Depois da eliminação definitiva, a partida segue em 2× enquanto o jogador acompanha (como no GDD).
+- Fora da rodada (Rescue e Zero), o jogador vira o comando: acompanha um aliado, troca de aliado, dá três ordens (Reagrupar, Aguardem, Avancem) e pode acelerar para 4×. Sem aliados em jogo, o relógio corre a 6×. No GDD, quem sai só assiste.
+- Zero: durante a preparação, quem vai desativar escolhe por onde começa a busca. Sem ninguém em jogo, a apuração do tempo zero é antecipada (o resultado é o mesmo).
+- Zero: pulso de proximidade com 8,5 unidades (o GDD não dá o número).
+- Aprendiz e Iniciante: o adversário virtual reage mais devagar e erra mais contra a pessoa (×2 e ×1,3). Entre virtuais vale a tabela do GDD.
+- Estrelas por missão e nível vencidos e resumo da última partida na capa (o progresso completo do GDD continua por fazer).
 
 ## Mantido sem mudança
 
@@ -32,10 +36,14 @@ Vida 100, deslocamento 4, esquiva de 2 unidades em 0,2 s com recarga de 4 s, 3 c
 - Votação, sorteio e rotação de cenário; Circuito Dragon.
 - Rever um lance, progresso, emblemas e classificação.
 - Distribuição de pistas do painel entre aliados no cooperativo.
-- Aparência do personagem além da cor da equipe.
+- Aparência definitiva do personagem (hoje: vestimenta tática provisória, igual para as três equipes, com faixas na cor de cada uma).
 
 ## Pontos para o autor decidir
 
 1. Os emblemas são três equipes e o GDD fala em duas. Aqui: duas por partida, com rodízio Fogo × Gelo, Gelo × Água, Água × Fogo.
 2. A ajuda de mira ligada no toque vale também para o ranking clássico, quando houver?
 3. Em Rescue, a contenção acampar no portal de extração deve ser permitido? Os virtuais não fazem isso; uma pessoa pode fazer.
+4. Em Domination e em Rescue, só caçar adversários rende o mesmo que cumprir a missão (medido com jogadores simulados). O GDD pede esse teste para o Rescue. Mexer na pontuação ou deixar assim?
+5. A espera de retorno em Domination deixa quem cai mais sem jogar em 14 a 18% do tempo. Manter a tabela do GDD?
+6. Quem sai da rodada pode comandar os aliados, como está, ou deve só assistir, como no GDD?
+7. A ajuda contra a pessoa nos dois níveis de entrada vale também quando houver ranking?

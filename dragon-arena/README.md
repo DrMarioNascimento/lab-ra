@@ -7,6 +7,7 @@ Jogo de tiro em primeira pessoa, três contra três, com três missões: Rescue,
 - O que é provisório e precisa de arte: `docs/MODELOS-E-ICONES.md`
 - Como a Casa da Costa virou arena: `docs/ARENA-CASA-DA-COSTA.md`
 - Estado do trabalho: `docs/ANDAMENTO.md`
+- Rodadas com as escalas e simulação de ponta a ponta: `docs/AVALIACAO-ESCALAS.md`
 
 ## O que há nesta versão
 
@@ -35,6 +36,6 @@ node tools/nav-pack.mjs casa
 node tools/stats.mjs n=12                     # partidas só com virtuais, por missão
 ```
 
-Ao publicar uma mudança, troque `VER` em `fonte/src/config.js` e o `?v=` em `index.html`.
+Ao publicar uma mudança, troque `VER` em `fonte/src/config.js` e o `?v=` em `index.html`, e rode antes `node tools/fumaca.mjs` (três missões inteiras, sem tela).
 
 © Studio Dragon Games · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD
