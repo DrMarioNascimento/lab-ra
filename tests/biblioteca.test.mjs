@@ -5,14 +5,16 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const root=new URL('../',import.meta.url);
 const page=readFileSync(new URL('bancadas.html',root),'utf8');
-test('biblioteca apresenta doze cards e duas ilustrações sem links',()=>{
- assert.equal((page.match(/class="card"/g)||[]).length,12);
+test('biblioteca apresenta três áreas e duas ilustrações sem links',()=>{
+ assert.equal((page.match(/class="card"/g)||[]).length,3);
+ for(const id of ['dragon','fisiologia','etica','unidade-1','unidade-2','unidade-3','unidade-4','unidade-5','unidade-7','fisio-arena','rio-da-forca','var-coracao','mosaico-vila','limiar-etica'])assert.ok(page.includes(`id="${id}"`),id);
  assert.equal((page.match(/class="emblema"/g)||[]).length,2);
- const emblemas=page.slice(page.indexOf('<div class="emblemas"'),page.indexOf('<div class="cards"'));
+ const emblemas=page.slice(page.indexOf('<div class="emblemas"'),page.indexOf('<nav class="ir-para"'));
  assert.doesNotMatch(emblemas,/<a\b/);
- const osteon=page.split('<section id="osteon"')[1]?.split('</section>')[0]||'';
- assert.equal((osteon.match(/<a href=/g)||[]).length,1);
- assert.match(osteon,/href="construa-o-osso\/">Abrir OSTEON 🔒/);
+ const osteon=page.split('id="osteon"')[1]?.split('class="item"')[0]||'';
+ assert.equal((osteon.match(/<a [^>]*href=/g)||[]).length,1);
+ assert.match(osteon,/href="construa-o-osso\/"/);
+ assert.match(osteon,/Sala 🔒/);
  assert.match(osteon,/Construtor/);
  assert.match(osteon,/Arena/);
  assert.doesNotMatch(osteon,/treino solo|modo=/i);
