@@ -45,6 +45,21 @@ Hoje os botões usam desenhos de linha. Gerar em 3D, fundo transparente, 512 px:
 | Domination | "3D icon, dragon banner flag on a pole, blue and gold, glossy, transparent background" |
 | Pausa, ajustes, tela cheia, manual | "3D icon, [pause bars / gear / four corners frame / letter i], gold, glossy, transparent background" |
 
+### Ícones dos controles (0.5.0, provisórios em traço)
+
+Os botões da partida usam desenhos em traço. Para trocar pelo padrão 3D, gerar cada um em PNG ou WebP de 256 px, fundo transparente, visto de frente, luz de cima à esquerda, sem texto:
+
+| Botão | Prompt |
+|---|---|
+| Atirar | Ícone 3D de uma mira circular com cruz, metal vermelho brilhante com borda dourada, estilo de jogo, fundo transparente |
+| Esquiva | Ícone 3D de um escudo medieval pequeno, aço azul-escuro com friso dourado, estilo de jogo, fundo transparente |
+| Interagir | Ícone 3D de um balão de fala arredondado, branco perolado com borda dourada, estilo de jogo, fundo transparente |
+| Sinal | Ícone 3D de uma mão aberta erguida, luva tática azul-escura, estilo de jogo, fundo transparente |
+| Mapa | Ícone 3D de um mapa dobrado em três partes, pergaminho com traços azuis, estilo de jogo, fundo transparente |
+| Ajustes | Ícone 3D de uma engrenagem dourada, estilo de jogo, fundo transparente |
+| Pausa | Ícone 3D de duas barras verticais douradas, estilo de jogo, fundo transparente |
+| Tela cheia | Ícone 3D de quatro cantos dourados apontando para fora, estilo de jogo, fundo transparente |
+
 ## Som
 
 Todos os sons são sintetizados no navegador. Não foram ouvidos em aparelho. Se quiser sons gravados: disparo do pulso, acerto, recarga completa, captura, pedido de ajuda, evacuação confirmada e alertas de 30, 20, 10 e 5 s.

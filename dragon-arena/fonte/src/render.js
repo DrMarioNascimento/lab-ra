@@ -21,7 +21,7 @@ export class Cena {
     this.qualidade = qualidade; this.fx = []; this.pulsos = new Map(); this.bonecos = []; this.marcas = []; this.relogio = 0;
     this.redimensiona();
   }
-  redimensiona() { const w = innerWidth, h = innerHeight; const pr = Math.min(devicePixelRatio || 1, { baixa: 1, media: 1.5, alta: 2 }[this.qualidade] || 1.5); this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w / h < 1.5 ? 80 : 72; this.cam.updateProjectionMatrix(); }
+  redimensiona() { const w = innerWidth, h = innerHeight; const pr = Math.min(devicePixelRatio || 1, { baixa: 1, media: 1.5, alta: 2 }[this.qualidade] || 1.5); this.r.setPixelRatio(pr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = (this.fovBase || 74) + (w / h < 1.5 ? 6 : -2); this.cam.updateProjectionMatrix(); }
   async carrega(mapa, aoProgresso = () => { }) {
     const L = new GLTFLoader(); const def = mapa.def;
     this.cena.background = new THREE.Color(def.ceu); this.cena.fog = new THREE.Fog(def.neblina[0], def.neblina[1], def.neblina[2]);
@@ -168,7 +168,7 @@ export class Cena {
     else if (visao.alvo) { const a = visao.alvo; const d = m.direcao(a.yaw, 0, _v); const cab = new THREE.Vector3(a.pos.x, a.pos.y + 1.7, a.pos.z); const tras = new THREE.Vector3(-d.x, 0.28, -d.z).normalize(); const h2 = m.world.raySolid(cab, tras, 3.4); const dist = h2 ? Math.max(0.5, h2.distance - 0.25) : 3.2; this.cam.rotation.order = 'XYZ'; this.cam.position.copy(cab).addScaledVector(tras, dist); this.cam.lookAt(a.pos.x + d.x * 2, a.pos.y + 1.2, a.pos.z + d.z * 2); }
     else if (visao.livre) { this.cam.position.copy(visao.livre.pos); this.cam.lookAt(visao.livre.olha); }
     if (this.vm) {
-      const mostra = visao.primeira && hum.estado === 'ativo' && !(hum.carrega && hum.carrega.tipo === 'transporte'); this.vm.g.visible = mostra; this.vmLuz.visible = mostra;
+      const mostra = visao.primeira && hum.estado === 'ativo' && !(hum.carrega && hum.carrega.tipo === 'transporte'); this.vm.g.visible = mostra && !this.semArma; this.vmLuz.visible = mostra;
       this.vm.recuo = Math.max(0, this.vm.recuo - dt * 5); const and = Math.hypot(hum.vel.x, hum.vel.z) / C.SPEED;
       this.vm.g.position.set(this.vm.base.x + Math.sin(this.relogio * 9) * 0.006 * and, this.vm.base.y + Math.abs(Math.cos(this.relogio * 9)) * 0.008 * and - this.vm.recuo * 0.02, this.vm.base.z + this.vm.recuo * 0.09);
       this.vm.g.rotation.x = this.vm.recuo * 0.25 + 0.03; this.vm.nucleo.scale.setScalar(1 + 0.12 * Math.sin(this.relogio * 6));

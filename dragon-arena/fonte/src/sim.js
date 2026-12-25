@@ -142,7 +142,7 @@ export class Partida {
     const o = this.olho(c, _a); const d = this.direcao(c.yaw, c.pitch, _d);
     if (!c.bot && this.o.assist) { // ajuda de mira: no máximo 4°, só para quem já está visível no cone
       let best = null, ba = C.AIM_ASSIST_DEG * Math.PI / 180;
-      for (const e of this.ch) { if (e.time === c.time || e.estado !== 'ativo') continue; const p = this.peito(e, _b); _c.subVectors(p, o); const dist = _c.length(); if (dist > C.RANGE + 1) continue; const ang = _c.normalize().angleTo(d); if (ang < ba && this.world.livre(o, p)) { ba = ang; best = _c.clone(); } }
+      for (const e of this.ch) { if (e.time === c.time || e.estado !== 'ativo') continue; const p = this.peito(e, _b); _c.subVectors(p, o); const dist = _c.length(); if (dist > C.RANGE + 1) continue; let ang = _c.normalize().angleTo(d); if (this.o.assistV && ang >= ba) { const dv = Math.abs(Math.asin(_c.y) - Math.asin(d.y)); const dh = Math.abs(Math.atan2(Math.sin(Math.atan2(_c.x, _c.z) - Math.atan2(d.x, d.z)), Math.cos(Math.atan2(_c.x, _c.z) - Math.atan2(d.x, d.z)))); if (dh < ba && dv < 0.42) ang = dh; } if (ang < ba && this.world.livre(o, p)) { ba = ang; best = _c.clone(); } }
       if (best) d.copy(best);
     }
     c.cargas--; c.tTiro = C.FIRE_GAP; c.prot = 0; c.inter = null; c.st.tiros++;

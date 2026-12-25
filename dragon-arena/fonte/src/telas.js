@@ -1,5 +1,6 @@
 // Telas fora da partida: início, preparo, manual, ajustes e resultado.
 import { EQUIPES, CONFRONTOS, NIVEIS, PERFIS } from './config.js';
+import { CT, lugar, aplicaLayout } from './layout.js';
 
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const IC = {
@@ -66,7 +67,7 @@ export class Telas {
       <div class="topo"><div class="tit">Como jogar<small>Dragon Arena · três contra três</small></div>${BT_TELA}<button class="b3" data-a="ok" style="font-size:18px;padding:12px 26px">Entendi</button></div>
       <div class="grade2 manual">
         <div class="cx"><p class="gancho">A casa inteira é o seu esconderijo.</p><p>Nesta partida você joga em uma equipe de três, em primeira pessoa. Parede, porta, móvel e canto de quarto servem para você se esconder e surpreender.</p>
-          <ul><li><b>Andar e virar:</b> ${tq ? 'polegar esquerdo no controle redondo. Para a frente anda, para os lados vira, para trás dá ré' : 'W A S D ou setas'}.</li><li><b>Mirar:</b> ${tq ? 'arraste o polegar direito em qualquer lugar da metade direita' : 'clique na tela e mova o mouse'}.</li><li><b>Atirar:</b> ${tq ? 'botão vermelho (dá para mirar arrastando em cima dele)' : 'botão esquerdo do mouse'}.</li><li><b>Esquiva:</b> ${tq ? 'botão Esquiva' : 'Espaço'}. Volta a cada 4 s.</li><li><b>Interagir:</b> ${tq ? 'segure o botão' : 'segure R'} perto do que brilha.</li><li><b>Mapa:</b> ${tq ? 'segure o botão' : 'segure E'}. <b>Sinal:</b> ${tq ? 'botão Sinal' : 'Q'} para pedir algo aos aliados.</li>${tq ? '<li><b>Meia-volta:</b> vira de costas de uma vez. <b>Engrenagem:</b> muda tamanho e transparência dos botões no meio da partida.</li>' : ''}</ul></div>
+          <ul>${tq ? `<li><b>Andar:</b> polegar esquerdo no direcional azul.</li><li><b>Girar:</b> polegar direito no direcional dourado. Para os lados, gira. Puxou para trás, dá meia-volta.</li><li><b>Mirar para cima e para baixo:</b> arraste o dedo em um lugar livre da tela ou em cima do botão vermelho.</li><li><b>Atirar:</b> botão vermelho. <b>Escudo:</b> esquiva, volta a cada 4 s.</li><li><b>Balão:</b> segure para interagir com o que brilha. <b>Mão:</b> pede algo aos aliados.</li><li><b>Mapa:</b> segure para ver a planta da casa.</li><li><b>Engrenagem:</b> muda lugar, tamanho e transparência de tudo, até no meio da partida.</li>` : '<li><b>Andar:</b> W A S D ou setas. <b>Mirar:</b> clique na tela e mova o mouse.</li><li><b>Atirar:</b> botão esquerdo do mouse. <b>Esquiva:</b> Espaço, volta a cada 4 s.</li><li><b>Interagir:</b> segure R perto do que brilha. <b>Mapa:</b> segure E. <b>Sinal:</b> Q.</li>'}</ul></div>
         <div class="cx"><p>O lançador tem <b>3 cargas</b>, alcança <b>8 passos</b> e cada acerto tira 25 de 100. As cargas voltam sozinhas.</p>
           <p><b style="color:#7dffa8">RESCUE</b> · leve as três pessoas até a extração. Depois os papéis trocam.</p>
           <p><b style="color:#ff8a78">ZERO</b> · sua equipe esconde o núcleo e precisa sair antes do zero. Depois é a sua vez de achar e desligar.</p>
@@ -77,24 +78,74 @@ export class Telas {
     t.onclick = (e) => { const b2 = e.target.closest('button'); if (b2 && b2.dataset.a === 'ok') { J.guarda.grava('manualVisto', true); if (J.partida) { this.fecha(); J.hud.pausa(true); } else this.inicio(); } };
   }
 
-  ajustes(volta) {
-    const J = this.J, a = J.ajustes; const linha = (id, nome, min, max, passo, v, fmt) => `<label class="ajuste"><span>${nome}</span><input type="range" data-k="${id}" min="${min}" max="${max}" step="${passo}" value="${v}"><b data-v="${id}">${fmt(v)}</b></label>`;
-    const fm = { sens: (v) => (+v).toFixed(1) + '×', bs: (v) => Math.round(v * 100) + '%', bo: (v) => Math.round((1 - v) * 100) + '%', volume: (v) => Math.round(v * 100) + '%' };
+  // ---------- ajustes em abas: controles, mira, planta, tela e som
+  ajustes(volta, aba = 'controles') {
+    const J = this.J, a = J.ajustes; const pc = (v) => Math.round(v * 100) + '%';
+    const R = { // régua: [nome, mínimo, máximo, passo, como mostrar, guarda o contrário (transparência)]
+      sg: ['Velocidade do giro', 0.5, 2, 0.1, (v) => (+v).toFixed(1) + '×'], sens: ['Sensibilidade ao arrastar o dedo', 0.5, 2, 0.1, (v) => (+v).toFixed(1) + '×'], zm: ['Zona morta dos direcionais', 0.08, 0.4, 0.02, pc],
+      bs: ['Tamanho de todos os botões', 0.7, 1.5, 0.05, pc], bo: ['Transparência de todos os botões', 0, 0.85, 0.05, pc, true],
+      miraT: ['Tamanho da mira', 0.6, 2, 0.1, pc], miraO: ['Transparência da mira', 0, 0.8, 0.05, pc, true],
+      mapaO: ['Transparência da planta', 0, 0.8, 0.05, pc, true], mapaT: ['Tamanho da planta', 0.7, 1.25, 0.05, pc],
+      fov: ['Campo de visão', 60, 95, 1, (v) => Math.round(v) + '°'], volume: ['Volume', 0, 1, 0.05, pc] };
+    const L = (k) => { const r = R[k]; const v = r[5] ? 1 - a[k] : a[k]; return `<label class="ajuste"><span>${r[0]}</span><input type="range" data-k="${k}" min="${r[1]}" max="${r[2]}" step="${r[3]}" value="${v}"><b data-v="${k}">${r[4](v)}</b></label>`; };
+    const T = (k, nome) => `<button class="b3 ${a[k] ? '' : 'escuro'}" data-t="${k}" aria-pressed="${a[k] ? 'true' : 'false'}">${nome}</button>`;
+    const E = (k, ops) => ops.map(([v, n]) => `<button class="b3 ${a[k] === v ? '' : 'escuro'}" data-e="${k}" data-v2="${v}">${n}</button>`).join('');
+    const ABAS = [['controles', 'Controles'], ['mira', 'Mira'], ['planta', 'Planta'], ['tela', 'Tela'], ['som', 'Som']]; const CORES = ['#ffffff', '#7dffa8', '#ffe45a', '#66e6ff', '#ff8ad8', '#ff9a3d'];
+    const corpo = () => {
+      if (aba === 'controles') return `<div class="cx"><h3>Direcionais</h3><div class="chips">${E('modo', [['lado', 'Dois direcionais'], ['girar', 'Anda e vira no esquerdo']])}</div>
+          <p class="nota" style="margin:6px 0">${a.modo === 'girar' ? 'O esquerdo anda para a frente, dá ré e vira para os lados. O direito continua girando.' : 'O esquerdo anda para todos os lados. O direito gira: para os lados gira enquanto você segura; puxar para trás dá meia-volta (180°) e as diagonais de trás viram 135°.'} Arrastar o dedo em qualquer lugar livre da tela mira para cima e para baixo.</p>
+          ${L('sg')}${L('sens')}${L('zm')}<div class="chips" style="margin-top:6px">${T('flutua', 'Direcional de andar segue o dedo')}${T('nivela', 'Mira volta sozinha para a frente')}${T('invY', 'Inverter para cima e para baixo')}</div></div>
+        <div class="cx"><h3>Botões</h3><button class="b3" data-a="editor" style="width:100%;margin-bottom:6px">Mover e ajustar cada botão</button>${L('bs')}${L('bo')}
+          <p class="nota" style="margin:6px 0 4px"><b>Legenda dos controles</b></p><div class="chips">${E('legenda', [['completa', 'Completa'], ['graus', 'Só os graus'], ['nenhuma', 'Sem legenda']])}</div>
+          <p class="nota" style="margin:4px 0 6px">${a.legenda === 'completa' ? 'Nome em cada botão, setas e graus nos direcionais. Boa para as primeiras partidas.' : (a.legenda === 'graus' ? 'Só as setas e os graus no direcional de girar.' : 'Só os desenhos, sem nenhum texto.')}</p>
+          <div class="chips">${T('canhoto', 'Mão esquerda')}${T('vibra', 'Vibração')}</div></div>`;
+      if (aba === 'mira') return `<div class="cx"><h3>Mira</h3>${L('miraT')}${L('miraO')}<p class="nota" style="margin:6px 0 4px"><b>Cor</b></p><div class="cores">${CORES.map((c) => `<button data-cor="${c}" class="${a.miraCor === c ? 'sel' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>
+          <div class="previa"><div class="mira-p" style="transform:scale(${a.miraT});opacity:${a.miraO};--mc:${a.miraCor}"><i></i></div></div></div>
+        <div class="cx"><h3>Ajuda</h3><div class="chips">${T('assist', 'Ajuda de mira')}${T('miraPonto', 'Ponto no centro')}${T('cargas', 'Cargas embaixo da mira')}</div>
+          <p class="nota" style="margin:8px 0 0">A ajuda de mira puxa o disparo até 4° para quem já está visível bem na sua frente, e acerta a altura em escadas. Nunca mostra quem está escondido. A mira fica vermelha quando o adversário está no alcance.</p></div>`;
+      if (aba === 'planta') return `<div class="cx"><h3>Planta da casa</h3>${L('mapaO')}${L('mapaT')}<div class="chips" style="margin-top:6px">${E('mapaReto', [[false, 'Inclinada'], [true, 'Reta']])}</div></div>
+        <div class="cx"><h3>Como abre</h3><div class="chips">${E('mapaToque', [[false, 'Só enquanto segura'], [true, 'Um toque abre, outro fecha']])}</div><div class="chips" style="margin-top:8px">${T('mapaNomes', 'Nomes e pesos dos cômodos')}</div>
+          <p class="nota" style="margin:8px 0 0">A planta mostra o térreo e o piso de cima lado a lado, os cômodos na cor de quem domina, você e os seus aliados. Adversário nunca aparece.</p></div>`;
+      if (aba === 'tela') return `<div class="cx"><h3>Imagem</h3><div class="chips">${E('qualidade', [['baixa', 'Leve'], ['media', 'Equilibrada'], ['alta', 'Detalhada']])}</div>${L('fov')}<div class="chips" style="margin-top:6px">${T('arma', 'Mostrar o lançador')}</div></div>
+        <div class="cx"><h3>O que aparece</h3><div class="chips">${T('painel', 'Painel de objetivo')}${T('feed', 'Avisos no canto')}${T('contraste', 'Mais contraste')}${T('calmo', 'Menos movimento')}</div>
+          <p class="nota" style="margin:8px 0 0">Menos movimento tira o balanço ao andar e as animações da tela.</p></div>`;
+      return `<div class="cx"><h3>Som</h3>${L('volume')}<div class="chips" style="margin-top:6px">${T('mudo', 'Sem som')}${T('vibra', 'Vibração')}</div></div><div class="cx"><h3>Avisos</h3><p class="nota" style="margin:0">Todo aviso sonoro também aparece escrito na tela. A vibração depende do aparelho: no iPhone, o navegador não deixa o jogo vibrar.</p></div>`;
+    };
     const desenha = () => {
       const t = this.mostra(`
-        <div class="topo"><button class="b3 mini escuro" data-a="volta" aria-label="Voltar">‹</button><div class="tit">Ajustes<small>Tudo fica guardado neste aparelho</small></div>${BT_TELA}<button class="b3 escuro" data-a="padrao">Restaurar</button></div>
-        <div class="grade2"><div class="cx"><h3>Controles</h3>${linha('sens', 'Sensibilidade da mira', 0.5, 2, 0.1, a.sens, fm.sens)}${linha('bs', 'Tamanho dos botões', 0.6, 1.5, 0.05, a.bs, fm.bs)}${linha('bo', 'Transparência dos botões', 0.15, 1, 0.05, a.bo, fm.bo)}
-          <p class="nota" style="margin:8px 0 4px"><b>Controle esquerdo</b></p><div class="chips"><button class="b3 ${a.modo !== 'lado' ? '' : 'escuro'}" data-m="girar">Anda e vira</button><button class="b3 ${a.modo === 'lado' ? '' : 'escuro'}" data-m="lado">Anda de lado</button></div>
-          <p class="nota" style="margin:4px 0 0">${a.modo !== 'lado' ? 'Para a frente anda, para os lados vira, para trás dá ré.' : 'Padrão dos jogos de tiro: o esquerdo só anda e o direito vira.'} Arrastar na metade direita da tela sempre vira e mira.</p>
-          <div class="chips" style="margin-top:8px"><button class="b3 ${a.canhoto ? '' : 'escuro'}" data-t="canhoto">Espelhar para canhoto</button><button class="b3 ${a.assist ? '' : 'escuro'}" data-t="assist">Ajuda de mira (até 4°)</button></div></div>
-        <div class="cx"><h3>Imagem e som</h3><div class="chips">${[['baixa', 'Leve'], ['media', 'Equilibrada'], ['alta', 'Detalhada']].map(([k, n]) => `<button class="b3 ${a.qualidade === k ? '' : 'escuro'}" data-q="${k}">${n}</button>`).join('')}</div>${linha('volume', 'Volume', 0, 1, 0.05, a.volume, fm.volume)}
-          <div class="chips" style="margin-top:8px"><button class="b3 ${a.vibra ? '' : 'escuro'}" data-t="vibra">Vibração</button></div><p class="nota" style="margin:8px 0 0">A ajuda de mira só puxa para quem já está visível bem na sua frente. Nunca mostra quem está escondido.</p></div></div>`);
-      t.oninput = (e) => { const k = e.target.dataset.k; if (!k) return; a[k] = +e.target.value; t.querySelector(`[data-v="${k}"]`).textContent = fm[k](a[k]); this.aplica(); };
-      t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; if (b2.dataset.m) { a.modo = b2.dataset.m; this.aplica(); desenha(); } if (b2.dataset.t) { a[b2.dataset.t] = !a[b2.dataset.t]; this.aplica(); desenha(); } if (b2.dataset.q) { a.qualidade = b2.dataset.q; J.cena.qualidade = a.qualidade; J.cena.redimensiona(); this.aplica(); desenha(); } if (b2.dataset.a === 'padrao') { Object.assign(a, { modo: 'girar', sens: 1, bs: 1, bo: 0.9, canhoto: false, assist: J.toque, qualidade: 'media', volume: 0.8, vibra: true }); J.cena.qualidade = 'media'; J.cena.redimensiona(); this.aplica(); desenha(); } if (b2.dataset.a === 'volta') volta(); };
+        <div class="topo"><button class="b3 mini escuro" data-a="volta" aria-label="Voltar">‹</button><div class="tit">Ajustes<small>Tudo fica guardado neste aparelho</small></div>${BT_TELA}<button class="b3 escuro" data-a="padrao">Restaurar tudo</button></div>
+        <div class="abas">${ABAS.map(([k, n]) => `<button class="b3 ${aba === k ? '' : 'escuro'}" data-aba="${k}">${n}</button>`).join('')}</div>
+        <div class="grade2">${corpo()}</div>`);
+      t.oninput = (e) => { const k = e.target.dataset.k; if (!k) return; const r = R[k]; const v = +e.target.value; a[k] = r[5] ? +(1 - v).toFixed(2) : v; t.querySelector(`[data-v="${k}"]`).textContent = r[4](v); this.aplica(); const pv = t.querySelector('.mira-p'); if (pv) { pv.style.transform = `scale(${a.miraT})`; pv.style.opacity = a.miraO; } };
+      t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; const d = b2.dataset;
+        if (d.aba) { aba = d.aba; desenha(); } if (d.t) { a[d.t] = !a[d.t]; this.aplica(); desenha(); } if (d.e) { const v = d.v2; a[d.e] = v === 'true' ? true : (v === 'false' ? false : v); if (d.e === 'qualidade') { J.cena.qualidade = a.qualidade; } this.aplica(); desenha(); } if (d.cor) { a.miraCor = d.cor; this.aplica(); desenha(); }
+        if (d.a === 'padrao') { const b0 = J.padrao(); for (const k in a) delete a[k]; Object.assign(a, b0, { assist: J.toque }); J.cena.qualidade = a.qualidade; this.aplica(); desenha(); this.aviso('Todos os ajustes voltaram ao padrão.'); } if (d.a === 'editor') this.editor(() => this.ajustes(volta, 'controles')); if (d.a === 'volta') volta(); };
     };
     desenha();
   }
-  aplica() { const a = this.J.ajustes; document.documentElement.style.setProperty('--bs', a.bs); document.documentElement.style.setProperty('--bo', a.bo); document.body.classList.toggle('canhoto', !!a.canhoto); this.J.guarda.grava('ajustes', a); if (this.J.partida) this.J.partida.o.assist = a.assist; }
+  aplica() { this.J.aplica(); }
+
+  // ---------- editor de controles: arrastar cada botão na própria tela, com tamanho e transparência de cada um
+  editor(volta) {
+    const J = this.J, a = J.ajustes; const jogo = document.getElementById('jogo'), ed = document.getElementById('editor'); const antes = JSON.stringify(a.b || {}); const escondido = jogo.hidden; const cs = J.controles;
+    this.fecha(); jogo.hidden = false; jogo.classList.add('editando'); ed.hidden = false; cs.editando = true; cs.joyEl.hidden = false; cs.padEl.hidden = false; a.b = a.b || {}; aplicaLayout(a);
+    let sel = 'tiro', arr = null; const cfg = (k) => a.b[k] || (a.b[k] = {});
+    const marca = () => { for (const k in CT) document.querySelector(CT[k].el).classList.toggle('sel-ct', k === sel); };
+    const desenha = () => { const c = a.b[sel] || {}; const tr = 1 - (c.o != null ? c.o : a.bo), e = c.e || 1;
+      ed.innerHTML = `<div class="cartao"><div class="lin"><button class="b3" data-a="salva">Salvar</button><button class="b3 escuro" data-a="cancela">Cancelar</button><button class="b3 escuro" data-a="um">Padrão deste</button><button class="b3 escuro" data-a="todos">Padrão de todos</button></div>
+        <p>Arraste os controles na tela. Toque em um para ajustar: <b style="color:var(--ouro)">${CT[sel].nome}</b></p>
+        <label class="ajuste"><span>Tamanho</span><input type="range" data-k="e" min="0.7" max="1.7" step="0.05" value="${e}"><b>${Math.round(e * 100)}%</b></label>
+        <label class="ajuste"><span>Transparência</span><input type="range" data-k="o" min="0" max="0.85" step="0.05" value="${tr.toFixed(2)}"><b>${Math.round(tr * 100)}%</b></label></div>`; marca(); };
+    const sai = (salva) => { if (!salva) a.b = JSON.parse(antes); for (const k in CT) document.querySelector(CT[k].el).classList.remove('sel-ct'); ed.hidden = true; ed.innerHTML = ''; ed.onpointerdown = ed.onpointermove = ed.onpointerup = ed.onpointercancel = ed.oninput = ed.onclick = null; jogo.classList.remove('editando'); cs.editando = false; jogo.hidden = escondido; J.aplica(); cs.repousa(); volta(); };
+    ed.oninput = (e) => { const k = e.target.dataset.k; if (!k) return; const v = +e.target.value; if (k === 'e') cfg(sel).e = v; else cfg(sel).o = +(1 - v).toFixed(2); e.target.nextElementSibling.textContent = Math.round(v * 100) + '%'; aplicaLayout(a); };
+    ed.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; J.som.toca('toque'); const d = b.dataset.a; if (d === 'salva') sai(true); if (d === 'cancela') sai(false); if (d === 'um') { delete a.b[sel]; aplicaLayout(a); desenha(); } if (d === 'todos') { a.b = {}; aplicaLayout(a); desenha(); } };
+    ed.onpointerdown = (e) => { if (e.target.closest('.cartao')) return; e.preventDefault(); let melhor = null, md = 1e9; for (const k in CT) { const [x, y, t] = lugar(k, a); const dd = Math.hypot(e.clientX - x, e.clientY - y); if (dd < t / 2 + 8 && dd < md) { md = dd; melhor = k; } } if (!melhor) return; sel = melhor; const [x, y] = lugar(sel, a); const c = a.b[sel] || {}; arr = { id: e.pointerId, dx: x - e.clientX, dy: y - e.clientY, ox: c.x ?? null, oy: c.y ?? null, mexeu: false }; ed.setPointerCapture && ed.setPointerCapture(e.pointerId); desenha(); };
+    ed.onpointermove = (e) => { if (!arr || arr.id !== e.pointerId) return; e.preventDefault(); const c = cfg(sel); c.x = (e.clientX + arr.dx) / innerWidth; c.y = (e.clientY + arr.dy) / innerHeight; arr.mexeu = true; aplicaLayout(a); };
+    ed.onpointerup = ed.onpointercancel = (e) => { if (!arr || arr.id !== e.pointerId) return; const q = arr; arr = null; if (!q.mexeu) return; const [x, y, t] = lugar(sel, a); const c = cfg(sel); c.x = x / innerWidth; c.y = y / innerHeight; // fica onde coube na tela
+      const bate = Object.keys(CT).some((o) => { if (o === sel) return false; const [x2, y2, t2] = lugar(o, a); return Math.hypot(x2 - x, y2 - y) < (t + t2) / 2 - 4; });
+      if (bate) { if (q.ox == null) { delete c.x; delete c.y; } else { c.x = q.ox; c.y = q.oy; } aplicaLayout(a); this.aviso('Ali fica em cima de outro controle. Voltou para onde estava.'); } };
+    desenha();
+  }
 
   // ---------- resultado: mostra a conta do placar
   resultado(m) {

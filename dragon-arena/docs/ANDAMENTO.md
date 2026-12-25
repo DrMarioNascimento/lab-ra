@@ -9,6 +9,7 @@ Documento de projeto, não vai para o jogador.
 | 0.2.0 | 25/12/2026 | Zero equilibrada, comando para quem sai da rodada, plano de busca, ajuda nos níveis de entrada, botões de 46 px, menu de ordens corrigido. |
 | 0.3.0 e 0.3.1 | 25/12/2026 | Rescue equilibrado, estrelas por missão e nível, letra mínima, vestimenta tática, relatório das escalas e simulação de ponta a ponta. |
 | 0.4.0 | 25/12/2026 | Pontuação de Domination (teto de 15%, retorno de 3 s), controle que anda e vira, meia-volta, ajustes dentro da partida, atirar menor, arma à direita, som mais alto. |
+| 0.5.0 | 25/12/2026 | Dois direcionais (o esquerdo anda, o direito gira; para trás dá 180° e as diagonais de trás 135°, uma vez só), cinco botões em anel em volta do direcional de girar, ícones novos (mão no Sinal, balão no Interagir, escudo na Esquiva), placar com volume e a equipe do jogador sempre à direita, painel de setores compacto com a dica no centro, planta da casa no botão Mapa (térreo e piso de cima lado a lado, só enquanto segura), ajustes em cinco abas e editor para arrastar cada controle. |
 
 ## Feito
 
@@ -18,6 +19,7 @@ Documento de projeto, não vai para o jogador.
 - Card no LAB-RA, em Dragon Games.
 - Rodadas com as escalas: `AVALIACAO-ESCALAS.md`.
 - Vestimenta tática provisória (textura por região do corpo e peças presas aos ossos).
+- Controles com dois direcionais, planta da casa e ajustes completos (lugar, tamanho e transparência de cada controle, legenda, mira, planta, tela e som), no mesmo jeito do Fisio Arena.
 
 ## Falta
 

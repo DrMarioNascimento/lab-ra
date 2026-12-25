@@ -8,16 +8,19 @@ import { Som } from './audio.js';
 import { Telas } from './telas.js';
 import { Hud } from './hud.js';
 import casa from './maps/casa.js';
+import { AJ_PADRAO, aplicaLayout, aplicaTela } from './layout.js';
 
 const VERSAO = VER;
 const guarda = { le(k, d) { try { const v = localStorage.getItem('dragon-arena:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, grava(k, v) { try { localStorage.setItem('dragon-arena:' + k, JSON.stringify(v)); } catch (e) { } } };
 const toque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-const ajustes = Object.assign({ modo: 'girar', sens: 1, bs: 1, bo: 0.9, canhoto: false, assist: toque, qualidade: 'media', volume: 0.8, vibra: true }, guarda.le('ajustes', {}));
+const salvo = guarda.le('ajustes', {}); const ajustes = Object.assign(AJ_PADRAO(), { assist: toque }, salvo);
+if ((salvo.v || 0) < 5) { ajustes.v = 5; ajustes.modo = 'lado'; ajustes.b = {}; } // quem vinha da versão de um direcional só passa para os dois direcionais
 const J = { ajustes, guarda, toque, VERSAO, partida: null, pausado: false, vel: 1, confronto: guarda.le('confronto', 0) % CONFRONTOS.length, escolha: Object.assign({ modo: 'dominio', nivel: 0, lado: 0 }, guarda.le('escolha', {})) };
 window.__J = J;
 
 const $ = (s) => document.querySelector(s);
-function aplicaAjustes() { document.documentElement.style.setProperty('--bs', ajustes.bs); document.documentElement.style.setProperty('--bo', ajustes.bo); document.body.classList.toggle('canhoto', !!ajustes.canhoto); document.body.classList.toggle('mouse', !toque); guarda.grava('ajustes', ajustes); }
+function aplicaAjustes() { aplicaTela(ajustes); document.body.classList.toggle('mouse', !toque); aplicaLayout(ajustes); guarda.grava('ajustes', ajustes); if (J.cena) { J.cena.fovBase = ajustes.fov; J.cena.semArma = !ajustes.arma; J.cena.redimensiona(); } if (J.partida) { J.partida.o.assist = ajustes.assist; J.partida.o.assistV = ajustes.assist && toque; } }
+J.aplica = aplicaAjustes; J.padrao = AJ_PADRAO;
 aplicaAjustes();
 
 const som = new Som(ajustes); J.som = som;
@@ -31,13 +34,13 @@ async function inicia() {
     const [col, los, nav] = await Promise.all([busca(casa.arquivos.col), busca(casa.arquivos.los), busca(casa.arquivos.nav)]);
     telas.carregando(0.3, 'Montando A Casa da Costa…');
     world = new World({ col, los, nav }); mapa = new Mapa(world, casa); J.world = world; J.mapa = mapa;
-    cena = new Cena($('#cena'), ajustes.qualidade); J.cena = cena;
+    cena = new Cena($('#cena'), ajustes.qualidade); J.cena = cena; cena.fovBase = ajustes.fov; cena.semArma = !ajustes.arma; cena.redimensiona();
     await cena.carrega(mapa, (p) => telas.carregando(0.3 + 0.6 * Math.min(1, p), 'Montando A Casa da Costa…'));
     controles = new Controles($('#jogo'), ajustes); J.controles = controles; hud = new Hud(J); J.hud = hud;
     controles.aoPausa = (forca) => pausa(forca); controles.aoTela = () => telaCheia(); controles.aoSinal = () => hud.radial();
     // engrenagem no topo: abre os ajustes no meio da partida (o jogo fica parado enquanto isso)
-    controles.aoAjustes = () => { if (!J.partida || J.partida.fase === 'fim' || telas.raiz.classList.contains('on')) return; hud.pausa(false); J.pausado = true; controles.solta(); if (document.pointerLockElement) document.exitPointerLock(); telas.ajustes(() => { telas.fecha(); J.pausado = false; controles.repousa(); }); };
-    addEventListener('resize', () => { cena.redimensiona(); hud.redimensiona(); });
+    controles.aoAjustes = () => { if (!J.partida || J.partida.fase === 'fim' || telas.raiz.classList.contains('on')) return; hud.pausa(false); J.pausado = true; controles.solta(); if (document.pointerLockElement) document.exitPointerLock(); telas.ajustes(() => { telas.fecha(); $('#jogo').hidden = false; J.pausado = false; controles.repousa(); }); };
+    addEventListener('resize', () => { cena.redimensiona(); hud.redimensiona(); if (!controles.joy && !controles.pad) aplicaLayout(ajustes); });
     requestAnimationFrame(quadro);
     window.__pronto = true;
     if (!guarda.le('manualVisto', false)) telas.manual(true); else telas.inicio();
@@ -67,7 +70,7 @@ J.comeca = (o) => {
   if (J.tComeca && performance.now() - J.tComeca < 700) return; J.tComeca = performance.now(); // dois toques seguidos valem um
   som.liga(); const par = CONFRONTOS[J.confronto]; const eq = o.treino ? [par[o.lado], par[1 - o.lado]] : par.slice();
   const lado = o.treino ? 0 : o.lado; const seed = (Date.now() & 0xfffffff) + Math.floor(Math.random() * 1000);
-  const m = new Partida(world, mapa, { modo: o.modo, equipes: eq, lado, humano: true, nivel: o.nivel, seed, assist: ajustes.assist, perfis: o.perfis, piloto: window.__piloto || undefined }); // __piloto: só nos testes automáticos
+  const m = new Partida(world, mapa, { modo: o.modo, equipes: eq, lado, humano: true, nivel: o.nivel, seed, assist: ajustes.assist, assistV: ajustes.assist && toque, perfis: o.perfis, piloto: window.__piloto || undefined }); // __piloto: só nos testes automáticos
   J.partida = m; J.opcoes = o; J.pausado = false; J.vel = 1; J.visto = 0; J.rapido = false; acum = 0;
   const h = m.humano; controles.yaw = h.yaw; controles.pitch = 0; controles.solta();
   cena.preparaPartida(m); hud.prepara(m); telas.fecha(); $('#jogo').hidden = false; controles.ativo = true; controles.repousa();
@@ -102,7 +105,7 @@ function quadro(agora) {
     while (acum >= C.STEP && n++ < 8) { acum -= C.STEP; J.passo(); }
     if (n >= 8) acum = 0;
   }
-  const ativo = h.estado === 'ativo'; const balanco = ativo ? Math.sin(m.t * 11) * 0.025 * Math.min(1, Math.hypot(h.vel.x, h.vel.z) / C.SPEED) : 0;
+  const ativo = h.estado === 'ativo'; const balanco = ativo && !ajustes.calmo ? Math.sin(m.t * 11) * 0.025 * Math.min(1, Math.hypot(h.vel.x, h.vel.z) / C.SPEED) : 0;
   let visao = { primeira: ativo, balanco };
   if (!ativo) { const al = h.estado === 'caido' ? h : (hud.aliadoVisto() || m.ch.find((c) => c.estado === 'ativo') || h); visao = { primeira: false, alvo: al, balanco: 0 }; }
   cena.desenha(J.pausado ? 0 : dt * J.vel, visao);

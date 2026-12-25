@@ -7,14 +7,16 @@ const $ = (s) => document.querySelector(s);
 const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3();
 
+const curto = (n) => n.replace(/^Jardim /, 'J. ').replace(/^Quartos? d[oae]s? /, 'Q. ');
 export class Hud {
   constructor(J) {
-    this.J = J; this.el = { vida: $('#h-vida'), estado: $('#h-estado'), pa: $('#h-pa'), pb: $('#h-pb'), ea: $('#h-ea'), eb: $('#h-eb'), tempo: $('#h-tempo'), modo: $('#h-modo'), obj: $('#h-obj'), feed: $('#h-feed'), mira: $('#mira'), hit: $('#acertou'), cargas: [...document.querySelectorAll('#h-cargas i')], inter: $('#h-inter'), aviso: $('#h-aviso'), dano: $('#h-dano'), espera: $('#h-espera'), mapa: $('#mapa'), radial: $('#radial'), painel: $('#painel'), pausa: $('#pausa'), bInter: $('#b-inter'), bEsq: $('#b-esq') };
+    this.J = J; this.el = { vida: $('#h-vida'), estado: $('#h-estado'), pa: $('#h-pa'), pb: $('#h-pb'), ea: $('#h-ea'), eb: $('#h-eb'), tempo: $('#h-tempo'), modo: $('#h-modo'), obj: $('#h-obj'), feed: $('#h-feed'), mira: $('#mira'), hit: $('#acertou'), cargas: [...document.querySelectorAll('#h-cargas i')], inter: $('#h-inter'), aviso: $('#h-aviso'), dano: $('#h-dano'), espera: $('#h-espera'), mapa: $('#mapa'), planta: $('#planta'), dica: $('#h-dica'), na: $('#h-na'), nb: $('#h-nb'), radial: $('#radial'), painel: $('#painel'), pausa: $('#pausa'), bInter: $('#b-inter'), bEsq: $('#b-esq') };
     this.tLento = 0; this.painelAberto = false; this.radialAberto = false; this.plantas = null;
   }
   redimensiona() { }
   prepara(m) {
-    this.m = m; const e = this.el; const eq = m.equipes; e.ea.src = `assets/equipes/${eq[0].id}-p.webp`; e.eb.src = `assets/equipes/${eq[1].id}-p.webp`; e.pa.style.color = eq[0].cor; e.pb.style.color = eq[1].cor;
+    this.m = m; const e = this.el; const eq = m.equipes; const eu = m.humano.time, ad = 1 - eu; this.lados = [ad, eu]; // no placar, a equipe do jogador fica sempre à direita
+    e.ea.src = `assets/equipes/${eq[ad].id}-p.webp`; e.eb.src = `assets/equipes/${eq[eu].id}-p.webp`; e.pa.style.color = eq[ad].cor; e.na.style.color = eq[ad].cor; e.na.textContent = eq[ad].curto.toUpperCase(); e.nb.textContent = eq[eu].curto.toUpperCase() + ' · VOCÊ'; e.dica.innerHTML = ''; this.dicaKey = ''; this.plantaKey = '';
     document.documentElement.style.setProperty('--eu', eq[m.humano.time].cor); e.feed.innerHTML = ''; e.obj.innerHTML = ''; this.objKey = ''; this.fechaPainel(); this.radialAberto = false; e.radial.hidden = true; e.pausa.hidden = true; e.espera.hidden = true; this.tAviso = 0; this.dicas = 0; this.eraAtivo = null;
     if (!this.plantas) this.fazPlantas();
   }
@@ -84,17 +86,17 @@ export class Hud {
     // mira: mostra quando há adversário visível no alcance
     this.tLento -= dt; if (this.tLento <= 0) { this.tLento = 0.12; this.lento(); }
     // mapa da equipe (segurar)
-    const mostra = this.J.controles.mostraMapa && !this.painelAberto; if (mostra !== !e.mapa.hidden) e.mapa.hidden = !mostra; if (mostra) this.desenhaMapa();
+    const mostra = this.J.controles.mostraMapa && !this.painelAberto; if (mostra !== !e.planta.hidden) e.planta.hidden = !mostra; if (mostra) this.desenhaMapa();
   }
   lento() {
     const m = this.m, h = m.humano, e = this.el, md = m.modo, eq = m.equipes; const f = (n) => Math.round(n).toLocaleString('pt-BR');
     // estado
     let est = 'ATIVO', cls = ''; if (h.estado === 'caido') est = 'CAÍDO'; else if (h.estado === 'espera') est = 'VOLTANDO'; else if (h.estado === 'fora') est = 'FORA'; else if (h.estado === 'salvo') { est = 'SEGURO'; cls = 'seguro'; } else if (h.parado) est = 'AGUARDE'; else if (h.carrega) est = h.carrega.tipo === 'transporte' ? 'LEVANDO' : 'CONDUZINDO'; else if (h.prot > 0) est = 'PROTEGIDO'; else if (m.o.modo === 'zero' && m.fase === 'jogo') { est = 'EM RISCO'; cls = 'risco'; }
-    e.estado.textContent = est; e.estado.className = cls;
+    e.estado.textContent = est; e.estado.className = cls || (est !== 'ATIVO' ? 'muda' : '');
     // relógio e placar
     let resta = m.o.modo === 'zero' ? (m.fase === 'preparo' ? md.prep : md.relogio) : md.resta; if (m.fase === 'contagem') resta = m.o.modo === 'zero' ? C.ZERO_PREP : md.duracao;
     e.tempo.textContent = mmss(resta); e.tempo.classList.toggle('fim', resta <= 10 && m.fase === 'jogo');
-    if (m.o.modo === 'dominio') { e.pa.textContent = f(md.projetado(0)); e.pb.textContent = f(md.projetado(1)); } else { e.pa.textContent = f(m.placar[0]); e.pb.textContent = f(m.placar[1]); }
+    { const [L, R] = this.lados; if (m.o.modo === 'dominio') { e.pa.textContent = f(md.projetado(L)); e.pb.textContent = f(md.projetado(R)); } else { e.pa.textContent = f(m.placar[L]); e.pb.textContent = f(m.placar[R]); } }
     e.modo.textContent = (MODOS[m.o.modo]?.nome || 'TREINO') + (m.nRodadas > 1 ? ` · ${m.rodada + 1}/${m.nRodadas}` : '') + (m.o.modo === 'zero' && m.fase === 'preparo' ? ' · PREPARO' : '') + (this.J.vel > 1 ? ' · 2×' : '');
     // mira
     let alvoNaMira = false, longe = true; if (h.estado === 'ativo') { const o = m.olho(h, _a), d = m.direcao(h.cmd.yaw, h.cmd.pitch, _d); for (const c of m.ch) { if (c.time === h.time || c.estado !== 'ativo') continue; const p = m.peito(c, _b); const v = p.clone().sub(o); const dist = v.length(); if (dist > C.RANGE + 6) continue; if (v.normalize().angleTo(d) < 0.07 + 0.35 / dist && m.world.livre(o, p)) { alvoNaMira = true; longe = dist > C.RANGE; } } }
@@ -113,43 +115,62 @@ export class Hud {
       if (fora) { const n = m.ativos(h.time).length; F.querySelector('span').innerHTML = al ? `Você ${h.estado === 'salvo' ? 'saiu em segurança' : 'está fora desta rodada'}. Agora você comanda: vendo <b>${al.nome}</b>.` : `Sua equipe ${h.estado === 'salvo' ? 'já saiu' : 'está fora'}. O relógio corre acelerado até o fim da rodada.`; F.querySelector('div').hidden = !al; F.querySelector('[data-f=troca]').hidden = n < 2; }
       else if (this.J.rapido) { this.J.rapido = false; F.querySelector('[data-f=rapido]').setAttribute('aria-pressed', 'false'); } }
     // painel de objetivo
-    let html = '';
+    let html = '', dica = '';
     if (m.o.modo === 'dominio') {
       const S = m.mapa.setores; const ordem = [7, 6, 2, 1, 0, 8, 3, 5, 4]; // 3×3 lembrando a planta: oeste | centro | leste
-      html = '<div class="g9">' + ordem.map((i) => { const s = md.s[i]; const cor = s.dono >= 0 ? eq[s.dono].cor : 'rgba(120,130,150,.55)'; const pr = s.neut > 0 ? s.neut : s.prog; const corP = s.de >= 0 ? eq[s.de].cor : '#fff'; return `<i class="${h.setor === i ? 'eu ' : ''}${s.disputa ? 'disp' : ''}" style="background:${cor};${s.dono >= 0 ? 'color:#0a1226;text-shadow:none' : ''}">${S[i].nome}<br>${S[i].peso}%${pr > 0 ? `<u style="width:${Math.round(pr * 100)}%;background:${corP}"></u>` : ''}</i>`; }).join('') + '</div>';
-      html += '<div class="dom">' + [0, 1].map((t) => `<img src="assets/equipes/${eq[t].id}-p.webp" alt=""><span style="color:${eq[t].cor}">${md.dominio(t)}% da área</span><span>× ${md.fator(t).toFixed(2).replace('.', ',')}</span>`).join('') + '</div>';
-      if (h.setor >= 0) { const s = md.s[h.setor]; const txt = s.disputa ? 'Setor em disputa: o progresso parou.' : (s.dono === h.time ? 'Setor da sua equipe.' : (s.dono < 0 ? 'Conquistando…' : 'Tirando o setor da outra equipe…')); html += `<div class="o" style="margin-top:5px">${S[h.setor].nome}: ${txt}</div>`; } else html += '<div class="o" style="margin-top:5px">Fora dos setores. Entre na casa ou vá para um dos jardins laterais.</div>';
+      html = '<div class="g9">' + ordem.map((i) => { const s = md.s[i]; const cor = s.dono >= 0 ? eq[s.dono].cor : 'rgba(120,130,150,.55)'; const pr = s.neut > 0 ? s.neut : s.prog; const corP = s.de >= 0 ? eq[s.de].cor : '#fff'; return `<i class="${h.setor === i ? 'eu ' : ''}${s.disputa ? 'disp' : ''}" style="background:${cor};${s.dono >= 0 ? 'color:#0a1226;text-shadow:none' : ''}">${curto(S[i].nome)}${pr > 0 ? `<u style="width:${Math.round(pr * 100)}%;background:${corP}"></u>` : ''}</i>`; }).join('') + '</div>';
+      html += '<div class="dom">' + [h.time, 1 - h.time].map((t) => `<span style="color:${eq[t].cor}">${eq[t].curto} ${md.dominio(t)}%</span><span>× ${md.fator(t).toFixed(2).replace('.', ',')}</span>`).join('') + '</div>';
+      if (h.setor >= 0) { const s = md.s[h.setor]; const txt = s.disputa ? 'Setor em disputa: o progresso parou.' : (s.dono === h.time ? 'Setor da sua equipe.' : (s.dono < 0 ? 'Conquistando…' : 'Tirando o setor da outra equipe…')); dica = `<b>${S[h.setor].nome}</b> (${S[h.setor].peso}%): ${txt}`; } else dica = 'Fora dos setores. Entre na casa ou vá para um dos jardins laterais.';
     } else if (m.o.modo === 'zero') {
       const A = md.ativa(), eu = h.time === A; let txt;
       if (m.fase === 'preparo' || m.fase === 'contagem') txt = eu ? 'Vá até uma base azul e segure Interagir para ativar o núcleo.' : (md.plano[h.id] !== undefined ? `Você começa por <b>${m.mapa.zero[md.plano[h.id]].nome}</b>. Os aliados dividem as outras bases.` : 'A outra equipe está escondendo o núcleo. Escolha por onde você começa a busca.');
       else if (eu) txt = h.estado === 'salvo' ? 'Você saiu. Falta o tempo zerar.' : `Núcleo em <b>${m.mapa.zero[md.nucleo].nome}</b>. Defenda e saia pelo portal verde antes do zero.`;
       else txt = md.achado ? `Núcleo em <b>${m.mapa.zero[md.nucleo].nome}</b>. Segure Interagir lá e resolva o painel.` : 'Chegue perto das bases azuis para descobrir onde está o núcleo.';
-      html = `<div class="o">${txt}</div><div class="vit" style="flex-wrap:wrap">` + md.bases.map((b) => { const z = m.mapa.zero[b]; const sei = (eu && md.nucleo === b) || (!eu && md.achado && md.nucleo === b); const vazia = !eu && md.vistas.has(b) && md.nucleo !== b; return `<i style="flex:1 1 30%;border-color:${sei ? '#ff4a3d' : (vazia ? '#555' : '#66e6ff')};opacity:${vazia ? .5 : 1}">${sei ? '● ' : (vazia ? '✕ ' : '')}${z.nome}</i>`; }).join('') + '</div>';
+      dica = txt; html = `<div class="vit" style="flex-wrap:wrap">` + md.bases.map((b) => { const z = m.mapa.zero[b]; const sei = (eu && md.nucleo === b) || (!eu && md.achado && md.nucleo === b); const vazia = !eu && md.vistas.has(b) && md.nucleo !== b; return `<i style="flex:1 1 30%;border-color:${sei ? '#ff4a3d' : (vazia ? '#555' : '#66e6ff')};opacity:${vazia ? .5 : 1}">${sei ? '● ' : (vazia ? '✕ ' : '')}${z.nome}</i>`; }).join('') + '</div>';
       const ev = (t) => m.ch.filter((c) => c.time === t && c.estado === 'salvo').length; html += `<div class="o">Em segurança: <span style="color:${eq[0].cor}">${eq[0].curto} ${ev(0)}</span> · <span style="color:${eq[1].cor}">${eq[1].curto} ${ev(1)}</span></div>`;
     } else if (m.o.modo === 'resgate') {
       const R = md.resgate(), eu = h.time === R; const cor = { autonoma: '#7dffa8', assustada: '#ffd65a', transporte: '#ff7a7a' }, nm = { autonoma: 'Acompanha', assustada: 'Assustada', transporte: 'Transporte' };
-      html = `<div class="o">${eu ? (h.carrega ? 'Leve até o portal verde e fique 2 s lá.' : 'Ache as pessoas, segure Interagir e leve ao portal verde.') : 'Impeça a chegada ao portal verde. As pessoas não podem ser atingidas.'}</div><div class="vit">` + md.v.map((v) => { const est = v.estado === 'extraida' ? '✓ Saiu' : (v.estado === 'espera' ? (v.vista || !eu ? v.local : 'Não vista') : 'A caminho'); return `<i style="border-color:${cor[v.tipo]};opacity:${v.estado === 'extraida' ? .55 : 1}">${nm[v.tipo]}<br>${est}</i>`; }).join('') + `</div><div class="o">De pé: <span style="color:${eq[0].cor}">${eq[0].curto} ${m.ativos(0).length}</span> · <span style="color:${eq[1].cor}">${eq[1].curto} ${m.ativos(1).length}</span></div>`;
-    } else { html = `<div class="o">Acerte os alvos que se movem. Acertos: <b>${h.st.acertos}</b> · Derrubados: <b>${md.acertos}</b></div><div class="o">O lançador alcança 8 passos. Chegue perto: a mira fica vermelha quando o alvo está no alcance.</div>`; }
+      dica = eu ? (h.carrega ? 'Leve até o portal verde e fique 2 s lá.' : 'Ache as pessoas, segure Interagir e leve ao portal verde.') : 'Impeça a chegada ao portal verde. As pessoas não podem ser atingidas.'; html = `<div class="vit">` + md.v.map((v) => { const est = v.estado === 'extraida' ? '✓ Saiu' : (v.estado === 'espera' ? (v.vista || !eu ? v.local : 'Não vista') : 'A caminho'); return `<i style="border-color:${cor[v.tipo]};opacity:${v.estado === 'extraida' ? .55 : 1}">${nm[v.tipo]}<br>${est}</i>`; }).join('') + `</div><div class="o">De pé: <span style="color:${eq[0].cor}">${eq[0].curto} ${m.ativos(0).length}</span> · <span style="color:${eq[1].cor}">${eq[1].curto} ${m.ativos(1).length}</span></div>`;
+    } else { html = `<div class="o">Acertos: <b>${h.st.acertos}</b> · Derrubados: <b>${md.acertos}</b></div>`; dica = 'Acerte os alvos que se movem. O lançador alcança 8 passos: a mira fica vermelha quando o alvo está no alcance.'; }
+    { const lg = m.o.modo === 'zero' || m.o.modo === 'resgate'; if (lg !== this.largo) { this.largo = lg; document.getElementById('jogo').classList.toggle('largo', lg); } }
     if (html !== this.objKey) { this.objKey = html; e.obj.innerHTML = html; }
+    if (dica !== this.dicaKey) { this.dicaKey = dica; e.dica.innerHTML = dica; }
   }
 
-  // ---------- mapa da equipe
+  // ---------- planta da casa (aparece no centro enquanto o Mapa está apertado): térreo e piso de cima lado a lado, na mesma escala
   fazPlantas() {
-    const nav = this.J.world.nav, L = this.J.mapa.def.limites; const T = 512; this.T = T; const sx = T / (L.x[1] - L.x[0] + 4), sz = T / (L.z[1] - L.z[0] + 4); const k = Math.min(sx, sz); this.mk = k; this.mx0 = L.x[0] - 2; this.mz0 = L.z[0] - 2;
-    this.plantas = [0, 1].map((andar) => { const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d'); for (let i = 0; i < nav.n; i++) { const y = nav.y(i); if ((andar === 0) !== (y < 3)) continue; const s = this.J.mapa.setorNo[i]; g.fillStyle = s >= 0 ? 'rgba(190,205,235,.9)' : 'rgba(120,140,175,.55)'; g.fillRect((nav.x(i) - this.mx0) * k - 1.4, (nav.z(i) - this.mz0) * k - 1.4, 3.2, 3.2); } return c; });
+    const nav = this.J.world.nav; const P = 0.25; const cx = [[1e9, -1e9, 1e9, -1e9], [1e9, -1e9, 1e9, -1e9]]; this.nos = [[], []];
+    for (let i = 0; i < nav.n; i++) { const a = nav.y(i) < 3 ? 0 : 1; const x = nav.x(i), z = nav.z(i); this.nos[a].push(i); if (this.J.mapa.setorNo[i] < 0) continue; const c = cx[a]; c[0] = Math.min(c[0], x); c[1] = Math.max(c[1], x); c[2] = Math.min(c[2], z); c[3] = Math.max(c[3], z); }
+    // a planta enquadra os cômodos e os jardins que valem ponto; do terreno em volta entra só uma faixa
+    this.pCx = cx;
+    const M = 2.2, G = 26, TOPO = 30, BASE = 16; const w = cx.map((c) => c[1] - c[0] + 2 * M), hgt = cx.map((c) => c[3] - c[2] + 2 * M); const k = Math.min((1500 - G * 3) / (w[0] + w[1]), 13); this.pk = k; this.pP = P;
+    const H = Math.ceil(Math.max(hgt[0], hgt[1]) * k) + TOPO + BASE; const W = Math.ceil((w[0] + w[1]) * k) + G * 3; this.pW = W; this.pH = H;
+    this.pOrig = [0, 1].map((a) => ({ x: G + (a ? w[0] * k + G : 0) - (cx[a][0] - M) * k, z: TOPO + (H - TOPO - BASE - hgt[a] * k) / 2 - (cx[a][2] - M) * k, cx: G + (a ? w[0] * k + G : 0) + w[a] * k / 2 }));
+    // centro de cada setor em cada andar (para o nome ficar em cima do cômodo)
+    this.pCentro = [{}, {}]; for (const a of [0, 1]) { const ac = {}; for (const i of this.nos[a]) { const s = this.J.mapa.setorNo[i]; if (s < 0) continue; const q = ac[s] || (ac[s] = [0, 0, 0]); q[0] += nav.x(i); q[1] += nav.z(i); q[2]++; } for (const s in ac) if (ac[s][2] > 60) this.pCentro[a][s] = [ac[s][0] / ac[s][2], ac[s][1] / ac[s][2]]; }
+    this.plantas = true; this.pFundo = document.createElement('canvas'); this.pFundo.width = W; this.pFundo.height = H;
+  }
+  // chão pintado pela cor de quem domina; só refaz quando um setor muda de dono
+  pintaChao() {
+    const m = this.m, nav = this.J.world.nav, eq = m.equipes, k = this.pk, lado = Math.ceil(this.pP * k) + 1; const dom = m.o.modo === 'dominio'; const chave = dom ? m.modo.s.map((s) => s.dono).join('') : 'x'; if (chave === this.plantaKey) return; this.plantaKey = chave;
+    const g = this.pFundo.getContext('2d'); g.clearRect(0, 0, this.pW, this.pH);
+    for (const passo of [0, 1]) for (const a of [0, 1]) { const o = this.pOrig[a], cx = this.pCx[a]; for (const i of this.nos[a]) { const s = this.J.mapa.setorNo[i]; if (s < 0) { const x0 = nav.x(i), z0 = nav.z(i); if (passo === 0 || x0 < cx[0] - 2 || x0 > cx[1] + 2 || z0 < cx[2] - 2 || z0 > cx[3] + 2) continue; } const dono = dom && s >= 0 ? m.modo.s[s].dono : -1;
+      if (passo === 0) g.fillStyle = 'rgba(4,8,20,.85)'; else g.fillStyle = dono >= 0 ? eq[dono].cor : (s >= 0 ? '#d3dcf0' : '#5c6a8a');
+      const x = Math.round(o.x + nav.x(i) * k - lado / 2), z = Math.round(o.z + nav.z(i) * k - lado / 2); if (passo === 0) g.fillRect(x - 2, z - 2, lado + 4, lado + 9); else g.fillRect(x, z, lado, lado); } }
   }
   desenhaMapa() {
-    const m = this.m, h = m.humano, cv = this.el.mapa; const T = this.T; if (cv.width !== T) { cv.width = cv.height = T; } const g = cv.getContext('2d'); g.clearRect(0, 0, T, T); const andar = h.pos.y > 3 ? 1 : 0; const k = this.mk; const X = (x) => (x - this.mx0) * k, Z = (z) => (z - this.mz0) * k; const eq = m.equipes;
-    g.globalAlpha = 0.35; g.drawImage(this.plantas[1 - andar], 0, 0); g.globalAlpha = 1; g.drawImage(this.plantas[andar], 0, 0);
-    g.font = '800 13px Nunito,sans-serif'; g.textAlign = 'center';
-    if (m.o.modo === 'dominio') m.mapa.setores.forEach((s, i) => { const e = m.modo.s[i]; g.fillStyle = e.dono >= 0 ? eq[e.dono].cor : '#cfd6e2'; g.globalAlpha = 0.9; g.beginPath(); g.arc(X(s.pos.x), Z(s.pos.z), 9, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillText(s.nome, X(s.pos.x), Z(s.pos.z) - 13); });
-    if (m.o.modo === 'zero') { const z = m.modo; const eu = h.time === z.ativa(); for (const b of z.bases) { const p = m.mapa.zero[b].pos; const sei = z.nucleo === b && (eu || z.achado); const vazia = !eu && z.vistas.has(b) && z.nucleo !== b; g.fillStyle = sei ? '#ff4a3d' : (vazia ? '#667' : '#66e6ff'); g.beginPath(); g.arc(X(p.x), Z(p.z), sei ? 10 : 7, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillText(m.mapa.zero[b].nome, X(p.x), Z(p.z) - 12); } }
-    if (m.o.modo === 'zero' || m.o.modo === 'resgate') m.mapa.portais.forEach((p, i) => { if (m.o.modo === 'resgate' && i) return; g.strokeStyle = '#58f29a'; g.lineWidth = 4; g.beginPath(); g.arc(X(p.pos.x), Z(p.pos.z), 11, 0, 7); g.stroke(); g.fillStyle = '#b6ffd6'; g.fillText(m.o.modo === 'zero' ? 'Saída' : 'Extração', X(p.pos.x), Z(p.pos.z) - 15); });
-    if (m.o.modo === 'resgate') for (const v of m.modo.v) { if (v.estado === 'extraida' || (!v.vista && h.time === m.modo.resgate())) continue; g.fillStyle = { autonoma: '#7dffa8', assustada: '#ffd65a', transporte: '#ff7a7a' }[v.tipo]; g.fillRect(X(v.pos.x) - 6, Z(v.pos.z) - 6, 12, 12); }
-    for (const s of m.sinais) if (s.time === h.time) { g.strokeStyle = '#ffd24a'; g.lineWidth = 3; g.beginPath(); g.arc(X(s.pos.x), Z(s.pos.z), 10 + (8 - s.t) % 2 * 5, 0, 7); g.stroke(); }
-    // só a equipe aparece no mapa
-    for (const c of m.ch) { if (c.time !== h.time || (c.estado !== 'ativo' && c.estado !== 'caido')) continue; g.save(); g.translate(X(c.pos.x), Z(c.pos.z)); g.rotate(-c.yaw); g.fillStyle = c === h ? '#fff' : eq[c.time].cor; g.strokeStyle = '#0a1226'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore(); if (c !== h) { g.fillStyle = '#fff'; g.fillText(c.nome, X(c.pos.x), Z(c.pos.z) + 22); } }
-    g.textAlign = 'left'; g.fillStyle = '#f2c66a'; g.fillText(andar ? 'Piso de cima' : 'Térreo e jardins', 12, 20);
+    const m = this.m, h = m.humano, cv = this.el.mapa, eq = m.equipes, a = this.J.ajustes; if (cv.width !== this.pW || cv.height !== this.pH) { cv.width = this.pW; cv.height = this.pH; this.pCaixa = ''; }
+    { const cx2 = this.el.planta, aw = cx2.clientWidth - 16, ah = cx2.clientHeight - 14, ch = aw + 'x' + ah; if (ch !== this.pCaixa) { this.pCaixa = ch; const e2 = Math.min(aw / this.pW, ah / this.pH); cv.style.width = Math.floor(this.pW * e2) + 'px'; cv.style.height = Math.floor(this.pH * e2) + 'px'; } }
+    this.pintaChao(); const g = cv.getContext('2d'); g.clearRect(0, 0, this.pW, this.pH); g.drawImage(this.pFundo, 0, 0); const k = this.pk; const an = (y) => (y < 3 ? 0 : 1); const X = (p) => this.pOrig[an(p.y)].x + p.x * k, Z = (p) => this.pOrig[an(p.y)].z + p.z * k;
+    const texto = (t, x, y, cor = '#fff', tam = 19) => { g.font = `900 ${tam}px Nunito,sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(6,12,28,.92)'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = cor; g.fillText(t, x, y); };
+    texto('TÉRREO E JARDINS', this.pOrig[0].cx, 22, '#f2c66a', 18); texto('PISO DE CIMA', this.pOrig[1].cx, 22, '#f2c66a', 18);
+    if (m.o.modo === 'dominio' && a.mapaNomes !== false) for (const an2 of [0, 1]) for (const s in this.pCentro[an2]) { const c = this.pCentro[an2][s], S = m.mapa.setores[s], o = this.pOrig[an2]; texto(S.nome, o.x + c[0] * k, o.z + c[1] * k - 3, '#fff', 19); texto(S.peso + '%', o.x + c[0] * k, o.z + c[1] * k + 17, '#ffd98a', 17); }
+    if (m.o.modo === 'zero') { const z = m.modo; const eu = h.time === z.ativa(); for (const b of z.bases) { const p = m.mapa.zero[b].pos; const sei = z.nucleo === b && (eu || z.achado); const vazia = !eu && z.vistas.has(b) && z.nucleo !== b; g.fillStyle = sei ? '#ff4a3d' : (vazia ? '#667' : '#66e6ff'); g.strokeStyle = '#0a1226'; g.lineWidth = 3; g.beginPath(); g.arc(X(p), Z(p), sei ? 15 : 11, 0, 7); g.fill(); g.stroke(); if (a.mapaNomes !== false) texto(m.mapa.zero[b].nome, X(p), Z(p) - 18); } }
+    if (m.o.modo === 'zero' || m.o.modo === 'resgate') m.mapa.portais.forEach((p, i) => { if (m.o.modo === 'resgate' && i) return; g.strokeStyle = '#58f29a'; g.lineWidth = 6; g.beginPath(); g.arc(X(p.pos), Z(p.pos), 16, 0, 7); g.stroke(); texto(m.o.modo === 'zero' ? 'Saída' : 'Extração', X(p.pos), Z(p.pos) - 22, '#b6ffd6'); });
+    if (m.o.modo === 'resgate') for (const v of m.modo.v) { if (v.estado === 'extraida' || (!v.vista && h.time === m.modo.resgate())) continue; g.fillStyle = { autonoma: '#7dffa8', assustada: '#ffd65a', transporte: '#ff7a7a' }[v.tipo]; g.strokeStyle = '#0a1226'; g.lineWidth = 3; g.fillRect(X(v.pos) - 9, Z(v.pos) - 9, 18, 18); g.strokeRect(X(v.pos) - 9, Z(v.pos) - 9, 18, 18); }
+    for (const s of m.sinais) if (s.time === h.time) { g.strokeStyle = '#ffd24a'; g.lineWidth = 5; g.beginPath(); g.arc(X(s.pos), Z(s.pos), 15 + (8 - s.t) % 2 * 7, 0, 7); g.stroke(); }
+    // só a equipe aparece na planta
+    for (const c of m.ch) { if (c.time !== h.time || (c.estado !== 'ativo' && c.estado !== 'caido')) continue; g.save(); g.translate(X(c.pos), Z(c.pos)); g.rotate(-c.yaw); g.fillStyle = c === h ? '#fff' : eq[c.time].cor; g.strokeStyle = '#0a1226'; g.lineWidth = 3.5; const e2 = c === h ? 1.25 : 1; g.beginPath(); g.moveTo(0, -17 * e2); g.lineTo(12 * e2, 12 * e2); g.lineTo(0, 6 * e2); g.lineTo(-12 * e2, 12 * e2); g.closePath(); g.fill(); g.stroke(); g.restore(); texto(c === h ? 'VOCÊ' : c.nome, X(c.pos), Z(c.pos) + 32, '#fff', 16); }
   }
 
   // ---------- sinais para os aliados
