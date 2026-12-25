@@ -6,7 +6,7 @@ const U = 'http://localhost:8765/site/index.html'; await p.goto(U); await p.wait
 const R = await p.evaluate(() => __J.cena.retratosArmas('#ff6a2b', 900, 375));
 for (const k in R) fs.writeFileSync(`debug/arma-${k.replace(':', '-')}.png`, Buffer.from(R[k].split(',')[1], 'base64'));
 const esconde = ['#h-topo', '#h-obj', '#h-dica', '#h-feed', '#botoes', '#joy', '#mira', '#h-cargas'];
-for (const tipo of ['fuzil', 'compacta', 'carabina', 'dragao']) {
+for (const tipo of ['fuzil', 'compacta', 'carabina', 'estelar']) {
   await p.evaluate((tipo) => { __J.ajustes.armaTipo = tipo; __J.aplica(); __J.tComeca = 0; if (__J.partida) __J.sai(); __J.comeca({ modo: 'dominio', nivel: 0, lado: 0 }); }, tipo); await dorme(500);
   await p.evaluate(() => { __J.pausado = true; let k = 0; while (__J.partida.fase !== 'jogo' && k++ < 400) __J.passo(); for (let i = 0; i < 60; i++) __J.passo(); document.querySelector('#h-aviso').classList.remove('on'); });
   await dorme(400); await p.screenshot({ path: `debug/armaj-${tipo}.png` });

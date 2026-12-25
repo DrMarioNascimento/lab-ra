@@ -106,11 +106,11 @@ export class Cena {
     return { g, nucleo, cargas, boca, orbe };
   }
 
-  retratosArmas(cor, w = 360, h = 150) { const k = cor + w; if (!this._ret || this._retCor !== k) { this._ret = retratos(cor, (c) => this.lancador(c), w, h); this._retCor = k; } return this._ret; }
+  retratosArmas(cor, w = 360, h = 150) { const k = cor + w; if (!this._ret || this._retCor !== k) { this._ret = retratos(cor, w, h); this._retCor = k; } return this._ret; }
   preparaPartida(m) {
     this.limpaPartida(); this.m = m; const hum = m.humano;
     this.bonecos = m.ch.map((c) => {
-      const eq = m.equipes[c.time]; const b = this.criaBoneco(eq.cor); b.c = c; b.arma = criaArma(c === hum ? (this.armaTipo || 'fuzil') : 'fuzil', eq.cor, (k) => this.lancador(k, true)); if (b.arma.zb !== undefined) b.arma.g.scale.setScalar(0.9);
+      const eq = m.equipes[c.time]; const b = this.criaBoneco(eq.cor); b.c = c; b.arma = criaArma(c === hum ? (this.armaTipo || 'fuzil') : 'fuzil', eq.cor); b.arma.g.scale.setScalar(0.9);
       const mao = b.obj.getObjectByName('mixamorigRightHand') || b.obj.getObjectByName('mixamorig:RightHand');
       b.pivo.add(b.arma.g); b.arma.g.position.set(0.2, 1.14, -0.32);
       if (hum && c.time === hum.time && c !== hum) { b.nome = rotulo(c.nome, eq.cor); b.nome.scale.multiplyScalar(0.45); b.nome.position.y = 1.98; b.grupo.add(b.nome); }
@@ -118,7 +118,7 @@ export class Cena {
       return b;
     });
     // lançador em primeira pessoa
-    if (hum) { const eq = m.equipes[hum.time]; const tp = POSE[this.armaTipo] ? this.armaTipo : 'fuzil', ps = POSE[tp]; this.vm = criaArma(tp, eq.cor, (k) => this.lancador(k)); this.vm.cor = new THREE.Color(eq.cor); this.vm.g.position.set(ps[0], ps[1], ps[2]); this.vm.g.rotation.y = ps[3]; this.vm.g.scale.setScalar(ps[4]); this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, tp === 'dragao' ? 0.5 : 0.12, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
+    if (hum) { const eq = m.equipes[hum.time]; const tp = POSE[this.armaTipo] ? this.armaTipo : 'fuzil', ps = POSE[tp]; this.vm = criaArma(tp, eq.cor); this.vm.cor = new THREE.Color(eq.cor); this.vm.g.position.set(ps[0], ps[1], ps[2]); this.vm.g.rotation.y = ps[3]; this.vm.g.scale.setScalar(ps[4]); this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, tp === 'estelar' ? 0.3 : 0.12, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
     this.objetosDeMissao();
   }
   limpaPartida() {
@@ -191,7 +191,7 @@ export class Cena {
       this.vm.recuo = Math.max(0, this.vm.recuo - dt * 5); const and = Math.hypot(hum.vel.x, hum.vel.z) / C.SPEED;
       this.vm.g.position.set(this.vm.base.x + Math.sin(this.relogio * 9) * 0.006 * and, this.vm.base.y + Math.abs(Math.cos(this.relogio * 9)) * 0.008 * and - this.vm.recuo * 0.02, this.vm.base.z + this.vm.recuo * 0.09);
       this.vm.g.rotation.x = this.vm.recuo * 0.25 + 0.03; this.vm.nucleo.scale.setScalar(1 + 0.12 * Math.sin(this.relogio * 6)); if (this.vm.orbe) { this.vm.orbe.material.emissiveIntensity = 0.75 + 0.25 * Math.sin(this.relogio * 3) + this.vm.recuo * 2.5; this.vm.orbe.rotation.y += dt * 1.5; }
-      this.vm.cargas.forEach((cg, i) => { cg.material.emissiveIntensity = i < hum.cargas ? 1.0 : 0.05; if (i < hum.cargas) cg.material.color.copy(this.vm.cor); else cg.material.color.setHex(0x222222); });
+      this.vm.cargas.forEach((cg, i) => { cg.material.emissiveIntensity = i < hum.cargas ? 1.0 : 0.05; if (i < hum.cargas) cg.material.color.copy(this.vm.cor); else cg.material.color.setHex(this.vm.estelar ? 0x5a6478 : 0x222222); });
     }
     this.r.render(this.cena, this.cam);
   }

@@ -13,6 +13,7 @@ Documento de projeto, não vai para o jogador.
 | 0.5.1 | 25/12/2026 | Arma nova (lançador dragão: corpo torneado e mais curto, núcleo de energia à vista, coroa de garras, cristais de carga, asas e cabo de couro) e planta em estilo de pergaminho, com paredes a tinta, títulos e rosa dos ventos. |
 | 0.5.2 | 25/12/2026 | Planta: nomes dos cômodos em duas linhas, em plaquinhas. |
 | 0.6.0 | 25/12/2026 | Quatro armas para escolher na tela de preparo (Fuzil de pulso, Compacta, Carabina de precisão e Lançador dragão), só de aparência; retrato de perfil de cada uma. |
+| 0.6.1 | 25/12/2026 | Carregador, gatilho, punho e coronha das três armas táticas refeitos (vista de perfil); o Lançador dragão saiu e entrou o Pulsar estelar, de visual espacial. |
 
 ## Feito
 

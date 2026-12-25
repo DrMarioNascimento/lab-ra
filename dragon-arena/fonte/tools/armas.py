@@ -1,6 +1,6 @@
 from PIL import Image, ImageChops, ImageDraw
 import numpy as np
-T=['fuzil','compacta','carabina','dragao']
+T=['fuzil','compacta','carabina','estelar']
 for t in T:
     a=Image.open(f'debug/arma-{t}-844-a.png').convert('RGB'); b=Image.open(f'debug/arma-{t}-844-b.png').convert('RGB')
     d=np.asarray(ImageChops.difference(a,b)).sum(axis=2)>40; h,w=d.shape; ys,xs=np.nonzero(d)
