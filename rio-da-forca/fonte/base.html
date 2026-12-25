@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Rio da Força · Fisiologia Interativa</title>
+<meta name="description" content="Pilote a lancha de três motores e abasteça cada um com o combustível certo."><meta name="author" content="Prof. Mário César Nascimento, PhD"><meta name="theme-color" content="#0d2c47">
+<link rel="icon" href="marca.webp"><link rel="apple-touch-icon" href="marca.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0d2c47;--c0:#e2362b;--c1:#ff7fae;--c2:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font:500 17px/1.32 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:800 19px/1.15 "Baloo 2",system-ui,sans-serif;color:var(--ink);border:0;border-radius:15px;min-height:50px;padding:9px 16px;background:linear-gradient(#ffe07a,#ffbd24);box-shadow:0 5px 0 #b17208,inset 0 2px #fff8;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b17208,inset 0 2px #fff8}button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#jogo{position:fixed;inset:0;max-width:520px;margin:auto;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;inset:max(8px,env(safe-area-inset-top)) 8px auto;display:grid;gap:7px;pointer-events:none}
+#tq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.t{position:relative;background:linear-gradient(#3d5a72,#1d3850 60%,#0d2438);color:#fff;border-radius:13px;padding:4px 7px 7px;line-height:1.05;box-shadow:inset 0 2px 1px #fff5,0 4px 0 #071827;filter:brightness(.72) saturate(.7)}
+.t.on{filter:none;outline:3px solid var(--k)}.t b{font-size:16px;font-weight:800;display:flex;justify-content:space-between}.t small{font-size:12px;display:block;white-space:nowrap;letter-spacing:-.01em}
+.t i{display:block;height:13px;border-radius:7px;background:#04111d;margin-top:3px;padding:2px;box-shadow:inset 0 2px 3px #000a}.t u{display:block;height:100%;border-radius:5px;background:var(--k);width:50%}
+.t.seco{animation:p .4s infinite alternate}@keyframes p{to{outline-color:#ffd23e;background:#8d1a12}}
+#hud.perg #l2{visibility:hidden}#l2{display:flex;gap:7px;align-items:center}#f{flex:1;background:#fff;border-radius:12px;padding:5px 10px;font-weight:800;font-size:16px;line-height:1.1;box-shadow:0 4px 0 #0d2c4755}#f small{font-weight:500;font-size:13px;display:block}
+#v{background:#0d2438;color:#fff;border-radius:12px;min-height:44px;padding:0 9px;display:flex;align-items:center;gap:1px;box-shadow:0 4px 0 #071827}#v{gap:5px!important}#v i{width:13px;height:28px;border-radius:50% 50% 4px 4px/70% 70% 4px 4px;background:linear-gradient(90deg,#fff,#9fb6c6);box-shadow:inset 0 -6px 0 #e2362b}#v i.x{opacity:.22;filter:grayscale(1)}
+#pausa{pointer-events:auto;width:64px;min-height:44px;font-size:14px;padding:0}
+#m{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px)!important;pointer-events:none;background:#fff8dc;border-radius:14px;padding:7px 14px;font-weight:700;font-size:17px;line-height:1.2;text-align:center;box-shadow:0 4px 0 #b9a35e;max-width:100%}#m:empty{visibility:hidden}
+#q{position:absolute;inset:auto 0 0;background:#f4fafe;border-radius:24px 24px 0 0;padding:12px 14px max(14px,env(safe-area-inset-bottom));display:grid;gap:9px;box-shadow:0 -6px 0 #9cc3de;transition:transform .3s}#q.fora{transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility 0s .3s}
+#q h2{font-size:20px}#rel{height:9px;border-radius:5px;background:#c7dbe9;overflow:hidden}#rel b{display:block;height:100%;background:#e2362b}
+.op{display:grid;gap:9px}.op button{font-size:17px;font-weight:700;background:linear-gradient(#fff,#d3e8f7);box-shadow:0 4px 0 #7ea9c7;min-height:48px;padding:6px 12px}.op .certa{background:#7ee29b;box-shadow:0 4px 0 #2f8f50}.op .errada{background:#ff9d95;box-shadow:0 4px 0 #b3403c}
+.capa{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:#0d2c47b5;overflow:auto}button[hidden],.capa[hidden]{display:none}
+.cartao{background:#f4fafe;border-radius:26px;padding:18px;width:100%;max-width:400px;box-shadow:0 8px 0 #9cc3de,0 24px 50px #0008;display:grid;gap:12px;text-align:center}
+h1,h2,p{margin:0}h1,h2{font-weight:800;line-height:1.05}h1{font-size:42px;color:#c9281e}.cartao h2{font-size:27px}
+.par{display:grid;gap:7px}.par div{display:grid;grid-template-columns:58px 1fr;align-items:center;text-align:left;background:#fff;border-radius:14px;padding:3px 10px 3px 4px;border-left:9px solid var(--k);box-shadow:0 2px 5px #0d2c4733}.par div:last-child{border-left-color:#b9cbd8}.par img{width:52px;height:52px;background:#3a94d0;border-radius:12px}
+.par b{font-size:18px;line-height:1.1}.par span{line-height:1.15;font-size:15px}
+.segunda{background:linear-gradient(#fff,#d3e8f7);box-shadow:0 5px 0 #7ea9c7}.num{font-size:52px;font-weight:800;line-height:1;color:#c9281e}.autor{font-size:12px;line-height:1.2;color:#456;display:flex;align-items:center;gap:8px;text-align:right}.autor span{flex:1}.autor a{color:#174a70;font-weight:700;font-size:15px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;padding-right:8px}
+@media(max-height:620px){h1{font-size:33px}.cartao{padding:12px;gap:8px}.par img{width:40px;height:40px}.par div{grid-template-columns:46px 1fr}}
+@media(max-width:359px){.t{padding:4px 5px 6px}#f{font-size:14px}#v i{width:11px}#pausa{width:56px}}
+#fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#fs button{padding:5px 3px;min-height:58px;font-size:16px;background:linear-gradient(#fff,#d3e8f7);box-shadow:0 4px 0 #7ea9c7}#fs small{display:block;font:600 12px/1.1 "Baloo 2",system-ui,sans-serif;margin-top:2px}#fs [aria-pressed=true]{background:linear-gradient(#2f79ad,#174a70);color:#fff;box-shadow:0 4px 0 #0a2a43}#fs :disabled{opacity:.6}
+.par[hidden]{display:none}.par i{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#fff8,#fff0 45%),var(--k);box-shadow:inset 0 -5px 0 #0003,0 3px 0 #0d2c4744;margin:3px 0 3px 7px}.par div{grid-template-columns:52px 1fr!important}
+.t.neutro{outline:3px solid #ffffff55!important}.t.neutro.seco{outline-color:#ffd23e!important}
+#f.pisca{animation:pf .7s 2}@keyframes pf{50%{background:#ffe07a}}
+#pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}#pops b{position:absolute;font-size:19px;font-weight:800;transform:translate(-50%,-50%);opacity:0;white-space:nowrap;-webkit-text-stroke:5px #0d2438;paint-order:stroke fill}#pops .vai{animation:vai 1.25s ease-out}@keyframes vai{0%{opacity:0}12%,65%{opacity:1}to{opacity:0;transform:translate(-50%,-190%)}}
+@media(max-height:620px){.par span{font-size:13.5px}.par i{width:28px;height:28px}#ini p{line-height:1.2}}.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}.duo button{font-size:17px;padding:8px 6px}.capa{touch-action:pan-y}@media(max-height:620px){.num{font-size:38px}#fim p{line-height:1.2;font-size:16px}#fim .autor{font-size:12px}}@media(prefers-reduced-motion:reduce){#f.pisca,.t.seco{animation:none}}</style></head><body>
+<main id="jogo"><canvas id="c" aria-label="Rio em três dimensões, com a lancha vista de trás"></canvas><div id="pops" aria-hidden="true"><b></b><b></b><b></b></div>
+<div id="hud"><div id="tq"></div><div id="l2"><div id="f"></div><div id="v" aria-label="Lanchas que restam"></div><button id="pausa">Pausa</button></div></div><div id="m" role="status"></div>
+<section id="q" class="fora"><div id="rel"><b></b></div><h2 id="qt"></h2><div class="op" id="op"></div></section>
+<section class="capa" id="ini"><div class="cartao"><h1>Rio da Força</h1><p>Nesta atividade você pilota uma lancha de guerra com <b>três motores</b> e abre caminho até a chegada.</p><div class="par" id="par"><div style="--k:#e2362b"><i></i><span><b>Motor I: gordura</b><br>Sempre ligado, resiste muito</span></div><div style="--k:#ff7fae"><i></i><span><b>Motor IIa: glicogênio</b><br>Entra quando pede mais força</span></div><div style="--k:#fff"><i></i><span><b>Motor IIx: fosfocreatina</b><br>Só na arrancada, e gasta logo</span></div></div><div id="fs" role="group" aria-label="Escolha a fase"></div><p id="rg"></p><button id="vai">Ligar os motores</button><p class="autor"><a href="../bancadas.html#rio-da-forca">← Biblioteca</a><span>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</span></p></div></section>
+<section class="capa" id="par2" hidden><div class="cartao"><h2>Lancha parada</h2><button id="volta">Continuar</button><button id="som" class="segunda">Som ligado</button><button id="mn2" class="segunda">Escolher fase</button></div></section>
+<section class="capa" id="bat" hidden><div class="cartao"><h2 id="bt"></h2><p id="bp"></p><button id="bs">Tentar outra pergunta</button></div></section>
+<section class="capa" id="fim" hidden><div class="cartao"><h2 id="ft"></h2><div class="num" id="fn"></div><p id="fr"></p><p id="fd"></p><p id="fc"></p><button id="px"></button><div class="duo"><button id="dn">Jogar de novo</button><button id="mn" class="segunda">Escolher fase</button></div><p class="autor"><a href="../bancadas.html#rio-da-forca">← Biblioteca</a><span>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</span></p></div></section>
+</main>
+/*ANTES*/<script>/*JOGO*/</script></body></html>
