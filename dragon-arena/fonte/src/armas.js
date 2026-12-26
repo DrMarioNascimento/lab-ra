@@ -6,10 +6,10 @@ export const ARMAS = [
   { id: 'fuzil', nome: 'Fuzil de pulso', frase: 'Equilibrado, com mira de ponto.' },
   { id: 'compacta', nome: 'Compacta', frase: 'Curta, com abafador e mira holográfica.' },
   { id: 'carabina', nome: 'Carabina de precisão', frase: 'Cano longo e luneta.' },
-  { id: 'estelar', nome: 'Pulsar estelar', frase: 'Fuzil de trilhos, com feixe de energia à vista.' },
+  { id: 'estelar', nome: 'Pulsar estelar', frase: 'Pistola de raios, na cor da sua equipe.' },
 ];
 // onde a arma fica na tela em primeira pessoa (posição, giro e escala)
-export const POSE = { fuzil: [0.255, -0.225, -0.4, 0.17, 1], compacta: [0.25, -0.215, -0.37, 0.17, 1], carabina: [0.265, -0.245, -0.42, 0.17, 0.95], estelar: [0.255, -0.225, -0.4, 0.17, 1] };
+export const POSE = { fuzil: [0.255, -0.225, -0.4, 0.17, 1], compacta: [0.25, -0.215, -0.37, 0.17, 1], carabina: [0.265, -0.245, -0.42, 0.17, 0.95], estelar: [0.245, -0.2, -0.39, 0.2, 1] };
 
 function tatica(cor, tipo) {
   const g = new THREE.Group(); const M = (o) => new THREE.MeshStandardMaterial(o);
@@ -56,40 +56,36 @@ function tatica(cor, tipo) {
   return { g, nucleo, cargas, boca, zb };
 }
 
-// "pulsar estelar": fuzil de trilhos de energia. Casco branco de linhas retas, dois trilhos na frente com o feixe aceso entre eles,
-// coronha vazada, mira holográfica e três células de carga em cima. O perfil é desenhado de lado e ganha espessura.
+// "pulsar estelar": pistola de raios em estilo retrô de desenho animado. Corpo arredondado na cor da equipe, colar e barbatana em azul-marinho,
+// emissor com prato, mola de anéis e bolinha na ponta, janela oval dos lados e punho que alarga embaixo.
 function estelar(cor) {
-  const g = new THREE.Group(); const M = (o) => new THREE.MeshStandardMaterial(o);
-  const casco = M({ color: 0xe9edf4, metalness: 0.45, roughness: 0.28 }), grafite = M({ color: 0x1f2533, metalness: 0.7, roughness: 0.38 }), cromo = M({ color: 0x9fb0c8, metalness: 0.95, roughness: 0.18 });
-  const luz = M({ color: cor, emissive: cor, emissiveIntensity: 1.3, roughness: 0.3 }), brasa = M({ color: cor, emissive: cor, emissiveIntensity: 0.6, roughness: 0.4 }), holo = M({ color: 0x9fe8ff, emissive: 0x3aa0ff, emissiveIntensity: 0.7, transparent: true, opacity: 0.45, roughness: 0.1, side: THREE.DoubleSide });
-  const Z0 = 0.08; // o perfil usa u = para a frente e v = altura; u = 0 fica um pouco atrás do meio da arma
-  const perfil = (pts, larg, mat, furo) => { const f = new THREE.Shape(); pts.forEach(([u, v], i) => (i ? f.lineTo(u, v) : f.moveTo(u, v))); f.closePath(); if (furo) { const h = new THREE.Path(); furo.forEach(([u, v], i) => (i ? h.lineTo(u, v) : h.moveTo(u, v))); h.closePath(); f.holes.push(h); }
-    const b = 0.003; const m = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: larg - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2 }), mat); m.rotation.y = Math.PI / 2; m.position.set(-larg / 2 + b, 0, Z0); g.add(m); return m; };
-  const cx = (w, h, d, m, x, v, u, rx = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, v, Z0 - u); o.rotation.x = rx; g.add(o); return o; };
-  // casco de cima: da coronha vazada até a ponta do trilho superior
-  perfil([[-0.23, 0.036], [-0.02, 0.046], [0.1, 0.04], [0.2, 0.026], [0.33, 0.014], [0.33, 0.006], [0.13, 0.006], [0.105, -0.008], [0.0, -0.014], [-0.07, -0.014], [-0.11, -0.036], [-0.215, -0.046], [-0.235, -0.046], [-0.235, 0.036]], 0.042, casco, [[-0.205, -0.03], [-0.125, -0.02], [-0.1, 0.012], [-0.205, 0.016]]);
-  // corpo de baixo em grafite: trilho inferior, caixa do gatilho e punho
-  perfil([[0.105, -0.014], [0.33, -0.014], [0.33, -0.022], [0.24, -0.04], [0.09, -0.046], [0.03, -0.04], [0.0, -0.02]], 0.036, grafite);
-  perfil([[0.02, -0.014], [-0.075, -0.014], [-0.105, -0.104], [-0.072, -0.11], [-0.04, -0.045], [0.01, -0.04]], 0.03, grafite);
-  perfil([[0.03, -0.04], [0.03, -0.066], [-0.045, -0.066], [-0.045, -0.06], [0.022, -0.06], [0.022, -0.04]], 0.008, cromo); // guarda-mato
-  cx(0.005, 0.018, 0.005, cromo, 0, -0.05, -0.012, -0.25); // gatilho
-  // feixe aceso entre os dois trilhos e três espaçadores de cromo
-  cx(0.008, 0.008, 0.2, luz, 0, -0.004, 0.225); for (const u of [0.15, 0.21, 0.27]) cx(0.03, 0.022, 0.006, cromo, 0, -0.004, u);
-  const boca = cx(0.02, 0.03, 0.004, cromo, 0, -0.004, 0.331); const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 10), luz); nucleo.position.set(0, -0.004, Z0 - 0.337); g.add(nucleo);
-  // friso de luz nos dois lados do casco e entradas de ar escuras
-  for (const s of [-1, 1]) { const f = cx(0.002, 0.005, 0.2, brasa, s * 0.0215, 0.022, 0.05); f.rotation.x = -0.035; for (const u of [0.1, 0.125, 0.15]) cx(0.002, 0.014, 0.012, grafite, s * 0.0215, 0.006, u, 0.5); cx(0.002, 0.012, 0.05, grafite, s * 0.0215, -0.03, -0.17); }
-  // célula de energia: cápsula acesa embaixo, à frente do gatilho
-  { const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.045, 6, 14), luz); c.rotation.x = Math.PI / 2; c.position.set(0, -0.052, Z0 - 0.075); g.add(c); for (const u of [0.047, 0.103]) cx(0.03, 0.028, 0.008, cromo, 0, -0.05, u); }
-  // dorso: espinha de grafite com três células de carga na descida da frente, onde o jogador enxerga
-  const topo = (u) => (u > 0.1 ? 0.04 - 0.14 * (u - 0.1) : 0.046 - 0.05 * (0.1 - u) * 0.6);
-  { const e = cx(0.012, 0.004, 0.1, grafite, 0, topo(0.15) + 0.0005, 0.15); e.rotation.x = -0.139; const e2 = cx(0.012, 0.004, 0.1, grafite, 0, 0.0445, -0.02); e2.rotation.x = 0.03; }
-  const cargas = []; for (let i = 0; i < 3; i++) { const u = 0.118 + i * 0.032; const c = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.005, 0.02), luz.clone()); c.position.set(0, topo(u) + 0.0025, Z0 - u); c.rotation.x = -0.139; g.add(c); cargas.push(c); }
-  for (const s of [-1, 1]) { const f = cx(0.003, 0.003, 0.12, brasa, s * 0.012, topo(0.26) + 0.001, 0.265); f.rotation.x = -0.1; }
-  // mira holográfica: moldura baixa com a lâmina azul
-  cx(0.03, 0.006, 0.04, grafite, 0, 0.047, 0.07); for (const s of [-1, 1]) cx(0.003, 0.026, 0.03, grafite, s * 0.0135, 0.062, 0.07); cx(0.03, 0.003, 0.03, grafite, 0, 0.076, 0.07); { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.024, 0.022), holo); l.position.set(0, 0.062, Z0 - 0.07); g.add(l); const p = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 6), luz); p.position.set(0, 0.062, Z0 - 0.0705); g.add(p); }
-  // soleira da coronha
-  cx(0.036, 0.086, 0.008, grafite, 0, -0.005, -0.24);
-  return { g, nucleo, cargas, boca, estelar: true };
+  const g = new THREE.Group(); const M = (o) => new THREE.MeshStandardMaterial(o); const base = new THREE.Color(cor); const hsl = {}; base.getHSL(hsl);
+  const viva = new THREE.Color().setHSL(hsl.h, Math.max(0.75, hsl.s), Math.min(0.7, Math.max(0.46, hsl.l))), clara = new THREE.Color().setHSL(hsl.h, 0.85, 0.86), funda = new THREE.Color().setHSL(hsl.h, 0.8, 0.3);
+  const corpoM = M({ color: viva, emissive: viva, emissiveIntensity: 0.12, metalness: 0.25, roughness: 0.28 }), claraM = M({ color: clara, emissive: clara, emissiveIntensity: 0.2, metalness: 0.2, roughness: 0.2 }), fundaM = M({ color: funda, metalness: 0.3, roughness: 0.4 });
+  const marinho = M({ color: 0x1b2a72, metalness: 0.4, roughness: 0.32 }), cromo = M({ color: 0xc8d2e4, metalness: 0.95, roughness: 0.15 }), luz = M({ color: 0xfff3b0, emissive: 0xffd76a, emissiveIntensity: 1.5, roughness: 0.3 }), anel = M({ color: clara, emissive: viva, emissiveIntensity: 0.9, roughness: 0.3 });
+  const P = (r, y) => new THREE.Vector2(r, y); const deita = (m) => { m.rotation.x = -Math.PI / 2; return m; };
+  // corpo: bojo arredondado, mais gordo atrás, com a frente reta para receber o colar
+  const corpo = deita(new THREE.Mesh(new THREE.LatheGeometry([P(0, -0.135), P(0.02, -0.132), P(0.038, -0.115), P(0.05, -0.08), P(0.054, -0.03), P(0.052, 0.02), P(0.046, 0.06), P(0.041, 0.085), P(0, 0.085)], 36), corpoM)); corpo.scale.x = 0.8; g.add(corpo);
+  // colar azul-marinho com três frisos e o prato do emissor
+  const cil = (r1, r2, len, m, z, sx = 0.8) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, 32), m); o.rotation.x = Math.PI / 2; o.position.z = z; o.scale.x = sx; g.add(o); return o; };
+  cil(0.057, 0.057, 0.03, marinho, -0.098); for (const z of [-0.088, -0.098, -0.108]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.0575, 0.0022, 6, 36), claraM); a.position.z = z; a.scale.x = 0.8; g.add(a); }
+  cil(0.03, 0.05, 0.022, marinho, -0.124, 1);
+  // emissor: haste de cromo, mola de quatro anéis que diminuem e bolinha acesa na ponta
+  const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.008, 0.14, 10), cromo); haste.rotation.x = -Math.PI / 2; haste.position.z = -0.2; g.add(haste);
+  [[-0.15, 0.03], [-0.176, 0.024], [-0.2, 0.018], [-0.222, 0.012]].forEach(([z, r]) => { const a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0042, 8, 28), anel); a.position.z = z; a.rotation.y = 0.12; g.add(a); });
+  const boca = new THREE.Mesh(new THREE.TorusGeometry(0.008, 0.003, 8, 16), cromo); boca.position.z = -0.262; g.add(boca); const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 14, 12), luz); nucleo.position.z = -0.275; g.add(nucleo);
+  // barbatana em cima, janela oval dos lados e botão atrás
+  { const f = new THREE.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(0.03, 0.05, 0.1, 0.052); f.quadraticCurveTo(0.055, 0.028, 0.075, 0); f.closePath(); const b = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.008, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2 }), marinho); b.rotation.y = -Math.PI / 2; b.position.set(0.004, 0.044, -0.04); g.add(b); }
+  for (const s of [-1, 1]) { const j = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 14), claraM); j.scale.set(0.18, 0.62, 1.25); j.position.set(s * 0.04, 0.008, -0.015); g.add(j); }
+  { const b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 12), fundaM); b.position.set(0, 0.006, 0.134); b.scale.z = 0.6; g.add(b); }
+  // três arcos acesos no dorso, atrás da barbatana: são as cargas
+  const cargas = []; for (let i = 0; i < 3; i++) { const z = 0.04 + i * 0.026; const r = [0.0505, 0.048, 0.0445][i]; const a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0045, 8, 20, Math.PI * 0.62), luz.clone()); a.position.z = z; a.rotation.z = Math.PI * 0.19; a.scale.x = 0.8; g.add(a); cargas.push(a); }
+  // punho que alarga embaixo, com sola azul-marinho; gatilho e guarda
+  { const f = new THREE.Shape(); f.moveTo(-0.01, 0); f.lineTo(0.034, 0); f.quadraticCurveTo(0.04, -0.05, 0.072, -0.1); f.lineTo(0.02, -0.112); f.quadraticCurveTo(0.004, -0.06, -0.01, 0); const p2 = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.022, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3 }), corpoM); p2.rotation.y = -Math.PI / 2; p2.position.set(0.011, -0.036, 0.03); g.add(p2);
+    const s2 = new THREE.Shape(); s2.moveTo(0.018, -0.108); s2.lineTo(0.074, -0.096); s2.lineTo(0.078, -0.108); s2.lineTo(0.02, -0.122); s2.closePath(); const sola = new THREE.Mesh(new THREE.ExtrudeGeometry(s2, { depth: 0.026, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2 }), marinho); sola.rotation.y = -Math.PI / 2; sola.position.set(0.013, -0.036, 0.03); g.add(sola); }
+  const guarda = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0035, 8, 20, Math.PI), marinho); guarda.position.set(0, -0.046, 0.012); guarda.rotation.set(Math.PI, Math.PI / 2, 0); g.add(guarda);
+  const gat = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.022, 8), claraM); gat.position.set(0, -0.056, 0.016); gat.rotation.x = Math.PI - 0.3; g.add(gat);
+  return { g, nucleo, cargas, boca, estelar: true, corCarga: 0xfff3b0 };
 }
 
 export function criaArma(tipo, cor) { return tipo === 'estelar' ? estelar(cor) : tatica(cor, ['fuzil', 'compacta', 'carabina'].includes(tipo) ? tipo : 'fuzil'); }

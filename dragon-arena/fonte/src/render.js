@@ -191,7 +191,7 @@ export class Cena {
       this.vm.recuo = Math.max(0, this.vm.recuo - dt * 5); const and = Math.hypot(hum.vel.x, hum.vel.z) / C.SPEED;
       this.vm.g.position.set(this.vm.base.x + Math.sin(this.relogio * 9) * 0.006 * and, this.vm.base.y + Math.abs(Math.cos(this.relogio * 9)) * 0.008 * and - this.vm.recuo * 0.02, this.vm.base.z + this.vm.recuo * 0.09);
       this.vm.g.rotation.x = this.vm.recuo * 0.25 + 0.03; this.vm.nucleo.scale.setScalar(1 + 0.12 * Math.sin(this.relogio * 6)); if (this.vm.orbe) { this.vm.orbe.material.emissiveIntensity = 0.75 + 0.25 * Math.sin(this.relogio * 3) + this.vm.recuo * 2.5; this.vm.orbe.rotation.y += dt * 1.5; }
-      this.vm.cargas.forEach((cg, i) => { cg.material.emissiveIntensity = i < hum.cargas ? 1.0 : 0.05; if (i < hum.cargas) cg.material.color.copy(this.vm.cor); else cg.material.color.setHex(this.vm.estelar ? 0x5a6478 : 0x222222); });
+      this.vm.cargas.forEach((cg, i) => { cg.material.emissiveIntensity = i < hum.cargas ? 1.0 : 0.05; if (i < hum.cargas) { if (this.vm.corCarga) cg.material.color.setHex(this.vm.corCarga); else cg.material.color.copy(this.vm.cor); } else cg.material.color.setHex(this.vm.estelar ? 0x1b2a72 : 0x222222); });
     }
     this.r.render(this.cena, this.cam);
   }
