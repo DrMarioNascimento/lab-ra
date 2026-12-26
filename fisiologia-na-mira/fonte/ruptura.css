@@ -1,2 +1,9 @@
 :root{--ink:#3d0a12;--ac:#b3121f;--fr:#fff3ee;--bd:#e0a898;--c2:#fbdcd2}
 #jogo{--mb:86px}
+
+/* mira: o dedo leva o anel; ele engrossa quando está em cima de um alvo */
+#mira{position:absolute;left:0;top:0;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;border:3px solid var(--k,#fff);box-shadow:0 0 0 2px #0009,inset 0 0 0 2px #0009,0 0 14px var(--k,#fff);pointer-events:none;opacity:0}
+#mira.on{opacity:1}#mira.em{border-width:6px;width:70px;height:70px;margin:-35px 0 0 -35px}
+#mira:before,#mira:after{content:"";position:absolute;background:var(--k,#fff);box-shadow:0 0 0 1px #0009}#mira:before{left:50%;top:-10px;bottom:-10px;width:3px;margin-left:-1.5px;-webkit-mask:linear-gradient(#000 0 24%,#0000 24% 76%,#000 76%);mask:linear-gradient(#000 0 24%,#0000 24% 76%,#000 76%)}#mira:after{top:50%;left:-10px;right:-10px;height:3px;margin-top:-1.5px;-webkit-mask:linear-gradient(90deg,#000 0 24%,#0000 24% 76%,#000 76%);mask:linear-gradient(90deg,#000 0 24%,#0000 24% 76%,#000 76%)}
+#mira i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0009}
+#ar button{font-size:13px}
