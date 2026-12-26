@@ -16,6 +16,7 @@ Documento de projeto, não vai para o jogador.
 | 0.6.1 | 25/12/2026 | Carregador, gatilho, punho e coronha das três armas táticas refeitos (vista de perfil); o Lançador dragão saiu e entrou o Pulsar estelar, de visual espacial. |
 | 0.6.2 e 0.6.3 | 25/12/2026 | Pulsar estelar refeito duas vezes; ficou a pistola de raios em estilo retrô, na cor da equipe. |
 | 0.7.0 | 25/12/2026 | Quatro armas aprovadas (Fuzil de pulso, Compacta, Carabina de precisão, Pulsar estelar). Aba Arma nos ajustes: troca de arma a qualquer momento, até no meio da partida; a cor dos detalhes é sempre a da equipe. |
+| 0.8.0 | 26/12/2026 | Teste aberto. Depois da 3ª partida o jogo convida a pessoa a responder a escala (10 notas de 1 a 5, missão preferida e duas perguntas abertas); se ela adiar, convida só mais uma vez, 3 partidas depois. Botão "Dar opinião" fixo na tela inicial. Resposta anônima, gravada no banco do projeto Firebase dragon-arena-dg (Firestore, coleção arenaRespostas, só criação; ninguém lê por fora). Sem rede, a resposta fica guardada e segue na próxima abertura. Teste: tools/escala.mjs. |
 
 ## Feito
 

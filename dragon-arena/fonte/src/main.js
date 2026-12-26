@@ -8,6 +8,7 @@ import { Som } from './audio.js';
 import { Telas } from './telas.js';
 import { Hud } from './hud.js';
 import casa from './maps/casa.js';
+import { despacha } from './escala.js';
 import { AJ_PADRAO, aplicaLayout, aplicaTela } from './layout.js';
 
 const VERSAO = VER;
@@ -20,7 +21,7 @@ window.__J = J;
 
 const $ = (s) => document.querySelector(s);
 function aplicaAjustes() { aplicaTela(ajustes); document.body.classList.toggle('mouse', !toque); aplicaLayout(ajustes); guarda.grava('ajustes', ajustes); if (J.cena) { J.cena.fovBase = ajustes.fov; J.cena.semArma = !ajustes.arma; J.cena.armaTipo = ajustes.armaTipo; J.cena.trocaArma(); J.cena.redimensiona(); } if (J.partida) { J.partida.o.assist = ajustes.assist; J.partida.o.assistV = ajustes.assist && toque; } }
-J.aplica = aplicaAjustes; J.padrao = AJ_PADRAO;
+J.aplica = aplicaAjustes; J.padrao = AJ_PADRAO; setTimeout(() => despacha(J), 4000); // respostas do teste aberto que ficaram sem rede
 aplicaAjustes();
 
 const som = new Som(ajustes); J.som = som;

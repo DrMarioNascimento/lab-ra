@@ -2,6 +2,7 @@
 import { EQUIPES, CONFRONTOS, NIVEIS, PERFIS } from './config.js';
 import { CT, lugar, aplicaLayout } from './layout.js';
 import { ARMAS } from './armas.js';
+import { ITENS, TESTE, envia, deveConvidar, adia } from './escala.js';
 
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const IC = {
@@ -38,8 +39,8 @@ export class Telas {
       <div class="duelo"><figure><img src="assets/equipes/${a.id}-anim.webp" alt=""><figcaption style="color:${a.cor}">${a.nome}</figcaption></figure><div class="x">×</div><figure><img src="assets/equipes/${b.id}-anim.webp" alt=""><figcaption style="color:${b.cor}">${b.nome}</figcaption></figure></div>
       <div class="modos">${Object.entries(MODOS).map(([id, m]) => { const q = (J.guarda.le('vitorias', {})[id]) || {}; return `<button class="modo ${m.cls}" data-modo="${id}">${m.ic}<b>${m.nome}</b><span>${m.frase}</span><i>${m.tempo}</i><em class="estrelas" aria-label="Níveis já vencidos: ${NIVEIS.filter((n, i) => q[i]).length} de 5">${NIVEIS.map((n, i) => `<u class="${q[i] ? 'on' : ''}">★</u>`).join('')}</em></button>`; }).join('')}</div>
       ${(() => { const u = J.guarda.le('ultimo', null); return u ? `<div class="ultimo"><b>Sua última partida</b> · ${u.modo} no nível ${u.nivel} · ${u.a} ${u.pa.toLocaleString('pt-BR')} × ${u.pb.toLocaleString('pt-BR')} ${u.b} · ${u.venceu > 0 ? 'sua equipe venceu' : (u.venceu < 0 ? 'sua equipe perdeu' : 'empate')} · você: ${u.mira === null ? 'sem tiros' : 'mira ' + u.mira + '%'}, derrubou ${u.elim}, caiu ${u.quedas}, missão ${u.missao}</div>` : ''; })()}
-      <div class="linha"><button class="b3 escuro" data-a="treino">Treino de 60 s · andar, mirar e atirar</button><span class="nota" style="margin-left:auto;text-align:right">Cenário: A Casa da Costa · teste ${J.VERSAO}<br>${ASSINA}</span></div>`);
-    t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; if (b2.dataset.modo) this.preparo(b2.dataset.modo); const a2 = b2.dataset.a; if (a2 === 'manual') this.manual(false); if (a2 === 'ajustes') this.ajustes(() => this.inicio()); if (a2 === 'treino') J.comeca({ modo: 'treino', nivel: 0, lado: J.escolha.lado || 0, treino: true }); };
+      <div class="linha"><button class="b3 escuro" data-a="treino">Treino de 60 s · andar, mirar e atirar</button><button class="b3 ${J.guarda.le('respondeu', 0) ? 'escuro' : ''}" data-a="opina">${J.guarda.le('respondeu', 0) ? 'Dar opinião de novo' : 'Teste aberto · Dar opinião'}</button><span class="nota" style="margin-left:auto;text-align:right">Cenário: A Casa da Costa · teste ${J.VERSAO}<br>${ASSINA}</span></div>`);
+    t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; if (b2.dataset.modo) this.preparo(b2.dataset.modo); const a2 = b2.dataset.a; if (a2 === 'manual') this.manual(false); if (a2 === 'ajustes') this.ajustes(() => this.inicio()); if (a2 === 'treino') J.comeca({ modo: 'treino', nivel: 0, lado: J.escolha.lado || 0, treino: true }); if (a2 === 'opina') this.escala(() => this.inicio()); };
   }
 
   // ---------- preparo: equipe, formato, cenário e nível
@@ -164,11 +165,37 @@ export class Telas {
     const linhas = m.ch.filter((c) => m.o.modo !== 'treino' || !c.bot).map((c) => `<tr><td style="color:${eq[c.time].cor}"><b>${c.nome}</b>${c.bot ? ` <span class="nota">${PERFIS.find((p) => p.id === c.perfil).nome}</span>` : ''}</td><td>${c.st.tiros ? Math.round(c.st.acertos * 100 / c.st.tiros) + '%' : '—'}</td><td>${c.st.elim}</td><td>${c.st.quedas}</td><td>${c.st.objetivo + c.st.ajuda}</td></tr>`).join('');
     if (m.o.modo !== 'treino' && v === meu) { const q = J.guarda.le('vitorias', {}); (q[m.o.modo] = q[m.o.modo] || {})[m.o.nivel] = (q[m.o.modo][m.o.nivel] || 0) + 1; J.guarda.grava('vitorias', q); }
     if (m.o.modo !== 'treino') J.guarda.grava('ultimo', { modo: MODOS[m.o.modo].nome, a: eq[0].nome, b: eq[1].nome, pa: Math.round(m.placar[0]), pb: Math.round(m.placar[1]), nivel: NIVEIS[m.o.nivel].nome, mira: h.st.tiros ? Math.round(h.st.acertos * 100 / h.st.tiros) : null, elim: h.st.elim, quedas: h.st.quedas, missao: h.st.objetivo + h.st.ajuda, venceu: v < 0 ? 0 : (v === meu ? 1 : -1) });
+    if (m.o.modo !== 'treino' && !m.contada) { m.contada = true; J.guarda.grava('jogadas', J.guarda.le('jogadas', 0) + 1); const hi = J.guarda.le('historico', []); hi.push({ m: m.o.modo, n: m.o.nivel, r: v < 0 ? 0 : (v === meu ? 1 : -1), p: [Math.round(m.placar[meu]), Math.round(m.placar[1 - meu])], mira: h.st.tiros ? Math.round(h.st.acertos * 100 / h.st.tiros) : null, q: h.st.quedas, e: h.st.elim }); J.guarda.grava('historico', hi.slice(-12)); }
+    const convite = m.o.modo !== 'treino' && deveConvidar(J);
     const estrelaNova = m.o.modo !== 'treino' && v === meu && ((J.guarda.le('vitorias', {})[m.o.modo]) || {})[m.o.nivel] === 1;
     const t = this.mostra(`
       <div class="faixa" style="border:2px solid ${v >= 0 ? eq[v].cor : '#fff'}">${v >= 0 ? `<img src="assets/equipes/${eq[v].id}-p.webp" alt="">` : ''}<div><b>${titulo}</b><div class="nota">${m.o.modo === 'treino' ? 'Agora escolha uma missão.' : `${eq[0].nome} ${f(m.placar[0])} × ${f(m.placar[1])} ${eq[1].nome}`}${estrelaNova ? ` · <b style="color:var(--ouro)">★ Primeira vitória em ${MODOS[m.o.modo].nome} no nível ${NIVEIS[m.o.nivel].nome}</b>` : ''}</div></div>
         <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${m.o.modo !== 'treino' ? '<button class="b3" data-a="rev">Revanche</button><button class="b3 escuro" data-a="sort">Sortear perfis</button>' : ''}<button class="b3 azul" data-a="prox">${m.o.modo === 'treino' ? 'Escolher missão' : 'Próximo confronto'}</button>${BT_TELA}</div></div>
+      ${convite ? `<div class="convite"><div><b>Você já jogou ${J.guarda.le('jogadas', 0)} partidas. Conta para a gente o que achou?</b><span>São 10 notas e duas perguntas. Leva um minuto, é anônimo e ajuda a melhorar o Dragon Arena.</span></div><button class="b3" data-a="opina">Responder agora</button><button class="b3 escuro" data-a="depois">Depois</button></div>` : ''}
       <div class="grade2"><div class="cx"><h3>${m.o.modo === 'treino' ? 'Seu treino' : 'A conta do placar'}</h3>${conta}</div>${m.o.modo === 'treino' ? '<div class="cx"><h3>Antes da primeira missão</h3><p class="nota" style="font-size:14px">A mira fica vermelha quando o alvo está no alcance de 8 passos. São 3 cargas: atire, mude de lugar e espere voltar. Parede e móvel protegem você do pulso.</p></div>' : `<div class="cx"><h3>Quem fez o quê</h3><table class="res"><tr><th>Participante</th><th>Mira</th><th>Derrubou</th><th>Caiu</th><th>Missão</th></tr>${linhas}</table><p class="nota">O perfil dos adversários só aparece aqui, depois da partida.</p></div>`}</div>`, true);
-    t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; const o = J.opcoes; if (b2.dataset.a === 'rev') J.comeca(o); if (b2.dataset.a === 'sort') J.comeca(Object.assign({}, o, { perfis: J.sorteiaPerfis() })); if (b2.dataset.a === 'prox') { if (m.o.modo !== 'treino') J.proximoConfronto(); J.sai(); } };
+    t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; const o = J.opcoes; if (b2.dataset.a === 'rev') J.comeca(o); if (b2.dataset.a === 'sort') J.comeca(Object.assign({}, o, { perfis: J.sorteiaPerfis() })); if (b2.dataset.a === 'prox') { if (m.o.modo !== 'treino') J.proximoConfronto(); J.sai(); } if (b2.dataset.a === 'opina') this.escala(() => this.resultado(m)); if (b2.dataset.a === 'depois') { adia(J); const c = t.querySelector('.convite'); if (c) c.remove(); this.aviso('Tudo bem. O botão "Dar opinião" fica na tela inicial.'); } };
   }
+
+  // ---------- escala do teste aberto: dez notas de 1 a 5, a missão preferida e duas perguntas abertas
+  escala(volta) {
+    const J = this.J; const r = this._esc || (this._esc = { notas: {}, missao: '', gostou: '', mudaria: '' }); let enviando = false;
+    const desenha = (rolagem = 0) => { const feitas = Object.keys(r.notas).length;
+      const t = this.mostra(`
+        <div class="topo"><button class="b3 mini escuro" data-a="volta" aria-label="Voltar">‹</button><div class="tit">Sua opinião<small>Teste aberto do Dragon Arena · anônimo, sem nome e sem e-mail</small></div>${BT_TELA}</div>
+        <div class="escala">${ITENS.map((it, i) => `<div class="cx item ${r.notas[it.id] ? 'ok' : ''}"><h3>${i + 1}. ${it.p}</h3><div class="notas">${[1, 2, 3, 4, 5].map((n) => `<button class="b3 ${r.notas[it.id] === n ? '' : 'escuro'}" data-item="${it.id}" data-n="${n}" aria-label="Nota ${n}">${n}</button>`).join('')}</div><div class="pontas"><span>${it.a}</span>${it.meio ? `<span>${it.meio}</span>` : ''}<span>${it.b}</span></div></div>`).join('')}
+          <div class="cx item"><h3>De qual missão você gostou mais?</h3><div class="chips">${[['dominio', 'Domination'], ['zero', 'Zero'], ['resgate', 'Rescue'], ['nenhuma', 'Não sei dizer']].map(([k, n]) => `<button class="b3 ${r.missao === k ? '' : 'escuro'}" data-mis="${k}">${n}</button>`).join('')}</div></div>
+          <div class="cx item"><h3>O que você mais gostou?</h3><textarea data-txt="gostou" maxlength="800" placeholder="Escreva aqui, se quiser.">${r.gostou.replace(/</g, '&lt;')}</textarea></div>
+          <div class="cx item"><h3>O que você mudaria?</h3><textarea data-txt="mudaria" maxlength="800" placeholder="Pode ser crítica, ideia ou pedido.">${r.mudaria.replace(/</g, '&lt;')}</textarea></div>
+        </div>
+        <div class="linha"><span class="nota">${feitas} de ${ITENS.length} notas dadas. Junto com a resposta vão o modelo do aparelho, o tamanho da tela, seus ajustes de controle e o resultado das últimas partidas. Nada que diga quem você é.</span><button class="b3 azul" data-a="envia" style="margin-left:auto" ${feitas < 5 ? 'disabled' : ''}>Enviar</button></div>`, false);
+      t.oninput = (e) => { const k = e.target.dataset.txt; if (k) r[k] = e.target.value; };
+      t.onclick = async (e) => { const b = e.target.closest('button'); if (!b || enviando) return; const d = b.dataset;
+        if (d.item) { r.notas[d.item] = +d.n; desenha(t.scrollTop); return; } if (d.mis) { r.missao = d.mis; desenha(t.scrollTop); return; }
+        if (d.a === 'volta') volta();
+        if (d.a === 'envia') { enviando = true; b.textContent = 'Enviando…'; const ok = await envia(J, r); this._esc = null; this.obrigado(ok, volta); } };
+      t.scrollTop = rolagem;
+    };
+    desenha();
+  }
+  obrigado(ok, volta) { const t = this.mostra(`<div class="faixa" style="border:2px solid var(--ouro)"><div><b>Obrigado! Sua opinião já entrou na conta.</b><div class="nota">${ok ? 'Resposta enviada.' : 'Você está sem rede agora. A resposta ficou guardada e segue sozinha na próxima vez que você abrir o jogo.'} O Dragon Arena está em teste aberto: cada resposta muda o que vem na próxima versão.</div></div><button class="b3 azul" data-a="ok" style="margin-left:auto">Continuar</button></div>`, true); t.onclick = (e) => { if (e.target.closest('[data-a=ok]')) volta(); }; }
 }
