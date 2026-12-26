@@ -1,0 +1,2 @@
+Pasta de configuração do Firebase do Dragon Arena (projeto dragon-arena-dg).
+Guarda as regras do banco de dados. Não faz parte do site; pode ficar fora do Git.

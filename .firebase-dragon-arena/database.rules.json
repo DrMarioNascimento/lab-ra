@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "arena": {
+      "respostas": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['t', 'v', 'notas'])",
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 86400000" },
+          "v": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "quem": { ".validate": "newData.isString() && newData.val().length <= 24" },
+          "notas": { "$k": { ".validate": "$k.length <= 16 && newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" } },
+          "missao": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "gostou": { ".validate": "newData.isString() && newData.val().length <= 800" },
+          "mudaria": { ".validate": "newData.isString() && newData.val().length <= 800" },
+          "auto": { ".validate": "newData.isString() && newData.val().length <= 3000" },
+          "$outro": { ".validate": false }
+        }
+      }
+    }
+  }
+}

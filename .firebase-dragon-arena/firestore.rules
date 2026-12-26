@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Dragon Arena, teste aberto: qualquer pessoa pode deixar uma resposta nova; ninguem le, muda ou apaga por aqui.
+    function nota(n, k) { return !(k in n) || (n[k] is int && n[k] >= 1 && n[k] <= 5); }
+    function texto(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    match /arenaRespostas/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['t','v','quem','notas','missao','gostou','mudaria','auto'])
+        && request.resource.data.keys().hasAll(['t','v','notas'])
+        && request.resource.data.t is int
+        && request.resource.data.t <= request.time.toMillis() + 60000
+        && request.resource.data.t > request.time.toMillis() - 86400000
+        && request.resource.data.v is string && request.resource.data.v.size() <= 12
+        && request.resource.data.notas is map
+        && request.resource.data.notas.keys().hasOnly(['controles','mira','objetivo','dificuldade','equipe','tela','visual','liso','diversao','voltar'])
+        && nota(request.resource.data.notas, 'controles') && nota(request.resource.data.notas, 'mira') && nota(request.resource.data.notas, 'objetivo') && nota(request.resource.data.notas, 'dificuldade') && nota(request.resource.data.notas, 'equipe') && nota(request.resource.data.notas, 'tela') && nota(request.resource.data.notas, 'visual') && nota(request.resource.data.notas, 'liso') && nota(request.resource.data.notas, 'diversao') && nota(request.resource.data.notas, 'voltar')
+        && texto(request.resource.data, 'quem', 24) && texto(request.resource.data, 'missao', 16) && texto(request.resource.data, 'gostou', 800) && texto(request.resource.data, 'mudaria', 800) && texto(request.resource.data, 'auto', 3000);
+      allow read, update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
