@@ -251,8 +251,12 @@ export type AoEntrar = (
   uid: string,
   reassumir: boolean,
   atual: string | undefined,
+  emoji?: string,
+  uidAluno?: string,
 ) => { ok: boolean; id?: string; erro?: string; cod?: number }
 export type AoAcao = (acao: Record<string, any>, idJogo: string) => void
+/** Sinal de vida de um celular (a cada poucos segundos), para o professor ver quem está online. */
+export type AoPing = (idJogo: string) => void
 
 export interface Anfitriao {
   codigo: string
@@ -265,7 +269,7 @@ export interface Anfitriao {
   encerrar(): void
 }
 
-export async function abrirSala(jogo: string, aoEntrar: AoEntrar, aoAcao: AoAcao): Promise<Anfitriao> {
+export async function abrirSala(jogo: string, aoEntrar: AoEntrar, aoAcao: AoAcao, liberada = true, aoPing?: AoPing): Promise<Anfitriao> {
   const b = await conectar()
   const uid = await b.identificar()
   let codigo: string | null = null
@@ -277,19 +281,19 @@ export async function abrirSala(jogo: string, aoEntrar: AoEntrar, aoAcao: AoAcao
     }
   }
   if (!codigo) throw new Error('Não consegui um código livre. Tente de novo.')
-  await b.criar('salas/' + codigo, { dono: uid, jogo, info: JSON.stringify({ jogo, liberada: true }), criadaEm: b.agora() })
-  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao)
+  await b.criar('salas/' + codigo, { dono: uid, jogo, info: JSON.stringify({ jogo, liberada }), criadaEm: b.agora() })
+  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, aoPing)
 }
 
-export async function retomarSala(codigo: string, aoEntrar: AoEntrar, aoAcao: AoAcao): Promise<Anfitriao> {
+export async function retomarSala(codigo: string, aoEntrar: AoEntrar, aoAcao: AoAcao, aoPing?: AoPing): Promise<Anfitriao> {
   const b = await conectar()
   const uid = await b.identificar()
   const s = await b.ler('salas/' + codigo)
   if (!s || s.dono !== uid) throw new Error('Esta sala não é sua ou já não existe.')
-  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao)
+  return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, aoPing)
 }
 
-function ligarAnfitriao(b: Banco, codigo: string, uid: string, aoEntrar: AoEntrar, aoAcao: AoAcao): Anfitriao {
+function ligarAnfitriao(b: Banco, codigo: string, uid: string, aoEntrar: AoEntrar, aoAcao: AoAcao, aoPing?: AoPing): Anfitriao {
   let guardado: Array<[string, string]> = []
   try {
     guardado = JSON.parse(localStorage.getItem('DERIVA-MAPA-' + codigo) || '[]')
@@ -310,7 +314,7 @@ function ligarAnfitriao(b: Banco, codigo: string, uid: string, aoEntrar: AoEntra
       try {
         const j = JSON.parse(p.j || '{}')
         if (p.tipo === 'entrar') {
-          const r = aoEntrar(String(j.nome || '').trim().slice(0, 24), p.uid, !!j.reassumir, mapa.get(p.uid))
+          const r = aoEntrar(String(j.nome || '').trim().slice(0, 24), p.uid, !!j.reassumir, mapa.get(p.uid), typeof j.emoji === 'string' ? j.emoji : undefined, p.uid)
           if (!r || !r.ok) {
             await responder(id, { ok: false, erro: (r && r.erro) || 'A entrada não está liberada.', dados: { cod: r && r.cod } }, p.uid)
           } else {
@@ -327,7 +331,10 @@ function ligarAnfitriao(b: Banco, codigo: string, uid: string, aoEntrar: AoEntra
         } else if (p.tipo === 'aluno') {
           const idJogo = mapa.get(p.uid)
           const a = j.a
-          if (idJogo && a && typeof a === 'object') aoAcao(a, idJogo)
+          if (idJogo && a && typeof a === 'object') {
+            if (a.ping) aoPing?.(idJogo)
+            else aoAcao(a, idJogo)
+          }
         }
       } catch {
         /* pedido malformado: ignora */
@@ -446,7 +453,7 @@ export async function marcarPresencaTelao(codigo: string) {
   return setInterval(f, 10000)
 }
 
-export async function entrarNaSala(codigo: string, nome: string, reassumir: boolean): Promise<string> {
+export async function entrarNaSala(codigo: string, nome: string, reassumir: boolean, emoji?: string): Promise<string> {
   const b = await conectar()
   const uid = await b.identificar()
   const info = await lerSala(codigo)
@@ -455,7 +462,7 @@ export async function entrarNaSala(codigo: string, nome: string, reassumir: bool
   const id = await b.adicionar(`salas/${codigo}/pedidos`, {
     uid,
     tipo: 'entrar',
-    j: JSON.stringify({ nome, reassumir: !!reassumir }),
+    j: JSON.stringify({ nome, emoji, reassumir: !!reassumir }),
     em: b.agora(),
   })
   return new Promise<string>((resolve, reject) => {
@@ -494,4 +501,11 @@ export async function enviarAcao(codigo: string, a: Record<string, any>) {
   const b = await conectar()
   const uid = await b.identificar()
   await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'aluno', j: JSON.stringify({ a }), em: b.agora() })
+}
+
+/** Avisa o professor que este celular está ligado (a pessoa aparece como online). */
+export async function enviarPing(codigo: string) {
+  const b = await conectar()
+  const uid = await b.identificar()
+  await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'aluno', j: JSON.stringify({ a: { ping: 1 } }), em: b.agora() })
 }

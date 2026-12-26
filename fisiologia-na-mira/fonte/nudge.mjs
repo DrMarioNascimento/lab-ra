@@ -1,0 +1,1 @@
+import fs from 'fs';const F=JSON.parse(fs.readFileSync('fixa.json'));for(const a of process.argv.slice(2)){const[k,v]=a.split('='),[j,f,q]=k.split('.');F[j][f][q]=+v}fs.writeFileSync('fixa.json',JSON.stringify(F))

@@ -10,7 +10,7 @@ Cinco anos e fechamento, cerca de 47 a 49 minutos em sala (37,4 a 39,1 simulados
 
 - `simulador/`: aula simulada no PC (telão em cima, turma embaixo, celulares em piloto automático, professor automático opcional, tela cheia).
 - `js/content/regras.js`: números e contas do jogo (renda, mata, aluguel, imposto, leilão, vitória coletiva). Espelho de `vila_regras.py` usado nas simulações.
-- `js/content/vila.js`: famílias, níveis do bem público, textos de cada ano, acontecimentos e perguntas do fechamento.
+- `js/content/vila.js`: famílias, níveis do bem público, textos e missão de cada ano, acontecimentos e perguntas do fechamento (opcional). `js/content/selos.js`: título da vila, selos, estilo de jogo e "Na vida real".
 - `js/engine.js`: motor da sala (redutor puro). `js/bots.js`: participantes simulados.
 - `js/views/`: telas do telão, do celular e do professor; `desenho.js` traz o mapa da vila, os ícones provisórios das famílias e a linha do tempo.
 - `tests/partidas.mjs`: 15 partidas sem tela, turmas de 12 a 40 (`node tests/partidas.mjs`).

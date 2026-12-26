@@ -13,7 +13,7 @@ function cartasDaPartida(st) {
   const p = carta(st.cartas.pequena), q = carta(st.cartas.ano4), g = carta(st.cartas.grande);
   const linha = (ano, c, extra) => `<div class="row" style="flex-wrap:nowrap;margin-top:6px">${ico(c.icone)}<div><b>Ano ${ano} · ${c.titulo}</b><div class="faint" style="font-size:12px">${extra}</div></div></div>`;
   return `<div class="card" style="padding:10px 12px"><b>Cartas desta partida</b><p class="faint" style="font-size:12px;margin:2px 0 0">Sorteadas pela semente da partida; a turma só vê cada uma na hora.</p>
-    ${linha(2, p, `pequena · ${p.segmento} · ${LADO[p.lado]} · ${ALVO[p.alvo]}`)}${linha(4, q.grupo === "confianca" ? { ...q, titulo: "Uma questão de confiança" } : q, `${q.grupo === "confianca" ? "confiança: cada pessoa recebe uma das 4 situações (1 em 4 de golpe, igual em todas)" : "honestidade"}${st.semTroco ? " · desligada" : ""}`)}${linha(5, g, `grande · ${g.segmento} · ${ALVO[g.alvo]}`)}</div>`;
+    ${linha(2, p, `pequena · ${p.segmento} · ${LADO[p.lado]} · ${ALVO[p.alvo]}`)}${linha(4, q.grupo === "confianca" ? { ...q, titulo: "Uma questão de confiança" } : q, `${q.grupo === "confianca" ? "confiança: cada pessoa recebe uma das 4 situações (1 em 4 de golpe, igual em todas)" : "atalho"}${st.semTroco ? " · desligada" : ""}`)}${linha(5, g, `grande · ${g.segmento} · ${ALVO[g.alvo]}`)}</div>`;
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -38,7 +38,7 @@ function relogioAula(st) {
   const min = (Date.now() - inicioAula) / 60000, plano = st.fase === "fechamento" ? 35.5 : PLANO_FIM_ANO[st.ano] ?? 2;
   const atraso = st.fase !== "fechamento" && min > plano + 1;
   const mm = `${Math.floor(min)}:${String(Math.floor((min % 1) * 60)).padStart(2, "0")}`;
-  return `<div class="card" style="padding:10px 12px${atraso ? ";border-color:#f59e0b" : ""}"><div class="row"><b class="grow">Tempo de aula</b><b class="mono">${mm}</b></div><p class="faint" style="font-size:12px;margin:4px 0 0">${atraso ? `Atrasado: o plano fecha o ano ${st.ano} perto de ${String(plano).replace(".", ",")} min. Ligue as conversas curtas${st.ano < 4 ? " ou desligue a carta do ano 4" : ""}.` : st.fase === "fechamento" ? "Plano (contado desde a entrada): o fechamento (dupla de 1 min, síntese de 1,5 e 7,5 min de perguntas no roteiro; uns 12,5 min de sala, com as trocas de tela e de lugar) vai dos 35,5 aos 48 min; sobram cerca de 2 min, menos de 1 no pior caso (com as conversas curtas, 2)." : st.fase === "entrada" ? `Plano (contado desde a entrada): entrada e famílias em cerca de 2 min; o ano 1 fecha perto de 9 min.${st.ordem.length >= 20 ? " Com 20 ou mais na sala, ligue as conversas curtas logo no ano 1: sem elas, a aula pode chegar a 49 min; com elas, fecha até os 48." : ""}` : `Plano (contado desde a entrada): o ano ${st.ano || 1} fecha perto de ${String(plano).replace(".", ",")} min; o fechamento vai dos 35,5 aos 48.`}</p></div>`;
+  return `<div class="card" style="padding:10px 12px${atraso ? ";border-color:#f59e0b" : ""}"><div class="row"><b class="grow">Tempo de aula</b><b class="mono">${mm}</b></div><p class="faint" style="font-size:12px;margin:4px 0 0">${atraso ? `Atrasado: o plano fecha o ano ${st.ano} perto de ${String(plano).replace(".", ",")} min. Ligue as conversas curtas${st.ano < 4 ? " ou desligue a carta do ano 4" : ""}.` : st.fase === "fechamento" && !st.conversaFinal ? "Fim da partida: título e selos levam cerca de 2 min. Se quiser debater, ligue a conversa final (mais uns 12 min)." : st.fase === "fechamento" ? "Plano (contado desde a entrada): o fechamento (dupla de 1 min, síntese de 1,5 e 7,5 min de perguntas no roteiro; uns 12,5 min de sala, com as trocas de tela e de lugar) vai dos 35,5 aos 48 min; sobram cerca de 2 min, menos de 1 no pior caso (com as conversas curtas, 2)." : st.fase === "entrada" ? `Plano (contado desde a entrada): entrada e famílias em cerca de 2 min; o ano 1 fecha perto de 9 min.${st.ordem.length >= 20 ? " Com 20 ou mais na sala, ligue as conversas curtas logo no ano 1: sem elas, a aula pode chegar a 49 min; com elas, fecha até os 48." : ""}` : `Plano (contado desde a entrada): o ano ${st.ano || 1} fecha perto de ${String(plano).replace(".", ",")} min; o fechamento vai dos 35,5 aos 48.`}</p></div>`;
 }
 
 // R24: o cenário profissional (opcional) do GDD, como roteiro de fala de quem conduz; a tela continua com os nomes da vila
@@ -69,7 +69,7 @@ function statusDe(st, id) {
     case "conversa": return feito(st.controle.voto?.[id] != null, "Conferiu a regra ✓", "Ainda não conferiu a regra");
     case "voto": return feito(st.voto[id] != null, "Votou ✓", "Ainda não votou");
     case "lazer": return feito(!!st.lazer?.res?.[id]?.fim, "Terminou ✓", "Ainda jogando");
-    case "fechamento": return feito(st.final[id] != null, "Respondeu ✓", "Ainda não respondeu");
+    case "fechamento": if (!st.conversaFinal) return ["Fim da partida", "ok"]; return feito(st.final[id] != null, "Respondeu ✓", "Ainda não respondeu");
     default: return ["Vendo o resultado", "info"];
   }
 }
@@ -78,7 +78,7 @@ function linhaPessoa(st, id, chefe) {
   const p = st.alunos[id], [t, tom] = statusDe(st, id), sem = semSinal(id);
   const sorteada = st.fase === "alvara" && st.alvara?.pessoa === id;
   return `<div class="pp-lin"><i class="pp-bol ${sem ? "off" : "on"}" title="${sem ? "Sem sinal" : "Com sinal"}"></i>
-    <div class="pp-txt"><b>${esc(p.nome)}${chefe ? ` <span class="pp-tag">chefia</span>` : ""}${sorteada ? ` <span class="pp-tag">sorteada</span>` : ""}</b>
+    <div class="pp-txt"><b>${p.emoji ? p.emoji + " " : ""}${esc(p.nome)}${chefe ? ` <span class="pp-tag">chefia</span>` : ""}${sorteada ? ` <span class="pp-tag">sorteada</span>` : ""}</b>
       <span class="pp-st ${tom}">${sem ? `<b class="pp-off">Sem sinal há ${tempoSem(sem)} · </b>` : ""}${esc(t)}</span></div>
     <button class="btn sm sec pp-menu" data-a="menu" data-id="${id}" aria-label="Ações para ${esc(p.nome)}" title="Ações">⋮</button></div>`;
 }
@@ -132,6 +132,11 @@ function menuModal(st) {
 const humanosDe = (st, f) => f.membros.filter((m) => !st.alunos[m]?.auto).length;
 
 export function renderProfessor(st) {
+  const h = renderProfessorBase(st);
+  if (!st.semTelao) return h;
+  return h.replace("Os totais do telão somam pessoas e vizinhos automáticos.", "Os totais somam pessoas e vizinhos automáticos.").replace("O telão e os celulares já mostram", "Os celulares já mostram").replace("o telão mostra cada uma na hora", "o celular mostra cada uma na hora");
+}
+function renderProfessorBase(st) {
   ultimoSt = st;
   return corpoProfessor(st) + menuModal(st);
 }
@@ -146,7 +151,7 @@ function corpoProfessor(st) {
   } else {
     extra = painelFamilias(st);
     const podeTrocar = st.ano < 4 || (st.ano === 4 && st.fase === "abertura");
-    if (st.fase !== "fechamento") extra = relogioAula(st) + cartasDaPartida(st) + `<div class="card" style="padding:10px 12px"><div class="row"><b class="grow">Carta do ano 4</b><button class="btn sm ${st.semTroco ? "sec" : "ok"}" data-a="troco" ${podeTrocar ? "" : "disabled"}>${st.semTroco ? "Desligada" : "Ligada"}</button></div><p class="faint" style="font-size:12px;margin:4px 0 0">Honestidade (como o dado da sorte) ou confiança. Ligada por padrão; desligue se a aula atrasar (economiza cerca de 1 min).</p></div>
+    if (st.fase !== "fechamento") extra = relogioAula(st) + cartasDaPartida(st) + `<div class="card" style="padding:10px 12px"><div class="row"><b class="grow">Carta do ano 4</b><button class="btn sm ${st.semTroco ? "sec" : "ok"}" data-a="troco" ${podeTrocar ? "" : "disabled"}>${st.semTroco ? "Desligada" : "Ligada"}</button></div><p class="faint" style="font-size:12px;margin:4px 0 0">Atalho (como o dado da sorte) ou confiança. Ligada por padrão; desligue se a aula atrasar (economiza cerca de 1 min).</p></div>
       <div class="card" style="padding:10px 12px"><div class="row"><b class="grow">Conversas curtas</b><button class="btn sm ${st.curto ? "ok" : "sec"}" data-a="curto">${st.curto ? "Ligadas" : "Desligadas"}</button></div><p class="faint" style="font-size:12px;margin:4px 0 0">Se ainda faltar tempo: conversa antes do voto em 60 s e conversa da família em 30 s nos anos 4 e 5 (economiza cerca de 1 min).</p></div>` + extra;
   }
   const anos = st.ano ? `Ano ${st.ano} de 5 · regra ${REGRAS_TXT[st.regra].nome}` : "Antes do ano 1";
@@ -155,7 +160,7 @@ function corpoProfessor(st) {
     <div class="card" style="padding:12px"><div class="faint" style="font-size:12px">Etapa ${st.k + 1} de ${FASES.length}</div><h3>${esc(nomeFase(st))}</h3>
     ${p && p.total ? `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">${p.rot}</span><b class="mono">${p.feito}/${p.total}</b></div><div class="prog" style="height:8px"><i style="width:${(100 * p.feito) / p.total}%"></i></div>` : ""}
     <div class="row" style="margin-top:10px"><button class="btn sec grow" data-a="fase" data-val="-1" ${st.k <= 1 || !st.pilha?.length ? "disabled" : ""}>Voltar</button><button class="btn grow${todos ? " ok pronto" : ""}" data-a="fase" data-val="1" ${st.k === 0 || st.fase === "fechamento" ? "disabled" : ""}>${st.fase === "familias" ? "Iniciar partida" : todos ? "Todos enviaram: avançar" : "Avançar"}</button></div>${todos ? `<p class="faint" style="font-size:12px;margin:6px 0 0">Avance em poucos segundos: a turma já espera.</p>` : ""}
-    <p class="faint" style="font-size:12px;margin:8px 0 0">${RODAPE_ETAPA[st.fase] ?? ""}</p></div>${st.fase === "resultado" ? controlePaineis(st) : ""}${st.fase === "fechamento" ? `<div class="card" style="padding:12px"><b>Pergunta ${(st.pergunta || 0) + 1} de 5 no telão</b><div class="row" style="margin-top:8px"><button class="btn sec grow" data-a="pergunta" data-val="-1" ${(st.pergunta || 0) <= 0 ? "disabled" : ""}>◀ Anterior</button><button class="btn grow" data-a="pergunta" data-val="1" ${(st.pergunta || 0) >= 4 ? "disabled" : ""}>Próxima ▶</button></div></div>${(st.pergunta || 0) === 4 ? ROTEIRO_PROFISSAO : ""}${relogioAula(st)}` : ""}${extra}</div>`;
+    <p class="faint" style="font-size:12px;margin:8px 0 0">${RODAPE_ETAPA[st.fase] ?? ""}</p></div>${st.fase === "resultado" && !st.semTelao ? controlePaineis(st) : ""}${st.fase === "fechamento" && st.semTelao ? `<div class="card" style="padding:12px"><b>Fim da partida</b><p class="faint" style="font-size:12px;margin:6px 0 0">Os celulares mostram o título da vila e os selos. Se quiser debater, faça as perguntas de viva voz.</p></div>${relogioAula(st)}` : ""}${st.fase === "fechamento" && !st.semTelao ? `<div class="card" style="padding:12px"><div class="row"><b class="grow">Conversa final no telão</b><button class="btn sm ${st.conversaFinal ? "ok" : "sec"}" data-a="conversa" data-val="${st.conversaFinal ? "0" : "1"}">${st.conversaFinal ? "Ligada" : "Desligada"}</button></div><p class="faint" style="font-size:12px;margin:6px 0 0">${st.conversaFinal ? "O telão mostra 5 perguntas para a turma conversar." : "O telão mostra o título da vila e os selos. Ligue se quiser debater."}</p></div>${st.conversaFinal ? `<div class="card" style="padding:12px"><b>Pergunta ${(st.pergunta || 0) + 1} de 5 no telão</b><div class="row" style="margin-top:8px"><button class="btn sec grow" data-a="pergunta" data-val="-1" ${(st.pergunta || 0) <= 0 ? "disabled" : ""}>◀ Anterior</button><button class="btn grow" data-a="pergunta" data-val="1" ${(st.pergunta || 0) >= 4 ? "disabled" : ""}>Próxima ▶</button></div></div>${(st.pergunta || 0) === 4 ? ROTEIRO_PROFISSAO : ""}` : ""}${relogioAula(st)}` : ""}${extra}<div class="card" style="padding:10px 12px"><div class="row"><b class="grow">Telão</b><button class="btn sm ${st.semTelao ? "sec" : "ok"}" data-a="telao" data-val="${st.semTelao ? "0" : "1"}">${st.semTelao ? "Sem telão" : "Com telão"}</button></div><p class="faint" style="font-size:12px;margin:6px 0 0">${st.semTelao ? "Só celular: cada tela já traz os exemplos e o resultado da vila." : "O telão conduz a turma. Se não tiver telão, escolha Sem telão."}</p></div></div>`;
 }
 
 // R13: segurar um painel de "Como ficou a vila" ou ir e voltar entre eles (o telão para de passar sozinho)
@@ -170,6 +175,8 @@ export function acaoProfessor(a, el, dispatch) {
     case "sortear": dispatch({ t: "sortear", seed: Date.now() }); return true;
     case "fase": dispatch({ t: "fase", dir: +el.dataset.val }); return true;
     case "pergunta": dispatch({ t: "pergunta", dir: +el.dataset.val }); return true;
+    case "telao": dispatch({ t: "config", semTelao: el.dataset.val === "1" }); return true;
+    case "conversa": dispatch({ t: "config", conversaFinal: el.dataset.val === "1" }); return true;
     case "troco": dispatch({ t: "config", semTroco: !el.classList.contains("sec") }); return true;
     case "curto": dispatch({ t: "config", curto: el.classList.contains("sec") }); return true;
     case "painel": dispatch({ t: "painel", k: el.dataset.val === "solta" ? null : +el.dataset.val }); return true;

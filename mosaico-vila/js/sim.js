@@ -1,3 +1,4 @@
+import { EMOJIS } from "./content/emojis.js";
 // /simulador: telão em cima, turma embaixo. O "cérebro" da sala roda nesta página (na sala real, no celular de quem conduz).
 import { estadoInicial, reduzir, progresso } from "./engine.js";
 import { renderTelao, duracaoTelao } from "./views/telao.js";
@@ -94,7 +95,7 @@ function montarTurma() {
 function novaSala() {
   st = estadoInicial();
   for (const k of Object.keys(locs)) delete locs[k];
-  for (let i = 0; i < nAlunos; i++) dispatch({ t: "entrar", id: `a${i + 1}`, nome: NOMES[i] });
+  for (let i = 0; i < nAlunos; i++) dispatch({ t: "entrar", id: `a${i + 1}`, nome: NOMES[i], emoji: EMOJIS[(i + 7) % EMOJIS.length] });
   montarTurma();
 }
 let faseAnt = st.fase;

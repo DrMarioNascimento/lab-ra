@@ -299,3 +299,15 @@ No fechamento do telão:
 - Votação como escolha de regra (Monopólio vs. Prosperidade).
 - Honestidade como jogo de informação (cartas).
 - Equilíbrio contrafactual.
+
+## Revisão para a Dragon Games (21/12/2026)
+Objetivo: a Vila passa a ser jogo (não aula de ética). Regras da economia inalteradas.
+- **Fim de partida** (celular e telão): título da vila, 8 selos coletivos, estilo de jogo e selos pessoais (só no celular da pessoa), placar da família ano a ano, bloco "Na vida real" (3 frases do dia a dia, sem nome de teoria). Código: `js/content/selos.js`.
+- **Conversa final** (as 5 perguntas) virou opção do Mestre (`st.conversaFinal`, padrão desligada). A teoria (Gini, Nash, autores) saiu da tela do aluno; segue só nesta documentação e em `js/views/telao.js` (função `teoria`, hoje sem uso na tela).
+- **Vocabulário**: "corrupção", "sonegação" e "honestidade" viraram "atalho" na tela do aluno e do telão.
+- **Missão do ano** (`NOVIDADE_DO_ANO[ano].missao`) e **marca na vila** (escolha de identidade nos anos 1 e 2, sem efeito em regra; selo "Palavra cumprida").
+- **Sem telão** (`st.semTelao`, botão no painel do Mestre): o celular traz o exemplo do ano, a vila e o exemplo do voto; as frases de "olhe o telão" são trocadas em `renderAluno`.
+- **Criador da sala joga** (botão flutuante "Mestre", como no Mosaico Card).
+- **Figurinha**: 40 emojis sem 🐸 (`js/content/emojis.js`), escolha na entrada, apagada para quem já foi escolhido; o estado público traz `alunos[id].emoji`.
+- **Escalas** (ESCALAS_AVALIACAO_JOGOS.md): conferência técnica passa (15 partidas, varredura de 420 telas sem jargão, entrada no navegador, partida completa no simulador nos três modos). GAMS do conteúdo 4,5 (autoavaliação; falta turma real).
+- **Não coberto**: Firebase e Google reais, iPhone, modo "só telão" da entrada padrão, expulsão sem volta.

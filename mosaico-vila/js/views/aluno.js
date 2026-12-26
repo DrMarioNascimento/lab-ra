@@ -4,6 +4,7 @@ import { LIMITES, lanceMinimo, CARGA_RENDE, CARGA_TIRA, REPLANTA_POR, REPLANTA_D
 import { carta, cartaAno4, cartaPequena, cartaComFala, textoCarta, QUEM_GOLPE, FAIXAS_PCT, GANHO_PEQUENA, GANHO_GRANDE } from "../content/cartas.js";
 import { iconeFamilia, ico, pctL, nL } from "./desenho.js";
 import { decorrido, tempoResultado } from "./telao.js";
+import { tituloDaVila, selosDaVila, selosDaPessoa, estiloDaPessoa, naVidaReal } from "../content/selos.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const n0 = (x) => Math.round(x).toLocaleString("pt-BR");
@@ -161,18 +162,53 @@ function prev5(st, id) {
 
 // R41: manual do jogador. Abre sozinho na entrada (enquanto a pessoa espera) e fica no "i" do cabeçalho; "Entendi" fecha.
 const manualAberto = (st, loc) => loc.manual === true || (loc.manual === undefined && st.fase === "entrada");
-function telaManual() {
+function telaManual(st) {
+  const tv = !st?.semTelao;
   return `<h2 class="row">${ico("ideia", "g")}Mosaico Vila: como jogar</h2>
     <div class="card man-gancho"><b>E se a sua família pudesse ganhar mais, mas a vila perdesse com isso? O que você faria, sabendo que ninguém vai ver a sua resposta?</b><p>Em cinco anos você vai descobrir. E vai descobrir também o que a turma fez.</p></div>
-    <div class="card man-bloco"><h3>A proposta</h3><p>Todos os participantes formam uma vila e cada grupo é uma família (sorteada). A vila inteira ganha ou perde junta. Não existe família vencedora.</p></div>
-    <div class="card man-bloco"><h3>Para ganhar, no fim do ano 5</h3><ul><li>bater a <b>meta</b> da regra em vigor (o telão mostra qual é e quanto falta);</li><li>manter a <b>mata</b> em 30% ou mais.</li></ul></div>
-    <div class="card man-bloco"><h3>O que você faz a cada ano</h3><ol><li>Olha o telão: ele explica a novidade do ano com um exemplo.</li><li>Responde a pergunta rápida no celular (não vale ponto).</li><li>Conversa com a família e envia a <b>sua</b> proposta. Vale a mediana da família.</li><li>Vê no telão como a vila ficou.</li></ol></div>
+    <div class="card man-bloco"><h3>A proposta</h3><p>Todos os participantes formam uma vila e cada grupo é uma família (sorteada). A vila inteira ganha ou perde junta. Não existe família vencedora: no fim, a vila ganha um título e selos.</p></div>
+    <div class="card man-bloco"><h3>Para ganhar, no fim do ano 5</h3><ul><li>bater a <b>meta</b> da regra em vigor (${tv ? "o telão mostra qual é e quanto falta" : "o seu celular mostra qual é e quanto falta"});</li><li>manter a <b>mata</b> em 30% ou mais.</li></ul></div>
+    <div class="card man-bloco"><h3>O que você faz a cada ano</h3><ol><li>${tv ? "Olha o telão: ele explica a novidade do ano com um exemplo." : "Lê a missão do ano e o exemplo na sua tela."}</li><li>Responde a pergunta rápida no celular (não vale ponto).</li><li>Conversa com a família e envia a <b>sua</b> proposta. Vale o valor do meio (a mediana) das propostas da família.</li><li>Vê como a vila ficou.</li></ol></div>
     <div class="card man-bloco"><h3>O que você decide</h3><ul><li><b>Bem público:</b> quanto da renda vai para ele. Cada nível novo aumenta a renda de todas as famílias.</li><li><b>Mata (a partir do ano 2):</b> tirar madeira rende para a sua família e gasta a mata de todos; replantar devolve um pouco.</li><li><b>Moradia (ano 3):</b> cada família precisa de 1 lote a cada 3 pessoas; quem não tem paga aluguel. No fim do ano, a turma vota a regra dos anos 4 e 5.</li><li><b>Lotes (ano 4 em diante):</b> lotes livres vão a lance fechado; o maior lance leva.</li></ul></div>
-    <div class="card man-bloco"><h3>Vale saber</h3><ul><li>As famílias não começam iguais; foi sorteio.</li><li>Suas respostas são secretas: o telão só mostra totais.</li><li>Nem tudo está neste manual. Em alguns anos, algo chega só no seu celular. Leia em silêncio e responda sem mostrar a tela.</li><li>Se algum tema pesar, você pode só observar ou falar com quem conduz.</li></ul></div>
+    <div class="card man-bloco"><h3>Vale saber</h3><ul><li>As famílias não começam iguais; foi sorteio.</li><li>Suas respostas são secretas: ${tv ? "o telão só mostra totais" : "só os totais aparecem para a turma"}.</li><li>Nem tudo está neste manual. Em alguns anos, algo chega só no seu celular. Leia em silêncio e responda sem mostrar a tela.</li><li>Se algum tema pesar, você pode só observar ou falar com quem conduz.</li></ul></div>
     <button class="btn ok block" data-a="manual">Entendi</button><p class="faint" style="text-align:center;margin:0">Para reler, toque no <b>i</b> no alto da tela.</p>`;
 }
 
+
+// Fim da partida como jogo: título da vila, selos da vila (todos veem) e selos pessoais (só quem jogou vê).
+const seloHtml = (s) => `<div class="selo${s.ganho ? "" : " apagado"}">${ico(s.icone, "g")}<b>${esc(s.nome)}</b><span>${esc(s.desc)}</span></div>`;
+function fimDaVila(st, id) {
+  const t = tituloDaVila(st), v = selosDaVila(st), p = selosDaPessoa(st, id);
+  const ganhos = v.filter((s) => s.ganho).length;
+  return `<div class="card titulo-vila"><span class="faint">Título da vila</span><h3>${esc(t.nome)}</h3><p class="muted" style="margin:0">${esc(t.frase)}</p></div>
+    <div class="card"><b>Selos da vila: ${ganhos} de ${v.length}</b><div class="selos">${v.map(seloHtml).join("")}</div></div>
+    ${(() => { const e = estiloDaPessoa(st, id); return e ? `<div class="card titulo-vila"><span class="faint">Seu estilo na vila</span><h3 style="font-size:22px">${esc(e.nome)}</h3><p class="muted" style="margin:0">${esc(e.desc)}</p></div>` : ""; })()}<div class="card"><b>Seus selos <span class="faint">(só você vê)</span></b><div class="selos">${p.map(seloHtml).join("")}</div></div>`;
+}
+
+// Sem telão: o celular carrega o que o telão mostraria (exemplo do ano, vila, exemplo do voto).
+const exemploCel = (ex, tit = "Um exemplo", st) => ex ? `<div class="card"><b>${tit}</b><ul style="margin:6px 0 0 18px;padding:0">${(typeof ex.linhas === "function" ? ex.linhas(st) : ex.linhas || []).map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>` : "";
+const MARCAS = [["Guardião da mata", "arvore-dourada", "cuidar da mata"], ["Construtor da praça", "publico-1-praca", "investir no bem público"], ["Lenhador de risco", "toco", "apostar na madeira"], ["Comerciante de lotes", "moradia-cabana", "disputar lotes"]];
+const marcaCel = (st, id) => st.marca?.[id] ? `<div class="card missao"><b>${ico(MARCAS.find((m) => m[0] === st.marca[id])?.[1] || "meta", "g")} Sua marca na vila: ${esc(st.marca[id])}</b></div>` : `<div class="card"><b>Que marca você quer deixar na vila?</b><p class="faint" style="margin:2px 0 8px">Escolha uma só. Não muda nenhuma regra: no fim, a vila mostra se você cumpriu.</p><div class="opcoes-iguais">${MARCAS.map((m) => `<button class="opt" data-a="marca" data-val="${m[0]}">${ico(m[1], "g")}<b>${m[0]}</b><span class="faint">${m[2]}</span></button>`).join("")}</div></div>`;
+const vilaCel = (st) => `<div class="card"><b>A vila agora</b><table class="vals" style="margin-top:6px"><tr><td>Mata</td><td class="n">${st.teto ? Math.round((st.mata / st.teto) * 100) : 0}%</td></tr><tr><td>Bem público (nível)</td><td class="n">${st.publico}</td></tr><tr><td>Lotes livres</td><td class="n">${(st.lotes || []).filter((x) => x == null).length}</td></tr></table></div>`;
+
+// Placar da família ao longo dos anos (patrimônio por pessoa) contra a média da vila. Só totais: ninguém vê outra família.
+const evolucaoCel = (st, f) => {
+  const H = (st.historico || []).filter((h) => h.caixa?.[f.id] != null);
+  if (!H.length) return "";
+  const val = (h, fam) => (h.caixa[fam.id] + h.lotes[fam.id] * VALOR_LOTE(h.publico)) / fam.membros.length;
+  const lin = H.map((h) => ({ ano: h.ano, eu: val(h, f), med: Object.values(st.fams).reduce((a, g) => a + val(h, g), 0) / Object.keys(st.fams).length }));
+  const max = Math.max(1, ...lin.map((l) => Math.max(l.eu, l.med)));
+  return `<div class="card"><b>Sua família ano a ano</b><p class="faint" style="margin:2px 0 6px;font-size:12px">Patrimônio por pessoa. Barra cheia: a sua. Traço: a média da vila.</p>${lin.map((l) => `<div class="evo"><span>Ano ${l.ano}</span><div class="evo-b"><i style="width:${Math.round((l.eu / max) * 100)}%"></i><u style="left:${Math.round((l.med / max) * 100)}%"></u></div><b>${n0(l.eu)}</b></div>`).join("")}</div>`;
+};
+
+// Sem telão, nenhuma frase pode mandar a pessoa olhar o telão: a turma "vê" o total.
 export function renderAluno(st, id, loc) {
+  const h = renderAlunoBase(st, id, loc);
+  if (!st.semTelao) return h;
+  const cap = (s, x) => (s === "O" ? x[0].toUpperCase() + x.slice(1) : x);
+  return h.replace(/\b([Oo]) telão mostra só /g, (m, o) => cap(o, "a turma só vê ")).replace(/\b([Oo]) telão mostra /g, (m, o) => cap(o, "a turma vê ")).replace(/o relógio do telão/g, "o tempo").replace(/\b([Oo])lhe o telão/g, "$1lhe a tela");
+}
+function renderAlunoBase(st, id, loc) {
   idAtual = id;
   if (st.encerrada) return `<div class="hd painel"><div class="p-topo">${ico("app-mosaico-vila", "m")}<div class="p-quem"><b>Mosaico Vila</b></div></div></div><div class="bd fim-tela" style="display:flex;flex-direction:column;justify-content:center;min-height:60vh"><div class="fim-ico" aria-hidden="true">✓</div><h2>Aula encerrada</h2><p class="muted">O Mestre encerrou a sessão. Obrigado pela participação, ${esc((st.alunos[id]?.nome || "").split(" ")[0])}!</p></div>`;
   // R43: a cada mudança de etapa, um aviso de 3,5 s no cabeçalho (a primeira tela não avisa)
@@ -184,7 +220,7 @@ export function renderAluno(st, id, loc) {
   const f = me?.fam ? st.fams[me.fam] : null;
   let bd = "";
   switch (st.fase) {
-    case "entrada": bd = `<h2>Você entrou. Aguarde o início</h2><p class="muted">Você está na sala como <b>${esc(me?.nome)}</b>. O Mestre vai formar as famílias antes de iniciar.</p><button class="btn sec" data-a="manual">Como jogar</button><div class="card"><p class="muted" style="margin:0">O jogo fala de dinheiro, aluguel, herança e propostas de corrupção, sempre de famílias e personagens inventados. Os pontos são de mentira. Se algum tema pesar, você pode só observar ou falar com quem conduz.</p></div>`; break;
+    case "entrada": bd = `<h2>Você entrou. Aguarde o início</h2><p class="muted">Você está na sala como <b>${me?.emoji ? me.emoji + " " : ""}${esc(me?.nome)}</b>. O Mestre vai formar as famílias antes de iniciar.</p><button class="btn sec" data-a="manual">Como jogar</button><div class="card"><p class="muted" style="margin:0">O jogo fala de dinheiro, aluguel, herança e atalhos com preço para a vila (como suborno e vista grossa), sempre de famílias e personagens inventados. Os pontos são de mentira. Se algum tema pesar, você pode só observar ou falar com quem conduz.</p></div>`; break;
     case "familias":
       bd = `<div class="card col" style="align-items:center;text-align:center">${iconeFamilia(f, 72)}<h2>${esc(f.nome)}</h2><p class="muted">${sozinho(st, f) ? "Você chefia esta família. Os 2 parentes automáticos seguem as suas decisões: a proposta do ano, o lance e o voto." : "Procure as pessoas com este símbolo e sentem juntas."}</p></div>
         ${me.achou ? enviado("Família encontrada.") : `<button class="btn ok block" data-a="achei">Achei minha família</button>`}`;
@@ -192,14 +228,14 @@ export function renderAluno(st, id, loc) {
     case "abertura": {
       const r = st.renda[f.id], nov = NOVIDADE_DO_ANO[st.ano];
       const L = linhasAbertura(r);   // R37: as linhas da abertura somam a renda do ano que o extrato do fim mostra
-      bd = `<h2>${esc(nov.titulo)}</h2><p class="muted">${esc(nov.texto)}</p><div class="card"><b>Extrato da família</b><table class="vals">
+      bd = `<div class="faint" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase">Ano ${st.ano} de 5</div><h2>${esc(nov.titulo)}</h2><div class="card missao"><b>${ico("meta", "g")} ${esc(nov.missao)}</b></div><p class="muted">${esc(nov.texto)}</p><div class="card"><b>Extrato da família</b><table class="vals">
         <tr><td>Renda (${f.membros.length} pessoas)</td><td class="n">${sinal(L.bruta)}</td></tr>
         ${r.aluguel ? `<tr><td>Aluguel pago (falta${r.falta === 1 ? " 1 lote" : `m ${r.falta} lotes`})</td><td class="n">${sinal(-L.aluguel)}</td></tr>` : ""}
         ${r.recebido ? `<tr><td>Aluguel recebido</td><td class="n">${sinal(L.recebido)}</td></tr>` : ""}
         ${r.imposto ? `<tr><td>Imposto ao bem público (lotes e pessoas)</td><td class="n">${sinal(-L.imposto)}</td></tr>` : ""}
         ${r.piso ? `<tr><td>Piso de renda</td><td class="n">${sinal(L.piso)}</td></tr>` : ""}
         ${r.aluguel || r.recebido || r.imposto || r.piso ? `<tr><td><b>Renda do ano</b></td><td class="n"><b>${sinal(L.total)}</b></td></tr>` : ""}
-        <tr><td>Lotes</td><td class="n">${f.lotes}</td></tr></table></div>${st.ano >= 3 ? `<p class="faint">Regra: ${REGRAS_TXT[st.regra].nome}. ${esc(REGRAS_TXT[st.regra].curto)}</p>` : ""}${st.ano === 5 ? prev5(st, id) : controle(st, id)}`;
+        <tr><td>Lotes</td><td class="n">${f.lotes}</td></tr></table></div>${st.semTelao ? exemploCel(EXEMPLO_DO_ANO[st.ano], "Um exemplo", st) + vilaCel(st) : ""}${st.ano <= 2 && !me?.auto ? marcaCel(st, id) : ""}${st.ano >= 3 ? `<p class="faint">Regra: ${REGRAS_TXT[st.regra].nome}. ${esc(REGRAS_TXT[st.regra].curto)}</p>` : ""}${st.ano === 5 ? prev5(st, id) : controle(st, id)}`;
       break;
     }
     case "decidir": {
@@ -218,7 +254,7 @@ export function renderAluno(st, id, loc) {
       // R28: no ano 5, a proposta grande aceita pode mudar a renda do ano depois da abertura; o celular diz de quanto para quanto
       const rA = st.ano === 5 ? st.rendaAbertura?.[f.id]?.total : null, rN = st.renda?.[f.id]?.total;
       const rendaMudou = rA != null && rN != null && Math.round(rA) !== Math.round(rN) ? `<div class="card"><p class="muted" style="margin:0">A proposta grande mudou a renda da família neste ano: de ${n0(rA)} para ${n0(rN)} (${st.alvara?.alvo === "mata" ? "a mata caiu, e a renda da mata mudou" : "o bem público caiu um nível"}).</p></div>` : "";
-      bd = merc + rendaMudou + conversa + `<div class="${falta > 0 ? "surge trava" : ""}" style="--a:${Math.max(0, falta).toFixed(2)}s"><h2>Sua proposta para a família</h2><p class="faint">Vale a mediana das propostas da família.</p>
+      bd = merc + rendaMudou + conversa + `<div class="${falta > 0 ? "surge trava" : ""}" style="--a:${Math.max(0, falta).toFixed(2)}s"><h2>Sua proposta para a família</h2><p class="faint">Vale o valor do meio (a mediana) das propostas da família.</p>
         <div class="card"><div class="row" style="justify-content:space-between"><b class="row">${ico("economia")}Bem público</b><b class="mono" data-eco="pub" data-eco-fmt="{v}% da renda">${loc.pub}% da renda</b></div><input type="range" min="0" max="${LIMITES.pub}" step="5" value="${loc.pub}" data-in="pub" data-key="pub"><p class="faint" style="margin:0">Nível ${st.publico}: ${esc(NIVEIS_PUBLICO[st.publico])}. ${st.publico >= NIVEL_MAX ? "É o nível máximo: o que entrar agora não sobe mais o bem público nem fica guardado." : `Faltam ${n0(Math.max(0, PONTOS_NIVEL * Object.keys(st.fams).length - (st.acumulado || 0)))} pontos da vila para o nível ${st.publico + 1}.`}</p></div>
         ${st.ano >= 2 ? `<div class="card"><div class="row" style="justify-content:space-between"><b class="row">${ico("arvore-cubos")}Replantar a mata</b><b class="mono" data-eco="rep" data-eco-fmt="{v}% da renda">${loc.rep}% da renda</b></div><input type="range" min="0" max="${LIMITES.rep}" step="5" value="${loc.rep}" data-in="rep" data-key="rep"><p class="faint" style="margin:0">Cada 5 pontos devolvem ${pcMata(st, REPLANTA_DEVOLVE)} à mata.${st.mata >= 0.9 * st.teto ? " A mata está quase cheia: o que passar de 100% não conta." : ""}</p></div>
         <div class="card"><b class="row">${ico("arvore-redonda")}Cargas de madeira</b><p class="faint" style="margin:2px 0 8px">Cada carga rende ${CARGA_RENDE} à família e tira ${pcMata(st, CARGA_TIRA)} da mata. Mata hoje: ${pctL(st.mata / st.teto)} (50% ou mais: +2 de renda por pessoa; abaixo de 30%: −4).</p><div class="dirs">${[0, 1, 2, 3].map((k) => `<button class="btn ${loc.car === k ? "warn on" : "sec"}" data-a="car" data-val="${k}">${k}</button>`).join("")}</div></div>` : ""}
@@ -282,7 +318,7 @@ export function renderAluno(st, id, loc) {
     case "resultado": {
       // R13: dois tempos. Primeiro a vila inteira no telão; o extrato da família aparece aqui quando começa o último painel.
       const fx = st.fechamento?.extrato?.[f.id];
-      const tr = tempoResultado(st), falta = st.painel != null ? (st.painel >= tr.n - 1 ? -10 : 999) : tr.ultimo - decorrido(st);   // atraso negativo: a animação já andou
+      const tr = tempoResultado(st), falta = st.semTelao ? -10 : st.painel != null ? (st.painel >= tr.n - 1 ? -10 : 999) : tr.ultimo - decorrido(st);   // atraso negativo: a animação já andou
       const pessoal = [];
       if (st.ano === 2 && st.pequena.votos[id] != null) pessoal.push(st.pequena.valeu === false ? "Com menos de 5 respostas, a proposta não valeu: ninguém ganhou os pontos e nada se perdeu." : st.pequena.votos[id] ? `Você aceitou a proposta: +${GANHO_PEQUENA} no seu placar pessoal.` : "Você recusou a proposta.");   // R36: o +2 só quando a proposta valeu
       if (st.ano === 4 && st.cartas && st.mente[id] != null) {
@@ -300,13 +336,13 @@ export function renderAluno(st, id, loc) {
         <tr><td><b>Patrimônio</b></td><td class="n"><b>${n0(patrimonio(f, st.publico))}</b></td></tr>
         <tr><td>Patrimônio por pessoa</td><td class="n">${n0(porPessoa(st, f))}</td></tr>
         <tr><td>Posição por pessoa (só vocês veem)</td><td class="n">${posicao(st, f)}º de ${Object.keys(st.fams).length}</td></tr></table></div>
-        ${pessoal.length ? `<button class="btn sec block" data-a="verPessoal" data-val="${st.ano}">Ver o que é só seu (incline a tela)</button>` : ""}${metaCelular(st)}</div>`;
-      bd = espera + extrato;
+        ${evolucaoCel(st, f)}${pessoal.length ? `<button class="btn sec block" data-a="verPessoal" data-val="${st.ano}">Ver o que é só seu (incline a tela)</button>` : ""}${metaCelular(st)}</div>`;
+      bd = (st.semTelao ? vilaCel(st) : espera) + extrato;
       break;
     }
     case "conversa":
       // R16: conversa de 90 s antes do voto; o celular confere a regra e espera o voto abrir
-      bd = `<h2 class="row">${ico("balanca", "g")}Antes do voto: conversem</h2><p class="muted">Com a família, ${st.curto ? 60 : 90} segundos: qual meta vocês querem, patrimônio médio alto ou ninguém muito atrás? Qual regra ajuda mais nisso, e quem ganha e quem paga em cada uma? <b>Quando o relógio do telão acabar, quem conduz abre o voto.</b></p>${controle(st, id)}
+      bd = `<h2 class="row">${ico("balanca", "g")}Antes do voto: conversem</h2><p class="muted">Com a família, ${st.curto ? 60 : 90} segundos: qual meta vocês querem, patrimônio médio alto ou ninguém muito atrás? Qual regra ajuda mais nisso, e quem ganha e quem paga em cada uma? <b>${st.semTelao ? "Quando o tempo acabar, quem conduz abre o voto." : "Quando o relógio do telão acabar, quem conduz abre o voto."}</b></p>${st.semTelao ? exemploCel(EXEMPLO_VOTO, "Um exemplo das duas regras") : ""}${controle(st, id)}
         <div class="card"><b>${esc(REGRAS_TXT.monopolio.nome)}</b><p class="faint" style="margin:2px 0 6px">${esc(REGRAS_TXT.monopolio.curto)}</p><b>${esc(REGRAS_TXT.prosperidade.nome)}</b><p class="faint" style="margin:2px 0 0">${esc(REGRAS_TXT.prosperidade.curto)}</p></div>
         ${duasMetasCel()}`;   // R19 e R20
       break;
@@ -319,11 +355,11 @@ export function renderAluno(st, id, loc) {
       // R10: placar da pessoa = a parte dela no patrimônio da família + os pontos pessoais; só ela vê
       const parte = patrimonio(f, st.publico) / f.membros.length, pes = st.pessoal[id] || 0;
       // R21: os pontos pessoais (que podem entregar quem aceitou a proposta grande) ficam atrás de um toque
-      bd = `<h2>Fechamento</h2><div class="card" style="font-size:13px;background:#10223b;padding:8px;border-radius:8px;margin-bottom:8px"><b>Teoria dos jogos</b><br>Tragédia dos comuns (mata) · Free-rider · Votação de regra · Honestidade · Equilíbrio contrafactual · Equilíbrio de Nash</div><div class="card" style="font-size:13px;background:#10223b;padding:8px;border-radius:8px;margin-bottom:8px"><b>Dinâmica de grupos</b><br>Identidade da família · Norma social · Comparação · Sanção coletiva · Reputação</div><div class="card" style="font-size:13px;background:#10223b;padding:8px;border-radius:8px;margin-bottom:8px"><b>Gini do patrimônio:</b> ${st.historico?.length ? (st.historico[st.historico.length-1].gini?.toFixed(2) || "—") : "—"}<br><span style="font-size:11px">Índice de Gini do patrimônio por pessoa: mede a desigualdade. 0 = igualdade total · 1 = desigualdade máxima (uma família detém tudo).</span></div><div class="card"><b>A família</b><table class="vals" style="margin-top:6px"><tr><td>Sua parte no patrimônio da família (${n0(patrimonio(f, st.publico))} ÷ ${f.membros.length})</td><td class="n">${n0(parte)}</td></tr></table>` +
+      bd = `<h2 class="row">${ico(st.vitoria ? "trofeu" : "meta", "g")}Fim da partida</h2>${fimDaVila(st, id)}${evolucaoCel(st, f)}<div class="card"><b>Na vida real</b><ul style="margin:6px 0 0 18px;padding:0">${naVidaReal(st).map((l) => `<li style="margin:4px 0">${esc(l)}</li>`).join("")}</ul></div><div class="card"><b>Sua família</b><table class="vals" style="margin-top:6px"><tr><td>Sua parte no patrimônio da família (${n0(patrimonio(f, st.publico))} ÷ ${f.membros.length})</td><td class="n">${n0(parte)}</td></tr></table>` +
         (loc.verPessoal === "fim" ? `<table class="vals" style="margin-top:6px"><tr><td>Seus pontos pessoais</td><td class="n">${n0(pes)}</td></tr><tr><td><b>Seu placar</b></td><td class="n"><b>${n0(parte + pes)}</b></td></tr></table><p class="faint" style="margin:6px 0 0">Os pontos pessoais não entram no caixa da família, nas metas nem no telão.</p><button class="btn sec block" data-a="verPessoal" data-val="0" style="margin-top:8px">Esconder</button>`
           : `<button class="btn sec block" data-a="verPessoal" data-val="fim" style="margin-top:8px">Ver seu placar pessoal (incline a tela)</button>`) + `</div>` +
-        (ja ? enviado("Obrigado!") : `<div class="card"><b>O que mais te guiou hoje?</b><div class="row" style="margin-top:6px">${GUIAS.map((g) => `<button class="btn sm ${loc.guia === g ? "on" : "sec"} grow" data-a="guia" data-val="${g}">${g}</button>`).join("")}</div>
-          <b style="display:block;margin-top:10px">E o que mais pesou?</b><div class="row" style="margin-top:6px">${MOTIVOS.map((m) => `<button class="btn sm ${loc.motivo === m ? "on" : "sec"}" data-a="motivo" data-val="${m}">${m}</button>`).join("")}</div>
+        (!st.conversaFinal ? "" : ja ? enviado("Obrigado!") : `<div class="card"><b>Se quiser contar: como você jogou?</b><div class="row" style="margin-top:6px">${GUIAS.map((g) => `<button class="btn sm ${loc.guia === g ? "on" : "sec"} grow" data-a="guia" data-val="${g}">${g}</button>`).join("")}</div>
+          <b style="display:block;margin-top:10px">E o que mais pesou nas suas escolhas?</b><div class="row" style="margin-top:6px">${MOTIVOS.map((m) => `<button class="btn sm ${loc.motivo === m ? "on" : "sec"}" data-a="motivo" data-val="${m}">${m}</button>`).join("")}</div>
           <button class="btn ok block" style="margin-top:10px" data-a="final" ${loc.guia && loc.motivo ? "" : "disabled"}>Enviar</button></div>`);
       break;
     }
@@ -341,6 +377,7 @@ export function acaoAluno(a, el, { st, id, loc, dispatch }) {
     case "car": loc.car = +val; return true;
     case "propor": dispatch({ t: "propor", id, p: { pub: loc.pub, rep: loc.rep, car: loc.car } }); return true;
     case "prever": dispatch({ t: "prever", id, v: val }); return true;
+    case "marca": dispatch({ t: "marca", id, v: val }); return true;
     case "rolar": loc.face = 1 + Math.floor(Math.random() * 6); return true;
     case "mente": dispatch({ t: "mente", id, face: loc.face, acertei: val === "1" }); return true;   // dado: "acertei"; carta: ficar/confiar
     case "controle": dispatch({ t: "controle", id, op: +val }); return true;

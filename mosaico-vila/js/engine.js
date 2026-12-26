@@ -1,3 +1,4 @@
+import { EMOJIS } from "./content/emojis.js";
 // Mosaico Vila · motor da sala: estado único + redutor puro (mesma casca da Ângulos e da Viagem do O₂).
 import { FAMILIAS, EVENTOS } from "./content/vila.js";
 import { carta, cartaAno4, distribuirSituacoes, distribuirFalas, sortearCartas, GANHO_PEQUENA, GANHO_GRANDE, GANHO_HONESTIDADE, RISCO_CONFIANCA, CHANCE_GOLPE, ESTRAGO_MATA } from "./content/cartas.js";
@@ -66,7 +67,7 @@ export function estadoInicial() {
     props: {}, lances: {}, previsao: {}, mente: {}, dado: {}, alvara: { pessoa: null, votos: {}, aceito: null, aceitariam: null },
     pequena: { votos: {}, aceitaram: null, n: 0, estrago: null }, golpe: {}, quem: {}, palpitePct: {}, prev5: {},
     voto: {}, votoTrocou: null, votoPct: null, leilao: null, pessoal: {}, historico: [], final: {}, pulados: {},
-    controle: {}, palpite: {}, semTroco: false, cartas: null, painel: null,
+    controle: {}, palpite: {}, semTroco: false, conversaFinal: false, semTelao: false, cartas: null, painel: null,
   };
 }
 
@@ -109,7 +110,7 @@ export function reduzir(st, a) {
   switch (a.t) {
     case "entrar":
       if (s.fase !== "entrada" || s.alunos[a.id]) break;
-      s.alunos[a.id] = { id: a.id, nome: String(a.nome).trim().slice(0, 24), fam: null, achou: false, forma: ["m", "f"].includes(a.forma) ? a.forma : "n" };
+      s.alunos[a.id] = { id: a.id, nome: String(a.nome).trim().slice(0, 24), fam: null, achou: false, forma: ["m", "f"].includes(a.forma) ? a.forma : "n", emoji: EMOJIS.includes(a.emoji) ? a.emoji : null };
       s.ordem.push(a.id); s.pessoal[a.id] = 0;
       break;
     case "sortear": {
@@ -193,6 +194,7 @@ export function reduzir(st, a) {
       };
       break;
     }
+    case "marca": if (s.alunos[a.id] && !(s.marca?.[a.id]) && ["Guardião da mata", "Construtor da praça", "Lenhador de risco", "Comerciante de lotes"].includes(a.v)) (s.marca ??= {})[a.id] = a.v; break;   // marca escolhida: só identidade, não muda nenhuma regra
     case "prever": if (s.fase === "decidir") (s.previsao[s.ano] ??= {})[a.id] = a.v; break;
     // carta do ano 4: "acertei" no dado, "ficar" na honestidade, "confiar" na confiança (todas pessoais e secretas)
     case "mente": if (s.fase === "mente" && s.alunos[a.id] && s.mente[a.id] == null) { s.mente[a.id] = !!a.acertei; if (a.face) s.dado[a.id] = a.face; } break;
@@ -211,6 +213,8 @@ export function reduzir(st, a) {
     case "palpite": if (s.fase === "lances" && s.alunos[a.id]) (s.palpite[s.ano] ??= {})[a.id] = a.v; break;
     case "config":
       if (typeof a.semTroco === "boolean" && !(s.ano >= 4 && s.fase !== "abertura")) s.semTroco = a.semTroco;
+      if (typeof a.semTelao === "boolean") { s.semTelao = a.semTelao; if (a.semTelao) s.conversaFinal = false; }   // sem telão: o celular carrega tudo (exemplos, vila, voto)
+      if (typeof a.conversaFinal === "boolean" && !s.semTelao) s.conversaFinal = a.conversaFinal;   // fim de partida com conversa final (opcional)
       if (typeof a.curto === "boolean") s.curto = a.curto;   // R17: aula atrasada: conversa do voto em 60 s e da família em 30 s nos anos 4 e 5
       break;
     case "lance": {
@@ -387,7 +391,7 @@ export function progresso(s) {
     case "abertura": return s.ano <= 4 ? { rot: "responderam a pergunta", feito: Object.keys(s.controle[s.ano] || {}).length, total: n } : { rot: "deram o palpite", feito: Object.keys(s.prev5).length, total: n };
     case "conversa": return { rot: "conferiram a regra", feito: Object.keys(s.controle.voto || {}).length, total: n };
     case "voto": return { rot: "votaram", feito: Object.keys(s.voto).length, total: n };
-    case "fechamento": return { rot: "responderam", feito: Object.keys(s.final).length, total: n };
+    case "fechamento": if (!s.conversaFinal) return null; return { rot: "responderam", feito: Object.keys(s.final).length, total: n };
     default: return null;
   }
 }
