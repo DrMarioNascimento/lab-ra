@@ -14,6 +14,8 @@ Documento de projeto, não vai para o jogador.
 | 0.5.2 | 25/12/2026 | Planta: nomes dos cômodos em duas linhas, em plaquinhas. |
 | 0.6.0 | 25/12/2026 | Quatro armas para escolher na tela de preparo (Fuzil de pulso, Compacta, Carabina de precisão e Lançador dragão), só de aparência; retrato de perfil de cada uma. |
 | 0.6.1 | 25/12/2026 | Carregador, gatilho, punho e coronha das três armas táticas refeitos (vista de perfil); o Lançador dragão saiu e entrou o Pulsar estelar, de visual espacial. |
+| 0.6.2 e 0.6.3 | 25/12/2026 | Pulsar estelar refeito duas vezes; ficou a pistola de raios em estilo retrô, na cor da equipe. |
+| 0.7.0 | 25/12/2026 | Quatro armas aprovadas (Fuzil de pulso, Compacta, Carabina de precisão, Pulsar estelar). Aba Arma nos ajustes: troca de arma a qualquer momento, até no meio da partida; a cor dos detalhes é sempre a da equipe. |
 
 ## Feito
 

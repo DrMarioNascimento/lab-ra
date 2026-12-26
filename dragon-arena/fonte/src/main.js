@@ -19,7 +19,7 @@ const J = { ajustes, guarda, toque, VERSAO, partida: null, pausado: false, vel: 
 window.__J = J;
 
 const $ = (s) => document.querySelector(s);
-function aplicaAjustes() { aplicaTela(ajustes); document.body.classList.toggle('mouse', !toque); aplicaLayout(ajustes); guarda.grava('ajustes', ajustes); if (J.cena) { J.cena.fovBase = ajustes.fov; J.cena.semArma = !ajustes.arma; J.cena.armaTipo = ajustes.armaTipo; J.cena.redimensiona(); } if (J.partida) { J.partida.o.assist = ajustes.assist; J.partida.o.assistV = ajustes.assist && toque; } }
+function aplicaAjustes() { aplicaTela(ajustes); document.body.classList.toggle('mouse', !toque); aplicaLayout(ajustes); guarda.grava('ajustes', ajustes); if (J.cena) { J.cena.fovBase = ajustes.fov; J.cena.semArma = !ajustes.arma; J.cena.armaTipo = ajustes.armaTipo; J.cena.trocaArma(); J.cena.redimensiona(); } if (J.partida) { J.partida.o.assist = ajustes.assist; J.partida.o.assistV = ajustes.assist && toque; } }
 J.aplica = aplicaAjustes; J.padrao = AJ_PADRAO;
 aplicaAjustes();
 

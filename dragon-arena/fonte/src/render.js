@@ -107,6 +107,9 @@ export class Cena {
   }
 
   retratosArmas(cor, w = 360, h = 150) { const k = cor + w; if (!this._ret || this._retCor !== k) { this._ret = retratos(cor, w, h); this._retCor = k; } return this._ret; }
+  // arma em primeira pessoa; pode ser trocada no meio da partida pelos ajustes (a cor é sempre a da equipe)
+  fazVm(cor) { if (this.vm) { this.cam.remove(this.vm.g); this.vm = null; } if (this.vmLuz) { this.cam.remove(this.vmLuz); this.vmLuz = null; } const tp = POSE[this.armaTipo] ? this.armaTipo : 'fuzil', ps = POSE[tp]; this.vm = criaArma(tp, cor); this.vm.tipo = tp; this.vm.cor = new THREE.Color(cor); this.vm.g.position.set(ps[0], ps[1], ps[2]); this.vm.g.rotation.y = ps[3]; this.vm.g.scale.setScalar(ps[4]); this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(cor, tp === 'estelar' ? 0.3 : 0.12, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
+  trocaArma() { const m = this.m; if (!m || !m.humano || !this.vm) return; const tp = POSE[this.armaTipo] ? this.armaTipo : 'fuzil'; if (tp !== this.vm.tipo) this.fazVm(m.equipes[m.humano.time].cor); }
   preparaPartida(m) {
     this.limpaPartida(); this.m = m; const hum = m.humano;
     this.bonecos = m.ch.map((c) => {
@@ -118,7 +121,7 @@ export class Cena {
       return b;
     });
     // lançador em primeira pessoa
-    if (hum) { const eq = m.equipes[hum.time]; const tp = POSE[this.armaTipo] ? this.armaTipo : 'fuzil', ps = POSE[tp]; this.vm = criaArma(tp, eq.cor); this.vm.cor = new THREE.Color(eq.cor); this.vm.g.position.set(ps[0], ps[1], ps[2]); this.vm.g.rotation.y = ps[3]; this.vm.g.scale.setScalar(ps[4]); this.vm.base = this.vm.g.position.clone(); this.vm.recuo = 0; this.cam.add(this.vm.g); const l = new THREE.PointLight(eq.cor, tp === 'estelar' ? 0.3 : 0.12, 2); l.position.set(0.2, -0.1, -0.5); this.cam.add(l); this.vmLuz = l; }
+    if (hum) this.fazVm(m.equipes[hum.time].cor);
     this.objetosDeMissao();
   }
   limpaPartida() {

@@ -92,7 +92,7 @@ export class Telas {
     const L = (k) => { const r = R[k]; const v = r[5] ? 1 - a[k] : a[k]; return `<label class="ajuste"><span>${r[0]}</span><input type="range" data-k="${k}" min="${r[1]}" max="${r[2]}" step="${r[3]}" value="${v}"><b data-v="${k}">${r[4](v)}</b></label>`; };
     const T = (k, nome) => `<button class="b3 ${a[k] ? '' : 'escuro'}" data-t="${k}" aria-pressed="${a[k] ? 'true' : 'false'}">${nome}</button>`;
     const E = (k, ops) => ops.map(([v, n]) => `<button class="b3 ${a[k] === v ? '' : 'escuro'}" data-e="${k}" data-v2="${v}">${n}</button>`).join('');
-    const ABAS = [['controles', 'Controles'], ['mira', 'Mira'], ['planta', 'Planta'], ['tela', 'Tela'], ['som', 'Som']]; const CORES = ['#ffffff', '#7dffa8', '#ffe45a', '#66e6ff', '#ff8ad8', '#ff9a3d'];
+    const ABAS = [['controles', 'Controles'], ['arma', 'Arma'], ['mira', 'Mira'], ['planta', 'Planta'], ['tela', 'Tela'], ['som', 'Som']]; const CORES = ['#ffffff', '#7dffa8', '#ffe45a', '#66e6ff', '#ff8ad8', '#ff9a3d'];
     const corpo = () => {
       if (aba === 'controles') return `<div class="cx"><h3>Direcionais</h3><div class="chips">${E('modo', [['lado', 'Dois direcionais'], ['girar', 'Anda e vira no esquerdo']])}</div>
           <p class="nota" style="margin:6px 0">${a.modo === 'girar' ? 'O esquerdo anda para a frente, dá ré e vira para os lados. O direito continua girando.' : 'O esquerdo anda para todos os lados. O direito gira: para os lados gira enquanto você segura; puxar para trás dá meia-volta (180°) e as diagonais de trás viram 135°.'} Arrastar o dedo em qualquer lugar livre da tela mira para cima e para baixo.</p>
@@ -101,6 +101,9 @@ export class Telas {
           <p class="nota" style="margin:6px 0 4px"><b>Legenda dos controles</b></p><div class="chips">${E('legenda', [['completa', 'Completa'], ['graus', 'Só os graus'], ['nenhuma', 'Sem legenda']])}</div>
           <p class="nota" style="margin:4px 0 6px">${a.legenda === 'completa' ? 'Nome em cada botão, setas e graus nos direcionais. Boa para as primeiras partidas.' : (a.legenda === 'graus' ? 'Só as setas e os graus no direcional de girar.' : 'Só os desenhos, sem nenhum texto.')}</p>
           <div class="chips">${T('canhoto', 'Mão esquerda')}${T('vibra', 'Vibração')}</div></div>`;
+      if (aba === 'arma') { const m = J.partida; const eq = m ? m.equipes[m.humano.time] : this.par()[J.escolha.lado || 0]; const ret = J.cena.retratosArmas(eq.cor);
+        return `<div class="cx" style="grid-column:1/-1"><h3>Sua arma</h3><div class="armas">${ARMAS.map((w) => `<button class="b3 ${a.armaTipo === w.id ? 'sel' : 'escuro'}" data-arma="${w.id}"><img src="${ret[w.id + ':perfil']}" alt=""><b>${w.nome}</b><span>${w.frase}</span></button>`).join('')}</div>
+          <p class="nota" style="margin:8px 0 6px">Você troca de arma quando quiser, até no meio da partida. Só muda a aparência: alcance, cargas e força do disparo são iguais para todo mundo. A cor dos detalhes é a da sua equipe (<b style="color:${eq.cor}">${eq.nome}</b>) e não dá para mudar.</p><div class="chips">${T('arma', 'Mostrar a arma na tela')}</div></div>`; }
       if (aba === 'mira') return `<div class="cx"><h3>Mira</h3>${L('miraT')}${L('miraO')}<p class="nota" style="margin:6px 0 4px"><b>Cor</b></p><div class="cores">${CORES.map((c) => `<button data-cor="${c}" class="${a.miraCor === c ? 'sel' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>
           <div class="previa"><div class="mira-p" style="transform:scale(${a.miraT});opacity:${a.miraO};--mc:${a.miraCor}"><i></i></div></div></div>
         <div class="cx"><h3>Ajuda</h3><div class="chips">${T('assist', 'Ajuda de mira')}${T('miraPonto', 'Ponto no centro')}${T('cargas', 'Cargas embaixo da mira')}</div>
@@ -108,7 +111,7 @@ export class Telas {
       if (aba === 'planta') return `<div class="cx"><h3>Planta da casa</h3>${L('mapaO')}${L('mapaT')}<div class="chips" style="margin-top:6px">${E('mapaReto', [[false, 'Inclinada'], [true, 'Reta']])}</div></div>
         <div class="cx"><h3>Como abre</h3><div class="chips">${E('mapaToque', [[false, 'Só enquanto segura'], [true, 'Um toque abre, outro fecha']])}</div><div class="chips" style="margin-top:8px">${T('mapaNomes', 'Nomes e pesos dos cômodos')}</div>
           <p class="nota" style="margin:8px 0 0">A planta mostra o térreo e o piso de cima lado a lado, os cômodos na cor de quem domina, você e os seus aliados. Adversário nunca aparece.</p></div>`;
-      if (aba === 'tela') return `<div class="cx"><h3>Imagem</h3><div class="chips">${E('qualidade', [['baixa', 'Leve'], ['media', 'Equilibrada'], ['alta', 'Detalhada']])}</div>${L('fov')}<div class="chips" style="margin-top:6px">${T('arma', 'Mostrar o lançador')}</div></div>
+      if (aba === 'tela') return `<div class="cx"><h3>Imagem</h3><div class="chips">${E('qualidade', [['baixa', 'Leve'], ['media', 'Equilibrada'], ['alta', 'Detalhada']])}</div>${L('fov')}</div>
         <div class="cx"><h3>O que aparece</h3><div class="chips">${T('painel', 'Painel de objetivo')}${T('feed', 'Avisos no canto')}${T('contraste', 'Mais contraste')}${T('calmo', 'Menos movimento')}</div>
           <p class="nota" style="margin:8px 0 0">Menos movimento tira o balanço ao andar e as animações da tela.</p></div>`;
       return `<div class="cx"><h3>Som</h3>${L('volume')}<div class="chips" style="margin-top:6px">${T('mudo', 'Sem som')}${T('vibra', 'Vibração')}</div></div><div class="cx"><h3>Avisos</h3><p class="nota" style="margin:0">Todo aviso sonoro também aparece escrito na tela. A vibração depende do aparelho: no iPhone, o navegador não deixa o jogo vibrar.</p></div>`;
@@ -120,7 +123,7 @@ export class Telas {
         <div class="grade2">${corpo()}</div>`);
       t.oninput = (e) => { const k = e.target.dataset.k; if (!k) return; const r = R[k]; const v = +e.target.value; a[k] = r[5] ? +(1 - v).toFixed(2) : v; t.querySelector(`[data-v="${k}"]`).textContent = r[4](v); this.aplica(); const pv = t.querySelector('.mira-p'); if (pv) { pv.style.transform = `scale(${a.miraT})`; pv.style.opacity = a.miraO; } };
       t.onclick = (e) => { const b2 = e.target.closest('button'); if (!b2) return; const d = b2.dataset;
-        if (d.aba) { aba = d.aba; desenha(); } if (d.t) { a[d.t] = !a[d.t]; this.aplica(); desenha(); } if (d.e) { const v = d.v2; a[d.e] = v === 'true' ? true : (v === 'false' ? false : v); if (d.e === 'qualidade') { J.cena.qualidade = a.qualidade; } this.aplica(); desenha(); } if (d.cor) { a.miraCor = d.cor; this.aplica(); desenha(); }
+        if (d.aba) { aba = d.aba; desenha(); } if (d.t) { a[d.t] = !a[d.t]; this.aplica(); desenha(); } if (d.e) { const v = d.v2; a[d.e] = v === 'true' ? true : (v === 'false' ? false : v); if (d.e === 'qualidade') { J.cena.qualidade = a.qualidade; } this.aplica(); desenha(); } if (d.cor) { a.miraCor = d.cor; this.aplica(); desenha(); } if (d.arma) { a.armaTipo = d.arma; this.aplica(); desenha(); }
         if (d.a === 'padrao') { const b0 = J.padrao(); for (const k in a) delete a[k]; Object.assign(a, b0, { assist: J.toque }); J.cena.qualidade = a.qualidade; this.aplica(); desenha(); this.aviso('Todos os ajustes voltaram ao padrão.'); } if (d.a === 'editor') this.editor(() => this.ajustes(volta, 'controles')); if (d.a === 'volta') volta(); };
     };
     desenha();
