@@ -21,7 +21,7 @@ export function quemSou(guarda) { let q = guarda.le('quem', ''); if (!q) { q = M
 // o que o jogo anota sozinho, sem nome e sem e-mail: aparelho, tela, ajustes de controle e as últimas partidas
 export function automatico(J) {
   const a = J.ajustes, n = navigator; const ua = n.userAgent || ''; const ap = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'outro';
-  return { aparelho: ap, navegador: /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : 'outro', tela: screen.width + 'x' + screen.height, janela: innerWidth + 'x' + innerHeight, toque: !!J.toque,
+  return { site: location.host, aparelho: ap, navegador: /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : 'outro', tela: screen.width + 'x' + screen.height, janela: innerWidth + 'x' + innerHeight, toque: !!J.toque,
     controle: a.modo, legenda: a.legenda, arma: a.armaTipo, botoes: Math.round((a.bs || 1) * 100), movidos: Object.keys(a.b || {}).length, ajudaMira: !!a.assist, qualidade: a.qualidade, partidas: J.guarda.le('historico', []).slice(-8) };
 }
 export function monta(J, r) { return { t: Date.now(), v: J.VERSAO, quem: quemSou(J.guarda), notas: r.notas, missao: corta(r.missao, 16), gostou: corta(r.gostou, 800), mudaria: corta(r.mudaria, 800), auto: JSON.stringify(automatico(J)).slice(0, 3000) }; }
