@@ -21,15 +21,17 @@ A tolerância de empate do alvo 2 foi acrescentada durante o ajuste.
 | F1. Concentração | 10 | 10 | 10 | 10 | 10 | 10 |
 | F2. Clareza da meta | 10 | 10 | 10 | 10 | 10 | 10 |
 | F3. Retorno | 10 | 10 | 9,8 | 10 | 10 | 10 |
-| F4. Desafio | 10 | 10 | 10 | 10 | 10 | 9,7 |
+| F4. Desafio | 10 | 10 | 10 | 10 | 10 | 9,5† |
 | F5. Autonomia | 10 | 10 | 10 | 10 | 10 | 10 |
 | F6. Imersão (condições) | 10 | 10 | 10 | 10 | 10 | 10 |
-| F7. Ganho de conhecimento | 9,9 | 9,9 | 9,9 | 9,9 | 10 | 9,6 |
+| F7. Ganho de conhecimento | 9,9 | 9,9 | 9,9 | 9,9 | 10 | 9,5† |
 | F8. Facilidade de jogar | 10 | 10 | 10 | 10 | 10 | 10 |
 | F9. Diversão (condições) | 10 | 10 | 10 | 10 | 10 | 10 |
 | F10. Gratificação (condições) | 10 | 10 | 10 | 10 | 10 | 10 |
 | F11. Som | 10* | 10* | 10* | 10* | 10* | 10* |
 | F12. Visual | 10 | 10 | 10 | 10 | 10 | 10 |
+
+†Rio da Força: notas do ciclo de 27/12/2026, com os atalhos mais duros (seção "Ciclo com o guia 1.2"). As notas dos outros jogos nesse ciclo estão na mesma seção.
 
 *O conforto do som não foi ouvido e está pendente. Narrativa e liberdade criativa: não aplicáveis.
 
@@ -193,8 +195,30 @@ O jogador simulado foi corrigido: antes, ao errar, ele atirava no que estivesse 
 |---|---|
 | Fogo cruzado | Já era medido com "não sabe a distância" e "não inibe" em nível de experiente (6% e 0% na fase 3). Bateria repetida: alvos cumpridos. Sem mudança |
 | Precisão cardíaca | Bateria repetida: alvos cumpridos. Falta criar o atalho "joga bem e ignora o coração treinado" |
-| Rio da Força | **Não passa.** Iniciante 83/59/37% (só 36% dos que passam a fase 2 passam a 3); mediano 95/73/61%; quem pega sempre o mais perto conclui 59/56/36%, igual ao iniciante; quem não atira passa a fase 1 em 46%. Pede revisão do desenho, não só de números |
+| Rio da Força | Refeito neste ciclo: registro logo abaixo |
 | Fisio Arena, Osso em ação, TR Lab | Ainda não medidos com os atalhos novos. O TR Lab nunca passou pela ficha |
+
+### Rio da Força
+
+| Campo | Registro |
+|---|---|
+| Ficha, eixo, fase | F, F4 (desafio) e F7 (ganho de conhecimento), fases 1 a 3 |
+| Nota obtida e corte | F4 6,0 e F7 6,0 no diagnóstico com os atalhos novos; corte acima de 9 |
+| Fonte da evidência | Motor, 400 partidas por perfil e fase, três sementes; tela em 390×844 e 320×568 |
+| **O que joga a nota para cima?** | Quem não atira não passa a fase 2 (2%). A ponte mostra a resposta certa e a explicação quando a pessoa erra |
+| Exemplo a reaproveitar | "A pergunta errada volta mais adiante": quem lê a explicação recupera a lancha; quem chuta não. Serve para qualquer jogo com pergunta |
+| **O que joga a nota para baixo?** | Escolher o combustível quase não mudava o resultado: quem pegava sempre o mais perto concluía 59/56/36%, igual ao iniciante. Quem chutava a ponte passava a fase 3 em 11 a 16%. Só 36% dos iniciantes que passavam a fase 2 passavam a 3 |
+| Correção prioritária | (1) Combustível errado marca; as marcas custam lancha (4, 8 e 2 por fase) e 5 certos seguidos apagam uma. (2) Pergunta errada volta numa ponte mais adiante, com aviso na tela. (3) Fases 2 e 3: ponte de primeira devolve uma lancha e erro custa uma, sem segunda tentativa; a fase 1 mantém a segunda tentativa. (4) Quatro pontes na fase 2 e cinco na 3. (5) Mais barreiras fechadas e mais combustível na grade nas fases 2 e 3 |
+| Reteste | Mesmos perfis, três sementes, mais "pega o mais perto" e "não atira" com o nível do mediano |
+| Resultado após o ajuste | Iniciante 83–86/65–67/44–50% (entre quem passou a anterior: 67–69% e 47–55%); mediano 99/85–91/80–83%, em aperto na fase 3 em 54%; experiente 100/99/98–100%. Fase 3: pega o mais perto 7–8% (10% com o nível do mediano); não atira 1–6%; chuta a ponte 8–9%. **F4 9,5 e F7 9,5** |
+
+Ficam no limite: numa das três sementes, 47% dos iniciantes que passam a fase 2 passam a 3 (alvo de 50%); "pega o mais perto" com o nível do mediano fica em 10%, em cima do alvo. Por isso meio ponto a menos em cada eixo. Confirmação: cauteloso passa em tudo (iniciante 91/70/59%); apressado, o iniciante cai para 76/58/32% e só 43% passam da fase 2 para a 3.
+
+O jogador simulado foi corrigido: na dupla desencontrada das fases 2 e 3 ele refazia a escolha a cada instante e acabava preso no primeiro combustível, então até o experiente errava um em cada cinco. Parte da melhora vem dessa correção.
+
+**Suposição nova, que ajuda a nota:** quem lê a explicação acerta a pergunta quando ela volta na mesma partida em 85% (iniciante), 90% (mediano) e 95% (experiente). Quem chuta não lê. Precisa ser conferido com partidas reais.
+
+Limite do desenho: com três alternativas e cinco pontes, não dá para barrar quem chuta abaixo de 10% e, ao mesmo tempo, deixar o mediano passar a fase 3 em mais de uns 85%. Foram testadas outras regras de ponte (segunda tentativa, custo dobrado, mais pontes, mais lanchas); nenhuma separou melhor.
 
 ## Jogador simulado (tudo suposição)
 
