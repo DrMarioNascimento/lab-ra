@@ -1,9 +1,11 @@
 import {rng,responde,segue,lim} from './comum.js'
 const G=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.283*r())
 export const JG={
-pulso:{P:{sabe:{e:.04,rea:.5,q:.9},mediano:{e:.08,rea:1.1,q:.65},iniciante:{e:.12,rea:2,q:.45},'acelera sempre':{e:.05,rea:.5,q:.65,burro:1},metralha:{fix:.12,q:.5},'ritmo fixo':{fix:.5,q:.65}},
+pulso:{P:{sabe:{e:.04,rea:.5,q:.9},mediano:{e:.08,rea:1.1,q:.65},iniciante:{e:.12,rea:2,q:.45},'acelera sempre':{e:.05,rea:.5,q:.65,burro:1},metralha:{fix:.12,q:.5},'ritmo fixo':{fix:.5,q:.65},
+  // joga como o mediano e ignora uma regra (guia 1.2): no coração treinado bate no ritmo que o coração comum pediria
+  'ignora o coração treinado':{e:.08,rea:1.1,q:.65,semat:1}},
  ag:(M,s,b,r,m)=>{if(b.fix){if(s.t>=(m.n||0)){m.n=s.t+b.fix;M.toca(s)}return}
-  m.f??=75;m.ad??=0;if(m.i!==s.i){const a=s.F.tr[m.i??0],c=s.F.tr[s.i];if(m.i!==undefined&&!b.burro){const k=b.q>.8?.7:b.q>.6?.55:.35;m.f*=1+k*(c.fc/a.fc-1)}m.i=s.i}if(s.t>m.ad){m.ad=s.t+Math.max(.8,b.rea);const e=s.erro||0;const pas=1/M.TAU(s.R);const topo=vsDes(M,s);let d=-e*(b.burro?70:m.f*(b.rea<1?.55:.75));if(s.gasta&&!b.burro)d=-m.f*.12;m.f=lim(m.f+lim(d*(.8+.4*r()),-26,26),45,b.burro?260:225)}
+  m.f??=75;m.ad??=0;if(m.i!==s.i){const a=s.F.tr[m.i??0],c=s.F.tr[s.i];if(m.i!==undefined&&!b.burro){const k=b.q>.8?.7:b.q>.6?.55:.35;m.f*=1+k*(c.fc/a.fc-1)}m.i=s.i}if(b.semat&&s.at){const T=s.F.tr[s.i];m.f=M.melhor(T.d,T.R,0)}else if(s.t>m.ad){m.ad=s.t+Math.max(.8,b.rea);const e=s.erro||0;const pas=1/M.TAU(s.R);const topo=vsDes(M,s);let d=-e*(b.burro?70:m.f*(b.rea<1?.55:.75));if(s.gasta&&!b.burro)d=-m.f*.12;m.f=lim(m.f+lim(d*(.8+.4*r()),-26,26),45,b.burro?260:225)}
   if(s.t>=(m.n||0)){m.n=s.t+60/m.f*(1+G(r)*b.e);M.toca(s)}}},
 hematose:{P:{sabe:{rea:.35,q:.9,c:.95},mediano:{rea:.5,q:.65,c:.72},iniciante:{rea:.75,q:.45,c:.6},'só vê o ar':{rea:.35,q:.65,ar:1},'atira a esmo':{rea:.2,q:.65,c:0},'não atira':{rea:9e9,q:.65,c:0},'ignora o entupido':{rea:.5,q:.65,c:.95,semt:1},'só vê o ar (mediano)':{rea:.5,q:.65,ar:1}},
  ag:(M,s,b,r,m)=>{if(s.t<(m.n||0))return;m.n=s.t+b.rea*(.7+r()*.6);if(s.ar<1)return;const nota=a=>b.ar?-a.p:a.tampa&&!b.semt?-1:a.q*(s.F.pmax-a.p);let L=[...s.alv].sort((x,y)=>nota(y)-nota(x));const a=(b.ar||r()<b.c)?L[0]:s.alv[Math.floor(r()*s.alv.length)];if(!b.ar&&r()<b.c&&nota(a)<s.F.pmax*.1)return;M.sopra(s,a.i)}},

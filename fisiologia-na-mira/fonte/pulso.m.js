@@ -9,7 +9,7 @@ const S=(nome,fc,dur,R,o={})=>({nome,fc,d:dc(fc,R,o.at),dur,R,...o})
 export const FASES=[null,
  {n:'Acerte o passo',tol:2.5,faixa:0.16,dano:0.85,guia:1,tr:[S('Caminhada',72,10,.12),S('Trote',100,11,.4),S('Ladeira',130,12,.68),S('Caminhada',72,9,.12),S('Ladeira forte',148,12,.85)]},
  {n:'Rápido demais',tol:2,faixa:0.145,dano:1,tr:[S('Trote',100,9,.4),S('Subida forte',160,11,.95),S('Descida',84,9,.25),S('Calor: volta menos sangue',118,12,.42),S('Descida',78,9,.2),S('Sprint final',178,10,1)]},
- {n:'Dois corações',cadaExtra:13,tol:2.8,exc:0.83,ass:4.2,faixa:0.15,dano:1.35,tr:[S('Trote · coração comum',112,10,.45),{...S('Trote · coração treinado',76,11,.45,{at:1})},S('Subida · coração treinado',138,11,.9,{at:1}),S('Descida · coração comum',84,10,.25),S('Caminhada · coração treinado',52,10,.15,{at:1}),S('Sprint · coração treinado',158,10,1,{at:1})],extra:1}]
+ {n:'Dois corações',cadaExtra:13,tol:2.65,exc:0.83,ass:4.2,faixa:0.15,dano:1.35,tr:[S('Trote · coração comum',112,10,.45),{...S('Trote · coração treinado',76,11,.45,{at:1})},S('Subida · coração treinado',138,11,.9,{at:1}),S('Descida · coração comum',84,10,.25),S('Caminhada · coração treinado',52,10,.15,{at:1}),S('Sprint · coração treinado',158,10,1,{at:1})],extra:1}]
 export const PERG=[null,[
 ['Como se calcula o débito cardíaco?',['Frequência × volume sistólico','Frequência ÷ volume sistólico','Volume sistólico + pressão'],'Débito cardíaco é quantas vezes bate por minuto, vezes o sangue que sai em cada batimento.'],
 ['O que acontece na diástole?',['O ventrículo se enche','O ventrículo ejeta o sangue','O átrio fica parado, vazio'],'Na diástole o ventrículo relaxa e recebe sangue. Na sístole ele ejeta.'],

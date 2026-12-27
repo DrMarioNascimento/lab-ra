@@ -194,9 +194,11 @@ O jogador simulado foi corrigido: antes, ao errar, ele atirava no que estivesse 
 | Jogo | Situação |
 |---|---|
 | Fogo cruzado | Já era medido com "não sabe a distância" e "não inibe" em nível de experiente (6% e 0% na fase 3). Bateria repetida: alvos cumpridos. Sem mudança |
-| Precisão cardíaca | Bateria repetida: alvos cumpridos. Falta criar o atalho "joga bem e ignora o coração treinado" |
+| Precisão cardíaca | Atalho novo "ignora o coração treinado" (ritmo e acerto do mediano; no coração treinado bate no ritmo que o coração comum pediria): 100/100/0%. O que joga a nota para cima: a fase 3 exige de verdade o coração treinado. O que jogava para baixo: "acelera sempre" passava a fase 3 em 8 a 10%, em cima do alvo. Correção: o coração acelerado à toa é tolerado por menos tempo na fase 3 (2,8 s para 2,65 s). Depois: acelera sempre 7–10%; iniciante 92–94/59/43–44% (entre quem passou a fase 2: 52–54%); mediano 100/100/89–91%; experiente 100/100/85–88%. Fica no limite dos dois lados: apertar mais derruba o iniciante abaixo de 50%. **F4 9,5 e F7 9,5.** Observação: na fase 3 o experiente simulado passa menos que o mediano; é efeito do jogador simulado (corrige rápido demais) e precisa de partidas reais |
 | Rio da Força | Refeito neste ciclo: registro logo abaixo |
-| Fisio Arena, Osso em ação, TR Lab | Ainda não medidos com os atalhos novos. O TR Lab nunca passou pela ficha |
+| Fisio Arena | Feito neste ciclo: `fisio-arena/docs/AVALIACAO-FICHA-F.md`. Fase 3: não troca na vênula de 30% para 6–8%; mais perto de 8–13% para 4–8%. F4 9,5 e F7 9,5 |
+| Osso em ação | Feito neste ciclo: `osso-em-acao/docs/AVALIACAO-FICHA-F-SOLO.md`. Bateria refeita no repositório; iniciante da fase 2 para a 3 de 48–50% para 58–60%. F4 10 e F7 10 |
+| TR Lab | Não é jogo com fases: a ficha F não se aplica. Verificação técnica (C2) registrada em `tr-lab/RELATORIO_QA.md` |
 
 ### Rio da Força
 
