@@ -6,6 +6,8 @@ Três fases, em corridas de 1 minuto: (1) cor e forma; (2) encaixe cinza, só a 
 
 - `index.html`: jogo completo em um arquivo (motor, desenho, peças, corredor e árvores embutidos).
 - `docs/AVALIACAO-ESCALAS.md`: avaliação pelas escalas (documento de projeto).
+- `docs/AVALIACAO-FICHA-F-SOLO.md`: ficha F dos jogos solo (documento de projeto).
+- `fonte/escala.mjs`: bateria com jogadores simulados (`node escala.mjs 800 [semente] [lento|apressado|cauteloso]`).
 - `capa.webp`, `marca.webp`, `marca.png`: imagens do card e do ícone.
 
 Origem das imagens (cópias próprias, os originais não mudam):

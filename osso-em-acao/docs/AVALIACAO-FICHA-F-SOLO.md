@@ -52,3 +52,23 @@ Na fase 2 o tempo sobe 15% e o acerto cai 4 pontos; na fase 3 o tempo sobe 35%.
 ## Pendente até haver pessoas jogando
 
 Diversão, imersão e gratificação sentidas; conforto do som; iPhone físico; ajuste do jogador simulado com partidas reais.
+
+## Ciclo com o guia 1.2 (27/12/2026)
+
+Guia em `docs/ESCALAS_v1.2.md` (raiz do LAB-RA). O roteiro de simulação de 24/12 não estava no repositório; foi refeito e agora fica em `fonte/escala.mjs` (lê as regras de dentro do `index.html`). Por isso os números abaixo não são comparáveis um a um com os de 24/12. Quem avaliou também fez a mudança. Não houve pessoas jogando nem iPhone físico.
+
+| Campo | Registro |
+|---|---|
+| Ficha, eixo, fase | F, F4 (desafio), fase 3 |
+| Nota obtida e corte | F4 9,0 no diagnóstico com a bateria refeita; corte acima de 9 (9,0 não passa) |
+| Fonte da evidência | Motor, 800 corridas por perfil e fase, duas sementes; página aberta em 390×844 e 320×568 |
+| **O que joga a nota para cima?** | Quem não sabe a ordem não passa a fase 3 (0–1%), mesmo jogando no ritmo do mediano. Tocar sempre no trecho da esquerda ou repetir o último trecho dá 0% nas três fases |
+| Exemplo a reaproveitar | Na fase 3 o aviso do erro diz o que faltava no trecho ("Falta o osteócito na matriz"): quem lê aprende durante a corrida |
+| **O que joga a nota para baixo?** | Só 48 a 50% dos iniciantes que passavam a fase 2 passavam a 3, em cima do alvo de 50% |
+| Correção prioritária | Na fase 3, o erro pesa um pouco mais (3,4 para 3,8) e o salto um pouco menos (0,75 para 0,69): conta mais saber do que ser rápido |
+| Reteste | Mesmos perfis, duas sementes, e lento, apressado e cauteloso |
+| Resultado após o ajuste | Iniciante 90–93/68–72/54–56% (entre quem passou a anterior: 71–74% e 58–60%); mediano 100/99/92–93%, em aperto na fase 3 em 28–30%; experiente 100/100/100%. Não sabe a ordem: 0–1% na fase 3. Lento, apressado e cauteloso cumprem os alvos. **F4 10 e F7 10** |
+
+Medidos para informação, sem alvo: quem sabe só as duas primeiras situações e joga no ritmo do mediano passa a fase 3 em 14 a 18% (é conhecimento parcial, não atalho); quem não usa Guardar passa em 82 a 85%; quem não responde a pergunta, em 72 a 73%.
+
+**Suposições do jogador simulado refeito:** tempo por peça, acerto e o que cada perfil lê na fase 3 são os da tabela acima (24/12). Suposição nova, que ajuda a nota: quem erra numa situação e lê o aviso aprende aquela situação em 50% (iniciante), 60% (mediano) e 70% (experiente) das vezes. Sem essa suposição o iniciante passa a fase 3 em 30%. Precisa ser conferido com partidas reais.

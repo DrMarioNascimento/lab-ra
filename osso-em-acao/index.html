@@ -61,7 +61,7 @@ const SEQ=['clasto','blasto','oide','cito','cristal']
 const INFO={clasto:{n:'Osteoclasto',c:'#ff5a55',f:'retirou o tecido danificado'},blasto:{n:'Osteoblasto',c:'#4fd07c',f:'chegou para formar matriz'},oide:{n:'Osteoide',c:'#ff8dc0',f:'matriz nova no lugar'},cito:{n:'Osteócito',c:'#a874ff',f:'ficou preso na matriz'},cristal:{n:'Cálcio e fosfato',c:'#dcefff',f:'endureceram a matriz'}}
 const FALTA={clasto:'Trecho danificado. Falta o osteoclasto',blasto:'Falta o osteoblasto para formar matriz',oide:'Ainda não há osteoide aqui',cito:'Falta o osteócito na matriz',cristal:'Falta o mineral para endurecer'}
 const LER=['Rachado: o dano precisa sair','Escavado: falta quem forma a matriz','Osteoblastos em fila: falta a matriz','Matriz mole: falta quem vive dentro','Matriz com osteócitos: falta endurecer']
-const PESO=[0,[3.4,.75],[4,.85],[3.4,.75]]// por fase: quanto custa um erro e um salto
+const PESO=[0,[3.4,.75],[4,.85],[3.8,.69]]// por fase: quanto custa um erro e um salto
 const DUR=60
 function novo(nivel=1){return{nivel,t:0,dist:0,vida:70,cols:[1,2,0,4].map(n=>({n,rach:0,uso:0,feito:0,luz:0,mal:0})),peca:null,prox:null,guarda:null,trocou:false,espera:.4,salto:11,saltos:0,ant:0,ult:'',combo:0,maior:0,certos:0,erros:0,prontos:0,bolha:null,bolhas:[21,41],fim:'',falhou:{},ev:[]}}
 function sorteia(s,r=Math.random){
