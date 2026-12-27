@@ -153,6 +153,49 @@ Confirmação com outros perfis (300 partidas): o cauteloso cumpre os cinco alvo
 - **Suposição nova, que ajuda a nota:** com a zona de captura 40% maior, a chance de errar o alvo foi elevada ao quadrado para todos os perfis e atalhos (iniciante: de 30% para 9% de tiros fora; mediano: de 16% para 3%). Vale para um erro de mira em forma de sino; precisa ser conferido com partidas reais.
 - Os atalhos "não usa o neutrófilo", "não atira no êmbolo", "nunca fecha ruptura" e "um tiro por ruptura" usam ritmo e mira do mediano.
 
+## Ciclo com o guia 1.2: atalhos mais duros e as duas perguntas (27/12/2026)
+
+Guia em `docs/ESCALAS_v1.2.md`. Além dos atalhos antigos, cada jogo passou a ser medido com **quem joga bem e ignora uma regra** (ritmo e acerto do mediano). Quem avaliou também fez as mudanças. Não houve pessoas jogando nem iPhone físico. Feito neste ciclo: Zona de invasão e Missão Hematose. Operação Ruptura: seção de 26/12. Os demais estão no fim desta seção.
+
+### Zona de invasão
+
+| Campo | Registro |
+|---|---|
+| Ficha, eixo, fase | F, F7 (ganho de conhecimento) e F4 (desafio), fases 1 a 3 |
+| Nota obtida e corte | F7 6,0 e F4 8,3 no diagnóstico com os atalhos novos; corte acima de 9 |
+| Fonte da evidência | Motor, 400 partidas por perfil e fase |
+| **O que joga a nota para cima?** | Quem usa uma defesa só, atira em tudo ou não atira não passa (0%). A regra "cada invasor tem a sua defesa" é exigida de verdade |
+| Exemplo a reaproveitar | A arma errada não elimina o alvo e ele continua vindo: o erro fica visível. Vale levar para o Rio da Força (combustível errado) |
+| **O que joga a nota para baixo?** | Quem destruía todas as células próprias passava as três fases (100/100/87%). Quem confundia T CD8 com NK passava a fase 3 em 53% |
+| Correção prioritária | Cada célula própria destruída passou a custar mais que a anterior; defesa errada custa mais na fase 3; ritmo das fases refeito |
+| Reteste | Mesmos perfis e sementes, e uma segunda semente |
+| Resultado após o ajuste | Não poupa as suas: 7/9/3%. Confunde T CD8 e NK: 8%. Atalhos antigos seguem em 0%. Iniciante 85/66/38% (entre quem passou a anterior: 74% e 53%); mediano 100/99/95%, em aperto na fase 3 em 19%. **F4 9,4 e F7 9,6** |
+
+O jogador simulado foi corrigido: antes, ao errar, ele atirava no que estivesse na frente, e por isso até o experiente destruía duas ou três células próprias por partida. Agora o erro comum é a defesa errada no alvo certo. Parte da melhora vem dessa correção. "Ignora a forma do anticorpo" é medido só na fase 2 (0%), porque a fase 3 não usa formas.
+
+### Missão Hematose
+
+| Campo | Registro |
+|---|---|
+| Ficha, eixo, fase | F, F7 e F4, fases 2 e 3 |
+| Nota obtida e corte | F7 8,0 no diagnóstico com o atalho novo; corte acima de 9 |
+| Fonte da evidência | Motor, 400 partidas por perfil e fase, duas sementes |
+| **O que joga a nota para cima?** | Quem olha só o ar não passa as fases 2 e 3 (0%). A regra "ar e sangue juntos" é exigida |
+| Exemplo a reaproveitar | O vaso do alvéolo entupido contrai e desvia o sangue: a regra aparece na cena, não só no texto |
+| **O que joga a nota para baixo?** | Quem soprava no alvéolo entupido passava as fases 2 e 3 em 87% e 86%: o sopro perdido não custava nada além dele mesmo |
+| Correção prioritária | Sopro em alvéolo entupido custa reserva; mais alvéolos entupidos nas fases 2 e 3; perda contínua menor para o iniciante |
+| Reteste | Mesmos perfis, duas sementes |
+| Resultado após o ajuste | Ignora o entupido: 6–8% na fase 2 e 8–10% na fase 3. Iniciante 93–94/66–68/39–41% (entre quem passou a anterior: 69–72% e 52–55%); mediano 100/96–97/90%, em aperto em 22–23%. **F4 9,2 e F7 9,5.** A fase 3 fica no limite para o iniciante |
+
+### Os outros jogos, neste ciclo
+
+| Jogo | Situação |
+|---|---|
+| Fogo cruzado | Já era medido com "não sabe a distância" e "não inibe" em nível de experiente (6% e 0% na fase 3). Bateria repetida: alvos cumpridos. Sem mudança |
+| Precisão cardíaca | Bateria repetida: alvos cumpridos. Falta criar o atalho "joga bem e ignora o coração treinado" |
+| Rio da Força | **Não passa.** Iniciante 83/59/37% (só 36% dos que passam a fase 2 passam a 3); mediano 95/73/61%; quem pega sempre o mais perto conclui 59/56/36%, igual ao iniciante; quem não atira passa a fase 1 em 46%. Pede revisão do desenho, não só de números |
+| Fisio Arena, Osso em ação, TR Lab | Ainda não medidos com os atalhos novos. O TR Lab nunca passou pela ficha |
+
 ## Jogador simulado (tudo suposição)
 
 Cada pessoa simulada tem o mesmo ritmo, precisão e conhecimento nas três fases, com variação entre pessoas. Os números estão em `fonte/agentes.js`, `fonte/escala.mjs` e, no Rio, em `rio-da-forca/fonte/escala.mjs`. Durante o ajuste, alguns foram revistos junto com os jogos: iniciante com ritmo mais regular na Precisão, mais conhecimento na Hematose, na inibição e nos combustíveis, e reação ao aviso de troca de trecho. Isso ajuda as notas e precisa ser conferido com partidas reais.
