@@ -23,7 +23,8 @@ Cada jogo é um `index.html` completo (three.js embutido). Em `fonte/`: `*.m.js`
 - **Regras de custo.** Ruptura que passa aberta custa sangue em valor fixo, proporcional ao que faltou fechar. Bactéria e êmbolo que passam tiram valor fixo de "Sangue limpo" e de "Fluxo". A reserva de neutrófilo é de três e a medula repõe.
 - **Mira e munição.** Quando bactéria e ruptura estão juntas na mira, vale o alvo que combina com a munição: plaqueta e fibrina vão à parede; neutrófilo vai à bactéria.
 - `kit.js`: lê o número de fases de cada jogo; o botão de munição passou a ter rótulo em `<span>`, contador opcional e troca já no toque. Os outros quatro jogos não foram remontados e seguem como estavam.
-- **Avaliação:** ver `docs/AVALIACAO-FICHA-F.md`, seção de 26/12/2026. O desafio (F4) ficou abaixo do corte: detalhes lá.
+- **Menos tiros nas fases 4 e 5:** a ruptura fecha com 3 tiros de plaqueta e 1 de fibrina (nas fases 1 a 3 continuam 4 e 2). A zona de captura da mira ficou 40% maior e cada ruptura que abre já tira um pouco de sangue.
+- **Avaliação:** ver `docs/AVALIACAO-FICHA-F.md`, seção de 26/12/2026. F4 (desafio) em 9,5 depois da rodada de renovação; a fase 5 está no limite para o iniciante.
 - **Ícones provisórios (traço simples), para trocar por 3D:** (1) botão Atirar — prompt: "ícone 3D de mira circular com cruz, branco brilhante, sobre fundo transparente, estilo brinquedo, alto relevo, luz de cima"; (2) ajustes — prompt: "ícone 3D de engrenagem de oito dentes, vinho escuro com brilho, fundo transparente, estilo brinquedo, alto relevo, luz de cima". As quatro munições seguem com os ícones da versão anterior.
 - Para conferir: `python3 monta.py ruptura` em `fonte/`; bateria de motor `node escala.mjs ruptura 400`.
-- Versões anteriores guardadas com os sufixos `_SUBSTITUIDO_2026-12-26` (a de três fases) e `_SUBSTITUIDO_2026-12-26_2` (a de quatro fases, com mira pelo dedo).
+- Versões anteriores guardadas com os sufixos `_SUBSTITUIDO_2026-12-26` (a de três fases) `_SUBSTITUIDO_2026-12-26_2` (a de quatro fases, com mira pelo dedo) e `_SUBSTITUIDO_2026-12-26_3` (cinco fases, antes da renovação do F4).

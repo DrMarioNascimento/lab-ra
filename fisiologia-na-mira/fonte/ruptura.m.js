@@ -4,12 +4,13 @@ export {responde,segue} from './comum.js'
 export const FASES=[null,
  // int: intervalo entre rupturas; dano: sangramento contínuo; esc: custo fixo da ruptura que passa aberta (esc0: a mais, se passou sem nenhum tiro)
  // bact: intervalo entre bactérias da mesma ruptura; b0: atraso da primeira; nb: máximo por ruptura; bv: velocidade; inf: quanto cada bactéria que passa tira do sangue limpo
- {n:'Tampão',int:11.2,vel:.95,dur:58,dano:.92,esc:.263,esc0:.07,armas:['plaq','neu'],bact:6.8,b0:3.5,nb:1,bv:.5,inf:.06,rec:3},
- {n:'Fibrina',int:12.5,vel:.95,dur:64,dano:.741,esc:.176,esc0:.067,armas:['plaq','fib','neu'],bact:5.77,b0:3.1,nb:1,bv:.51,inf:.06,rec:3},
- {n:'Hora de limpar',int:11.47,vel:.95,dur:70,dano:.891,esc:.28,esc0:.1,armas:['plaq','fib','plas','neu'],velho:.3,bact:5.68,b0:2,nb:2,bv:.8,inf:.08,rec:3.1},
- {n:'Invasão',int:9.6,vel:.95,dur:78,dano:.609,esc:.13,kx:1.46,armas:['plaq','fib','plas','neu'],velho:.25,bact:3.79,b0:1.15,nb:3,bv:.47,inf:.227,rec:3.2},
+ // tp, tf: tiros de plaqueta e de fibrina que fecham a ruptura (sem eles: 4 e 2); ab: sangue perdido no instante em que a ruptura abre
+ {n:'Tampão',vel:.95,dur:58,int:9.931,dano:1.1,esc:0.29,esc0:0.106,bact:7.145,b0:2.055,bv:0.63,inf:0.054,armas:['plaq','neu'],nb:1,rec:3},
+ {n:'Fibrina',vel:.95,dur:64,int:10.688,dano:0.76,esc:0.342,esc0:0.031,bact:6.621,b0:2.573,bv:0.8,inf:0.074,armas:['plaq','fib','neu'],nb:1,rec:3},
+ {n:'Hora de limpar',vel:.95,dur:70,int:11.173,dano:1,esc:0.45,esc0:0.129,bact:6,b0:2.705,bv:0.8,inf:0.08,armas:['plaq','fib','plas','neu'],velho:.3,nb:2,rec:3.1},
+ {n:'Invasão',vel:.95,dur:78,int:10.938,dano:0.489,esc:0.405,esc0:0,ab:0.03,kx:1.195,bact:4.321,b0:1.6,bv:0.54,inf:0.3,tp:3,tf:1,armas:['plaq','fib','plas','neu'],velho:.25,nb:3,rec:3.2},
  // fase 5: emb = distância em que o coágulo antigo solta um pedaço; embi = intervalo dos êmbolos que chegam de trás; embd = quanto o êmbolo que passa tira do fluxo; ev = velocidade do êmbolo; eg = quanto ele cresce com plaqueta ou fibrina
- {n:'Êmbolo',int:12.5,vel:.95,dur:86,dano:.656,esc:.222,esc0:.04,kx:1.41,armas:['plaq','fib','plas','neu'],velho:.34,bact:3.64,b0:.68,nb:2,bv:.45,inf:.236,rec:3.2,emb:8.5,embi:13.84,embd:.273,ev:.457,eg:.15}]
+ {n:'Êmbolo',vel:.95,dur:86,int:13.603,dano:0.351,esc:0.5,esc0:0.001,ab:0.04,kx:1.5,bact:3.982,b0:0.812,bv:0.511,inf:0.52,embi:11.766,embd:0.4,rf:0.018,ev:0.594,tp:3,tf:1,armas:['plaq','fib','plas','neu'],velho:.34,nb:1,rec:3.2,emb:3.5,eg:.15}]
 export const PERG=[null,[
 ['O que faz a plaqueta grudar na lesão?',['O colágeno que ficou exposto','A hemoglobina que vazou','O excesso de O₂ que há no sangue'],'O vaso rompido expõe colágeno. O fator de von Willebrand ajuda a prender a plaqueta.'],
 ['Qual é a primeira resposta do vaso rompido?',['Contrair','Dilatar','Formar fibrina'],'A vasoconstrição diminui a perda logo de início.'],
@@ -48,19 +49,19 @@ export function atira(s,id,arma){if(s.est!=='corre'||s.cad>0)return;if(arma==='n
  const e=s.emb.find(e=>e.id===id&&!e.fim);if(e){if(arma==='plas'){e.cl-=.5;if(e.cl<=0){e.fim=1;s.dis++;s.pontos+=20;s.ev.push(['dissolveu',e])}else s.ev.push(['acerta',e])}else if(arma==='neu'){s.err++;s.ev.push(['neuvazio'])}else{e.cl=Math.min(1.5,e.cl+(s.F.eg??.3));s.exc++;s.ev.push(['cresceu',e])}return}
  const l=s.les.find(l=>l.id===id);if(arma==='neu'){s.err++;s.ev.push([l?'neulesao':'neuvazio',l]);return}if(!l){s.fluxo-=.03*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.err++;s.ev.push(['parede',arma]);return}
  if(l.velho){if(arma==='plas'){l.cl-=.5;if(l.cl<=0&&!l.ok){l.ok=1;s.pontos+=25;s.fluxo=Math.min(1,s.fluxo+.05);s.ev.push(['limpou',l])}else s.ev.push(['acerta',l])}else{l.cl=Math.min(1.6,l.cl+.2);s.fluxo-=.05*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.exc++;s.ev.push(['sobra',l]);solta(s,l)}return}
- if(arma==='plaq'){if(l.p<1){l.p=Math.min(1,l.p+.26);s.ev.push(['acerta',l]);if(l.p>=1){l.tp=0;if(!s.F.armas.includes('fib')){l.ok=1;s.fech++;s.pontos+=25;s.ev.push(['fechou',l])}else s.ev.push(['tampou',l])}}else{l.sob=(l.sob||0)+1;s.fluxo-=.055*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.exc++;s.ev.push(['sobra',l]);solta(s,l)}}
- else if(arma==='fib'){if(l.p<1){s.err++;s.fluxo-=.045*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.ev.push(['cedo',l])}else if(l.f<1){l.f+=.5;s.ev.push(['acerta',l]);if(l.f>=1){l.ok=1;s.fech++;s.pontos+=30;s.ev.push(['fechou',l])}}else{l.sob=(l.sob||0)+1;s.fluxo-=.055*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.exc++;s.ev.push(['sobra',l]);solta(s,l)}}
+ if(arma==='plaq'){if(l.p<1){l.p=Math.min(1,l.p+(s.F.tp?1/s.F.tp+.001:.26));s.ev.push(['acerta',l]);if(l.p>=1){l.tp=0;if(!s.F.armas.includes('fib')){l.ok=1;s.fech++;s.pontos+=25;s.ev.push(['fechou',l])}else s.ev.push(['tampou',l])}}else{l.sob=(l.sob||0)+1;s.fluxo-=.055*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.exc++;s.ev.push(['sobra',l]);solta(s,l)}}
+ else if(arma==='fib'){if(l.p<1){s.err++;s.fluxo-=.045*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.ev.push(['cedo',l])}else if(l.f<1){l.f+=(s.F.tf?1/s.F.tf:.5);s.ev.push(['acerta',l]);if(l.f>=1){l.ok=1;s.fech++;s.pontos+=30;s.ev.push(['fechou',l])}}else{l.sob=(l.sob||0)+1;s.fluxo-=.055*s.F.dano*(s.F.kx||1)*freio(s.fluxo);s.exc++;s.ev.push(['sobra',l]);solta(s,l)}}
  else{if(l.p>0||l.f>0){l.p=Math.max(0,l.p-.5);l.f=0;l.ok=0;s.err++;s.ev.push(['abriu',l])}}}
 export function passo(s,dt){if(espera(s,dt))return;s.t+=dt;s.cad-=dt;const F=s.F,v=F.vel;s.z0+=v*dt*1.6;s.prox-=dt
- if(s.prox<=0&&s.t<F.dur-6){const velho=F.velho&&s.sem()<F.velho;let a;do a=s.sem()*6.283;while(Math.abs(Math.atan2(Math.sin(a-s.ultA),Math.cos(a-s.ultA)))<.9);s.ultA=a;s.les.push({id:++s.id,a,z:13,p:0,f:0,velho,cl:velho?1:0,g:.8+s.sem()*.35});s.prox=F.int*(1-.28*s.t/F.dur)*(.8+s.sem()*.4)}
+ if(s.prox<=0&&s.t<F.dur-6){const velho=F.velho&&s.sem()<F.velho;let a;do a=s.sem()*6.283;while(Math.abs(Math.atan2(Math.sin(a-s.ultA),Math.cos(a-s.ultA)))<.9);s.ultA=a;s.les.push({id:++s.id,a,z:13,p:0,f:0,velho,cl:velho?1:0,g:.8+s.sem()*.35});if(!velho&&F.ab)s.sangue-=F.ab;s.prox=F.int*(1-.28*s.t/F.dur)*(.8+s.sem()*.4)}
  let per=0;for(const l of s.les){l.z-=v*dt;if(l.velho&&F.emb&&!l.solt&&l.cl>0&&l.z<F.emb){l.solt=1;solta(s,l)}if(!l.velho){const ab=(1-l.p)*l.g;per+=ab*(l.z<11?1:.3);if(l.p>=1&&l.f<1&&F.armas.includes('fib')){l.tp+=dt;if(l.tp>4){l.p=.45;l.tp=0;s.ev.push(['rompeu',l])}}}
-  if(l.z<=1.6){l.fim=1;if(l.velho){if(l.cl>0){s.fluxo-=.2*F.dano*freio(s.fluxo);s.passou++;s.ev.push(['ficou',l])}}else if(!l.ok){s.sangue-=(F.esc??.16)*(.4+.6*(1-l.p))+(l.p?0:F.esc0||0);s.passou++;s.ev.push(['escapou',l])}}}
+  if(l.z<=1.6){l.fim=1;if(l.velho){if(l.cl>0){s.fluxo-=.2*F.dano*freio(s.fluxo);s.passou++;s.ev.push(['ficou',l])}}else if(!l.ok){s.sangue-=(F.esc??.16)*(.15+.85*Math.pow(1-l.p,1.5))+(l.p?0:F.esc0||0);s.passou++;s.ev.push(['escapou',l])}}}
  if(F.bact){if(s.neu<3&&(s.tn+=dt)>=F.rec){s.tn=0;s.neu++}
   for(const l of s.les){if(l.velho||l.p>=1||l.z>11.5||l.z<4||s.fase===1&&l.id===1)continue;l.tb=(l.tb??F.b0??F.bact*.55)-dt;if(l.tb<=0&&(l.nb||0)<(F.nb||3)&&s.bac.length<6){l.tb=F.bact*(.8+s.sem()*.5);l.nb=(l.nb||0)+1;s.bac.push({id:++s.id,a:l.a,q:.9,z:l.z,da:(s.sem()-.5)*1.5,qf:.3+s.sem()*.38,f:s.sem()*6.28});s.ev.push(['entrou',l])}}
   for(const b of s.bac){if(b.fim)continue;b.z-=v*dt*(F.bv||.8);b.q+=(b.qf-b.q)*dt*1.1;b.a+=b.da*dt*.45;if(b.z<=1.9){b.fim=1;s.inv++;s.limpo-=F.inf;s.ev.push(['invadiu',b])}}}s.bac=s.bac.filter(b=>!b.fim)
  if(F.embi&&s.t<F.dur-8&&(s.pe-=dt)<=0){s.pe=F.embi*(.8+s.sem()*.4);if(s.emb.length<3){const e={id:++s.id,a:s.sem()*6.283,q:.5,z:13,cl:1,da:(s.sem()-.5)*1.2,qf:.25+s.sem()*.35,f:s.sem()*6.28,vem:1};s.emb.push(e);s.ev.push(['veio',e])}}
  for(const e of s.emb){if(e.fim)continue;e.z-=v*dt*(F.ev||.8);e.q+=(e.qf-e.q)*dt*1.1;e.a+=e.da*dt*.4;if(e.z<=1.9){e.fim=1;s.embp++;s.fluxo-=F.embd;s.ev.push(['embolia',e])}}s.emb=s.emb.filter(e=>!e.fim)
- s.les=s.les.filter(l=>!l.fim);s.per=per;s.sangue-=F.dano*freio(s.sangue)*per*.018*dt;s.fluxo=Math.min(1,s.fluxo+.011*dt)
+ s.les=s.les.filter(l=>!l.fim);s.per=per;s.sangue-=F.dano*freio(s.sangue)*per*.018*dt;s.fluxo=Math.min(1,s.fluxo+(F.rf||.011)*dt)
  if(s.sangue<=0||s.fluxo<=0||s.limpo<=0){s.causa=s.sangue<=0?'sangue':s.fluxo<=0?'fluxo':'infec';s.sangue=Math.max(0,s.sangue);s.fluxo=Math.max(0,s.fluxo);s.limpo=Math.max(0,s.limpo);s.est='fim';s.ev.push(['fim',false]);return}
  if(s.prosQ[0]<=s.t){s.prosQ.shift();pergunta(s,PERG[s.fase]);return}
  if(s.t>=F.dur&&!s.les.length&&!s.bac.length&&!s.emb.length||s.t>F.dur+6){s.est='fim';s.pontos+=Math.round(s.sangue*50+s.fluxo*50+s.limpo*50);s.ev.push(['fim',true])}}
