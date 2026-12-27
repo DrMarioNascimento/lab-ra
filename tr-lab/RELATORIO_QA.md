@@ -71,3 +71,25 @@ Data: 14/12/2026. Escopo: versão individual (HTML autossuficiente), não homolo
 - Área colorida inteira e círculo central (95 px CSS) são condições distintas, com relevo estático. Geometria CSS e modo de tela registrados por tentativa, sem medição física. Não comparar resultados de versões/apresentações diferentes indiscriminadamente.
 - Tela cheia nativa com modo de foco interno como fallback; ícone replicado do biofeedback. Alteração de modo/tamanho durante a coleta causa pausa. A barra do navegador iPhone não pode ser ocultada à força pela API web; é utilizado o espaço visível.
 - A vibração permanece condicionada ao suporte da API e à confirmação perceptiva. Não simulamos vibração com som ou outras pistas.
+
+## v0.1.3 — verificação técnica pelo guia de escalas 1.2 (27/12/2026)
+
+O TR Lab é um instrumento de medida, não um jogo com fases: a ficha F (jogos solo) não se aplica. Foi usada a **ficha C2, verificação técnica (0–10)**, com dez sessões simuladas. Corte: média acima de 9. Quem verificou também fez as correções. Respostas sintéticas com relógio virtual; não houve pessoas nem aparelho físico.
+
+Dez sessões independentes (`python test-c2.py`): TRS fixo e adaptativo, TRD, TRE com 2 e 4 alternativas e CPT; telas de 320×568, 390×844 e 430×932; três jeitos de responder (certo a 250 ms; lento, perto de 420 ms; erra em cerca de um quinto das tentativas).
+
+| Campo | Registro |
+|---|---|
+| Ficha, eixo | C2, pontos 3, 4 e 7 |
+| Nota obtida e corte | 7,0 na primeira medida válida; corte acima de 9 |
+| Fonte da evidência | Dez sessões no navegador (Chrome sem tela), com armazenamento real e recarga da página |
+| **O que joga a nota para cima?** | Nada é registrado antes de "Começar avaliação"; o treino fica fora dos registros; dois toques na mesma tentativa dão um registro só; recarregar a página preserva a sessão salva; uma segunda sessão não altera a primeira; nenhuma tela tem rolagem lateral |
+| Exemplo a reaproveitar | A conferência depois de salvar (lê de volta o que gravou antes de dizer "Sessão salva") |
+| **O que joga a nota para baixo?** | (3) As cinco abas do relatório tinham 43 px de altura e letra de 9,5 a 10,3 px no celular. (4) Sessão não salva ficava sem aviso: o campo de mensagem aparecia vazio. (7) No resumo, textos de apoio com 10,5 a 10,9 px |
+| Correção prioritária | Abas com 44 px e letra de 12 px (nomes longos quebram em duas linhas); nada abaixo de 12 px no relatório; aviso "Sessão ainda não salva. Toque em Salvar para guardar neste navegador." |
+| Reteste | As mesmas dez sessões, mais os 28 testes do motor e os dois roteiros de tela antigos |
+| Resultado após o ajuste | **C2 10,0** (dez pontos nas dez sessões). Motor: 28 testes aprovados. Roteiros antigos (`test-ui.py`, `test-ui-protocols.py`): aprovados. Eles não rodavam desde 14/12 por falta do navegador; agora rodaram sobre a v0.1.2 e sobre a v0.1.3 |
+
+Três apontamentos da primeira rodada eram engano do roteiro, não do aplicativo, e foram corrigidos no roteiro: o botão "Começar avaliação" só aparece depois do treino (é o esperado); a mediana com meio milissegundo aparece arredondada; uma sessão do perfil que erra não tinha errado nenhuma vez por acaso.
+
+Continua pendente, como antes: latência real de tela, toque, som e vibração; teste em iPhone e Android; pessoas usando; modo em grupo. A régua D (simuladores, 0–100) não foi aplicada: os eixos "compreensão e transferência" e "exploração e engajamento" pedem pessoas usando.

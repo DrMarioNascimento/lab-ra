@@ -1,4 +1,4 @@
-# TR Lab v0.1.2 · Modo Individual
+# TR Lab v0.1.3 · Modo Individual
 
 Primeira implementação executável para revisão. O arquivo `index.html` é autossuficiente; não precisa instalar dependências de execução nem configurar Firebase. O navegador precisa permitir execução de JavaScript. Para uso em smartphone, especialmente iPhone, hospedar em HTTPS; visualizadores de arquivos podem não executar HTML. O funcionamento da sessão é local, uma vez carregada a página.
 
@@ -7,6 +7,7 @@ Primeira implementação executável para revisão. O arquivo `index.html` é au
 - `index.html`: versão individual.
 - `engine.js`, `app.js`, `style.css`, `index.template.html`, `build.py`: fontes editáveis.
 - `test-engine.js`, `test-ui.py`, `test-ui-protocols.py`: testes de motor e de interface com respostas sintéticas.
+- `test-c2.py`: verificação técnica C2 do guia de escalas (dez sessões simuladas, dez pontos cada). Precisa do repositório servido em `localhost:8772`.
 - `preview-report.png`: captura real do relatório de demonstração em viewport móvel.
 
 No aplicativo, selecione **Explorar relatório de exemplo** para visualizar as orelhas e subabas; não é uma avaliação real. Os demais recursos podem ser usados após a preparação sensorial. Não enviar resultados identificáveis de estudantes a serviços externos nesta versão. Modo em Grupo, Firebase e validação física ainda não implementados.
@@ -28,3 +29,10 @@ Elevação em camadas, superfícies com reflexos, botões pressionáveis, indica
 * Cor em toda a arena ou círculo central de 95 pixels CSS, ambos com relevo estático; geometria e modo de tela registrados por tentativa no JSON/CSV. O tamanho não equivale a uma calibração física por distância/ângulo visual. Formas e letras mantêm apresentação distinta. Alterar aparência/tamanho altera a condição experimental.
 * Barra quase imperceptível, sem animação. No adaptativo representa o percurso em relação ao orçamento máximo (ciclos/tempo), não a precisão. Nunca indica 100% enquanto a coleta continua. Os critérios de encerramento continuam os mesmos.
 * A modalidade vibrotátil fica indisponível e explicada quando a API não existe. A confirmação perceptiva continua obrigatória onde houver suporte.
+
+
+## v0.1.3 — leitura no celular e aviso de sessão não salva
+* Abas do relatório com 44 px de altura e letra de 12 px; nomes longos quebram em duas linhas.
+* Nenhum texto do relatório abaixo de 12 px.
+* Quando a sessão não foi salva, o relatório avisa: "Sessão ainda não salva. Toque em Salvar para guardar neste navegador."
+* Nenhuma mudança no motor, nos protocolos ou nos dados gravados.
