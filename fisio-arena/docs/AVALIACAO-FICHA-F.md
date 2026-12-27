@@ -75,3 +75,21 @@ Três fases vencidas com dois dedos; partida refeita pelos comandos gravados dá
 - Simulação (200 por perfil, fases 1/2/3): iniciante 100/75/63%, mediano 100/92/85%, experiente 100/99/88%; só a mais próxima 100/27/12%; sem usar anticorpo 100/0/0%. O atalho da fase 3 passa do alvo de 10%. A fase 1 não tem aperto nem barra atalho, por escolha: é a de aprender. As notas da ficha F não foram refeitas para esta versão.
 - Simplificações: anticorpo aplicado pelo jogador; 6 capturas por célula; troca instantânea; tamanhos fora de escala; vênula como único ponto de saída.
 - Visual: fundo escuro, luz de contorno, hemácias nas feridas, partículas no plasma, vinheta.
+
+## Ciclo com o guia 1.2 (27/12/2026)
+
+Guia em `docs/ESCALAS_v1.2.md` (raiz do LAB-RA). Além dos atalhos antigos, o jogo foi medido com **quem joga bem e ignora uma regra**. Quem avaliou também fez as mudanças. Não houve pessoas jogando nem iPhone físico.
+
+| Campo | Registro |
+|---|---|
+| Ficha, eixo, fase | F, F7 (ganho de conhecimento), fase 3 |
+| Nota obtida e corte | F7 8,0 no diagnóstico com o atalho novo; corte acima de 9 |
+| Fonte da evidência | Motor, 300 partidas por perfil e fase, duas sementes; tela em 844×390, 568×320 e 390×844 |
+| **O que joga a nota para cima?** | Sem anticorpo ninguém passa as fases 2 e 3 (0%). Quem vai sempre na bactéria mais nova ou fica parado também não (0%) |
+| Exemplo a reaproveitar | A mira muda de cor conforme a regra (dourada na cápsula sem anticorpo, cinza com a célula gasta): a pessoa vê por que não deu certo |
+| **O que joga a nota para baixo?** | Quem nunca ia à vênula passava a fase 3 em 30%: a troca acontecia sozinha quando a célula passava perto. Quem ia sempre na bactéria mais perto passava a fase 3 em 8 a 13% |
+| Correção prioritária | A troca agora pede parar 0,6 s junto da vênula, com o aviso "chamando outra…". Na fase 3, bactérias um pouco mais rápidas (1,84 para 1,88) e célula um pouco mais rápida (2,97 para 3,03) |
+| Reteste | Mesmos perfis e sementes, mais "não troca na vênula" e "mais perto" com o nível do mediano |
+| Resultado após o ajuste | Fase 3: não troca na vênula 6–8%; mais perto 4–8% (4–7% com o nível do mediano). Iniciante 100/72/50–55% (entre quem passou a anterior: 72% e 53–57%); mediano 100/88–93/83–84%, em aperto na fase 3 em 47–50%; experiente 100/98/86–87%. **F4 9,5 e F7 9,5** |
+
+Seguem valendo as duas ressalvas de antes: o experiente quase não sente aperto nas fases 1 e 2, e os atalhos só são barrados de vez na fase 3 (na fase 2, "mais perto" ainda passa em 25 a 36%). A regra "não lutar colado no tecido" não tem atalho medido: nenhum jogador simulado desvia do tecido de propósito.
