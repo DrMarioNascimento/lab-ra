@@ -93,3 +93,7 @@ Dez sessões independentes (`python test-c2.py`): TRS fixo e adaptativo, TRD, TR
 Três apontamentos da primeira rodada eram engano do roteiro, não do aplicativo, e foram corrigidos no roteiro: o botão "Começar avaliação" só aparece depois do treino (é o esperado); a mediana com meio milissegundo aparece arredondada; uma sessão do perfil que erra não tinha errado nenhuma vez por acaso.
 
 Continua pendente, como antes: latência real de tela, toque, som e vibração; teste em iPhone e Android; pessoas usando; modo em grupo. A régua D (simuladores, 0–100) não foi aplicada: os eixos "compreensão e transferência" e "exploração e engajamento" pedem pessoas usando.
+
+### Complemento de 27/12/2026 (tarde)
+
+Ao levar o ajuste para o TR Lab da sala (Prisma), apareceram pontos fora do relatório que também existiam aqui: caixinhas de confirmação da preparação com 26 px de altura e letras de 9 a 11 px no subtítulo da marca, no rótulo do bloco, no rodapé e nos cartões de tarefa. Corrigidos nos dois lugares (44 px e 12 px). A C2 media o tamanho dos botões, não o das caixinhas; por isso não tinha apontado. Depois do ajuste: C2 10,0, 28 testes do motor e os dois roteiros antigos aprovados; início, preparação e instrução medidos em 390 e 320 px sem achados.
