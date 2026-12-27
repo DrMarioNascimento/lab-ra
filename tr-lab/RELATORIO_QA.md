@@ -81,7 +81,7 @@ Dez sessões independentes (`python test-c2.py`): TRS fixo e adaptativo, TRD, TR
 | Campo | Registro |
 |---|---|
 | Ficha, eixo | C2, pontos 3, 4 e 7 |
-| Nota obtida e corte | 7,0 na primeira medida válida; corte acima de 9 |
+| Nota obtida e corte | 7,5 na primeira medida, já descontados os enganos do roteiro; corte acima de 9 |
 | Fonte da evidência | Dez sessões no navegador (Chrome sem tela), com armazenamento real e recarga da página |
 | **O que joga a nota para cima?** | Nada é registrado antes de "Começar avaliação"; o treino fica fora dos registros; dois toques na mesma tentativa dão um registro só; recarregar a página preserva a sessão salva; uma segunda sessão não altera a primeira; nenhuma tela tem rolagem lateral |
 | Exemplo a reaproveitar | A conferência depois de salvar (lê de volta o que gravou antes de dizer "Sessão salva") |
