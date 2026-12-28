@@ -36,6 +36,6 @@ As perguntas seguem as duas aulas da unidade: Transporte de membrana e Potenciai
 
 ## Testes (28/12/2026)
 
-`docs/testes/onf.js` (puppeteer): partida perfeita conclui as quatro fases limpas em 320, 390 e 430 de largura; 0 erro de página; 0 estouro de largura; 0 botão menor que 44 px; progresso mantido ao recarregar; fase trancada não abre; tempo esgotado tratado. Jogador simulado que acerta 80% conclui as fases em até duas tentativas em 95 a 98% das vezes; quem toca ao acaso não passa da fase 1.
+`docs/testes/onf.js` (puppeteer): partida perfeita conclui as quatro fases limpas em 320, 390 e 430 de largura; 0 erro de página; 0 estouro de largura; 0 botão menor que 44 px; progresso mantido ao recarregar; fase trancada não abre; tempo esgotado tratado. Jogador simulado que acerta 80% conclui as fases em até duas tentativas em 82 a 98% das vezes, conforme a fase; quem toca ao acaso não passa da fase 1.
 
 Limites conhecidos: em tela de 320 por 568 a tela de jogo passa da altura e pede rolagem; nessa tela a menor zona tocável tem cerca de 30 px de largura. Falta teste em iPhone de verdade, escuta do som e jogador real.
