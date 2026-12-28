@@ -148,3 +148,15 @@ Dois limites:
 
 **Pergunta de encerramento**
 Se o aluno contar o caso para um colega no corredor, ele conta como quem passa matéria ou como quem conta uma história?
+
+
+## Acréscimos da versão 2 (28/12/2026)
+
+- **Lupas.** Cada caso começa com um número de lupas: 2 em Olho Vivo, 3 em Faro Fino, 5 em Fio da Meada, 3 em Detetive e 3 em Lenda da Dedução. Cada tropeço gasta uma. Acabou, o caso é arquivado e volta para a pilha. Dá para reabrir na hora.
+- **Dois toques.** O primeiro toque marca, o segundo confirma. Toque sem querer não vira jogada.
+- **Todo tropeço explica.** A resposta do jogo diz o motivo, no conteúdo, e nunca diminui quem errou.
+- **Escolher o teste.** Em Faro Fino, antes de rodar o "E se?", você escolhe qual teste pode desmentir o boato.
+- **Ficha do caso.** No fecho ficam a aposta, a pista que selou e o laudo. Se a aposta não bateu, o jogo pergunta o que puxou você. Tudo fica em "Minhas fichas".
+- **Caso relâmpago.** De vez em quando, depois de um caso: boato ou fato?
+- **Som.** Curto e baixo, com botão de silenciar no topo. Nada depende do som.
+- **Uma série, um motor.** Os cinco jogos usam o mesmo motor, as mesmas patentes e os mesmos ícones. Só mudam os casos e o tema de cada patente.

@@ -1,0 +1,271 @@
+/* Dedução Fisiológica · Sangue, coração e pressão · banco de casos */
+window.JOGO = { chave: "deducao-fisio-cardio-v1", titulo: "Sangue, coração e pressão", proxima: "quem manda você respirar?", nota: "Os painéis mostram só o sentido da mudança (sobe, cai, para), sem valores." };
+window.PATENTES = window.fazPatentes(["Que peça é essa?", "Mexeu numa peça, e a pressão?", "A cadeia do reflexo", "Quem mexeu no sistema?", "Da vida real ao coração"]);
+window.SEM_RELAMPAGO = [];
+window.FATOS = [
+  "As arteríolas são os vasos de resistência.",
+  "Em repouso, o freio vagal mantém a frequência cardíaca abaixo de 100.",
+  "A pressão arterial é o débito cardíaco vezes a resistência periférica.",
+  "As veias guardam a maior parte do sangue.",
+  "No começo do exercício, primeiro o freio vagal é solto.",
+  "Os barorreceptores disparam mais quando a artéria estica.",
+  "A trombina transforma fibrinogênio em fibrina.",
+  "A contração da panturrilha ajuda o sangue a voltar ao coração."
+];
+window.CASOS = [
+  /* ───── Patente 1 · Olho Vivo ───── */
+  {
+    id: "v101", nv: 1, tit: "Onde a pressão despenca", onde: "Vasos",
+    boato: { quem: "Colega de turma", fala: "A pressão vai caindo aos poucos, igual, da aorta até a veia." },
+    aposta: { q: "Em que trecho a pressão do sangue cai mais?", ops: ["Nos capilares, porque são os vasos mais finos de todos", "Nas arteríolas", "Nas veias"], certa: 1 },
+    cena: { tit: "Cada vaso, um papel", painel: [["Artéria", "ok", "conduz sob pressão"], ["Arteríola", "cai", "resistência: a pressão despenca"], ["Capilar", "ok", "troca"], ["Veia", "ok", "reservatório"]] },
+    inv: {
+      tipo: "pares", regra: "A pressão cai mais no trecho que oferece mais resistência ao sangue.",
+      pistas: ["Os capilares são os vasos mais numerosos do corpo inteiro", "As arteríolas têm parede muscular e raio pequeno", "As veias guardam a maior parte do sangue do corpo"], certa: 1,
+      alibis: { 0: "São tantos, lado a lado, que a resistência do conjunto é baixa.", 2: "Guardar sangue é ser reservatório, não resistência." },
+      lab: "A regra fala de resistência. Qual vaso consegue apertar a passagem?"
+    },
+    laudo: "As arteríolas são os vasos de resistência: parede muscular e raio pequeno. É nelas que a pressão despenca. Capilar é vaso de troca; veia, de reservatório.",
+    virada: { q: "Por que o capilar é o vaso de troca?", ops: ["Porque tem a parede mais grossa e forte de todos os vasos", "Porque tem parede de uma camada só e fluxo lento", "Porque tem válvulas"], certa: 1, pq: "Parede fina e sangue devagar dão tempo para a troca.", pqs: { 0: "Parede grossa atrapalharia a troca.", 2: "Válvulas ficam nas veias, principalmente das pernas." } }
+  },
+  {
+    id: "v102", nv: 1, tit: "O coração sem nervos", onde: "Nó sinoatrial",
+    boato: { quem: "Colega de treino", fala: "Em repouso, o coração bate no ritmo natural dele." },
+    aposta: { q: "Em repouso o coração bate perto de 60 a 70 vezes por minuto porque...", ops: ["Esse é o ritmo próprio do nó sinoatrial quando nada interfere", "O freio vagal segura o ritmo", "O simpático está desligado"], certa: 1 },
+    cena: { tit: "Quem ajusta o ritmo", painel: [["Nó sinoatrial sozinho", "ok", "perto de 100"], ["Vago", "cai", "freia"], ["Simpático", "sobe", "acelera"]] },
+    inv: {
+      tipo: "pares", regra: "Sem nervos, o coração segue o ritmo do nó sinoatrial, que é perto de 100 por minuto.",
+      pistas: ["O coração humano tem quatro câmaras, quatro valvas e dois lados", "O coração transplantado, sem nervos, bate perto de 100", "O atleta de resistência tem o coração maior"], certa: 1,
+      alibis: { 0: "O número de câmaras não diz quem dita o ritmo.", 2: "Tamanho do coração não mostra o ritmo próprio do nó." },
+      lab: "A regra fala de um coração sem nervos. Qual pista mostra um?"
+    },
+    laudo: "Sozinho, o nó sinoatrial faria perto de 100 batimentos por minuto. Em repouso, o freio vagal segura a frequência abaixo disso. O coração transplantado, sem nervos, mostra o ritmo próprio.",
+    virada: { q: "A atropina tira o efeito do vago. A frequência cardíaca em repouso...", ops: ["Sobe", "Cai", "Não muda"], certa: 0, pq: "Sem freio, o ritmo vai em direção ao do nó sinoatrial.", pqs: { 1: "Tirar o freio não desacelera.", 2: "Em repouso o vago está agindo o tempo todo." } }
+  },
+  {
+    id: "v103", nv: 1, tit: "Sangue grosso", onde: "Sangue",
+    boato: { quem: "Colega de pedal", fala: "Quanto mais hemácia, melhor. Não tem lado ruim." },
+    aposta: { q: "Com o hematócrito muito alto, o coração trabalha...", ops: ["Menos, porque cada gota de sangue leva mais oxigênio", "Mais", "Igual"], certa: 1 },
+    cena: { tit: "Hematócrito subindo", painel: [["Células no sangue", "sobe"], ["Viscosidade", "sobe"], ["Resistência ao fluxo", "sobe"], ["Trabalho do coração", "sobe"]] },
+    inv: {
+      tipo: "pares", regra: "Mais células no mesmo volume deixam o sangue mais viscoso, e sangue viscoso flui com mais resistência.",
+      pistas: ["As hemácias maduras não têm núcleo nem mitocôndria", "O hematócrito subiu de 45% para 55%", "O plasma é a maior fração do volume do sangue"], certa: 1,
+      alibis: { 0: "Isso descreve a hemácia, não quantas existem.", 2: "Isso é a regra geral, não diz que algo mudou." },
+      lab: "A regra fala de mais células no mesmo volume. Qual pista mede isso?"
+    },
+    laudo: "Hematócrito é a fração do sangue ocupada pelas células. Quando sobe, a viscosidade sobe, a resistência sobe e o coração trabalha mais. Mais hemácia tem custo.",
+    virada: { q: "Depois de uma prova longa no calor, com pouca água, o hematócrito sobe. Por quê?", ops: ["O corpo fabricou hemácias novas durante a prova", "O sangue perdeu plasma", "As hemácias incharam"], certa: 1, pq: "Menos plasma, mesma quantidade de células: hemoconcentração.", pqs: { 0: "Fabricar hemácia leva dias.", 2: "O hematócrito subiu porque o líquido diminuiu." } }
+  },
+
+  /* ───── Patente 2 · Faro Fino ───── */
+  {
+    id: "v201", nv: 2, tit: "Um aperto de nada", onde: "Arteríola",
+    boato: { quem: "Colega de turma", fala: "Vaso um pouco mais fechado, fluxo um pouco menor." },
+    aposta: { q: "O raio de um vaso cai pela metade. A resistência fica...", ops: ["16 vezes maior", "2 vezes maior", "4 vezes maior"], certa: 0 },
+    cenaAntes: { tit: "Raio inteiro", painel: [["Resistência", "igual"], ["Fluxo", "ok"]] },
+    cena: { tit: "Metade do raio", painel: [["Resistência", "sobe", "16 vezes"], ["Fluxo", "cai", "16 vezes, na mesma pressão"]] },
+    inv: {
+      tipo: "ese",
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Mudar só o raio, mantendo pressão e viscosidade", "Mudar o raio e a pressão ao mesmo tempo e ver o que dá", "Mudar só o comprimento do vaso e medir o fluxo de novo"], certa: 0, pqs: { 1: "Com duas mudanças juntas, você não sabe qual fez o efeito.", 2: "O boato fala do raio, não do comprimento." } },
+      mudanca: "Reduzir o raio à metade",
+      resultado: "Com a mesma pressão, o fluxo cai 16 vezes. A resistência depende do raio elevado à quarta potência.",
+      leituras: [["Raio", "metade"], ["Resistência", "16 vezes maior"], ["Fluxo", "16 vezes menor"]],
+      lab: "O raio entra na conta mais de uma vez. Quantas?"
+    },
+    selo: { ops: ["A resistência varia com o raio elevado à quarta potência", "Fluxo é a diferença de pressão dividida pela resistência do vaso", "O sangue é um líquido mais viscoso do que a água pura"], certa: 0 },
+    laudo: "Pequena mudança no raio, enorme mudança no fluxo. Por isso as arteríolas, abrindo e fechando um pouco, decidem quanto sangue cada tecido recebe.",
+    virada: { q: "No músculo que começa a trabalhar, as arteríolas dilatam um pouco. O fluxo local...", ops: ["Sobe muito", "Sobe só um pouco", "Não muda"], certa: 0, pq: "Raio na quarta potência: pouco raio a mais, muito fluxo a mais.", pqs: { 1: "O efeito do raio é multiplicado.", 2: "Dilatar baixa a resistência." } }
+  },
+  {
+    id: "v202", nv: 2, tit: "A linha de chegada", onde: "Pernas",
+    boato: { quem: "Colega de corrida", fala: "Cruzou a linha? Para e fica em pé quietinho que passa." },
+    aposta: { q: "Você para de repente depois da corrida. O retorno de sangue ao coração...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Correndo", painel: [["Bomba da panturrilha", "ok"], ["Retorno venoso", "ok"], ["Pressão", "ok"]] },
+    cena: { tit: "Parou de repente", painel: [["Bomba da panturrilha", "para"], ["Retorno venoso", "cai"], ["Volume sistólico", "cai"], ["Pressão", "cai", "tontura"]] },
+    inv: {
+      tipo: "ese",
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Comparar a pressão de quem para com a de quem segue andando", "Medir só a frequência cardíaca de quem parou, durante cinco minutos", "Comparar a pressão de quem correu com a de quem ficou sentado"], certa: 0, pqs: { 1: "Sem o outro grupo, não dá para saber o efeito de parar.", 2: "Assim você compara correr com não correr, não o jeito de parar." } },
+      mudanca: "Parar de repente",
+      resultado: "As pernas ainda estão com os vasos dilatados e a panturrilha parou de espremer as veias. O sangue fica embaixo, volta menos ao coração e a pressão cai.",
+      leituras: [["Bomba muscular", "parada"], ["Retorno venoso", "cai"], ["Pressão arterial", "cai"]],
+      lab: "Quem empurra o sangue das pernas para cima enquanto você corre?"
+    },
+    selo: { ops: ["A panturrilha espreme as veias e empurra o sangue", "O vago volta a frear o coração logo depois do esforço", "As veias guardam a maior parte de todo o sangue do corpo"], certa: 0 },
+    laudo: "Parar de repente desliga a bomba muscular. O retorno venoso cai, o volume sistólico cai, a pressão cai e vem a tontura. Por isso a volta à calma é andando.",
+    virada: { q: "Seguir caminhando alguns minutos depois da prova ajuda porque...", ops: ["Mantém a panturrilha bombeando o sangue de volta", "Faz o coração bater mais forte ainda do que na própria corrida", "Fecha as válvulas das veias de vez"], certa: 0, pq: "A bomba muscular segue ligada enquanto os vasos voltam ao normal.", pqs: { 1: "A ideia é desacelerar com retorno de sangue garantido.", 2: "As válvulas abrem e fecham a cada passo: é isso que empurra." } }
+  },
+  {
+    id: "v203", nv: 2, tit: "Levantou, escureceu", onde: "Barorreflexo",
+    boato: { quem: "Mãe", fala: "Tontura ao levantar é falta de açúcar no sangue." },
+    aposta: { q: "Você levanta rápido da cama. Nos segundos seguintes, a frequência cardíaca...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Deitado", painel: [["Pressão", "ok"], ["Barorreceptores", "ok"], ["Frequência cardíaca", "igual"]] },
+    cena: { tit: "Logo depois de levantar", painel: [["Pressão no 1º instante", "cai"], ["Disparo dos barorreceptores", "cai"], ["Frequência cardíaca", "sobe"], ["Arteríolas", "sobe", "contraem"]] },
+    inv: {
+      tipo: "ese",
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Medir pressão e pulso deitado e logo depois de levantar", "Medir pressão e pulso só deitado, três vezes, com calma", "Dar um copo de suco e perguntar se a tontura melhorou"], certa: 0, pqs: { 1: "Sem a medida em pé, você não vê o que a mudança de posição faz.", 2: "Melhorar depois do suco não mostra o que causou a tontura." } },
+      mudanca: "Levantar rápido",
+      resultado: "O sangue desce para as pernas e a pressão cai por um instante. Os barorreceptores disparam menos, o reflexo solta o freio e pisa no acelerador.",
+      leituras: [["Pressão no 1º instante", "cai"], ["Barorreceptores", "disparam menos"], ["Frequência cardíaca", "sobe"]],
+      lab: "Quem sente a pressão cair e avisa o bulbo?"
+    },
+    selo: { ops: ["Os barorreceptores disparam menos quando a pressão cai", "O nó sinoatrial sozinho faria perto de cem batimentos por minuto", "O simpático usa a noradrenalina como transmissor"], certa: 0 },
+    laudo: "Ao levantar, a pressão cai por um instante. O barorreflexo corrige em segundos: menos vago, mais simpático, coração acelera e vasos contraem. A tontura é o atraso desse ajuste.",
+    virada: { q: "Em idosos o barorreflexo é mais lento. Ao levantar rápido, a tontura...", ops: ["Dura mais", "Some de vez", "Dura o mesmo tempo"], certa: 0, pq: "Reflexo menos sensível demora mais a corrigir a pressão.", pqs: { 1: "Reflexo lento piora a correção.", 2: "A velocidade do reflexo muda o resultado." } }
+  },
+
+  /* ───── Patente 3 · Fio da Meada ───── */
+  {
+    id: "v301", nv: 3, tit: "A pressão que subiu", onde: "Barorreflexo",
+    boato: { quem: "Colega de turma", fala: "Pressão subiu? O coração acelera para dar conta." },
+    aposta: { q: "A pressão arterial sobe de repente. O reflexo faz a frequência cardíaca...", ops: ["Subir, para o sangue circular mais depressa", "Cair", "Ficar igual"], certa: 1 },
+    cena: { tit: "Pressão sobe: o reflexo freia", painel: [["Barorreceptores", "sobe", "disparam mais"], ["Vago", "sobe"], ["Simpático", "cai"], ["Pressão", "ok", "volta"]] },
+    inv: {
+      tipo: "cadeia",
+      elos: ["A pressão arterial sobe", "A artéria estica e os barorreceptores disparam mais", "O bulbo recebe o aviso", "Sobe o vago e cai o simpático", "O coração desacelera, os vasos relaxam e a pressão volta"],
+      falsos: ["O simpático sobe para ajudar", "Os quimiorreceptores sentem a artéria esticar"],
+      pqf: ["Mais simpático subiria a pressão ainda mais.", "Quem sente a artéria esticar é o barorreceptor."],
+      lab: "Primeiro alguém precisa sentir a pressão. Depois alguém decide."
+    },
+    selo: { ops: ["Barorreceptores do seio carotídeo e do arco aórtico sentem a artéria esticar", "A pressão arterial é o débito cardíaco vezes a resistência periférica", "O simpático contrai a maioria dos vasos por meio do receptor alfa 1"], certa: 0 },
+    laudo: "O barorreflexo funciona ao contrário do boato: pressão subiu, o reflexo freia. Mais vago, menos simpático, coração mais lento e vasos relaxados.",
+    virada: { q: "Por que o pulso do pescoço se mede de leve e de um lado só?", ops: ["Apertar forte estica o seio carotídeo e o reflexo pode frear o coração", "A artéria do pescoço é fraca e rasga com facilidade", "Dos dois lados o pulso some"], certa: 0, pq: "O bulbo entende o aperto como pressão alta.", pqs: { 1: "A carótida é uma artéria grande e forte.", 2: "O motivo é o reflexo, não o pulso sumir." } }
+  },
+  {
+    id: "v302", nv: 3, tit: "O primeiro segundo da corrida", onde: "Coração",
+    boato: { quem: "Colega de treino", fala: "Saiu correndo, o simpático acelera o coração na hora." },
+    aposta: { q: "Quem acelera o coração já no primeiro segundo do exercício?", ops: ["O simpático, que entra em ação antes de tudo", "A retirada do freio vagal", "A adrenalina do sangue"], certa: 1 },
+    cena: { tit: "Início do exercício", painel: [["1º: freio vagal", "cai", "é solto"], ["2º: simpático", "sobe", "segundos depois"], ["Débito cardíaco", "sobe"]] },
+    inv: {
+      tipo: "cadeia",
+      elos: ["Você decide correr", "O freio vagal é solto", "A frequência sobe já no primeiro segundo", "O simpático entra segundos depois", "Sobem a força de contração e o débito cardíaco"],
+      falsos: ["O coração espera o músculo pedir oxigênio", "O vago aumenta a força do ventrículo"],
+      pqf: ["O comando central ajusta o coração antes de o músculo pedir.", "O vago quase não muda a força dos ventrículos."],
+      lab: "Soltar o freio é mais rápido do que pisar no acelerador."
+    },
+    selo: { ops: ["O vago age batimento a batimento; o simpático leva segundos", "O débito cardíaco é a frequência vezes o volume sistólico", "O treino aeróbio costuma baixar a frequência de repouso"], certa: 0 },
+    laudo: "No início do exercício, primeiro o freio é solto (retirada vagal) e só depois o acelerador é pisado (simpático). O vago é rápido; o simpático leva segundos.",
+    virada: { q: "Um coração transplantado, sem nervos, no começo da corrida...", ops: ["Demora a acelerar", "Acelera mais rápido que o normal", "Não acelera nunca"], certa: 0, pq: "Sem nervos, ele depende da adrenalina que chega pelo sangue.", pqs: { 1: "Falta o caminho rápido, que é o nervo.", 2: "A adrenalina do sangue ainda chega e acelera." } }
+  },
+  {
+    id: "v303", nv: 3, tit: "O corte que parou de sangrar", onde: "Hemostasia",
+    boato: { quem: "Irmão mais novo", fala: "O corte para de sangrar porque o sangue seca." },
+    aposta: { q: "O que firma o tampão no lugar do corte?", ops: ["O ar, que seca o sangue na superfície da pele", "Uma rede de fibrina", "As hemácias grudadas"], certa: 1 },
+    cena: { tit: "Hemostasia, na ordem", painel: [["1. Vaso contrai", "ok"], ["2. Tampão de plaquetas", "ok"], ["3. Trombina", "ok"], ["4. Rede de fibrina", "ok"]] },
+    inv: {
+      tipo: "cadeia",
+      elos: ["O vaso lesado contrai", "As plaquetas grudam e formam o tampão", "A cascata da coagulação forma trombina", "A trombina transforma fibrinogênio em fibrina", "A rede de fibrina firma o coágulo"],
+      falsos: ["As hemácias fabricam a fibrina", "O coágulo aparece antes de o vaso contrair"],
+      pqf: ["A fibrina vem do fibrinogênio, uma proteína do plasma.", "A primeira resposta é o vaso contrair."],
+      lab: "Do mais rápido ao mais firme: vaso, plaquetas, cascata, rede."
+    },
+    selo: { ops: ["A trombina converte o fibrinogênio em fibrina", "A protrombina é feita no fígado e depende de vitamina K", "Hemostasia e homeostasia são palavras parecidas e diferentes"], certa: 0 },
+    laudo: "Hemostasia tem ordem: o vaso contrai, as plaquetas formam o tampão, a cascata gera trombina e a trombina faz a rede de fibrina. Não é o sangue secando.",
+    virada: { q: "A varfarina atrapalha a ação da vitamina K. Quem toma...", ops: ["Coagula mais devagar", "Coagula mais rápido", "Fica com mais plaquetas"], certa: 0, pq: "Sem vitamina K, o fígado faz menos fatores, como a protrombina.", pqs: { 1: "Menos fator de coagulação não acelera nada.", 2: "Ela age nos fatores, não nas plaquetas." } }
+  },
+
+  /* ───── Patente 4 · Detetive ───── */
+  {
+    id: "v401", nv: 4, tit: "A perna que inchou", onde: "Capilar",
+    boato: { quem: "Tia", fala: "Inchou? É sal demais na comida." },
+    dado: "Depois de um voo de doze horas, uma perna só ficou inchada.",
+    aposta: { q: "O que empurrou líquido para fora do capilar?" },
+    cena: { tit: "Por que o líquido sobra no tecido", painel: [["Pressão dentro do capilar", "sobe", "empurra para fora"], ["Proteína do plasma", "ok", "segura líquido"], ["Linfático", "ok", "drena a sobra"]] },
+    inv: {
+      tipo: "suspeitos",
+      suspeitos: ["Falta de proteína no plasma", "Linfático bloqueado", "Capilar mais permeável, por inflamação", "Pressão alta no capilar, por veia obstruída"], culpado: 3,
+      pistas: ["A albumina do sangue está normal", "O exame mostra os linfáticos drenando normalmente", "A pele não está quente nem vermelha", "O inchaço piora no fim do dia"], ruido: 3,
+      alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "Com albumina normal, o plasma segura o líquido.", 1: "Se o linfático drena, o bloqueio não é ali.", 2: "Sem calor e sem vermelhidão, não há sinal de inflamação." },
+      lab: "Proteína, drenagem, inflamação. Uma pista para cada."
+    },
+    laudo: "Com a veia obstruída, o sangue represa e a pressão dentro do capilar sobe. Mais líquido é empurrado para o tecido do que o linfático consegue drenar: edema. Perna inchada de um lado só pede avaliação médica.",
+    virada: { q: "Na desnutrição grave, com pouca albumina, o inchaço aparece porque...", ops: ["Falta proteína no plasma para segurar o líquido", "A pressão dentro do capilar dobra", "Os linfáticos somem"], certa: 0, pq: "Menos proteína, menos força puxando o líquido de volta.", pqs: { 1: "Aqui o que mudou foi a proteína, não a pressão.", 2: "Os linfáticos continuam lá." } }
+  },
+  {
+    id: "v402", nv: 4, tit: "O pulso que subiu sozinho", onde: "Corrida no calor",
+    boato: { quem: "Colega de corrida", fala: "Pulso subindo no fim do treino é sinal de que você apertou o ritmo." },
+    dado: "Corrida de uma hora no calor, sempre na mesma velocidade. O pulso sobe aos poucos, do começo ao fim.",
+    aposta: { q: "Por que o pulso subiu?" },
+    cena: { tit: "Deriva cardiovascular", painel: [["Plasma", "cai", "suor"], ["Volume sistólico", "cai"], ["Frequência cardíaca", "sobe", "compensa"], ["Débito cardíaco", "igual"]] },
+    inv: {
+      tipo: "suspeitos",
+      suspeitos: ["Ele acelerou sem perceber", "O coração cansou e passou a bombear menos", "A pressão arterial disparou", "Perdeu plasma no suor: o volume sistólico cai e a frequência compensa"], culpado: 3,
+      pistas: ["O relógio mostra a mesma velocidade do início ao fim", "O débito cardíaco se manteve durante todo o treino", "A pressão arterial ficou estável", "Ele estreou um tênis novo"], ruido: 3,
+      alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "Velocidade igual: não foi o ritmo.", 1: "Se bombeasse menos, o débito cairia.", 2: "Pressão estável não explica o pulso subir." },
+      lab: "Ritmo, débito, pressão. Qual pista fala de cada um?"
+    },
+    laudo: "É a deriva cardiovascular. No calor, o suor leva plasma e mais sangue vai para a pele. Volta menos sangue ao coração, o volume sistólico cai e a frequência sobe para manter o débito.",
+    virada: { q: "O que atenua essa subida do pulso na próxima corrida?", ops: ["Repor líquido durante o treino", "Correr de agasalho", "Prender a respiração"], certa: 0, pq: "Com mais plasma, o volume sistólico cai menos.", pqs: { 1: "Mais calor, mais suor, mais deriva.", 2: "Prender o ar não repõe o plasma perdido." } }
+  },
+  {
+    id: "v403", nv: 4, tit: "O desmaio na fila", onde: "Fila da vacina",
+    boato: { quem: "Amiga", fala: "Ela desmaiou porque o coração disparou de nervoso." },
+    dado: "Na fila da vacina, ao ver a agulha, ela fica pálida, o pulso fica lento e ela desmaia. Deitada, acorda em um minuto.",
+    aposta: { q: "O que derrubou a pressão?" },
+    cena: { tit: "Síncope vasovagal", painel: [["Vago", "sobe", "freia o coração"], ["Vasos", "cai", "relaxam"], ["Pressão", "cai"], ["Sangue no cérebro", "cai"]] },
+    inv: {
+      tipo: "suspeitos",
+      suspeitos: ["Hemorragia: perdeu sangue", "Falta de açúcar no sangue", "Arritmia grave do coração", "Reflexo vasovagal: o vago freia e os vasos relaxam"], culpado: 3,
+      pistas: ["Não houve sangramento nenhum", "Ela tinha almoçado meia hora antes", "O eletrocardiograma feito depois é normal", "A fila estava longa"], ruido: 3,
+      alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "Sem sangramento, não há perda de sangue.", 1: "Com refeição recente, não falta açúcar.", 2: "Coração com ritmo normal no exame." },
+      lab: "Sangue, açúcar, ritmo. Qual pista fala de cada um?"
+    },
+    laudo: "É a síncope vasovagal. De repente o vago freia o coração e os vasos relaxam. A pressão cai e falta sangue no cérebro. O coração não disparou: ele freou. Desmaio que se repete pede avaliação médica.",
+    virada: { q: "Por que deitar com as pernas elevadas resolve?", ops: ["O sangue volta com facilidade ao coração e ao cérebro", "O vago é desligado pela posição", "O açúcar sobe"], certa: 0, pq: "A gravidade deixa de segurar o sangue nas pernas.", pqs: { 1: "A posição não desliga o nervo: ajuda o retorno do sangue.", 2: "O problema era pressão, não açúcar." } }
+  },
+
+  /* ───── Patente 5 · Lenda da Dedução ───── */
+  {
+    id: "v501", nv: 5, tit: "O pré-treino e a palpitação", onde: "Vida real", sentido: "inv",
+    boato: { quem: "Colega da academia", fala: "Pré-treino só dá energia para o músculo." },
+    dado: "Ele tomou pré-treino, café e energético. No aquecimento: coração disparado, tremor nas mãos e, à noite, insônia.",
+    aposta: { q: "Esses estimulantes agem como qual sistema?", ops: ["O parassimpático, o do nervo vago", "O simpático", "Nenhum: agem só no músculo"], certa: 1 },
+    cena: { tit: "Estimulante em dose alta", painel: [["Ação simpática", "sobe"], ["Frequência cardíaca", "sobe"], ["Pressão", "sobe"], ["Freio vagal", "cai"]] },
+    inv: {
+      tipo: "cadeia", andares: ["Vida real", "Coração", "Coração", "Alvo"],
+      elos: ["Coração disparado, tremor e insônia", "A frequência cardíaca e a pressão sobem", "O nó sinoatrial recebe mais estímulo no receptor β1", "Os estimulantes agem como o simpático"],
+      falsos: ["O nervo vago fica mais ativo", "O músculo esquelético empurra o coração"],
+      pqf: ["Mais vago deixaria o coração mais lento.", "Quem dita o ritmo é o nó sinoatrial."],
+      lab: "Coração acelerado. Qual dos dois sistemas acelera?"
+    },
+    selo: { ops: ["O simpático acelera o coração pelo receptor β1", "O vago usa acetilcolina e o receptor muscarínico M2", "O coração saudável não bate como um metrônomo"], certa: 0 },
+    laudo: "Cafeína em dose alta e outros estimulantes agem como o simpático: frequência e pressão sobem, com tremor, palpitação e insônia. Somados, podem causar arritmia. Quem tem hipertensão ou doença do coração não deve usar.",
+    virada: { q: "Com o simpático alto todo dia, a variabilidade da frequência cardíaca tende a...", ops: ["Cair", "Subir", "Não mudar"], certa: 0, pq: "Mais acelerador e menos freio: o intervalo entre batimentos varia menos.", pqs: { 1: "Variabilidade alta combina com freio vagal forte.", 2: "O balanço entre os dois sistemas muda a variabilidade." } }
+  },
+  {
+    id: "v502", nv: 5, tit: "O ronco e a pressão", onde: "Vida real", sentido: "inv",
+    boato: { quem: "Esposa", fala: "Ronco só atrapalha quem dorme do lado." },
+    dado: "Ele ronca e para de respirar muitas vezes por noite. De dia, a pressão anda alta. Passou a dormir com CPAP e, com o tempo, a pressão melhorou.",
+    aposta: { q: "O que as pausas na respiração faziam com o simpático?", ops: ["Desligavam o simpático durante a noite toda", "Disparavam o simpático a cada pausa", "Nada: sono e pressão não conversam"], certa: 1 },
+    cena: { tit: "Dormindo com CPAP", painel: [["Via aérea", "ok", "aberta"], ["O₂ durante a noite", "ok", "não cai"], ["Quimiorreceptores", "cai", "disparam menos"], ["Simpático", "cai"]] },
+    inv: {
+      tipo: "cadeia", andares: ["Vida real", "Vasos", "Sensor", "Sangue", "Alvo"],
+      elos: ["A pressão de dia melhora", "O simpático fica menos ativo", "Os quimiorreceptores param de disparar a cada pausa", "O O₂ não cai mais durante a noite", "O CPAP mantém a via aérea aberta"],
+      falsos: ["O CPAP aumenta o sangue do corpo", "Os barorreceptores passam a sentir o O₂"],
+      pqf: ["O aparelho manda ar, não sangue.", "Quem sente O₂ é o quimiorreceptor."],
+      lab: "A pressão melhorou. Qual sistema estava pisando no acelerador toda noite?"
+    },
+    selo: { ops: ["Quando o O₂ cai, os quimiorreceptores aumentam o simpático", "Os barorreceptores ficam no seio carotídeo e no arco aórtico", "Medir a variabilidade pede sempre a mesma posição do corpo"], certa: 0 },
+    laudo: "Na apneia do sono, cada pausa baixa o O₂, os quimiorreceptores disparam e o simpático sobe. Com os anos, o acelerador fica ligado também de dia. O CPAP mantém a via aberta e reduz esse simpático.",
+    virada: { q: "No mergulho com o rosto na água fria e o ar preso, a frequência cardíaca...", ops: ["Cai: o vago freia e poupa O₂", "Dispara, como na apneia do sono", "Não muda"], certa: 0, pq: "É o reflexo do mergulho: sensores do rosto ativam o vago.", pqs: { 1: "Aqui quem responde primeiro é o vago.", 2: "O reflexo muda a frequência em segundos." } }
+  },
+  {
+    id: "v503", nv: 5, tit: "O pulso que não sobe", onde: "Vida real", sentido: "dir",
+    boato: { quem: "Aluno da academia", fala: "Meu pulso não sobe no treino: estou em ótima forma." },
+    dado: "Ele começou a tomar um betabloqueador (atenolol) para a pressão.",
+    aposta: { q: "Onde esse remédio age?", ops: ["No nervo vago, aumentando a força do freio", "No receptor β1 do coração", "Na parede das veias"], certa: 1 },
+    cena: { tit: "Com o betabloqueador", painel: [["Receptor β1", "para", "bloqueado"], ["Ação do simpático no coração", "cai"], ["Frequência no esforço", "cai", "sobe menos"], ["Pressão", "cai"]] },
+    inv: {
+      tipo: "cadeia", andares: ["Alvo", "Coração", "Coração", "Vida real"],
+      elos: ["O remédio bloqueia o receptor β1 do coração", "A noradrenalina age menos no nó sinoatrial", "A frequência e a força de contração sobem menos", "No treino, o pulso fica abaixo do esperado para o esforço"],
+      falsos: ["O remédio aumenta o volume de sangue", "O remédio fecha as valvas do coração"],
+      pqf: ["Ele não mexe na quantidade de sangue.", "As valvas seguem abrindo e fechando normalmente."],
+      lab: "Comece pelo receptor. Quem usa esse receptor para acelerar o coração?"
+    },
+    selo: { ops: ["O simpático acelera o coração pela noradrenalina no receptor β1", "A pressão arterial média fica mais perto da diastólica", "O volume sistólico é o sangue que sai a cada batimento"], certa: 0 },
+    laudo: "O betabloqueador ocupa o receptor β1. O simpático acelera menos o coração e a pressão cai. No treino, o pulso sobe menos: usar a frequência cardíaca para medir o esforço deixa de funcionar do mesmo jeito.",
+    virada: { q: "Para quem usa esse remédio, o que serve melhor para dosar o esforço?", ops: ["A percepção de esforço", "A mesma tabela de pulso de antes", "A cor do rosto"], certa: 0, pq: "O pulso deixou de acompanhar o esforço como antes.", pqs: { 1: "A tabela foi feita para um coração sem o bloqueio.", 2: "Cor do rosto não mede intensidade." } }
+  }
+];

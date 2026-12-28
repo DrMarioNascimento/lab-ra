@@ -2,12 +2,42 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11162e">
 <title>Dedução Fisiológica</title>
-<meta http-equiv="refresh" content="0; url=transporte-membrana/">
-<link rel="canonical" href="transporte-membrana/">
+<meta name="description" content="Você vive o papel de detetive do corpo humano: desconfie do boato, junte as pistas e feche os casos. Cinco investigações, uma por unidade.">
+<link rel="icon" href="motor/icones/lupa-caderno.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="motor/estilo.css?v=20261228c">
 </head>
-<body style="font-family:system-ui;background:#11162e;color:#fff;padding:24px">
-<p>Abrindo a <a href="transporte-membrana/" style="color:#ffc93c">Dedução Fisiológica · Transporte de membrana</a>.</p>
+<body>
+<main id="app">
+<section class="serie-pg">
+  <span class="placa g"><img src="motor/icones/lupa-caderno.webp" alt=""></span>
+  <p class="serie" style="margin-top:12px">DEDUÇÃO FISIOLÓGICA</p>
+  <h1>Escolha a investigação</h1>
+  <p class="chamada" style="margin:8px auto 4px">Nesta atividade você vive o papel de detetive do corpo humano. Cada investigação tem cinco patentes.</p>
+  <div id="lista"></div>
+  <p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p>
+</section>
+</main>
+<script>
+(function(){
+  var J=[
+    ["transporte-membrana","Transporte de membrana","Quem passa sozinho e quem precisa de porta?","deducao-fisio-membrana-v1",26,"#19c2a8","#0b7f6e","caso"],
+    ["nervo-musculo","Nervo, placa motora e contração","Do recado do nervo ao puxão do músculo.","deducao-fisio-musculo-v1",15,"#4aa3ff","#1c62b8","radio"],
+    ["osso-calcio","Osso, cálcio e articulações","O osso é vivo e guarda o cálcio do corpo.","deducao-fisio-osso-v1",15,"#a98bff","#5f3fd1","arquivo"],
+    ["coracao-vasos","Sangue, coração e pressão","Quem segura a pressão quando tudo muda?","deducao-fisio-cardio-v1",15,"#ff6fa5","#c02c68","laboratorio"],
+    ["respiracao","Respiração e trocas gasosas","Do ar que entra ao gás que chega.","deducao-fisio-respiracao-v1",15,"#ffa23e","#c2620a","pista"]
+  ],h="";
+  J.forEach(function(j,i){
+    var n=0;try{var g=JSON.parse(localStorage.getItem(j[3])||"null");if(g&&g.casos)n=Object.keys(g.casos).length}catch(e){}
+    h+='<a class="jg" href="'+j[0]+'/" style="--c:'+j[5]+';--s:'+j[6]+'"><span class="placa m"><img src="motor/icones/'+j[7]+'.webp" alt=""></span><span><small>Investigação '+(i+1)+'</small><b>'+j[1]+'</b><span>'+j[2]+'</span><br><span>'+(n?n+' de '+j[4]+' casos fechados':j[4]+' casos')+'</span></span></a>';
+  });
+  document.getElementById("lista").innerHTML=h;
+})();
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Dedução Fisiológica · ícones de investigação
 
-Os ícones do jogo são cópias próprias de ícones 3D que já existiam no LAB-RA. Eles funcionam, mas vêm de dois conjuntos com estilos diferentes (latão envelhecido e branco limpo). Para um conjunto único, gere os ícones abaixo e substitua os arquivos em `transporte-membrana/icones/` mantendo o mesmo nome.
+Os ícones do jogo são cópias próprias de ícones 3D que já existiam no LAB-RA. Eles funcionam, mas vêm de dois conjuntos com estilos diferentes (latão envelhecido e branco limpo). Para um conjunto único, gere os ícones abaixo e substitua os arquivos em `motor/icones/` mantendo o mesmo nome.
 
 Ao substituir, guarde o anterior com o sufixo `_SUBSTITUIDO_<data>`.
 
@@ -51,3 +51,13 @@ Ao substituir, guarde o anterior com o sufixo `_SUBSTITUIDO_<data>`.
 18. **distintivo-detetive** · Mesmo distintivo, metal rosa, com uma lupa no centro.
 19. **distintivo-lenda** · Mesmo distintivo, dourado, com uma estrela e louros.
 20. **impressao-digital** · Impressão digital em relevo sobre uma placa de vidro, com brilho azulado.
+
+
+## Prioridade de recriação (28/12/2026)
+
+No celular, os ícones escuros sumiam no fundo escuro. A correção foi pôr todo ícone sobre uma placa clara com volume. Ainda assim, estes dois merecem ser refeitos primeiro, já pensados para a placa clara:
+
+1. **suspeito** (quadro com interrogação): hoje é escuro e com pouco contraste. Prompt: "Ícone 3D, estilo brinquedo de vinil, fundo transparente: silhueta de um suspeito de chapéu e sobretudo, em roxo vivo, com um ponto de interrogação amarelo grande no peito; contorno claro, luz suave vinda de cima, sem texto, sem sombra no chão, quadrado 512 px."
+2. **pista** (câmera antiga): pouco legível em 44 px. Prompt: "Ícone 3D, estilo brinquedo de vinil, fundo transparente: pegada de sapato laranja com uma lupa azul por cima, cores vivas, contorno claro, sem texto, quadrado 512 px."
+
+Faltam também os cinco distintivos de patente (Olho Vivo, Faro Fino, Fio da Meada, Detetive, Lenda da Dedução): hoje o quadro usa o mesmo ícone de caso para todas.

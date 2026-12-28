@@ -4,9 +4,9 @@
 
 window.PATENTES = [
   null,
-  { n: 1, lupas: 3, nome: "Olho Vivo", cor: "#19c2a8", sombra: "#0b7f6e", tema: "Passa sozinho ou precisa de porta?", como: "Três pistas e uma regra. Você marca a pista que ativa a regra." },
+  { n: 1, lupas: 2, nome: "Olho Vivo", cor: "#19c2a8", sombra: "#0b7f6e", tema: "Passa sozinho ou precisa de porta?", como: "Três pistas e uma regra. Você marca a pista que ativa a regra." },
   { n: 2, lupas: 3, nome: "Faro Fino", cor: "#4aa3ff", sombra: "#1c62b8", tema: "As bombas", como: "E se? Muda uma coisa só. Você aposta e depois vê o que acontece." },
-  { n: 3, lupas: 4, nome: "Fio da Meada", cor: "#a98bff", sombra: "#5f3fd1", tema: "De carona no sódio", como: "Você monta a cadeia, elo por elo. Cuidado com os elos falsos." },
+  { n: 3, lupas: 5, nome: "Fio da Meada", cor: "#a98bff", sombra: "#5f3fd1", tema: "De carona no sódio", como: "Você monta a cadeia, elo por elo. Cuidado com os elos falsos." },
   { n: 4, lupas: 3, nome: "Detetive", cor: "#ff6fa5", sombra: "#c02c68", tema: "Vesículas e a porta da glicose", como: "Vários suspeitos. Você acha a pista que dá o álibi de cada um." },
   { n: 5, lupas: 3, nome: "Lenda da Dedução", cor: "#ffa23e", sombra: "#c2620a", tema: "Da molécula ao dia a dia", como: "Casos da vida real, em três andares: molécula, órgão e vida real." }
 ];
@@ -90,7 +90,7 @@ window.CASOS = [
   aposta: { q: "A bomba de sódio e potássio parou. O que acontece com o Na⁺ dentro da célula?", ops: ["Sobe aos poucos", "Cai aos poucos", "Não muda", "Dispara no mesmo instante"], certa: 0 },
   cenaAntes: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "bomba", r: "bomba Na⁺/K⁺" }, pf: { Na: 6, K: 1 }, pd: { K: 6, Na: 1 }, fl: [{ e: "Na", d: "out", v: "prot" }, { e: "K", d: "in", v: "prot" }] },
   cena: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "bomba", r: "bomba parada", off: 1 }, vaz: 1, pf: { Na: 4, K: 3 }, pd: { K: 4, Na: 3 }, fl: [{ e: "Na", d: "in", v: "vaz" }, { e: "K", d: "out", v: "vaz" }] },
-  inv: { tipo: "ese", teste: { q: "Qual teste põe o boato à prova?", ops: ["Parar a bomba e medir o Na⁺ de dentro de minuto em minuto", "Parar a bomba e medir o Na⁺ de dentro uma vez só, no dia seguinte", "Dar mais ATP à célula e medir o Na⁺ de dentro"], certa: 0, pqs: { 1: "Uma medida só não mostra se foi na hora ou aos poucos.", 2: "Assim a bomba não para, e o boato não é testado." } },
+  inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Parar a bomba e medir o Na⁺ de dentro de minuto em minuto", "Parar a bomba e medir o Na⁺ de dentro uma vez só, no dia seguinte", "Dar mais ATP à célula e medir o Na⁺ de dentro"], certa: 0, pqs: { 1: "Uma medida só não mostra se foi na hora ou aos poucos.", 2: "Assim a bomba não para, e o boato não é testado." } },
     mudanca: "Parar a bomba", resultado: "Os canais continuam vazando: o Na⁺ entra e o K⁺ sai, um pouco por vez. Sem a bomba, ninguém devolve.",
     leituras: [["Na⁺ dentro", "sobe aos poucos"], ["K⁺ dentro", "cai aos poucos"], ["Gradientes", "se desfazem com o tempo"]],
     lab: "Os canais fecham quando a bomba para?" },
@@ -103,7 +103,7 @@ window.CASOS = [
   aposta: { q: "Depois de dias no frio, onde aumenta o K⁺?", ops: ["Dentro das hemácias", "No líquido da bolsa", "Em nenhum lugar"], certa: 1 },
   cenaAntes: { fora: "Líquido da bolsa", dentro: "Dentro da hemácia", prot: { t: "bomba", r: "bomba Na⁺/K⁺" }, pf: { Na: 6, K: 1 }, pd: { K: 6, Na: 1 }, fl: [{ e: "Na", d: "out", v: "prot" }, { e: "K", d: "in", v: "prot" }] },
   cena: { fora: "Líquido da bolsa", dentro: "Dentro da hemácia", prot: { t: "bomba", r: "bomba lenta (frio)", off: 1 }, vaz: 1, pf: { Na: 5, K: 3 }, pd: { K: 4, Na: 2 }, fl: [{ e: "K", d: "out", v: "vaz" }] },
-  inv: { tipo: "ese", teste: { q: "Qual teste põe o boato à prova?", ops: ["Medir o K⁺ do líquido da bolsa no 1º dia e depois de vários dias", "Medir o K⁺ do líquido da bolsa só no último dia", "Contar as hemácias da bolsa no 1º dia e depois de vários dias no frio"], certa: 0, pqs: { 1: "Sem a medida do começo, não dá para saber se mudou.", 2: "Contar células não mostra para onde foi o K⁺." } },
+  inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Medir o K⁺ do líquido da bolsa no 1º dia e depois de vários dias", "Medir o K⁺ do líquido da bolsa só no último dia", "Contar as hemácias da bolsa no 1º dia e depois de vários dias no frio"], certa: 0, pqs: { 1: "Sem a medida do começo, não dá para saber se mudou.", 2: "Contar células não mostra para onde foi o K⁺." } },
     mudanca: "Esfriar a bolsa", resultado: "O frio freia a bomba. O K⁺ que vaza da hemácia não é devolvido e se acumula no líquido em volta.",
     leituras: [["Bomba Na⁺/K⁺", "trabalha menos"], ["K⁺ na hemácia", "cai"], ["K⁺ no líquido da bolsa", "sobe"]],
     lab: "Quem devolve à hemácia o K⁺ que vaza?" },
@@ -116,7 +116,7 @@ window.CASOS = [
   aposta: { q: "As bombas de cálcio passam a trabalhar menos. O Ca²⁺ livre no citosol...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
   cenaAntes: { fora: "Fora da célula", dentro: "Citosol", prot: { t: "bomba", r: "bomba de Ca²⁺" }, pf: { Ca: 8 }, pd: { Ca: 1 }, fl: [{ e: "Ca", d: "out", v: "prot" }] },
   cena: { fora: "Fora da célula", dentro: "Citosol", prot: { t: "bomba", r: "bomba lenta", off: 1 }, vaz: 1, pf: { Ca: 6 }, pd: { Ca: 4 }, fl: [{ e: "Ca", d: "in", v: "vaz" }] },
-  inv: { tipo: "ese", teste: { q: "Qual teste põe o boato à prova?", ops: ["Frear as bombas e ver se o Ca²⁺ do citosol sobe", "Medir quanto Ca²⁺ existe do lado de fora da célula", "Dar mais ATP à célula e medir o Ca²⁺ do citosol"], certa: 0, pqs: { 1: "O de fora já se sabe que é alto. O boato fala de entrar.", 2: "Com mais ATP as bombas seguem tirando: o cálcio ficaria baixo de qualquer jeito." } },
+  inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Frear as bombas e ver se o Ca²⁺ do citosol sobe", "Medir quanto Ca²⁺ existe do lado de fora da célula", "Dar mais ATP à célula e medir o Ca²⁺ do citosol"], certa: 0, pqs: { 1: "O de fora já se sabe que é alto. O boato fala de entrar.", 2: "Com mais ATP as bombas seguem tirando: o cálcio ficaria baixo de qualquer jeito." } },
     mudanca: "Frear as bombas de Ca²⁺", resultado: "O Ca²⁺ que entra pelos canais deixa de ser posto para fora e de ser guardado no retículo. O citosol enche.",
     leituras: [["Bomba da membrana", "tira menos Ca²⁺"], ["Bomba do retículo", "guarda menos Ca²⁺"], ["Ca²⁺ no citosol", "sobe"]],
     lab: "Fora há 10.000 vezes mais Ca²⁺. Para que lado ele tende a ir?" },
@@ -129,7 +129,7 @@ window.CASOS = [
   aposta: { q: "A bomba de H⁺ do rim passa a trabalhar menos. O H⁺ no sangue...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
   cenaAntes: { fora: "Urina (túbulo)", dentro: "Célula do rim", prot: { t: "bomba", r: "bomba de H⁺" }, pf: { H: 6 }, pd: { H: 2 }, fl: [{ e: "H", d: "out", v: "prot" }] },
   cena: { fora: "Urina (túbulo)", dentro: "Célula do rim", prot: { t: "bomba", r: "bomba lenta", off: 1 }, pf: { H: 3 }, pd: { H: 5 } },
-  inv: { tipo: "ese", teste: { q: "Qual teste põe o boato à prova?", ops: ["Frear a bomba de H⁺ do rim e medir o H⁺ do sangue", "Observar a cor da urina ao longo do dia", "Medir o H⁺ do sangue sem mexer em nada no rim"], certa: 0, pqs: { 1: "A cor da urina não mede o H⁺.", 2: "Sem mudar nada, não dá para saber quem faz o ajuste." } },
+  inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Frear a bomba de H⁺ do rim e medir o H⁺ do sangue", "Observar a cor da urina ao longo do dia", "Medir o H⁺ do sangue sem mexer em nada no rim"], certa: 0, pqs: { 1: "A cor da urina não mede o H⁺.", 2: "Sem mudar nada, não dá para saber quem faz o ajuste." } },
     mudanca: "Frear a bomba de H⁺ do rim", resultado: "Menos H⁺ vai para a urina. O H⁺ que o corpo produz todo dia fica no sangue.",
     leituras: [["H⁺ na urina", "cai"], ["H⁺ no sangue", "sobe"], ["pH do sangue", "cai (mais ácido)"]],
     lab: "Se sai menos H⁺ pela urina, onde ele fica?" },

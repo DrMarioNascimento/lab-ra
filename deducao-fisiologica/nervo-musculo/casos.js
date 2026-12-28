@@ -1,0 +1,271 @@
+/* Dedução Fisiológica · Nervo, placa motora e contração · banco de casos */
+window.JOGO = { chave: "deducao-fisio-musculo-v1", titulo: "Nervo, placa motora e contração", proxima: "por que o osso é um banco de cálcio?", nota: "Os painéis mostram só o sentido da mudança (sobe, cai, para), sem valores." };
+window.PATENTES = window.fazPatentes(["Que músculo é esse?", "Placa motora e ATP", "Do nervo à força", "Quem foi?", "Do remédio ao movimento"]);
+window.SEM_RELAMPAGO = [];
+window.FATOS = [
+  "Músculo liso contrai sem comando da vontade.",
+  "Na contração, os filamentos deslizam e nenhum deles encolhe.",
+  "É um ATP novo que solta a miosina da actina.",
+  "O cálcio da contração do músculo esquelético vem do retículo sarcoplasmático.",
+  "As unidades motoras pequenas entram antes das grandes.",
+  "Um neurônio motor e as fibras que ele comanda formam uma unidade motora.",
+  "Entre o nervo e a fibra muscular existe uma fenda.",
+  "Na descida da escada, o quadríceps faz força enquanto alonga."
+];
+window.CASOS = [
+  /* ───── Patente 1 · Olho Vivo ───── */
+  {
+    id: "m101", nv: 1, tit: "O arrepio que não obedece", onde: "Pele",
+    boato: { quem: "Colega de turma", fala: "Músculo é tudo igual: a gente manda e ele contrai." },
+    aposta: { q: "Você consegue arrepiar o braço só por querer?", ops: ["Sim, com um pouco de treino", "Não: quem arrepia é músculo liso", "Sim: é o mesmo músculo do bíceps"], certa: 1 },
+    cena: { tit: "Quem manda em cada músculo", painel: [["Esquelético", "ok", "obedece à vontade"], ["Liso", "para", "não obedece"]] },
+    inv: {
+      tipo: "pares", regra: "Só o músculo esquelético obedece à vontade. O liso contrai sozinho.",
+      pistas: ["O arrepio aparece no frio, no susto e com música bonita", "Cada pelo é puxado por um músculo liso minúsculo", "O músculo que levanta o pelo é muito pequeno"], certa: 1,
+      alibis: { 0: "Isso diz quando ele aparece, não que tipo de músculo é.", 2: "Tamanho não decide: existe músculo esquelético pequeno também." },
+      lab: "A regra fala do tipo de músculo. Qual pista diz o tipo?"
+    },
+    laudo: "O arrepio vem de músculos lisos presos a cada pelo. Músculo liso não obedece à vontade: você não arrepia nem “desarrepia” quando quer.",
+    virada: { q: "E a cólica, quando o intestino aperta sozinho?", ops: ["É músculo esquelético muito cansado", "É músculo liso, de novo", "É o osso da bacia comprimindo"], certa: 1, pq: "Vísceras e vasos têm músculo liso: contrai sem você mandar.", pqs: { 0: "Esquelético obedece à vontade. O intestino, não.", 2: "Osso não contrai." } }
+  },
+  {
+    id: "m102", nv: 1, tit: "Peito branco, coxa escura", onde: "Fibra muscular",
+    boato: { quem: "Tio no churrasco", fala: "Carne escura é escura porque tem mais sangue dentro." },
+    aposta: { q: "No frango, por que a coxa é mais escura que o peito?", ops: ["A coxa guarda mais sangue", "A coxa tem mais fibra lenta, cheia de mioglobina", "O peito perde a cor ao congelar"], certa: 1 },
+    cena: { tit: "Dois perfis de fibra", painel: [["Fibra lenta (tipo I)", "ok", "escura, resiste à fadiga"], ["Fibra rápida (tipo IIx)", "sobe", "clara, potente, cansa cedo"]] },
+    inv: {
+      tipo: "pares", regra: "Músculo que trabalha o dia todo tem mais fibra lenta, rica em mioglobina. É ela que escurece.",
+      pistas: ["O peito do frango é maior que a coxa", "O frango anda o dia inteiro e quase não voa", "A coxa do frango fica mais perto do osso e do chão"], certa: 1,
+      alibis: { 0: "Tamanho do músculo não diz o tipo de fibra.", 2: "Ficar perto do osso não muda a cor da fibra." },
+      lab: "A regra fala de quanto o músculo trabalha. Qual pista fala disso?"
+    },
+    laudo: "A coxa trabalha o dia todo: tem mais fibras lentas, com muita mioglobina, e por isso é escura. O peito quase não trabalha: mais fibras rápidas, claras.",
+    virada: { q: "Um maratonista de elite tem, na panturrilha, mais fibras...", ops: ["Rápidas, as de explosão e de arrancada curta", "Lentas, as que resistem à fadiga por muito mais tempo", "Lisas, as involuntárias"], certa: 1, pq: "Esforço longo combina com fibra lenta: 70% a 80% em maratonistas de elite.", pqs: { 0: "Fibra rápida cansa cedo: é o perfil do velocista.", 2: "Panturrilha é músculo esquelético, não liso." } }
+  },
+  {
+    id: "m103", nv: 1, tit: "O bíceps que cresce", onde: "Sarcômero",
+    boato: { quem: "Colega da academia", fala: "Quando o músculo contrai, os filamentos encolhem." },
+    aposta: { q: "Na contração, o que acontece com cada filamento?", ops: ["Encolhe, como elástico", "Desliza sobre o outro, sem mudar de tamanho", "Estica até arrebentar"], certa: 1 },
+    cena: { tit: "Na contração", painel: [["Filamentos", "igual", "mesmo tamanho"], ["Sarcômero", "cai", "encurta"], ["Banda I e zona H", "cai", "estreitam"], ["Banda A", "igual", "não muda"]] },
+    inv: {
+      tipo: "pares", regra: "Se a faixa de um filamento não muda de largura, esse filamento não encolheu.",
+      pistas: ["O músculo fica mais grosso e mais duro bem no meio", "A banda A, da miosina, tem a mesma largura antes e depois da contração", "O braço dobra no cotovelo"], certa: 1,
+      alibis: { 0: "Engrossar mostra que encurtou, não diz como.", 2: "Isso é o movimento do osso, não o que os filamentos fazem." },
+      lab: "A regra fala da largura de uma faixa. Qual pista mede isso?"
+    },
+    laudo: "Nenhum filamento encolhe: a actina desliza sobre a miosina. O sarcômero encurta, a banda I e a zona H estreitam, e a banda A fica igual.",
+    virada: { q: "Se os filamentos só deslizam, o que diminui na contração?", ops: ["O tamanho de cada filamento de miosina", "A distância entre as linhas Z", "O número de sarcômeros"], certa: 1, pq: "As linhas Z se aproximam: o sarcômero encurta.", pqs: { 0: "A miosina não muda de tamanho.", 2: "Os sarcômeros continuam todos lá, só mais curtos." } }
+  },
+
+  /* ───── Patente 2 · Faro Fino ───── */
+  {
+    id: "m201", nv: 2, tit: "O músculo que não recebe o recado", onde: "Placa motora",
+    boato: { quem: "Vizinha", fala: "Botox paralisa porque estraga o músculo." },
+    aposta: { q: "A acetilcolina (ACh) parou de sair do nervo. Se você estimular o músculo direto, ele...", ops: ["Contrai normalmente", "Não contrai mais", "Contrai e não relaxa"], certa: 0 },
+    cenaAntes: { tit: "Placa motora normal", painel: [["Disparo do nervo", "ok"], ["ACh na fenda", "ok"], ["Fibra", "ok", "contrai"]] },
+    cena: { tit: "Sem saída de ACh", painel: [["Disparo do nervo", "ok"], ["ACh na fenda", "para"], ["Fibra pelo nervo", "para"], ["Fibra direto", "ok", "contrai"]] },
+    inv: {
+      tipo: "ese",
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Estimular pelo nervo e depois estimular o músculo direto", "Estimular só pelo nervo e ver se o músculo contrai", "Medir o tamanho do músculo com fita"], certa: 0, pqs: { 1: "Se não contrair, você não sabe se o defeito é no recado ou no músculo.", 2: "Tamanho não mostra se a fibra ainda consegue contrair." } },
+      mudanca: "Impedir a saída de ACh",
+      resultado: "Pelo nervo, nada acontece. Estimulado direto, o músculo contrai normal. O músculo está inteiro: o que falta é o recado.",
+      leituras: [["Disparo do nervo", "normal"], ["ACh na fenda", "não sai"], ["Músculo estimulado direto", "contrai"]],
+      lab: "Se o músculo estivesse estragado, ele responderia a um estímulo direto?"
+    },
+    selo: { ops: ["O músculo contrai quando é estimulado direto", "O efeito da toxina passa em três a quatro meses", "A dose usada como remédio é mínima"], certa: 0 },
+    laudo: "A toxina botulínica impede a saída de ACh do nervo. O músculo fica sem recado e relaxa, mas continua inteiro. O efeito passa quando o nervo forma terminações novas.",
+    virada: { q: "O curare age em outro ponto: ocupa o receptor sem abrir. Com curare, a ACh...", ops: ["Sai normal, mas não acha receptor livre", "Deixa de sair do nervo", "Sai e faz o músculo contrair com o dobro da força"], certa: 0, pq: "O bloqueio é depois da fenda: o recado sai, mas não é lido.", pqs: { 1: "Quem impede a saída é a toxina botulínica.", 2: "Receptor ocupado não abre: o músculo relaxa." } }
+  },
+  {
+    id: "m202", nv: 2, tit: "Duro feito pedra", onde: "Ponte cruzada",
+    boato: { quem: "Colega de turma", fala: "Sem energia, o músculo amolece. É lógico." },
+    aposta: { q: "Acabou o ATP da fibra. Ela fica...", ops: ["Rígida", "Mole", "Tremendo"], certa: 0 },
+    cenaAntes: { tit: "Com ATP", painel: [["Miosina", "ok", "prende, puxa e solta"], ["Ca²⁺", "ok", "volta ao retículo"]] },
+    cena: { tit: "Sem ATP", painel: [["Miosina", "para", "presa na actina"], ["Bomba de Ca²⁺", "para"], ["Fibra", "para", "rígida"]] },
+    inv: {
+      tipo: "ese",
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Tirar o ATP de uma fibra e tentar esticar", "Dar mais ATP e medir a força máxima", "Tirar o cálcio de uma fibra e tentar esticar"], certa: 0, pqs: { 1: "O boato fala de falta de energia, não de sobra.", 2: "Assim você testa o cálcio, não a falta de energia." } },
+      mudanca: "Tirar o ATP",
+      resultado: "A miosina fica presa na actina e a fibra endurece. Sem ATP, a ponte não solta e a bomba de cálcio para.",
+      leituras: [["Pontes cruzadas", "presas"], ["Bomba de Ca²⁺ do retículo", "parada"], ["Fibra", "rígida"]],
+      lab: "O que precisa chegar para a miosina largar a actina?"
+    },
+    selo: { ops: ["É um ATP novo que faz a miosina soltar a actina", "A miosina quebra ATP para ficar engatilhada antes de puxar", "O retículo é o depósito de cálcio da fibra"], certa: 0 },
+    laudo: "O ATP serve para puxar e também para soltar. Sem ATP a miosina não larga a actina: é a rigidez cadavérica. Relaxar também gasta energia.",
+    virada: { q: "No músculo vivo, relaxar depende de ATP para...", ops: ["Soltar a ponte e bombear o Ca²⁺ de volta", "Fabricar filamentos novos de actina a cada contração", "Nada: relaxar é de graça"], certa: 0, pq: "Sem ATP não há soltura nem bomba de cálcio.", pqs: { 1: "A actina não é refeita a cada contração.", 2: "O caso mostrou o contrário: sem ATP a fibra trava." } }
+  },
+  {
+    id: "m203", nv: 2, tit: "A mão que gruda no fio", onde: "Fibra muscular",
+    boato: { quem: "Eletricista do bairro", fala: "No choque a mão gruda porque o fio puxa a pessoa." },
+    aposta: { q: "Estímulos chegam muito rápido, um atrás do outro. Os abalos do músculo...", ops: ["Somam até virar contração contínua", "Ficam separados, um por estímulo", "Somem: o músculo desliga"], certa: 0 },
+    cenaAntes: { tit: "1 estímulo por segundo", painel: [["Abalos", "ok", "separados"], ["Relaxa entre eles", "ok"]] },
+    cena: { tit: "50 estímulos por segundo", painel: [["Abalos", "sobe", "somados"], ["Relaxa entre eles", "para"], ["Força", "sobe", "tétano completo"]] },
+    inv: {
+      tipo: "ese",
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Aumentar a frequência dos estímulos e medir a força", "Dar um estímulo só, bem forte, e esperar um minuto inteiro", "Trocar o fio por um fio mais grosso"], certa: 0, pqs: { 1: "Um estímulo só não mostra o que acontece quando eles chegam juntos.", 2: "O fio não puxa ninguém: quem contrai é o músculo." } },
+      mudanca: "Subir a frequência",
+      resultado: "Com poucos estímulos, abalos separados. Subindo a frequência, o músculo não tem tempo de relaxar e os abalos somam: tétano.",
+      leituras: [["1 por segundo", "abalos separados"], ["20 por segundo", "tétano incompleto"], ["50 por segundo", "tétano completo"]],
+      lab: "O que acontece se o estímulo seguinte chega antes de o músculo relaxar?"
+    },
+    selo: { ops: ["O estímulo seguinte chega antes de o músculo relaxar", "O choque também estimula os nervos da pele", "As fibras rápidas relaxam mais depressa do que as lentas"], certa: 0 },
+    laudo: "A corrente estimula rápido demais. Os abalos somam em tétano e os músculos que fecham a mão não relaxam. Não é o fio que puxa: é o músculo que não solta.",
+    virada: { q: "Na eletroestimulação com frequência bem baixa, você vê...", ops: ["Abalos separados, um para cada estímulo que chega", "Contração contínua, forte e sem relaxar", "Nenhuma resposta do músculo"], certa: 0, pq: "Com tempo para relaxar, os abalos não somam.", pqs: { 1: "Isso é frequência alta.", 2: "O estímulo chega: só não soma." } }
+  },
+
+  /* ───── Patente 3 · Fio da Meada ───── */
+  {
+    id: "m301", nv: 3, tit: "Do nervo ao puxão", onde: "Junção neuromuscular",
+    boato: { quem: "Colega de turma", fala: "O nervo encosta no músculo e passa o choque direto." },
+    aposta: { q: "Entre o nervo e a fibra muscular existe...", ops: ["Um contato direto, fio com fio", "Uma fenda, cruzada por um mensageiro químico", "Um vaso que leva o sinal pelo sangue"], certa: 1 },
+    cena: { tit: "O caminho do sinal", painel: [["Nervo", "ok", "solta ACh"], ["Fenda", "ok", "ACh atravessa"], ["Retículo", "ok", "solta Ca²⁺"], ["Filamentos", "ok", "deslizam"]] },
+    inv: {
+      tipo: "cadeia",
+      elos: ["O potencial de ação chega à terminação do nervo", "O Ca²⁺ entra na terminação e a ACh é solta", "A ACh abre o receptor e a fibra dispara", "O túbulo T leva o sinal e o retículo solta Ca²⁺", "O Ca²⁺ liga na troponina e a miosina puxa a actina"],
+      falsos: ["A corrente do nervo pula direto para a fibra", "O Ca²⁺ da contração vem do sangue"],
+      pqf: ["A corrente não atravessa a fenda: quem atravessa é a ACh.", "No músculo esquelético o Ca²⁺ vem do retículo."],
+      lab: "Primeiro o recado tem de sair do nervo. Só depois a fibra responde."
+    },
+    selo: { ops: ["Há uma fenda entre o nervo e a fibra, e a corrente não a atravessa", "O neurônio que comanda o pé sai da medula e tem cerca de um metro", "Cada fibra muscular recebe a sua placa motora"], certa: 0 },
+    laudo: "O nervo não passa o choque direto. Ele solta acetilcolina, que cruza a fenda, abre o receptor e faz a fibra disparar. Aí o retículo solta Ca²⁺ e os filamentos deslizam.",
+    virada: { q: "Na miastenia grave sobram poucos receptores funcionando. O que ajuda?", ops: ["Fazer o nervo soltar menos ACh", "Deixar a ACh mais tempo na fenda", "Tirar o Ca²⁺ da terminação do nervo"], certa: 1, pq: "Com mais tempo na fenda, a ACh acha os receptores que restam.", pqs: { 0: "Menos ACh pioraria: já faltam receptores.", 2: "Sem Ca²⁺ na terminação, a ACh nem sai." } }
+  },
+  {
+    id: "m302", nv: 3, tit: "O ovo e a sacola", onde: "Unidades motoras",
+    boato: { quem: "Colega da academia", fala: "Para fazer mais força, cada fibra puxa mais forte. Só isso." },
+    aposta: { q: "Como o músculo passa de segurar um ovo a carregar uma sacola pesada?", ops: ["Cada fibra decide puxar mais", "Entram mais unidades motoras e elas disparam mais", "As mesmas fibras ficam mais grossas na hora"], certa: 1 },
+    cena: { tit: "Força crescendo", painel: [["Unidades ativas", "sobe"], ["Disparos por segundo", "sobe"], ["Força total", "sobe"]] },
+    inv: {
+      tipo: "cadeia",
+      elos: ["A tarefa pede pouca força", "Entram as unidades motoras pequenas", "A carga aumenta", "O cérebro recruta unidades maiores e dispara mais vezes", "A força total do músculo sobe"],
+      falsos: ["As unidades grandes entram primeiro", "Cada fibra gradua a própria força sozinha"],
+      pqf: ["Princípio do tamanho: as pequenas entram antes.", "A força sobe com mais unidades e mais disparos, não por decisão da fibra."],
+      lab: "Comece pelo esforço leve. Quem entra primeiro?"
+    },
+    selo: { ops: ["A força cresce com mais unidades ativas e mais disparos por segundo", "Na panturrilha, um neurônio comanda cerca de duas mil fibras", "Uma unidade motora é um neurônio e as fibras dele"], certa: 0 },
+    laudo: "A força cresce de dois jeitos: recrutamento (mais unidades motoras, das pequenas para as grandes) e frequência de disparo. As pequenas dão o controle fino; as grandes, a força.",
+    virada: { q: "Na ELA morrem neurônios motores e os que sobram adotam as fibras órfãs. O movimento fino...", ops: ["Melhora: agora há mais fibras para cada neurônio", "Piora: cada unidade ficou grande demais", "Não muda: a fibra é a mesma"], certa: 1, pq: "Unidade gigante dá força em bloco e pouca precisão.", pqs: { 0: "Mais fibras por neurônio é menos ajuste fino.", 2: "Mudou quem comanda cada fibra." } }
+  },
+  {
+    id: "m303", nv: 3, tit: "O goleiro que sai antes", onde: "Do olho ao músculo",
+    boato: { quem: "Narrador de futebol", fala: "Goleiro bom espera a bola sair e reage na hora." },
+    aposta: { q: "Entre o nervo disparar e a força aparecer no músculo...", ops: ["Não passa tempo nenhum", "Passa um tempo curto, que não dá para zerar", "Passa mais de um segundo"], certa: 1 },
+    cena: { tit: "Período latente", painel: [["Disparo", "ok", "primeiro"], ["Ca²⁺ sai do retículo", "ok", "depois"], ["Parte elástica estica", "ok", "depois"], ["Força", "sobe", "por último"]] },
+    inv: {
+      tipo: "cadeia",
+      elos: ["O olho vê o pé do batedor", "O cérebro decide e manda o comando", "O nervo dispara e solta ACh", "O retículo solta Ca²⁺", "A parte elástica estica e só então aparece força"],
+      falsos: ["A força aparece no mesmo instante do disparo", "O Ca²⁺ volta ao retículo antes de a força aparecer"],
+      pqf: ["Entre o disparo e a força existe o período latente.", "Primeiro o Ca²⁺ sai e age. Voltar é no relaxamento."],
+      lab: "Siga o sinal: olho, cérebro, nervo, fibra, força."
+    },
+    selo: { ops: ["Entre o disparo e a força existe um atraso", "O goleiro treina esse lance todos os dias", "A bola de pênalti passa dos cem quilômetros por hora"], certa: 0 },
+    laudo: "Do olho ao músculo há várias etapas, e a força só aparece depois do período latente. Esperar o chute seria tarde: por isso o goleiro escolhe o canto antes.",
+    virada: { q: "No atletismo, reagir ao tiro em menos de 0,1 segundo é queima de largada. Por quê?", ops: ["A regra existe para punir quem é veloz demais na saída", "Ninguém faz o caminho do ouvido ao músculo tão rápido", "O som do tiro demora a chegar"], certa: 1, pq: "Se saiu antes disso, saiu antes de ouvir.", pqs: { 0: "A regra não pune rapidez: pune sair antes do sinal.", 2: "O atraso que conta é o do corpo, não o do som." } }
+  },
+
+  /* ───── Patente 4 · Detetive ───── */
+  {
+    id: "m401", nv: 4, tit: "Quem cortou o recado?", onde: "Placa motora",
+    boato: { quem: "Parente no hospital", fala: "Se o músculo ficou mole, o problema é o músculo." },
+    dado: "Depois de uma conserva caseira, a pessoa ficou com os músculos moles. O nervo dispara normal.",
+    aposta: { q: "Quem cortou o recado entre o nervo e o músculo?" },
+    cena: { tit: "Onde cada um age", painel: [["Botulismo", "para", "ACh não sai"], ["Curare", "para", "receptor ocupado"], ["Miastenia", "cai", "menos receptores"], ["Tétano", "sobe", "músculo travado"]] },
+    inv: {
+      tipo: "suspeitos",
+      suspeitos: ["Toxina do botulismo: a ACh não sai", "Curare: ocupa o receptor", "Miastenia grave: receptores destruídos", "Tétano: trava o músculo contraído"], culpado: 0,
+      pistas: ["Nenhuma molécula estranha ocupa os receptores da fibra", "A fibra tem o número normal de receptores", "Os músculos estão moles, sem contração nenhuma", "A fraqueza apareceu em um dia de calor"], ruido: 3,
+      alibi: { 1: 0, 2: 1, 3: 2 },
+      porque: { 1: "Com curare, o receptor estaria ocupado.", 2: "Na miastenia, sobrariam poucos receptores.", 3: "No tétano o músculo trava contraído, não fica mole." },
+      lab: "Leia a pista como álibi: ela mostra algo que não combina com esse suspeito?"
+    },
+    laudo: "Receptores livres e em número normal, músculo mole, nervo disparando: o que falta é a ACh. A toxina do botulismo impede a saída dela, e a paralisia pode chegar à respiração.",
+    virada: { q: "Em dose mínima, essa toxina trata músculo travado depois de um AVC. Por quê?", ops: ["Sem ACh, o músculo travado relaxa", "Ela destrói a fibra que está travada", "Ela aumenta a ACh na fenda"], certa: 0, pq: "Menos recado, menos contração: o músculo solta.", pqs: { 1: "A fibra fica inteira: o efeito passa em meses.", 2: "Ela faz o contrário: impede a saída de ACh." } }
+  },
+  {
+    id: "m402", nv: 4, tit: "A força que foi embora", onde: "Fibra muscular",
+    boato: { quem: "Colega de treino", fala: "Cansou porque o ATP do músculo acabou." },
+    dado: "Depois de séries intensas, a força cai. Com alguns minutos de descanso, ela volta.",
+    aposta: { q: "O que derrubou a força?" },
+    cena: { tit: "Na fadiga", painel: [["ATP da fibra", "igual", "cai pouco"], ["Pi, H⁺ e ADP", "sobe"], ["Pontes e Ca²⁺", "cai", "atrapalhados"], ["Força", "cai"]] },
+    inv: {
+      tipo: "suspeitos",
+      suspeitos: ["O ATP da fibra zerou", "O nervo parou de disparar", "Faltou oxigênio no sangue", "Pi, H⁺ e ADP acumulados atrapalham as pontes e o Ca²⁺"], culpado: 3,
+      pistas: ["O ATP da fibra cai pouco, mesmo na exaustão", "O registro mostra o nervo e a placa motora funcionando", "A saturação de oxigênio do sangue seguiu normal", "A mão treme depois de carregar peso"], ruido: 3,
+      alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "Se zerasse, o músculo travaria rígido.", 1: "O recado continua chegando.", 2: "O sangue chega com oxigênio normal." },
+      lab: "Cada pista tira um suspeito. Qual delas fala deste?"
+    },
+    laudo: "O ATP não acaba. A força cai porque Pi, H⁺ e ADP se acumulam e atrapalham as pontes cruzadas e a saída de Ca²⁺. Há também parte do cansaço que vem do comando central.",
+    virada: { q: "A força volta em minutos de descanso. Isso combina com...", ops: ["Fibras novas sendo fabricadas", "Os metabólitos sendo removidos", "ATP chegando pronto pelo sangue"], certa: 1, pq: "Tirar o que atrapalha é rápido; fabricar fibra, não.", pqs: { 0: "Fabricar fibra leva dias, não minutos.", 2: "O ATP é refeito dentro da própria fibra." } }
+  },
+  {
+    id: "m403", nv: 4, tit: "Quem freia a descida?", onde: "Quadríceps",
+    boato: { quem: "Colega de trilha", fala: "Descer é descanso: quem trabalha é a gravidade." },
+    dado: "Depois de uma descida longa de escada, a coxa dói no dia seguinte.",
+    aposta: { q: "Que tipo de contração o quadríceps faz na descida?" },
+    cena: { tit: "Quadríceps na escada", painel: [["Subida", "ok", "encurta: concêntrica"], ["Descida", "sobe", "alonga freando: excêntrica"]] },
+    inv: {
+      tipo: "suspeitos",
+      suspeitos: ["Concêntrica: encurta fazendo força", "Isométrica: força sem mudar de comprimento", "Nenhuma: na descida ele descansa", "Excêntrica: alonga fazendo força"], culpado: 3,
+      pistas: ["O quadríceps não encurta em nenhum momento da descida", "O comprimento do músculo muda a cada degrau", "O registro elétrico mostra o quadríceps ativo na descida", "A escada tem vinte degraus"], ruido: 3,
+      alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "Concêntrica é encurtar. Aqui ele não encurta.", 1: "Na isométrica o comprimento não muda.", 2: "Músculo ativo não está descansando." },
+      lab: "Encurta? Muda de comprimento? Está ativo? Uma pergunta por suspeito."
+    },
+    laudo: "Na descida o quadríceps alonga enquanto faz força para frear: contração excêntrica. Uma descida nova pode causar dor tardia.",
+    virada: { q: "E na subida da mesma escada, o quadríceps...", ops: ["Encurta para estender o joelho", "Alonga enquanto freia o peso do corpo", "Fica com o comprimento parado"], certa: 0, pq: "Na subida ele encurta: contração concêntrica.", pqs: { 1: "Isso é a descida.", 2: "Isso seria isométrica, como na prancha." } }
+  },
+
+  /* ───── Patente 5 · Lenda da Dedução ───── */
+  {
+    id: "m501", nv: 5, tit: "A pálpebra que levantou", onde: "Vida real", sentido: "inv",
+    boato: { quem: "Acompanhante", fala: "Esse remédio fortalece o músculo." },
+    dado: "Uma pessoa com miastenia grave toma piridostigmina. Em uma hora, a pálpebra caída levanta e a força melhora.",
+    aposta: { q: "Onde esse remédio age?", ops: ["Dentro da fibra, no retículo", "Na enzima que desmancha a ACh", "No cérebro, no comando do movimento"], certa: 1 },
+    cena: { tit: "Com o remédio", painel: [["Acetilcolinesterase", "para", "inibida"], ["ACh na fenda", "sobe", "fica mais tempo"], ["Receptores ativados", "sobe"], ["Força", "sobe"]] },
+    inv: {
+      tipo: "cadeia", andares: ["Vida real", "Músculo", "Fenda", "Alvo"],
+      elos: ["A pálpebra levanta e a força melhora", "Mais receptores são ativados na placa motora", "A ACh fica mais tempo na fenda", "O remédio inibe a acetilcolinesterase"],
+      falsos: ["O remédio fabrica receptores novos", "O remédio faz a fibra produzir mais ATP"],
+      pqf: ["Os receptores continuam poucos: o remédio aproveita os que restam.", "Ele não age na energia da fibra."],
+      lab: "A força melhorou. O que precisa acontecer na placa motora para isso?"
+    },
+    selo: { ops: ["A acetilcolinesterase desmancha a ACh na fenda", "Na miastenia, os receptores são atacados por anticorpos", "A placa motora é a região da fibra que recebe o nervo"], certa: 0 },
+    laudo: "A piridostigmina inibe a acetilcolinesterase. A ACh dura mais na fenda e consegue ativar os poucos receptores que funcionam. O músculo não ficou mais forte: o recado ficou mais longo.",
+    virada: { q: "No botulismo, esse mesmo remédio ajuda pouco. Por quê?", ops: ["Quase não sai ACh para ser poupada", "No botulismo faltam receptores na fibra muscular", "A enzima some no botulismo"], certa: 0, pq: "Poupar ACh só adianta se a ACh sair do nervo.", pqs: { 1: "Quem perde receptor é a miastenia.", 2: "A enzima continua lá: o que falta é a ACh." } }
+  },
+  {
+    id: "m502", nv: 5, tit: "A febre da sala de cirurgia", onde: "Vida real", sentido: "inv",
+    boato: { quem: "Estagiário", fala: "Febre alta no meio da cirurgia só pode ser infecção." },
+    dado: "Durante a anestesia, o corpo do paciente endurece e a temperatura dispara. A equipe aplica dantroleno. Em minutos, o músculo relaxa e a temperatura cai.",
+    aposta: { q: "De onde vinha tanto calor?", ops: ["De uma infecção escondida", "Do músculo gastando ATP sem parar", "Do aparelho de anestesia"], certa: 1 },
+    cena: { tit: "Com o antídoto", painel: [["Canal do retículo", "para", "fechado"], ["Ca²⁺ no citosol", "cai"], ["Gasto de ATP", "cai"], ["Temperatura", "cai"]] },
+    inv: {
+      tipo: "cadeia", andares: ["Vida real", "Músculo", "Fibra", "Alvo"],
+      elos: ["O músculo relaxa e a temperatura cai", "A fibra para de gastar ATP sem parar", "O Ca²⁺ para de vazar do retículo", "O remédio fecha o canal de Ca²⁺ do retículo"],
+      falsos: ["O remédio baixa a febre agindo no cérebro", "O remédio bloqueia o receptor de ACh"],
+      pqf: ["O calor vem do músculo, não do termostato do cérebro.", "O defeito está no retículo, depois da placa motora."],
+      lab: "O músculo relaxou. O que precisa sair do citosol para isso?"
+    },
+    selo: { ops: ["Contrair sem relaxar gasta ATP sem parar, e isso libera calor", "Só alguns anestésicos disparam essa crise", "O defeito do canal vem de família"], certa: 0 },
+    laudo: "Na hipertermia maligna, o canal de Ca²⁺ do retículo tem defeito e alguns anestésicos fazem o Ca²⁺ vazar sem parar. O músculo contrai, gasta ATP e esquenta. O dantroleno fecha esse canal.",
+    virada: { q: "Um antitérmico comum resolveria essa febre?", ops: ["Sim: febre é febre, venha de onde vier, e cede igual", "Não: o calor vem do músculo contraído", "Sim, em dose dobrada"], certa: 1, pq: "É preciso fechar a fonte do calor: o Ca²⁺ vazando.", pqs: { 0: "Essa não é febre de infecção.", 2: "Dose maior não fecha o canal do retículo." } }
+  },
+  {
+    id: "m503", nv: 5, tit: "O botão da camisa", onde: "Vida real", sentido: "inv",
+    boato: { quem: "Neto", fala: "O vovô está lento porque o músculo dele enfraqueceu." },
+    dado: "Um senhor com movimento lento e pequeno, tremor em repouso e rigidez toma levodopa. Algum tempo depois, volta a abotoar a camisa sozinho.",
+    aposta: { q: "Onde estava o problema?", ops: ["No músculo, que perdeu fibras", "Nos núcleos da base, sem dopamina", "Na placa motora, sem ACh"], certa: 1 },
+    cena: { tit: "Com o remédio", painel: [["Dopamina no cérebro", "sobe"], ["Núcleos da base", "ok", "ajudam a escolher a ação"], ["Movimento", "sobe", "mais solto"]] },
+    inv: {
+      tipo: "cadeia", andares: ["Vida real", "Movimento", "Cérebro", "Alvo"],
+      elos: ["Ele volta a abotoar a camisa", "O movimento sai mais rápido e mais amplo", "Os núcleos da base voltam a ajudar a selecionar a ação", "A levodopa vira dopamina no cérebro"],
+      falsos: ["O remédio aumenta a força de cada fibra", "O remédio faz o nervo soltar mais ACh no músculo"],
+      pqf: ["O músculo já tinha força: faltava o comando sair.", "O problema não está na placa motora."],
+      lab: "O músculo estava inteiro. Quem ajuda a escolher e iniciar o movimento?"
+    },
+    selo: { ops: ["Faltam os neurônios que levam dopamina aos núcleos da base", "O cerebelo compara o movimento previsto com o realizado e ajuda a corrigir", "O córtex motor primário executa o movimento"], certa: 0 },
+    laudo: "Na doença de Parkinson falta dopamina nos núcleos da base, que ajudam a selecionar a ação. O músculo está inteiro. A levodopa vira dopamina no cérebro e repõe parte do que falta.",
+    virada: { q: "Depois de beber, a pessoa erra o dedo no nariz e não anda em linha reta. Quem falhou?", ops: ["Os núcleos da base", "O cerebelo", "A placa motora"], certa: 1, pq: "O álcool atrapalha cedo o cerebelo, que corrige o movimento.", pqs: { 0: "Falha aí dá movimento lento e pequeno.", 2: "A placa motora segue passando o recado." } }
+  }
+];

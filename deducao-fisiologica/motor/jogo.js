@@ -12,7 +12,7 @@
   const placa = (icone, cls) => `<span class="placa ${cls || ""}"><img src="${ic(icone)}" alt=""></span>`;
 
   /* ── progresso guardado no aparelho ── */
-  const VAZIO = () => ({ casos: {}, seq: 0, melhor: 0, raios: 0, manual: false, som: true, vistas: {}, and: null });
+  const VAZIO = () => ({ casos: {}, seq: 0, melhor: 0, raios: 0, manual: false, som: true, vistas: {}, and: null, fichas: {}, puxou: {} });
   let P = VAZIO();
   try { const g = JSON.parse(localStorage.getItem(KEY) || "null"); if (g && g.casos) P = Object.assign(P, g); } catch (e) { }
   const salva = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { } };
@@ -94,6 +94,7 @@
         <li>${placa("laudo", "p")}<span><b>Laudo e reviravolta.</b> O caso muda de lugar. A regra ainda vale?</span></li>
         <li>${placa("carimbo", "p")}<span><b>Carimbo.</b> Sem tropeço e sem laboratório, é dourado. Sem lupas, o caso é arquivado e volta para a pilha.</span></li>
       </ol>
+      <p class="man-topo">No topo da tela: voltar ao quadro, som, tela cheia e este manual (i).</p>
       <p class="man-fim">São cinco patentes, de <b>Olho Vivo</b> a <b>Lenda da Dedução</b>. Feche 2 casos de uma para liberar a próxima. Será que o boato engana você?</p>`;
   }
 
@@ -104,6 +105,12 @@
       ${primeira ? "" : `<p class="nota"><b>Sobre os desenhos.</b> ${esc(JOGO.nota || "São esquemas: fora de escala e simplificados.")} Os casos com remédio explicam o mecanismo e não substituem a orientação de profissionais de saúde.</p>
       <div class="zerar" id="zerar"><button class="lk" data-a="zerar1">Zerar meu progresso</button></div>
       <p class="assina">${ASSINA}</p>`}</div>`;
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  }
+  function abreFichas() {
+    const d = document.getElementById("dlg");
+    const itens = CASOS.filter(c => P.fichas[c.id]).map(c => { const f = P.fichas[c.id]; return `<li><b>${esc(c.tit)}</b><span><i>Aposta</i>${esc(f.a)} ${f.ok ? "(bateu)" : "(não bateu" + (f.p ? ": " + esc(f.p.toLowerCase()) : "") + ")"}</span><span><i>Pista</i>${esc(pistaDoCaso(c))}</span><span><i>Laudo</i>${esc(c.laudo)}</span></li>`; }).join("");
+    d.innerHTML = `<div class="dlg-in"><h2>${placa("arquivo", "p")}Minhas fichas</h2>${itens ? `<ul class="fichas">${itens}</ul>` : `<p class="man-fim">Nenhum caso fechado ainda. Cada caso fechado deixa aqui a sua aposta, a pista e o laudo.</p>`}<button class="bt" data-a="fecha-dlg">Fechar</button></div>`;
     if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   }
   function fechaDlg() { const d = document.getElementById("dlg"); if (d.close) d.close(); else d.removeAttribute("open"); }
@@ -148,7 +155,7 @@
           : `<p class="falta">Feche ${PARA_LIBERAR} casos de <b>${PAT[n - 1].nome}</b> para liberar.</p>`}
       </article>`;
     }
-    h += `<p class="assina">${ASSINA}</p></section>`;
+    h += `<button class="bt" data-a="fichas">${placa("arquivo", "pp")}Minhas fichas</button><p class="assina">${ASSINA}</p></section>`;
     app.innerHTML = h;
     window.scrollTo(0, 0);
   }
@@ -234,7 +241,7 @@
     else if (nome === "aposta") {
       const a = c.aposta, lista = a.ops ? a.ops : c.inv.suspeitos;
       k.st.ops = embaralha(lista.map((t, i) => ({ t, i })));
-      moldura(etapa("aposta", "Sua aposta") + `<p class="q">${esc(a.q)}</p>` + opcoes(k.st.ops, "aposta") +
+      moldura(etapa("aposta", "Sua aposta") + `<p class="q">${esc(a.q)}</p>` + opcoes(k.st.ops, "aposta", !totalFechados() ? "demo" : "") +
         `<p class="dica">Aposte antes de ver. Errar aqui não custa lupa nem carimbo.</p>`);
     }
     else if (nome === "inv") invPasso();
@@ -308,6 +315,7 @@
   }
 
   /* ── fecho e arquivo ── */
+  const PUXOU = ["Fui pelo senso comum", "Troquei causa e efeito", "Não conhecia o mecanismo", "Chutei"];
   const NOMES = { par: "nas pistas", teste: "na escolha do teste", elo: "na cadeia", alibi: "nos álibis", selo: "na pista que selou", virada: "na reviravolta" };
   function ondeTropecou(k) { return Object.keys(k.trop).map(n => `${NOMES[n]} (${k.trop[n]})`).join(", "); }
   function pistaDoCaso(c) { const v = c.inv; return c.selo ? c.selo.ops[c.selo.certa] : v.tipo === "pares" ? v.pistas[v.certa] : v.suspeitos[v.culpado]; }
@@ -327,6 +335,7 @@
     if (ouro) P.casos[c.id] = "ouro"; else if (!tinha) P.casos[c.id] = "prata";
     P.seq = ouro ? P.seq + 1 : 0; if (P.seq > P.melhor) P.melhor = P.seq;
     P.and = null; S.hoje++;
+    const ai = apostaInfo(); P.fichas[c.id] = { a: ai.txt, ok: ai.ok, t: ondeTropecou(k), lab: k.lab };
     salva(); som("carimbo");
     const abriu = n < 5 && !antesLib && liberada(n + 1);
     const todos = fechados(n) >= doNivel(n).length;
@@ -348,6 +357,7 @@
       <p class="res">${res}</p>
       ${extra}
       ${fichaHTML(k)}
+      ${ai.ok ? "" : `<div class="puxou" id="puxou"><b>Sua aposta não bateu. O que puxou você?</b><div>${PUXOU.map((t, j) => `<button class="chip" data-a="puxou" data-i="${j}">${t}</button>`).join("")}</div></div>`}
       ${relOk ? `<button class="bt raio" data-a="relampago-abre">⚡ Caso relâmpago</button>` : ""}
       <button class="bt cor" data-a="proximo">Próximo caso</button>
       <button class="bt" data-a="quadro">Voltar ao quadro</button>
@@ -420,6 +430,8 @@
     else if (a === "som") { P.som = !P.som; salva(); const t = document.querySelector(".topo"); if (t) t.outerHTML = cabecalho(t.querySelector("h1").textContent, t.style.getPropertyValue("--c")); som("toque"); }
     else if (a === "cheia") telaCheia();
     else if (a === "relampago-abre") telaRelampago();
+    else if (a === "puxou") { const t = PUXOU[i]; P.puxou[t] = (P.puxou[t] || 0) + 1; if (c && P.fichas[c.id]) P.fichas[c.id].p = t; salva(); document.getElementById("puxou").innerHTML = `<b>Anotado na ficha:</b> ${t.toLowerCase()}. Na próxima aposta, desconfie disso primeiro.`; }
+    else if (a === "fichas") abreFichas();
     else if (a === "relampago") {
       const r = S.rel, ok = (i === 1) === r.fato; trava(); marca(bt, ok);
       if (ok) { P.raios++; salva(); som("raio"); fb(`<b>⚡ Na mosca.</b> ${r.fato ? "É fato." : "É boato. " + esc(r.exp)}`, "ok"); }
@@ -462,7 +474,7 @@
       else {
         let txt;
         if (i < 0) { st.fora[i] = 1; txt = "<b>Elo falso.</b> " + esc((v.pqf && v.pqf[-1 - i]) || ""); }
-        else txt = `<b>Esse elo existe, mas ainda não é a vez dele.</b> ${st.n ? `Pense: “${esc(v.elos[st.n - 1])}” leva direto a quê?` : "Qual deles vem primeiro de todos?"}`;
+        else txt = `<b>Esse elo existe, mas ainda não é a vez dele.</b> ${st.n ? `Pense: “${esc(v.elos[st.n - 1])}” leva direto a quê?` : (v.andares ? "Comece pelo andar “" + esc(v.andares[0]) + "”." : "Qual deles vem primeiro de todos?")}`;
         const morto = tropeco("elo");
         desenhaCadeia(txt + (morto ? " <b>Era a última lupa.</b>" : ""), "no", morto);
       }
@@ -481,7 +493,8 @@
     }
     else if (a === "selo") {
       if (i === c.selo.certa) { marca(bt, true); trava(); som("certo"); fb("<b>É essa.</b> Sem ela, o caso não fecha.", "ok"); rod(btSegue("Ver o laudo")); }
-      else { marca(bt, false); const txt = "<b>É verdade, mas não decide este caso.</b> Procure a pista que explica o que você acabou de ver."; if (tropeco("selo")) fimLupas(txt); else fb(txt, "no"); }
+      else { marca(bt, false); const v = c.inv, alvo = v.tipo === "ese" ? v.leituras[v.leituras.length - 1].join(": ") : v.elos[c.sentido === "inv" ? 0 : v.elos.length - 1];
+        const txt = `<b>É verdade, mas não decide este caso.</b> Ela não explica isto: “${esc(alvo)}”.`; if (tropeco("selo")) fimLupas(txt); else fb(txt, "no"); }
     }
     else if (a === "virada") {
       const v = c.virada;

@@ -1,33 +1,40 @@
 # Dedução Fisiológica
 
-Série de jogos solo, para fora de sala, um por unidade de Fisiologia. O primeiro é **Transporte de membrana**.
+Série de jogos solo, para fora de sala, um por unidade de Fisiologia. Sem etapa de build.
 
 - Regras da série: `GUIA-DEDUCAO-FISIOLOGICA.md`.
 - Ícones e prompts de substituição: `PROMPTS-ICONES.md`.
+- Escalas aplicadas e resultado: `RELATORIO-ESCALAS-2026-12-28.md`.
 
-## Transporte de membrana
+## Estrutura
 
-Pasta `transporte-membrana/`, sem etapa de build:
-
-| Arquivo | O que tem |
+| Pasta | O que tem |
 |---|---|
-| `index.html` | página e carga das fontes |
-| `casos.js` | patentes, cores das partículas e o banco de 26 casos |
-| `cena.js` | desenho da membrana em SVG |
-| `jogo.js` | motor: quadro, ciclo do caso, carimbos e progresso |
-| `estilo.css` | visual |
+| `index.html` | entrada da série: as cinco investigações e o progresso de cada uma |
+| `motor/` | o que é igual em toda a série: `jogo.js` (motor), `estilo.css`, `patentes.js` (as cinco patentes), `cena.js` (desenho da membrana, só a unidade 1 usa) e `icones/` |
+| `transporte-membrana/` | unidade 1 · 26 casos |
+| `nervo-musculo/` | unidade 2 · 15 casos |
+| `osso-calcio/` | unidade 3 · 15 casos |
+| `coracao-vasos/` | unidade 4 · 15 casos |
+| `respiracao/` | unidade 5 · 15 casos |
 
-Banco de casos por patente: 5 em Olho Vivo, 4 em Faro Fino, 4 em Fio da Meada, 5 em Detetive e 8 em Lenda da Dedução. A cada vez, o jogo sorteia um caso ainda não fechado.
+Cada jogo tem só dois arquivos: `index.html` e `casos.js` (banco de casos, tema das patentes, frases do caso relâmpago e a chave do progresso).
 
-Base de conteúdo: a aula "Transporte de membrana". Três pontos saem dela e estão ensinados no laudo do próprio caso: a ida do GLUT4 para a membrana (insulina e contração), a dapagliflozina e a estatina.
+## Decisões tomadas
 
-Decisões já tomadas:
-
+- Cinco patentes iguais em toda a série. Lupas (tentativas) por caso: 2, 3, 5, 3 e 3. Sem lupas, o caso é arquivado e pode ser reaberto.
+- Toda escolha pede dois toques: o primeiro marca, o segundo confirma.
 - Na patente 5, o que já aparece na aula vem no sentido inverso (da vida real para o alvo); o que é novo vem no sentido direto.
-- O caso do bloqueador de laboratório foi trocado por "O transportador que não dá conta" (carreador saturado), que está na aula.
-- O progresso fica no aparelho do aluno (`localStorage`, chave `deducao-fisio-membrana-v1`), sem login.
-- A osmose não entrou neste jogo.
+- O progresso fica no aparelho do aluno (`localStorage`), sem login, uma chave por jogo.
+- Nas unidades 2 a 5 a cena é um painel de medidores (sobe, cai, para), sem valores.
+- Unidade 1: a osmose não entrou. Três pontos saem da aula e estão ensinados no laudo: a ida do GLUT4 para a membrana, a dapagliflozina e a estatina.
 
-Para acrescentar um caso, copie um do mesmo nível em `casos.js`, troque o `id` e mantenha os campos. Ao mudar qualquer arquivo, troque o `?v=` no `index.html`.
+## Base de conteúdo
 
-Pendente: passar pelas réguas D, P e R e pelas escalas dos jogos solo; testar em iPhone.
+- Unidade 2: aula "Excitabilidade neuromuscular, placa motora e contração muscular" (caixas Na clínica, Você já reparou, Curiosidade e Para guardar).
+- Unidade 4: aula "Balanço simpatovagal" inteira e a lista de assuntos de Histo-fisiologia e de Sangue.
+- Unidades 3 e 5 e a parte de Sangue: os arquivos das aulas são grandes demais para abrir pelo Drive. Os casos foram montados pela planilha de cobertura das unidades 1 a 5 e por fisiologia de livro-texto. **Falta conferir contra os slides.**
+
+## Para acrescentar um caso
+
+Copie um caso do mesmo nível no `casos.js`, troque o `id` e mantenha os campos. Rode `node valida.js <pasta>` (ver o relatório) e cuide para a alternativa certa não ser sempre a mais longa. Ao mudar qualquer arquivo, troque o `?v=` no `index.html`.

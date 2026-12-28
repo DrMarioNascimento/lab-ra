@@ -254,3 +254,21 @@ a.lk{display:inline-block}
 .jg small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--s)}
 .jg b{display:block;font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.05}
 .jg span span{font-size:14px;font-weight:700;color:var(--suave)}
+
+/* v2b: marcas além da cor, primeira ação, fichas */
+.op.certa::before{content:"✔ ";font-weight:800;color:#166534}
+.op.errada::before{content:"✖ ";font-weight:800;color:#991b1b}
+.ops.demo .op{animation:pulsa 1.6s ease-in-out 3}
+@keyframes pulsa{50%{box-shadow:0 4px 0 #b45309,0 0 0 3px var(--ouro),0 8px 12px #0005}}
+.man-topo{font-size:13.5px;color:var(--suave);margin:0 0 8px}
+.puxou{text-align:left;background:#222a5a;border-radius:14px;padding:10px 12px;margin-top:10px;border:2px solid var(--ouro);font-size:14.5px}
+.puxou b{display:block;margin-bottom:6px}
+.puxou div{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:44px;padding:8px 12px;border:0;border-radius:999px;font-size:14.5px;font-weight:800;color:var(--tinta);background:linear-gradient(180deg,#fff,#efe9da);box-shadow:0 3px 0 #b7ad93}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #b7ad93}
+.fichas{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px;max-height:58dvh;overflow:auto}
+.fichas li{background:#f1e7cf;border-radius:12px;padding:8px 10px;font-size:14px}
+.fichas li b{display:block;font-family:"Baloo 2",sans-serif;font-size:16px}
+.fichas li span{display:block;margin-top:3px}
+.fichas li i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--lilas-s)}
+.quadro>.bt{margin-top:14px}
