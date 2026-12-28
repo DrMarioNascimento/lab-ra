@@ -4,11 +4,12 @@
   var D = window.GOLPE, app = document.getElementById("app"), SEQ = [0, 3, 6, 5, 3, 1, 0], FIM = 18;
   var B = window.BASE({
     chave: D.chave,
-    manual: '<p class="papel">Nesta atividade você vive o papel de quem programa os disparos do nervo. Você tem três pulsos iguais e uma tranca para abrir.</p>' +
-      '<ol><li><b>Aposte.</b> O boato parece verdade. Será?</li><li><b>Programe e dispare.</b> Mude só o momento de cada pulso e veja a força. Testar é livre.</li>' +
-      '<li><b>Marque a pista.</b> Abrir a tranca não basta: diga o que fez a diferença e quanta certeza você tem.</li></ol>' +
+    manual: '<p>Alguém trancou os cofres do banco com uma tranca copiada do músculo. Ela só obedece a pulsos elétricos, sempre iguais, três por tentativa. A equipe de TI tentou aumentar a força do pulso. Nada.</p>' +
+      '<p class="papel">Nesta atividade você vive o papel de quem faz estágio em fisiologia. A polícia chamou você para abrir os cofres.</p>' +
+      '<ol><li><b>Aposte.</b> O palpite da equipe parece verdade. Será?</li><li><b>Programe e dispare.</b> Mude só o momento de cada pulso e veja a força. Testar é livre.</li>' +
+      '<li><b>Explique.</b> Abrir a tranca não basta: diga para a equipe o que fez a diferença e quanta certeza você tem.</li></ol>' +
       '<p class="dica">Modelo didático: as marcas de tempo e as unidades de força são fictícias. A curva soma os abalos de uma mesma unidade motora.</p>' +
-      '<p class="isca">Três pulsos iguais. Por que uma vez abre e outra não?</p>'
+      '<p class="isca">A TI inteira não abriu. Quem entende de músculo abre?</p>'
   });
   var P = B.P, esc = B.esc, img = B.img;
 
@@ -49,12 +50,12 @@
   var J = null, anim = null;
   function capa() {
     if (anim) cancelAnimationFrame(anim); J = null;
-    var h = B.topo('<b>O Golpe dos Três Pulsos</b><small>Músculo: somação e recrutamento</small>') + '<section class="capa"><div class="heroi">' + img("marca", "gr") + '<div><h1>O Golpe dos Três Pulsos</h1><p>Três pulsos iguais. Uma tranca.</p></div></div>' +
-      '<p class="papel">Nesta atividade você vive o papel de quem programa os disparos do nervo: muda só o momento de cada pulso e descobre o que abre a tranca.</p><div class="fases">';
+    var h = B.topo('<b>O Golpe dos Três Pulsos</b><small>Músculo: somação e recrutamento</small>') + '<section class="capa"><div class="heroi">' + img("marca", "gr") + '<div><h1>O Golpe dos Três Pulsos</h1><p>Oito cofres. Uma tranca copiada do músculo.</p></div></div>' +
+      '<p class="papel">A TI não abriu. Você faz estágio em fisiologia e a polícia chamou você: três pulsos iguais por tentativa, e só o momento de cada um muda.</p><div class="fases">';
     D.casos.forEach(function (c, i) {
       var r = P.casos[c.id], lib = B.liberado(i, D.casos), cor = CORES[i % CORES.length];
       h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.metaTxt) + '</small><em>' +
-        (r && r.fechado ? "Caso fechado · melhor: " + r.melhor + " pontos" : lib ? "Toque para abrir o caso" : "Feche o caso anterior") + '</em></span>' + (r && r.fechado ? img(r.limpo ? "estrela" : "carimbo", "st") : "") + '</button>';
+        (r && r.fechado ? "Cofre aberto · melhor: " + r.melhor + " pontos" : lib ? "Toque para ir ao cofre" : "Abra o cofre anterior") + '</em></span>' + (r && r.fechado ? img(r.limpo ? "estrela" : "carimbo", "st") : "") + '</button>';
     });
     app.innerHTML = h + '</div><p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p></section>';
     if (!P.visto) B.manual(true);
@@ -67,12 +68,12 @@
       perm: { aposta: perm(c.aposta.ops.length), selo: perm(c.selo.ops.length), virada: perm(c.virada.ops.length) }, res: "" };
     tela();
   }
-  function cab() { return B.topo('<b>' + esc(J.c.tit) + '</b><small>Caso ' + (J.i + 1) + ' de ' + D.casos.length + ' · <b>' + J.pts + '</b> pontos</small>'); }
+  function cab() { return B.topo('<b>' + esc(J.c.tit) + '</b><small>Cofre ' + (J.i + 1) + ' de ' + D.casos.length + ' · <b>' + J.pts + '</b> pontos</small>'); }
   function ops(k) { var o = J.c[k]; return J.perm[k].map(function (ix) { return o.ops[ix]; }); }
   function tela(fb) {
     var c = J.c, cor = CORES[J.i % CORES.length], h = cab() + '<section class="jogo" style="--c:' + cor[0] + ';--s:' + cor[1] + '">';
     if (J.etapa === "boato") {
-      h += '<div class="cena"><small><span>O boato · ' + esc(c.boato.quem) + '</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>“' + esc(c.boato.fala) + '”</p></div>' +
+      h += '<div class="cena"><small><span>O palpite · ' + esc(c.boato.quem) + '</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>“' + esc(c.boato.fala) + '”</p></div>' +
         '<div class="cartao"><small>Sua aposta (pode mudar depois, sem perder nada)</small>' + B.pergunta(c.aposta.q, ops("aposta"), J.sel, false) + '</div>' +
         '<button class="bt g" data-a="vai"' + (J.sel == null ? " disabled" : "") + '>Ir para a bancada</button>';
     } else if (J.etapa === "bancada") {
@@ -96,7 +97,7 @@
       } else h += '<div class="cartao">' + B.pergunta(o.q, ops(k), J.sel, true) + '</div>';
     } else if (J.etapa === "fim") {
       var ap = c.aposta, acertouAposta = J.aposta === ap.certa, r = P.casos[c.id];
-      h += '<div class="res-fim">' + img(J.fechou ? (J.limpo ? "estrela" : "carimbo") : "vida", "gr") + '<div><h2>' + (J.fechou ? (J.limpo ? "Caso fechado, sem erro!" : "Caso fechado!") : "Caso arquivado") + '</h2><p><b>' + J.pts + '</b> pontos · ' + J.disparos + ' disparos</p></div></div>' +
+      h += '<div class="res-fim">' + img(J.fechou ? (J.limpo ? "estrela" : "carimbo") : "vida", "gr") + '<div><h2>' + (J.fechou ? (J.limpo ? "Cofre aberto, sem erro!" : "Cofre aberto!") : "Cofre ainda trancado") + '</h2><p><b>' + J.pts + '</b> pontos · ' + J.disparos + ' disparos</p></div></div>' +
         (J.fechou ? '<div class="quadro"><h3>Sua aposta do começo</h3><p>' + esc(ap.ops[J.aposta]) + '</p><p class="' + (acertouAposta ? "v" : "x") + '">' + (acertouAposta ? "Você estava no caminho certo desde o início." : "A bancada mostrou outra coisa: " + esc(ap.ops[ap.certa]) + ".") + '</p></div>' : '<p class="aviso">Acabaram as vidas. Certeza errada custa caro: na dúvida, aposte menos.</p>') +
         '<div class="acoes">' + (J.fechou && J.i + 1 < D.casos.length ? '<button class="bt g" data-a="abre" data-i="' + (J.i + 1) + '">Próximo caso</button>' : "") + '<button class="bt" data-a="abre" data-i="' + J.i + '">Jogar de novo</button><button class="bt" data-a="capa">Casos</button></div>';
     }

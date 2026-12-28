@@ -2,6 +2,10 @@
 
 Jogo solo, para fora de sala, da unidade de músculo. Nasceu do rascunho "GDD Dedução Fisiológica" de 28/12/2026. Quem joga tem três pulsos iguais e muda só o momento de cada um para cumprir a meta da tranca. Abrir não basta: é preciso dizer o que fez a diferença, com grau de certeza.
 
+## Contexto
+
+Alguém trancou os cofres de um banco com uma tranca copiada do músculo: só obedece a pulsos iguais, três por tentativa. A TI tentou aumentar a força do pulso e não abriu. Quem joga faz estágio em fisiologia e foi chamado pela polícia. Cada caso é um cofre; o boato é o palpite de alguém da equipe (TI, segurança, chaveiro, gerente).
+
 ## Ciclo do caso
 
 1. Boato e aposta (a aposta pode mudar sem custo e reaparece no fim).
@@ -27,7 +31,7 @@ Régua de 0 a 12 para os pulsos, leitura até a marca 18. Cada pulso soma a sequ
 | A janela mudou | 8 ou mais nas marcas 5 a 7 | 1 |
 | O pico inocente | pico de 12 ou mais e janela 4 a 6 | 1 |
 | O reforço secreto | pico de 18 ou mais (só com recrutamento) | 38 |
-| A largada do ciclista | 12 ou mais até a marca 3 | 1 |
+| O cofre com pressa | 12 ou mais até a marca 3 | 1 |
 
 Todo caso começa numa configuração que não cumpre a meta.
 
