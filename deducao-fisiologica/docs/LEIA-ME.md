@@ -33,7 +33,7 @@ Cada jogo tem só dois arquivos: `index.html` e `casos.js` (banco de casos, tema
 
 - Unidade 2: aula "Excitabilidade neuromuscular, placa motora e contração muscular" (caixas Na clínica, Você já reparou, Curiosidade e Para guardar).
 - Unidade 4: aula "Balanço simpatovagal" inteira e a lista de assuntos de Histo-fisiologia e de Sangue.
-- Unidades 3 e 5 e a parte de Sangue: os arquivos das aulas são grandes demais para abrir pelo Drive. Os casos foram montados pela planilha de cobertura das unidades 1 a 5 e por fisiologia de livro-texto. **Falta conferir contra os slides.**
+- Unidades 3 e 5 e a parte de Sangue: aulas lidas por inteiro a partir dos arquivos do PC em 28/12/2026 e casos conferidos contra elas.
 
 ## Para acrescentar um caso
 

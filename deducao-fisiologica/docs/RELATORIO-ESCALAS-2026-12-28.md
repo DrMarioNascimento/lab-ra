@@ -89,3 +89,18 @@ Para passar de 90, quase todo critério precisa de nota 4, e três coisas impede
 ## Bloqueadores
 
 Nenhum encontrado. Ressalva em K1: sem revisor independente, um erro de conteúdo pode ter passado. Os casos com remédio explicam o mecanismo, trazem aviso no "i" e não orientam conduta.
+
+
+## Atualização (28/12/2026, de manhã)
+
+**Ícones.** A série ganhou um conjunto próprio de 27 ícones em massinha, da mesma família, sem cortes. Era isso que segurava a dimensão F12 (Visual) em 9,6: passa a 10.
+
+**Conferência contra os slides.** Os arquivos das aulas das unidades 3, 5 e de Sangue foram abertos pelo PC e lidos por inteiro (135, 182 e 152 slides). Resultado:
+
+- Os mecanismos usados nos casos batem com os slides (hipocalcemia e tetania, pH e cálcio iônico, microgravidade e perda óssea, surfactante e prematuro, monóxido de carbono, espaço morto de 150 mL, embolia e espaço morto alveolar, pneumotórax, varfarina e vitamina K).
+- Três casos da patente 5 estavam no sentido errado pela regra da série e foram invertidos: alendronato e opioide estão na aula (passaram a ir da vida real para o alvo); a queda do estrogênio na menopausa não está explicada na aula (passou a ir do alvo para a vida real).
+- Com isso, F7 (Ganho de conhecimento) sobe de 9,4 para 9,6. Continua sem revisor independente.
+
+**Bateria repetida nos cinco jogos, com 100 sessões por perfil:** partida perfeita toda em dourado, 0 erro de página, 0 estouro de largura, 0 botão pequeno, caso em andamento retomado. Quem não sabe o conteúdo não libera a patente 4 em nenhum jogo.
+
+**Decisão do professor:** para a Dedução Fisiológica, jogo solo, vale a ficha F. Situação: as 12 dimensões acima de 9; Imersão, Diversão e Gratificação seguem pendentes de jogador real; Som pendente de escuta no aparelho.

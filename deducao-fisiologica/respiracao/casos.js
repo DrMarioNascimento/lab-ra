@@ -235,17 +235,17 @@ window.CASOS = [
     virada: { q: "Depois de várias doses, o coração acelera e a mão treme. Por quê?", ops: ["Parte do remédio estimula também receptores do coração e do músculo", "O oxigênio em excesso irrita o coração", "O pulmão aberto empurra o coração"], certa: 0, pq: "Em dose alta, o estímulo não fica só no bronquíolo.", pqs: { 1: "A bombinha não é oxigênio.", 2: "Não há esse efeito mecânico." } }
   },
   {
-    id: "r502", nv: 5, tit: "O sono que respira pouco", onde: "Vida real", sentido: "dir",
+    id: "r502", nv: 5, tit: "O sono que respira pouco", onde: "Vida real", sentido: "inv",
     boato: { quem: "Acompanhante", fala: "Remédio forte para dor só mexe com a dor." },
-    dado: "No hospital, depois de uma cirurgia, o paciente recebe morfina para a dor.",
+    dado: "No hospital, depois de uma cirurgia, o paciente recebeu morfina para a dor. Horas depois está sonolento, com a respiração lenta e rasa.",
     aposta: { q: "Além da dor, em que centro esse remédio age?", ops: ["No nó sinoatrial, que marca o ritmo do coração", "No centro respiratório do bulbo", "No diafragma"], certa: 1 },
     cena: { tit: "Com opioide", painel: [["Resposta do bulbo ao CO₂", "cai"], ["Ventilação", "cai"], ["CO₂ no sangue", "sobe"], ["pH", "cai"]] },
     inv: {
-      tipo: "cadeia", andares: ["Alvo", "Bulbo", "Pulmão", "Sangue", "Vida real"],
-      elos: ["O opioide age no centro respiratório do bulbo", "O bulbo responde menos ao CO₂", "A ventilação diminui", "O CO₂ do sangue sobe e o pH cai", "A respiração fica lenta e a pessoa, sonolenta"],
+      tipo: "cadeia", andares: ["Vida real", "Sangue", "Pulmão", "Bulbo", "Alvo"],
+      elos: ["A respiração fica lenta e a pessoa, sonolenta", "O CO₂ do sangue sobe e o pH cai", "A ventilação diminuiu", "O bulbo responde menos ao CO₂", "O opioide freia o centro respiratório do bulbo"],
       falsos: ["O remédio paralisa o diafragma", "O remédio fecha os alvéolos"],
       pqf: ["O músculo funciona: falta o comando chegar com a mesma força.", "Os alvéolos seguem abertos."],
-      lab: "Comece por quem dá o ritmo da respiração."
+      lab: "Respiração lenta e rasa. O que acontece com o gás que deveria estar saindo?"
     },
     selo: { ops: ["O bulbo ajusta a ventilação conforme o CO₂ e o H⁺", "O reflexo de Hering-Breuer limita a insuflação do pulmão", "O volume corrente em repouso fica perto de meio litro"], certa: 0 },
     laudo: "O opioide reduz a resposta do bulbo ao CO₂. A ventilação cai, o CO₂ sobe e o pH cai. Por isso quem recebe opioide no hospital é monitorado: a respiração é o que se vigia.",

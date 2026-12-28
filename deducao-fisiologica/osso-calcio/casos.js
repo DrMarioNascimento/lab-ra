@@ -218,34 +218,34 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "o501", nv: 5, tit: "O comprimido da osteoporose", onde: "Vida real", sentido: "dir",
+    id: "o501", nv: 5, tit: "O comprimido da osteoporose", onde: "Vida real", sentido: "inv",
     boato: { quem: "Vizinha", fala: "Remédio de osteoporose é cálcio concentrado." },
-    dado: "Uma senhora com osteoporose começa a tomar alendronato, uma vez por semana.",
+    dado: "Uma senhora com osteoporose toma alendronato uma vez por semana, em jejum e com um copo cheio de água. Dois anos depois, o exame mostra que o osso parou de perder massa, e ela não teve fratura.",
     aposta: { q: "Onde esse remédio age?", ops: ["No intestino, absorvendo mais cálcio da comida", "No osteoclasto", "No músculo"], certa: 1 },
     cena: { tit: "Com o remédio", painel: [["Osteoclasto", "cai", "menos ativo"], ["Reabsorção", "cai"], ["Massa óssea", "igual", "para de cair"], ["Risco de fratura", "cai"]] },
     inv: {
-      tipo: "cadeia", andares: ["Alvo", "Osso", "Osso", "Vida real"],
-      elos: ["O remédio inibe o osteoclasto", "A reabsorção do osso diminui", "A massa óssea para de cair", "Uma queda leve tem menos chance de virar fratura"],
+      tipo: "cadeia", andares: ["Vida real", "Osso", "Osso", "Alvo"],
+      elos: ["Ela não teve fratura", "A massa óssea parou de cair", "A reabsorção do osso diminuiu", "O remédio gruda no mineral do osso e freia o osteoclasto"],
       falsos: ["O remédio é feito de cálcio puro", "O remédio alonga o osso"],
       pqf: ["Ele não é cálcio: ele freia quem desfaz o osso.", "Comprimento depende da placa epifisária, que já fechou."],
-      lab: "Comece pela célula. Se ela trabalha menos, o que sobra mais?"
+      lab: "O osso parou de perder massa. Qual lado da conta precisa ter diminuído?"
     },
     selo: { ops: ["A massa do osso depende do saldo entre reabsorção e formação", "O osso guarda quase todo o cálcio e boa parte do fósforo", "O osteoblasto vem de uma célula osteogênica, não do monócito"], certa: 0 },
     laudo: "O alendronato freia o osteoclasto. Com menos reabsorção, o saldo da remodelação melhora e o osso para de perder massa. Não é cálcio: é um freio em quem desfaz o osso.",
     virada: { q: "Depois da menopausa o estrogênio cai e o osteoclasto trabalha mais. A massa óssea...", ops: ["Cai mais rápido", "Sobe mais rápido", "Fica igual à de antes"], certa: 0, pq: "Mais reabsorção com a mesma formação: saldo negativo.", pqs: { 1: "Mais osteoclasto é mais osso desfeito.", 2: "O saldo muda quando um dos lados acelera." } }
   },
   {
-    id: "o502", nv: 5, tit: "A queda boba", onde: "Vida real", sentido: "inv",
+    id: "o502", nv: 5, tit: "A queda boba", onde: "Vida real", sentido: "dir",
     boato: { quem: "Filha", fala: "Quebrou porque caiu de mau jeito. Azar." },
-    dado: "Aos 62 anos, dez anos depois da menopausa, ela tropeça no tapete, apoia a mão e quebra o punho.",
-    aposta: { q: "O que deixou o osso frágil?", ops: ["Falta de força no músculo do antebraço", "Mais reabsorção do que formação, por anos", "Pouca água no corpo"], certa: 1 },
+    dado: "Depois da menopausa, o estrogênio dela caiu. Dez anos depois, aos 62, ela tropeça no tapete e apoia a mão no chão.",
+    aposta: { q: "O que a queda do estrogênio faz com o osso, ao longo dos anos?", ops: ["Falta de força no músculo do antebraço", "Mais reabsorção do que formação, por anos", "Pouca água no corpo"], certa: 1 },
     cena: { tit: "Depois da menopausa", painel: [["Estrogênio", "cai"], ["Osteoclasto", "sobe", "mais ativo"], ["Massa óssea", "cai"], ["Fratura em queda leve", "sobe"]] },
     inv: {
-      tipo: "cadeia", andares: ["Vida real", "Osso", "Osso", "Alvo"],
-      elos: ["Uma queda leve quebra o punho", "O osso está mais fino e mais poroso", "A reabsorção ficou maior que a formação", "Com menos estrogênio, o osteoclasto trabalha mais"],
+      tipo: "cadeia", andares: ["Alvo", "Osso", "Osso", "Vida real"],
+      elos: ["Com menos estrogênio, o osteoclasto trabalha mais", "A reabsorção fica maior que a formação", "O osso fica mais fino e mais poroso", "Uma queda leve quebra o punho"],
       falsos: ["O osso perdeu colágeno de uma hora para outra", "A placa epifisária voltou a abrir"],
       pqf: ["A perda é lenta e de osso inteiro, mineral e matriz.", "No adulto as epífises estão fundidas."],
-      lab: "A fratura veio fácil. O que precisa ter acontecido com o osso antes?"
+      lab: "Comece pela célula que desfaz o osso. Se ela trabalha mais, o que acontece com o saldo?"
     },
     selo: { ops: ["O estrogênio segura a atividade do osteoclasto", "A cartilagem articular reduz o atrito entre os ossos", "A medula óssea vermelha produz as células do sangue"], certa: 0 },
     laudo: "A queda foi só o gatilho. Com menos estrogênio, o osteoclasto trabalha mais, a reabsorção passa a formação e o osso afina por anos, sem dar sinal. É a osteoporose.",

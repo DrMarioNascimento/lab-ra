@@ -40,7 +40,7 @@ window.CASOS = [
       lab: "A regra fala de quanto o músculo trabalha. Qual pista fala disso?"
     },
     laudo: "A coxa trabalha o dia todo: tem mais fibras lentas, com muita mioglobina, e por isso é escura. O peito quase não trabalha: mais fibras rápidas, claras.",
-    virada: { q: "Um maratonista de elite tem, na panturrilha, mais fibras...", ops: ["Rápidas, as de explosão e de arrancada curta", "Lentas, as que resistem à fadiga por muito mais tempo", "Lisas, as involuntárias"], certa: 1, pq: "Esforço longo combina com fibra lenta: 70% a 80% em maratonistas de elite.", pqs: { 0: "Fibra rápida cansa cedo: é o perfil do velocista.", 2: "Panturrilha é músculo esquelético, não liso." } }
+    virada: { q: "Um maratonista de elite tem, na panturrilha, mais fibras...", ops: ["Rápidas, as de explosão e de arrancada curta", "Lentas, as que resistem à fadiga", "Lisas, as involuntárias"], certa: 1, pq: "Esforço longo combina com fibra lenta: 70% a 80% em maratonistas de elite.", pqs: { 0: "Fibra rápida cansa cedo: é o perfil do velocista.", 2: "Panturrilha é músculo esquelético, não liso." } }
   },
   {
     id: "m103", nv: 1, tit: "O bíceps que cresce", onde: "Sarcômero",
@@ -66,7 +66,7 @@ window.CASOS = [
     cena: { tit: "Sem saída de ACh", painel: [["Disparo do nervo", "ok"], ["ACh na fenda", "para"], ["Fibra pelo nervo", "para"], ["Fibra direto", "ok", "contrai"]] },
     inv: {
       tipo: "ese",
-      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Estimular pelo nervo e depois estimular o músculo direto", "Estimular só pelo nervo e ver se o músculo contrai", "Medir o tamanho do músculo com fita"], certa: 0, pqs: { 1: "Se não contrair, você não sabe se o defeito é no recado ou no músculo.", 2: "Tamanho não mostra se a fibra ainda consegue contrair." } },
+      teste: { q: "Qual teste pode desmentir o boato?", ops: ["Estimular pelo nervo e depois direto no músculo", "Estimular só pelo nervo e ver se o músculo contrai", "Medir o tamanho do músculo com fita"], certa: 0, pqs: { 1: "Se não contrair, você não sabe se o defeito é no recado ou no músculo.", 2: "Tamanho não mostra se a fibra ainda consegue contrair." } },
       mudanca: "Impedir a saída de ACh",
       resultado: "Pelo nervo, nada acontece. Estimulado direto, o músculo contrai normal. O músculo está inteiro: o que falta é o recado.",
       leituras: [["Disparo do nervo", "normal"], ["ACh na fenda", "não sai"], ["Músculo estimulado direto", "contrai"]],
@@ -110,7 +110,7 @@ window.CASOS = [
     },
     selo: { ops: ["O estímulo seguinte chega antes de o músculo relaxar", "O choque também estimula os nervos da pele", "As fibras rápidas relaxam mais depressa do que as lentas"], certa: 0 },
     laudo: "A corrente estimula rápido demais. Os abalos somam em tétano e os músculos que fecham a mão não relaxam. Não é o fio que puxa: é o músculo que não solta.",
-    virada: { q: "Na eletroestimulação com frequência bem baixa, você vê...", ops: ["Abalos separados, um para cada estímulo que chega", "Contração contínua, forte e sem relaxar", "Nenhuma resposta do músculo"], certa: 0, pq: "Com tempo para relaxar, os abalos não somam.", pqs: { 1: "Isso é frequência alta.", 2: "O estímulo chega: só não soma." } }
+    virada: { q: "Na eletroestimulação com frequência bem baixa, você vê...", ops: ["Abalos separados, um por estímulo", "Contração contínua, forte e sem relaxar", "Nenhuma resposta do músculo"], certa: 0, pq: "Com tempo para relaxar, os abalos não somam.", pqs: { 1: "Isso é frequência alta.", 2: "O estímulo chega: só não soma." } }
   },
 
   /* ───── Patente 3 · Fio da Meada ───── */
