@@ -253,17 +253,17 @@ window.CASOS = [
     virada: { q: "Por que a fisioterapia começa cedo depois de um AVC?", ops: ["Com treino repetido, áreas vizinhas assumem parte da função", "Porque os neurônios que morreram voltam a nascer no mesmo lugar", "Para o braço não encurtar"], certa: 0, pq: "É a plasticidade trabalhando.", pqs: { 1: "A função volta por reorganização, não por reposição.", 2: "O ganho principal é no sistema nervoso." } }
   },
   {
-    id: "n503", nv: 5, tit: "O lábio dormente", onde: "Vida real", sentido: "dir",
+    id: "n503", nv: 5, tit: "O lábio dormente", onde: "Vida real", sentido: "inv",
     boato: { quem: "Irmão", fala: "Anestesia de dentista desliga o cérebro naquela parte." },
-    dado: "Antes de tratar o dente, o dentista aplica lidocaína perto do nervo.",
+    dado: "Depois da anestesia do dentista, com lidocaína, o lábio fica dormente e meio caído por algumas horas. Depois volta ao normal.",
     aposta: { q: "Onde esse anestésico age?", ops: ["No cérebro, que para de receber qualquer tipo de sinal", "No nervo, perto de onde foi aplicado", "No dente"], certa: 1 },
     cena: { tit: "Com o anestésico", painel: [["Canais de sódio do nervo", "para", "bloqueados"], ["Potencial de ação", "para", "não passa"], ["Dor", "cai"], ["Movimento do lábio", "cai", "por um tempo"]] },
     inv: {
-      tipo: "cadeia", andares: ["Alvo", "Nervo", "Nervo", "Vida real"],
-      elos: ["A lidocaína bloqueia os canais de sódio do nervo", "O potencial de ação não se forma naquele trecho", "O sinal não passa: nem o da dor, nem o do comando", "O lábio fica dormente e meio caído por algumas horas"],
+      tipo: "cadeia", andares: ["Vida real", "Nervo", "Nervo", "Alvo"],
+      elos: ["O lábio fica dormente e meio caído por algumas horas", "O sinal não passa: nem o da dor, nem o do comando", "O potencial de ação não se forma naquele trecho do nervo", "A lidocaína trava os canais de sódio do nervo"],
       falsos: ["O anestésico apaga a área do córtex", "O anestésico destrói o nervo"],
       pqf: ["Ele age onde foi aplicado, no nervo.", "O efeito passa: o nervo volta a conduzir."],
-      lab: "Do que o nervo precisa para disparar um potencial de ação?"
+      lab: "Dormente e caído: sensação e comando pararam juntos. O que os dois têm em comum?"
     },
     selo: { ops: ["Sem entrada de sódio, o nervo não dispara o potencial de ação", "O nervo periférico leva fibras sensitivas e motoras", "A acetilcolina é o transmissor da placa motora"], certa: 0 },
     laudo: "O anestésico local bloqueia os canais de sódio do nervo. Sem entrada de sódio não há potencial de ação, e o sinal não passa por aquele trecho. Some a dor e, se o nervo levar fibras motoras, o comando também não chega: o lábio fica dormente e caído até o efeito passar.",

@@ -53,6 +53,6 @@ Três unidades tinham conteúdo de aula demais para um jogo só. Cada uma ganhou
 Decisões:
 
 - Alguns assuntos aparecem de propósito nas duas investigações da mesma unidade, vistos por outro lado. Exemplo: o dantroleno (alvo no músculo) volta na reviravolta do baclofeno (alvo na medula); a fratura e a placa de crescimento voltam em Articulações.
-- Patente 5, mesma regra da série. Remédio ou quadro que está na aula: do efeito na vida real para o alvo (baclofeno, AVC, varfarina, EPO, anabolizante, Osgood-Schlatter). Remédio que não está na aula: do alvo para a vida real (lidocaína, ácido acetilsalicílico, alopurinol).
+- Patente 5, mesma regra da série. Remédio ou quadro que está na aula: do efeito na vida real para o alvo (baclofeno, AVC, lidocaína, varfarina, EPO, anabolizante, Osgood-Schlatter). Remédio que não está na aula: do alvo para a vida real (ácido acetilsalicílico, alopurinol). A lidocaína está na aula de potenciais de ação, por isso passou para o sentido inverso em 28/12/2026.
 - A ordem na capa segue as unidades: Membrana, Músculo, Reflexos, Osso, Articulações, Sangue, Coração, Respiração.
 - Chaves de progresso: `deducao-fisio-controle-v1`, `deducao-fisio-articulacao-v1`, `deducao-fisio-sangue-v1`.
