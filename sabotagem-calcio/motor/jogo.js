@@ -5,9 +5,9 @@
   var B = window.BASE({
     chave: D.chave,
     manual: '<p class="papel">Nesta atividade você vive o papel de quem investiga o caminho do cálcio. O recado se perdeu em alguma estação, e você descobre em qual.</p>' +
-      '<ol><li><b>Aposte.</b> Toque na estação que você acha que falhou. Pode mudar depois, sem perder nada.</li>' +
-      '<li><b>Inspecione.</b> Você tem 3 fichas por passagem. Cada toque numa estação gasta uma e mostra a leitura.</li>' +
-      '<li><b>Acuse com prova.</b> Para valer, a leitura que mostra a falha precisa estar aberta, e às vezes também o álibi de quem vem antes.</li></ol>' +
+      '<ol><li><b>Investigue.</b> Toque numa estação para medir. Você tem 3 fichas por passagem, e cada medida gasta uma.</li>' +
+      '<li><b>Acuse com prova.</b> Só quando você apertar Acusar. Para valer, a leitura que mostra a falha precisa estar aberta, e às vezes também o álibi de quem vem antes.</li>' +
+      '<li><b>Feche o laudo.</b> Uma última pergunta sobre o caso, com grau de certeza.</li></ol>' +
       '<p class="dica">Escolha bem onde medir: uma leitura no meio do caminho já diz se a falha está antes ou depois.</p>' +
       '<p class="isca">O mesmo cálcio baixo pode ter cinco culpados diferentes.</p>'
   });
@@ -43,32 +43,35 @@
     GRADE.forEach(function (id) {
       if (id == null) { h += '<span class="vazio"></span>'; return; }
       if (id === "painel") { h += '<span class="painel"><b>' + J.fichas + '</b><small>ficha' + (J.fichas === 1 ? "" : "s") + '</small><small>passagem ' + J.passagens + '</small></span>'; return; }
-      var e = D.estacoes[id], aberta = id === "sangue" || J.abertas[id], l = leitura(c, id), cls = "est" + (aberta ? " ab s-" + l[1] : "") + (id === "sangue" ? " fixo" : "") + (J.alvo === id ? " alvo" : "") + (modo === "aposta" && J.aposta === id ? " alvo" : "") + (modo === "fim" && c.culpado === id ? " culpado" : "");
-      var tocavel = id !== "sangue" && (modo === "aposta" || modo === "acusar" || (modo === "inspecao" && !aberta && J.fichas > 0));
+      var e = D.estacoes[id], aberta = id === "sangue" || J.abertas[id], l = leitura(c, id), cls = "est" + (aberta ? " ab s-" + l[1] : "") + (id === "sangue" ? " fixo" : "") + (J.alvo === id ? " alvo" : "") + (modo === "fim" && c.culpado === id ? " culpado" : "");
+      var tocavel = id !== "sangue" && (modo === "acusar" || (modo === "inspecao" && !aberta && J.fichas > 0));
       h += '<button class="' + cls + '" ' + (tocavel ? 'data-a="est" data-id="' + id + '"' : "disabled") + '><span class="ic">' + img(e[1]) + (aberta ? '<u class="s-' + l[1] + '">' + SIN[l[1]] + '</u>' : "") + '</span><b>' + esc(e[0]) + '</b><small>' + (aberta ? esc(l[0]) : modo === "inspecao" ? "toque para medir" : "&nbsp;") + '</small></button>';
     });
     return h + '</div>';
+  }
+  function trilha() {
+    var n = J.etapa === "inspecao" ? 0 : J.etapa === "acusar" ? 1 : 2;
+    return '<div class="trilha">' + ["Investigar", "Acusar", "Laudo"].map(function (t, k) { return '<span class="' + (k === n ? "at" : k < n ? "ok" : "") + '"><b>' + (k + 1) + '</b>' + t + '</span>'; }).join("") + '</div>';
   }
   function tela(fb) {
     var c = J.c, cor = CORES[J.i % CORES.length], h = cab() + '<section class="jogo" style="--c:' + cor[0] + ';--s:' + cor[1] + '">';
     if (J.etapa === "boato") {
       h += '<div class="cena compacta"><small><span>O caso</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(c.cena) + '</p><p class="fala2"><b>' + esc(c.boato.quem) + ':</b> “' + esc(c.boato.fala) + '”</p></div>' +
-        '<p class="perg">Sua aposta: toque na estação que falhou.</p>' + mapa("aposta") +
-        '<button class="bt g" data-a="vai"' + (J.aposta ? "" : " disabled") + '>Começar a inspeção</button>';
+        '<div class="como"><p><b>1</b> Meça as estações: 3 fichas por passagem.</p><p><b>2</b> Ache onde o recado se perdeu.</p><p><b>3</b> Acuse só quando tiver a prova.</p></div>' +
+        '<button class="bt g" data-a="vai">Começar a investigar</button>';
     } else if (J.etapa === "inspecao" || J.etapa === "acusar") {
-      h += '<div class="cena compacta"><small><span>' + (J.etapa === "acusar" ? "Quem falhou? Toque na estação" : "Inspeção") + '</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(J.msg || c.cena) + '</p></div>' + mapa(J.etapa);
+      h += '<div class="cena compacta"><small><span>' + (J.etapa === "acusar" ? "Acusação" : "Investigação") + '</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(J.etapa === "acusar" ? (J.alvo ? "Você acusa: " + D.estacoes[J.alvo][0] + "." : "Toque na estação que falhou.") : (J.msg || "Toque numa estação para medir. Nada aqui é acusação ainda.")) + '</p></div>' + trilha() + mapa(J.etapa);
       if (J.etapa === "acusar" && J.alvo) h += '<p class="perg">Quanta certeza?</p><div class="certs">' + B.CERT.map(function (ct, k) { return '<button class="cert k' + k + '" data-a="cert" data-k="' + k + '"><b>' + ct.nome + '</b><small>+' + ct.ganha + ' / ' + (ct.perde ? "−" + ct.perde : "0") + '</small></button>'; }).join("") + '</div>';
       else if (J.etapa === "acusar") h += '<button class="bt" data-a="volta">Voltar a inspecionar</button>';
       else h += '<div class="duo"><button class="bt g" data-a="acusar">Acusar</button><button class="bt" data-a="passagem"' + (J.fichas > 0 ? " disabled" : "") + '>Nova passagem</button></div>';
     } else if (J.etapa === "virada") {
       var o = c.virada;
-      h += '<div class="cena compacta"><small><span>Laudo</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(c.laudo) + '</p></div>';
+      h += '<div class="cena compacta"><small><span>Laudo</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(c.laudo) + '</p></div>' + trilha();
       if (fb) h += '<div class="fb ' + (fb.ok ? "ok" : "no") + '"><b>' + (fb.ok ? "Acertou!" : "Errou.") + ' <span>' + (fb.delta > 0 ? "+" + fb.delta : fb.delta < 0 ? "−" + (-fb.delta) : "0") + '</span></b><p><u>' + esc(o.ops[o.certa]) + '.</u> ' + esc(o.pq) + '</p></div><button class="bt g" data-a="segue">Seguir</button>';
       else h += '<div class="cartao"><small>Reviravolta</small>' + B.pergunta(o.q, J.perm.map(function (ix) { return o.ops[ix]; }), J.sel, true) + '</div>';
     } else if (J.etapa === "fim") {
-      var acertou = J.aposta === c.culpado;
       h += '<div class="res-fim">' + img(J.fechou ? (J.limpo ? "estrela" : "carimbo") : "vida", "gr") + '<div><h2>' + (J.fechou ? (J.limpo ? "Caso fechado, sem erro!" : "Caso fechado!") : "Caso arquivado") + '</h2><p><b>' + J.pts + '</b> pontos · ' + J.inspec + ' inspeções em ' + J.passagens + ' passagem' + (J.passagens > 1 ? "s" : "") + '</p></div></div>' +
-        (J.fechou ? '<div class="quadro"><h3>Sua aposta do começo</h3><p>' + esc(D.estacoes[J.aposta][0]) + '</p><p class="' + (acertou ? "v" : "x") + '">' + (acertou ? "Você farejou certo desde o início." : "A inspeção levou a outro lugar: " + esc(D.estacoes[c.culpado][0]) + ".") + '</p></div>' : '<p class="aviso">Acabaram as vidas. Certeza errada custa caro: na dúvida, aposte menos.</p>') +
+        (J.fechou ? '<div class="quadro"><h3>O boato dizia</h3><p>“' + esc(c.boato.fala) + '”</p><p class="v">A investigação mostrou: ' + esc(D.estacoes[c.culpado][0]) + '.</p></div>' : '<p class="aviso">Acabaram as vidas. Certeza errada custa caro: na dúvida, aposte menos.</p>') +
         '<div class="acoes">' + (J.fechou && J.i + 1 < D.casos.length ? '<button class="bt g" data-a="abre" data-i="' + (J.i + 1) + '">Próximo caso</button>' : "") + '<button class="bt" data-a="abre" data-i="' + J.i + '">Jogar de novo</button><button class="bt" data-a="capa">Casos</button></div>';
     }
     app.innerHTML = h + '</section>';
@@ -113,12 +116,11 @@
     if (!J) return;
     if (a === "est") {
       var id = b.getAttribute("data-id");
-      if (J.etapa === "boato") { J.aposta = id; return tela(); }
       if (J.etapa === "acusar") { J.alvo = id; return tela(); }
       if (J.etapa === "inspecao" && J.fichas > 0 && !J.abertas[id]) { J.abertas[id] = true; J.fichas--; J.inspec++; J.msg = D.estacoes[id][0] + ": " + leitura(J.c, id)[0] + "."; B.bip(620, 0.07, "triangle"); return tela(); }
       return;
     }
-    if (a === "vai" && J.aposta) { J.etapa = "inspecao"; J.msg = ""; return tela(); }
+    if (a === "vai") { J.etapa = "inspecao"; J.msg = ""; return tela(); }
     if (a === "acusar") { J.etapa = "acusar"; J.alvo = null; J.msg = ""; return tela(); }
     if (a === "volta") { J.etapa = "inspecao"; return tela(); }
     if (a === "passagem" && J.fichas === 0) { J.fichas = FICHAS; J.passagens++; J.msg = "Nova passagem: mais 3 fichas. As leituras abertas continuam valendo."; return tela(); }

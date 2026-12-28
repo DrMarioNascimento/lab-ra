@@ -146,3 +146,13 @@ dialog::backdrop{background:#060916d9}
 
 .jogo .cena.compacta .fala2{margin-top:5px;font-size:14px;font-weight:700;opacity:.9}
 @media(max-height:700px){.mapa{grid-auto-rows:74px}}
+
+.trilha{display:flex;gap:6px;margin:8px 0 6px}
+.trilha span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 4px;border-radius:10px;background:#1b2350;color:#8f9bd0;font:800 13px/1 "Baloo 2",sans-serif;box-shadow:0 3px 0 #0c1130}
+.trilha span b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2b3570;color:#c9d2ff;font-size:12px}
+.trilha span.at{background:var(--c);color:#0b1230;box-shadow:0 3px 0 var(--s)}
+.trilha span.at b{background:#0b1230;color:#fff}
+.trilha span.ok b{background:#2fd3b0;color:#06281f}
+.como{display:grid;gap:8px;margin:12px 0}
+.como p{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:14px;background:#1b2350;color:#e8ecff;font-weight:700;box-shadow:0 4px 0 #0c1130}
+.como b{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#0b1230;font:800 16px/1 "Baloo 2",sans-serif}

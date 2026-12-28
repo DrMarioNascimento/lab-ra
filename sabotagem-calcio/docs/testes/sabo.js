@@ -8,7 +8,7 @@ const exe=['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chro
  for(const [w,h] of [[320,568],[390,664],[430,740]]){const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true});p.on('pageerror',e=>erros.push(String(e)));
   await p.goto(url);await p.evaluate(()=>localStorage.clear());await p.reload();const man=await p.evaluate(()=>document.getElementById('dlg').open);await cl(p,'[data-a="fecha"]');await mede(p);
   const n=await p.evaluate(()=>window.__s.casos.length),res=[];
-  for(let i=0;i<n;i++){await cl(p,'[data-a="abre"][data-i="'+i+'"]');let e=await st(p);await cl(p,'[data-a="est"][data-id="osso"]');await mede(p,'boato',h);await cl(p,'[data-a="vai"]');await mede(p,'insp',h);
+  for(let i=0;i<n;i++){await cl(p,'[data-a="abre"][data-i="'+i+'"]');let e=await st(p);await mede(p,'boato',h);await cl(p,'[data-a="vai"]');await mede(p,'insp',h);
    for(const id of e.prova)await cl(p,'[data-a="est"][data-id="'+id+'"]');await mede(p,'insp2',h);
    if(w===390&&i===1)await p.screenshot({path:'/tmp/sabo-insp.png'});
    await cl(p,'[data-a="acusar"]');await cl(p,'[data-a="est"][data-id="'+e.culpado+'"]');await mede(p,'acusa',h);await cl(p,'[data-a="cert"][data-k="2"]');e=await st(p);const et=e.etapa;
@@ -18,10 +18,10 @@ const exe=['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chro
   console.log('largura',w,'manual 1ª vez',man,'| perfeito',res.join(' '),'| recarregou: manual',dep.man,'liberados',dep.lib);await p.close()}
  // prova insuficiente, acusação errada, fichas e nova passagem
  {const p=await b.newPage();await p.setViewport({width:390,height:664,isMobile:true});await p.goto(url);await p.evaluate(()=>{localStorage.setItem('sabotagem-calcio-v1',JSON.stringify({visto:true,som:false,casos:{k1:{fechado:true,melhor:1},k2:{fechado:true,melhor:1}}}))});await p.reload();
-  await cl(p,'[data-a="abre"][data-i="2"]');await cl(p,'[data-a="est"][data-id="pele"]');await cl(p,'[data-a="vai"]');
+  await cl(p,'[data-a="abre"][data-i="2"]');const semMapa=await p.evaluate(()=>!document.querySelector('.mapa'));await p.screenshot({path:'/tmp/sabo-caso.png'});await cl(p,'[data-a="vai"]');
   await cl(p,'[data-a="est"][data-id="rimd"]');await cl(p,'[data-a="acusar"]');await cl(p,'[data-a="est"][data-id="rimd"]');await cl(p,'[data-a="cert"][data-k="2"]');let e=await st(p);const a1=e.etapa+'/'+e.vidas+'/'+e.pts;
   await cl(p,'[data-a="acusar"]');await cl(p,'[data-a="est"][data-id="osso"]');await cl(p,'[data-a="cert"][data-k="2"]');e=await st(p);const a2=e.etapa+'/'+e.vidas;
   await cl(p,'[data-a="est"][data-id="pele"]');await cl(p,'[data-a="est"][data-id="parat"]');e=await st(p);const f0=e.fichas;const bloq=await p.evaluate(()=>!document.querySelector('[data-a="est"]'));
   await cl(p,'[data-a="passagem"]');e=await st(p);const f1=e.fichas+'/'+e.passagens;await cl(p,'[data-a="est"][data-id="figado"]');await cl(p,'[data-a="acusar"]');await cl(p,'[data-a="est"][data-id="rimd"]');await cl(p,'[data-a="cert"][data-k="1"]');e=await st(p);
-  console.log('prova insuficiente:',a1,'| acusação errada com certeza:',a2,'| fichas',f0,'sem toque disponível',bloq,'| nova passagem',f1,'| com álibi aberto:',e.etapa,e.pts);await p.close()}
+  console.log('abertura sem mapa',semMapa,'| prova insuficiente:',a1,'| acusação errada com certeza:',a2,'| fichas',f0,'sem toque disponível',bloq,'| nova passagem',f1,'| com álibi aberto:',e.etapa,e.pts);await p.close()}
  console.log('estouros',est,'botões <44px',peq,'telas mais altas que a janela',JSON.stringify([...alt].filter(x=>!x.endsWith('>568'))),'| em 568:',[...alt].filter(x=>x.endsWith('>568')).length,'| erros',erros.length,erros.slice(0,3));await b.close()})();

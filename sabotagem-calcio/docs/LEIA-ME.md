@@ -4,8 +4,8 @@ Jogo solo, para fora de sala, da unidade de osso e cálcio. Usa a mecânica "seg
 
 ## Ciclo do caso
 
-1. O caso, o boato e a aposta: tocar na estação suspeita (pode mudar sem custo; reaparece no fim).
-2. Inspeção: 3 fichas por passagem; cada toque abre a leitura de uma estação. Acabaram as fichas, dá para abrir nova passagem; as leituras abertas continuam valendo.
+1. O caso e o boato, com os três passos na tela. Sem toque no mapa aqui (a aposta inicial no mapa saiu em 28/12: parecia acusação). O boato reaparece no fim, ao lado do que a investigação mostrou.
+2. Investigação: 3 fichas por passagem; cada toque abre a leitura de uma estação. Acabaram as fichas, dá para abrir nova passagem; as leituras abertas continuam valendo.
 3. Acusação com certeza (Chute +1 / 0, Acho que sim +2 / −1, Tenho certeza +4 / −4). Só vale com a prova aberta: a leitura da estação acusada e, em alguns casos, o álibi de quem vem antes. Acusação certa sem prova volta para a inspeção, sem perda.
 4. Laudo e reviravolta com certeza.
 5. Carimbo. Estrela para quem fecha sem erro e numa passagem só. Resolver na primeira passagem vale +2.
