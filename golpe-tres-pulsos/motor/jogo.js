@@ -1,12 +1,12 @@
 /* O Golpe dos Três Pulsos · motor */
 (function () {
   "use strict";
-  var D = window.GOLPE, app = document.getElementById("app"), SEQ = [0, 3, 6, 5, 3, 1, 0], FIM = 18;
+  var D = window.GOLPE, app = document.getElementById("app"), SEQ = [0, 3, 6, 5, 3, 1, 0], FIM = 21, MAXP = 15, TENT = 5, ORD = [2, 0, 3, 1];
   var B = window.BASE({
     chave: D.chave,
     manual: '<p>Alguém trancou os cofres do banco com uma tranca copiada do músculo. Ela só obedece a pulsos elétricos, sempre iguais, três por tentativa. A equipe de TI tentou aumentar a força do pulso. Nada.</p>' +
       '<p class="papel">Nesta atividade você vive o papel de quem faz estágio em fisiologia. A polícia chamou você para abrir os cofres.</p>' +
-      '<ol><li><b>Aposte.</b> O palpite da equipe parece verdade. Será?</li><li><b>Programe e dispare.</b> Mude só o momento de cada pulso e veja a força. Testar é livre.</li>' +
+      '<ol><li><b>Aposte.</b> O palpite da equipe parece verdade. Será?</li><li><b>Programe e dispare.</b> Mude só o momento de cada pulso e veja a força. São cinco tentativas: na quinta sem abrir, o alarme toca e você perde uma vida.</li>' +
       '<li><b>Explique.</b> Abrir a tranca não basta: diga para a equipe o que fez a diferença e quanta certeza você tem.</li></ol>' +
       '<p class="dica">Modelo didático: as marcas de tempo e as unidades de força são fictícias. A curva soma os abalos de uma mesma unidade motora.</p>' +
       '<p class="isca">A TI inteira não abriu. Quem entende de músculo abre?</p>'
@@ -36,7 +36,7 @@
       if (m.t === "pico") { s += '<line x1="26" x2="346" y1="' + y(m.min) + '" y2="' + y(m.min) + '" stroke="#ffd75e" stroke-width="2" stroke-dasharray="5 4"/>'; if (m.max != null) s += '<line x1="26" x2="346" y1="' + y(m.max + 0.5) + '" y2="' + y(m.max + 0.5) + '" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="2 4"/>'; }
       if (m.t === "ate") s += '<rect x="26" y="' + y(topoY) + '" width="' + (x(m.marca) - 26 + 6) + '" height="' + (y(0) - y(topoY)) + '" fill="#6fb6ff33"/><line x1="26" x2="' + (x(m.marca) + 6) + '" y1="' + y(m.min) + '" y2="' + y(m.min) + '" stroke="#ffd75e" stroke-width="2" stroke-dasharray="5 4"/>';
     });
-    for (var t = 0; t <= FIM; t += 2) s += '<text class="eixo" x="' + x(t) + '" y="200" text-anchor="middle">' + t + '</text>';
+    for (var t = 0; t <= FIM; t += 3) s += '<text class="eixo" x="' + x(t) + '" y="200" text-anchor="middle">' + t + '</text>';
     if (J.ant) { s += '<polyline fill="none" stroke="#ffffff55" stroke-width="2.5" stroke-dasharray="3 4" points="' + J.ant.map(function (v, i) { return x(i) + "," + y(Math.min(v, topoY)); }).join(" ") + '"/>'; }
     if (ate != null) {
       var pts = []; for (var i = 0; i <= FIM; i++) { if (i <= ate) pts.push(x(i) + "," + y(f[i])); else if (i - ate < 1) { var fr = ate - (i - 1); pts.push((x(i - 1) + (x(i) - x(i - 1)) * fr) + "," + y(f[i - 1] + (f[i] - f[i - 1]) * fr)); break; } }
@@ -54,17 +54,27 @@
       '<p class="papel">A TI não abriu. Você faz estágio em fisiologia e a polícia chamou você: três pulsos iguais por tentativa, e só o momento de cada um muda.</p><div class="fases">';
     D.casos.forEach(function (c, i) {
       var r = P.casos[c.id], lib = B.liberado(i, D.casos), cor = CORES[i % CORES.length];
-      h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.metaTxt) + '</small><em>' +
+      h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.curto) + '</small><em>' +
         (r && r.fechado ? "Cofre aberto · melhor: " + r.melhor + " pontos" : lib ? "Toque para ir ao cofre" : "Abra o cofre anterior") + '</em></span>' + (r && r.fechado ? img(r.limpo ? "estrela" : "carimbo", "st") : "") + '</button>';
     });
     app.innerHTML = h + '</div><p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p></section>';
     if (!P.visto) B.manual(true);
   }
   var CORES = [["#5fe0c8", "#1ea58d"], ["#6fb6ff", "#2f78d0"], ["#ffd16b", "#e39a1c"], ["#ff9a8a", "#e0574a"]];
+  function variante(c, i, n) {
+    var v = JSON.parse(JSON.stringify(c)), off = ORD[(n + i) % ORD.length], alt = c.alts ? c.alts[(n + Math.floor(n / ORD.length)) % c.alts.length] : null;
+    if (alt) Object.keys(alt).forEach(function (k) { if (v[k] && typeof v[k] === "object" && !Array.isArray(v[k])) Object.keys(alt[k]).forEach(function (q) { v[k][q] = JSON.parse(JSON.stringify(alt[k][q])); }); else v[k] = JSON.parse(JSON.stringify(alt[k])); });
+    v.meta.forEach(function (m) { if (m.t === "janela") { m.a += off; m.b += off; } if (m.t === "ate") m.marca += off; });
+    if (v.fixo) Object.keys(v.fixo).forEach(function (k) { v.fixo[k] += off; });
+    v.ini = (v.ini || [0, 4, 8]).map(function (p) { return p + off; }); v.off = off;
+    var troca = function (o) { Object.keys(o).forEach(function (k) { if (typeof o[k] === "string") o[k] = o[k].replace(/\{m(\d+)\}/g, function (_, d) { return String(+d + off); }); else if (o[k] && typeof o[k] === "object") troca(o[k]); }); };
+    troca(v); return v;
+  }
   function perm(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return B.embaralha(a); }
   function abre(i) {
-    var c = D.casos[i];
-    J = { i: i, c: c, etapa: "boato", ps: (c.ini || [0, 4, 8]).slice(), un: 1, ant: null, disparos: 0, abriu: false, pts: 0, vidas: 3, erros: 0, sel: null, aposta: null, reg: [],
+    P.vez = P.vez || {}; var n = P.vez[D.casos[i].id] || 0; P.vez[D.casos[i].id] = n + 1; B.salva();
+    var c = variante(D.casos[i], i, n);
+    J = { i: i, c: c, etapa: "boato", ps: c.ini.slice(), un: 1, ant: null, disparos: 0, tent: 0, abriu: false, pts: 0, vidas: 3, erros: 0, sel: null, aposta: null, reg: [],
       perm: { aposta: perm(c.aposta.ops.length), selo: perm(c.selo.ops.length), virada: perm(c.virada.ops.length) }, res: "" };
     tela();
   }
@@ -77,14 +87,14 @@
         '<div class="cartao"><small>Sua aposta (pode mudar depois, sem perder nada)</small>' + B.pergunta(c.aposta.q, ops("aposta"), J.sel, false) + '</div>' +
         '<button class="bt g" data-a="vai"' + (J.sel == null ? " disabled" : "") + '>Ir para a bancada</button>';
     } else if (J.etapa === "bancada") {
-      h += '<div class="cena compacta"><small><span>A meta</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + img(J.abriu ? "cadeado-aberto" : "cadeado-fechado", "cad") + esc(c.metaTxt) + '</p></div>' +
+      h += '<div class="cena compacta"><small><span>A meta · tentativa ' + Math.min(J.tent + (J.abriu ? 0 : 1), TENT) + ' de ' + TENT + '</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + img(J.abriu ? "cadeado-aberto" : "cadeado-fechado", "cad") + esc(c.metaTxt) + '</p></div>' +
         '<div class="figura" id="graf">' + grafico(c, J, J.disparos && !J.mexeu ? FIM : null) + '</div><div class="ctrls">';
       [1, 2].forEach(function (k) {
         var trava = c.fixo && c.fixo["p" + (k + 1)] != null;
         h += '<div class="ctrl c' + k + '"><span>Pulso ' + (k + 1) + '</span><button class="pm" data-a="menos" data-k="' + k + '"' + (trava ? " disabled" : "") + '>−</button><b>' + J.ps[k] + '</b><button class="pm" data-a="mais" data-k="' + k + '"' + (trava ? " disabled" : "") + '>+</button></div>';
       });
       h += '</div>' + (c.rec ? '<button class="rec' + (J.un > 1 ? " on" : "") + '" data-a="rec">' + (J.un > 1 ? "Duas unidades motoras ligadas" : "Recrutar outra unidade motora") + '</button>' : "") +
-        '<p class="resb' + (J.abriu ? " ok" : "") + '">' + (J.res || "O pulso 1 fica na marca 0. Mude os outros dois e dispare.") + '</p>' +
+        '<p class="resb' + (J.abriu ? " ok" : "") + '">' + (J.res || "O pulso 1 fica na marca " + c.off + ". Mude os outros dois e dispare.") + '</p>' +
         (J.abriu ? '<button class="bt g" data-a="selo">Marcar a pista que selou</button>' : '<button class="bt g" data-a="dispara">Disparar</button>') +
         '<p class="nota">Modelo didático: marcas e unidades de força fictícias.</p>';
     } else if (J.etapa === "selo" || J.etapa === "virada") {
@@ -98,18 +108,19 @@
     } else if (J.etapa === "fim") {
       var ap = c.aposta, acertouAposta = J.aposta === ap.certa, r = P.casos[c.id];
       h += '<div class="res-fim">' + img(J.fechou ? (J.limpo ? "estrela" : "carimbo") : "vida", "gr") + '<div><h2>' + (J.fechou ? (J.limpo ? "Cofre aberto, sem erro!" : "Cofre aberto!") : "Cofre ainda trancado") + '</h2><p><b>' + J.pts + '</b> pontos · ' + J.disparos + ' disparos</p></div></div>' +
-        (J.fechou ? '<div class="quadro"><h3>Sua aposta do começo</h3><p>' + esc(ap.ops[J.aposta]) + '</p><p class="' + (acertouAposta ? "v" : "x") + '">' + (acertouAposta ? "Você estava no caminho certo desde o início." : "A bancada mostrou outra coisa: " + esc(ap.ops[ap.certa]) + ".") + '</p></div>' : '<p class="aviso">Acabaram as vidas. Certeza errada custa caro: na dúvida, aposte menos.</p>') +
-        '<div class="acoes">' + (J.fechou && J.i + 1 < D.casos.length ? '<button class="bt g" data-a="abre" data-i="' + (J.i + 1) + '">Próximo caso</button>' : "") + '<button class="bt" data-a="abre" data-i="' + J.i + '">Jogar de novo</button><button class="bt" data-a="capa">Casos</button></div>';
+        (J.fechou ? '<div class="quadro"><h3>Sua aposta do começo</h3><p>' + esc(ap.ops[J.aposta]) + '</p><p class="' + (acertouAposta ? "v" : "x") + '">' + (acertouAposta ? "Você estava no caminho certo desde o início." : "A bancada mostrou outra coisa: " + esc(ap.ops[ap.certa]) + ".") + '</p></div>' : '<p class="aviso">Acabaram as vidas. ' + (J.alarme ? "Disparar no chute faz o alarme tocar: pense na curva antes." : "Certeza errada custa caro: na dúvida, aposte menos.") + '</p>') +
+        '<div class="acoes">' + (J.fechou && J.i + 1 < D.casos.length ? '<button class="bt g" data-a="abre" data-i="' + (J.i + 1) + '">Próximo cofre</button>' : "") + '<button class="bt" data-a="abre" data-i="' + J.i + '">Jogar de novo</button><button class="bt" data-a="capa">Cofres</button></div>';
     }
     app.innerHTML = h + '</section>';
   }
   function dispara() {
-    var c = J.c, f = forca(J.ps, J.un); J.disparos++; J.res = ""; J.mexeu = false;
+    var c = J.c, f = forca(J.ps, J.un); J.disparos++; J.tent++; J.res = ""; J.mexeu = false;
     var fimAnim = function () {
       var ok = tudo(c, J.ps, J.un), pico = Math.max.apply(null, f);
       J.abriu = ok; J.ant = f.slice();
       J.res = ok ? "Abriu! Pico " + pico + ". Agora diga o que fez a diferença." : "Ainda não. Pico " + pico + (c.meta.some(function (m) { return m.t === "janela"; }) ? "; nas marcas da janela: " + c.meta.filter(function (m) { return m.t === "janela"; }).map(function (m) { var a = []; for (var t = m.a; t <= m.b; t++) a.push(f[t]); return a.join(", "); }).join(" · ") : "") + ".";
       if (ok) B.somCombo(); else B.bip(240, 0.18, "square", 0.04);
+      if (!ok && J.tent >= TENT) { J.vidas--; J.erros++; J.tent = 0; J.alarme = true; B.somErro(); J.res = "O alarme tocou: cinco tentativas sem abrir. Você perdeu uma vida e a tranca reiniciou."; if (J.vidas <= 0) return encerra(false); }
       tela();
     };
     if (window.__g && window.__g.rapido) return fimAnim();
@@ -140,7 +151,7 @@
     J.etapa = "fim"; tela(); if (fechou) B.somCombo();
   }
   function move(k, d) {
-    var ps = J.ps.slice(), n = ps[k] + d, lo = k === 1 ? 1 : ps[1] + 1, hi = k === 1 ? ps[2] - 1 : 12;
+    var ps = J.ps.slice(), n = ps[k] + d, lo = k === 1 ? ps[0] + 1 : ps[1] + 1, hi = k === 1 ? ps[2] - 1 : MAXP;
     if (n < lo || n > hi) return B.bip(160, 0.08, "square", 0.03);
     ps[k] = n; J.ps = ps; J.abriu = false; J.res = ""; J.mexeu = true; B.bip(520 + n * 20, 0.05, "square", 0.03); tela();
   }
@@ -163,6 +174,6 @@
     if (a === "cert" && J.sel != null && !J.respondida) return responde(+b.getAttribute("data-k"));
     if (a === "segue") return segue();
   });
-  window.__g = { rapido: false, estado: function () { return J ? { i: J.i, etapa: J.etapa, ps: J.ps, un: J.un, abriu: J.abriu, pts: J.pts, vidas: J.vidas, sel: J.sel, certa: (J.etapa === "boato" ? J.perm.aposta.indexOf(J.c.aposta.certa) : J.c[J.etapa] ? J.perm[J.etapa].indexOf(J.c[J.etapa].certa) : null), respondida: !!J.respondida } : null; }, P: P, forca: forca, tudo: tudo, casos: D.casos };
+  window.__g = { rapido: false, variante: variante, atual: function () { return J && J.c; }, estado: function () { return J ? { tent: J.tent, i: J.i, etapa: J.etapa, ps: J.ps, un: J.un, abriu: J.abriu, pts: J.pts, vidas: J.vidas, sel: J.sel, certa: (J.etapa === "boato" ? J.perm.aposta.indexOf(J.c.aposta.certa) : J.c[J.etapa] ? J.perm[J.etapa].indexOf(J.c[J.etapa].certa) : null), respondida: !!J.respondida } : null; }, P: P, forca: forca, tudo: tudo, casos: D.casos };
   capa();
 })();
