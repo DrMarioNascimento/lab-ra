@@ -95,7 +95,7 @@
         <li>${placa("carimbo", "p")}<span><b>Carimbo.</b> Sem tropeço e sem laboratório, é dourado. Sem lupas, o caso é arquivado e volta para a pilha.</span></li>
       </ol>
       <p class="man-topo">No topo da tela: voltar ao quadro, som, tela cheia e este manual (i).</p>
-      <p class="man-fim">São cinco patentes, de <b>Olho Vivo</b> a <b>Lenda da Dedução</b>. Feche 2 casos de uma para liberar a próxima. Será que o boato engana você?</p>`;
+      <p class="man-fim">São cinco patentes, de <b>Olho Vivo na Fisiologia</b> a <b>Lenda da Dedução Fisiológica</b>. Feche 2 casos de uma para liberar a próxima. Será que o boato engana você?</p>`;
   }
 
   function abreManual(primeira) {
@@ -347,7 +347,7 @@
     if (todos && !tinha) extra += `<p class="novo"><span>Distintivo completo: todos os casos de <b>${p.nome}</b> fechados.</span></p>`;
     if (P.seq >= 3) extra += `<p class="novo fogo"><span>🔥 Faro em chamas: ${P.seq} carimbos dourados seguidos.</span></p>`;
     if (S.meta && S.hoje === S.meta) extra += `<p class="novo"><span>Meta de hoje batida!</span></p>`;
-    if (n === 5 && todos && JOGO.proxima) extra += `<p class="novo"><span>Você fechou todos os casos da Lenda da Dedução. Próxima investigação: ${esc(JOGO.proxima)}</span></p>`;
+    if (n === 5 && todos && JOGO.proxima) extra += `<p class="novo"><span>Você fechou todos os casos da Lenda da Dedução Fisiológica. Próxima investigação: ${esc(JOGO.proxima)}</span></p>`;
     const onde = ondeTropecou(k);
     const res = ouro ? "Carimbo dourado: sem tropeço e sem laboratório."
       : `Carimbo prateado. ${onde ? `Você tropeçou ${onde}. ` : ""}${k.lab ? "Você ligou para o laboratório. " : ""}Releia o laudo e tente de novo: ele pode virar dourado.`;

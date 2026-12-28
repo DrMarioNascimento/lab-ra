@@ -4,11 +4,11 @@
 
 window.PATENTES = [
   null,
-  { n: 1, lupas: 2, nome: "Olho Vivo", cor: "#19c2a8", sombra: "#0b7f6e", tema: "Passa sozinho ou precisa de porta?", como: "Três pistas e uma regra. Você marca a pista que ativa a regra." },
-  { n: 2, lupas: 3, nome: "Faro Fino", cor: "#4aa3ff", sombra: "#1c62b8", tema: "As bombas", como: "E se? Muda uma coisa só. Você aposta e depois vê o que acontece." },
-  { n: 3, lupas: 5, nome: "Fio da Meada", cor: "#a98bff", sombra: "#5f3fd1", tema: "De carona no sódio", como: "Você monta a cadeia, elo por elo. Cuidado com os elos falsos." },
-  { n: 4, lupas: 3, nome: "Detetive", cor: "#ff6fa5", sombra: "#c02c68", tema: "Vesículas e a porta da glicose", como: "Vários suspeitos. Você acha a pista que dá o álibi de cada um." },
-  { n: 5, lupas: 3, nome: "Lenda da Dedução", cor: "#ffa23e", sombra: "#c2620a", tema: "Da molécula ao dia a dia", como: "Casos da vida real, em três andares: molécula, órgão e vida real." }
+  { n: 1, lupas: 2, nome: "Olho Vivo na Fisiologia", cor: "#19c2a8", sombra: "#0b7f6e", tema: "Passa sozinho ou precisa de porta?", como: "Três pistas e uma regra. Você marca a pista que ativa a regra." },
+  { n: 2, lupas: 3, nome: "Faro Fino na Fisiologia", cor: "#4aa3ff", sombra: "#1c62b8", tema: "As bombas", como: "E se? Muda uma coisa só. Você aposta e depois vê o que acontece." },
+  { n: 3, lupas: 5, nome: "Fio da Meada da Fisiologia", cor: "#a98bff", sombra: "#5f3fd1", tema: "De carona no sódio", como: "Você monta a cadeia, elo por elo. Cuidado com os elos falsos." },
+  { n: 4, lupas: 3, nome: "Detetive Fisiológico", cor: "#ff6fa5", sombra: "#c02c68", tema: "Vesículas e a porta da glicose", como: "Vários suspeitos. Você acha a pista que dá o álibi de cada um." },
+  { n: 5, lupas: 3, nome: "Lenda da Dedução Fisiológica", cor: "#ffa23e", sombra: "#c2620a", tema: "Da molécula ao dia a dia", como: "Casos da vida real, em três andares: molécula, órgão e vida real." }
 ];
 
 /* Cada partícula tem uma cor só, em todo o jogo. */

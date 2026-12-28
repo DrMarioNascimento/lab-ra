@@ -49,11 +49,11 @@ O jogo sobe do nível 1 ao 5 do Guia de Níveis de Dedução. Cada nível é uma
 
 | Nível | Patente | O que o caso pede | Mecânica |
 |---|---|---|---|
-| 1 · Descritivo | **Olho Vivo** | Ligar o fato certo à regra certa | Três pistas e uma regra: qual pista ativa a regra? |
-| 2 · Dedução direta | **Faro Fino** | Prever uma consequência | "E se?": muda uma coisa só, você aposta no que acontece |
-| 3 · Encadeada | **Fio da Meada** | Montar a sequência | Cadeia de pistas: o elo seguinte só abre com o anterior certo |
-| 4 · Sistêmica | **Detetive** | Lidar com regras em conflito e pista falsa | Vários suspeitos: você fecha o caso e dá o álibi dos outros |
-| 5 · Primeiros princípios | **Lenda da Dedução** | Resolver o que nunca viu | Caso da vida real, da molécula até o dia a dia |
+| 1 · Descritivo | **Olho Vivo na Fisiologia** | Ligar o fato certo à regra certa | Três pistas e uma regra: qual pista ativa a regra? |
+| 2 · Dedução direta | **Faro Fino na Fisiologia** | Prever uma consequência | "E se?": muda uma coisa só, você aposta no que acontece |
+| 3 · Encadeada | **Fio da Meada da Fisiologia** | Montar a sequência | Cadeia de pistas: o elo seguinte só abre com o anterior certo |
+| 4 · Sistêmica | **Detetive Fisiológico** | Lidar com regras em conflito e pista falsa | Vários suspeitos: você fecha o caso e dá o álibi dos outros |
+| 5 · Primeiros princípios | **Lenda da Dedução Fisiológica** | Resolver o que nunca viu | Caso da vida real, da molécula até o dia a dia |
 
 O conteúdo da unidade também sobe junto: os assuntos mais simples ficam nas primeiras patentes e os que juntam tudo ficam nas últimas.
 
@@ -152,7 +152,7 @@ Se o aluno contar o caso para um colega no corredor, ele conta como quem passa m
 
 ## Acréscimos da versão 2 (28/12/2026)
 
-- **Lupas.** Cada caso começa com um número de lupas: 2 em Olho Vivo, 3 em Faro Fino, 5 em Fio da Meada, 3 em Detetive e 3 em Lenda da Dedução. Cada tropeço gasta uma. Acabou, o caso é arquivado e volta para a pilha. Dá para reabrir na hora.
+- **Lupas.** Cada caso começa com um número de lupas: 2 em Olho Vivo na Fisiologia, 3 em Faro Fino na Fisiologia, 5 em Fio da Meada da Fisiologia, 3 em Detetive Fisiológico e 3 em Lenda da Dedução Fisiológica. Cada tropeço gasta uma. Acabou, o caso é arquivado e volta para a pilha. Dá para reabrir na hora.
 - **Dois toques.** O primeiro toque marca, o segundo confirma. Toque sem querer não vira jogada.
 - **Todo tropeço explica.** A resposta do jogo diz o motivo, no conteúdo, e nunca diminui quem errou.
 - **Escolher o teste.** Em Faro Fino, antes de rodar o "E se?", você escolhe qual teste pode desmentir o boato.
