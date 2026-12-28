@@ -1,8 +1,8 @@
-/* Dedução Fisiológica · Transporte de membrana */
+/* Dedução Fisiológica · estilo da série */
 :root{--fundo:#11162e;--fundo2:#1b2347;--papel:#fff8ea;--tinta:#1d2238;--suave:#5d6480;--lilas:#a98bff;--lilas-s:#5f3fd1;--ouro:#ffc93c;--ouro-s:#b8860b;--prata:#cfd6e4;--ok:#16a34a;--no:#dc2626;--c:#a98bff;--s:#5f3fd1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;background:#0d1126}
-body{margin:0;min-height:100dvh;background:radial-gradient(120% 80% at 50% 0,#27306a 0,#161c3d 45%,#0d1126 100%) fixed;color:#fff;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
+html{-webkit-text-size-adjust:100%;background:#0d1126;touch-action:manipulation;overflow-x:clip}
+body{margin:0;overflow-x:clip;max-width:100vw;min-height:100dvh;background:radial-gradient(120% 80% at 50% 0,#27306a 0,#161c3d 45%,#0d1126 100%) fixed;color:#fff;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
 h1,h2,.bt,.op,.etapa b,.serie,.pat small,.dist b{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 h1,h2,p{margin:0}
 img{display:block}
@@ -160,7 +160,7 @@ body.foco .assina{display:none}
 .selo b{font-family:"Baloo 2",sans-serif;font-size:19px;letter-spacing:.08em}
 .selo.ouro{background:radial-gradient(circle at 35% 28%,#fff6c4,var(--ouro) 55%,var(--ouro-s));color:#4a3600;box-shadow:0 8px 0 #7a5a05,0 16px 24px #0008,inset 0 0 0 6px #fff5}
 .selo.prata{background:radial-gradient(circle at 35% 28%,#fff,var(--prata) 55%,#8c96ab);color:#2b3140;box-shadow:0 8px 0 #5b6477,0 16px 24px #0008,inset 0 0 0 6px #fff5}
-@keyframes bate{0%{transform:scale(2.2) rotate(8deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+@keyframes bate{0%{transform:scale(.3) rotate(14deg);opacity:0}70%{transform:scale(1.06) rotate(-10deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
 .fecho h2{font-size:24px;line-height:1.1}
 .res{color:#d5daf5;margin:6px 0 8px}
 .novo{display:flex;align-items:center;justify-content:center;gap:8px;background:#222a5a;border-radius:14px;padding:9px 12px;margin-top:8px;font-weight:700;border:2px solid var(--c)}
@@ -185,3 +185,72 @@ dialog::backdrop{background:#070a1ccc}
 .zerar{text-align:center;margin-top:6px;font-size:14.5px}
 .zerar .bt{display:inline-flex;width:auto;min-height:44px;font-size:15px;background:linear-gradient(180deg,#fff,#e9e4d6);box-shadow:0 4px 0 #9c947d}
 .zerar .bt.perigo{color:#fff;background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:0 4px 0 #7f1d1d}
+
+/* ── v2: placas claras para os ícones (ícone escuro não some no fundo escuro) ── */
+.placa{flex:0 0 auto;display:inline-grid;place-items:center;width:54px;height:54px;border-radius:16px;background:radial-gradient(circle at 32% 25%,#fff,#fdf3d7 55%,#ecd9a6);box-shadow:0 4px 0 #a8905a,0 8px 12px #0007,inset 0 0 0 2px #fff9;overflow:hidden}
+.placa img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 2px #0004)}
+.placa.p{width:44px;height:44px;border-radius:13px;box-shadow:0 3px 0 #a8905a,0 5px 8px #0004,inset 0 0 0 2px #fff9}
+.placa.pp{width:30px;height:30px;border-radius:9px;box-shadow:0 2px 0 #a8905a}
+.placa.m{width:60px;height:60px}
+.placa.g{width:116px;height:116px;border-radius:30px;box-shadow:0 7px 0 #a8905a,0 14px 20px #0008,inset 0 0 0 3px #fff9}
+.placa.capa-ic{width:176px;height:176px;border-radius:44px;box-shadow:0 9px 0 #a8905a,0 20px 28px #0009,inset 0 0 0 4px #fff9;animation:flutua 4s ease-in-out infinite}
+.etapa .placa{width:50px;height:50px}
+.capa .lk{margin-top:4px}
+a.lk{display:inline-block}
+
+/* lupas (tentativas do caso) */
+.mt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lupas{display:flex;gap:5px}
+.lupas i{width:22px;height:22px;border-radius:50%;border:4px solid var(--s);background:radial-gradient(circle at 35% 30%,#fff,#cfe9ff);position:relative;box-shadow:0 2px 0 #0003}
+.lupas i::after{content:"";position:absolute;right:-7px;bottom:-6px;width:9px;height:4px;border-radius:3px;background:var(--s);transform:rotate(45deg)}
+.lupas i.gasta{border-color:#c9c0a8;background:#e4dcc6;opacity:.7}
+.lupas i.gasta::after{background:#c9c0a8}
+.lupas i.gasta::before{content:"✖";position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-style:normal;color:#8a8168}
+
+/* dois toques */
+.conf{font-size:13px;color:#c7cdf0;margin-top:8px;min-height:18px}
+.op.armada{background:linear-gradient(180deg,#fff7c2,#fde68a);box-shadow:0 4px 0 #b45309,0 0 0 3px var(--ouro),0 8px 12px #0005}
+.op.armada::after{content:"  ✔ toque de novo";font-size:12.5px;font-weight:800;color:#92400e;white-space:nowrap}
+.ops.dupla{grid-template-columns:1fr 1fr}
+.ops.dupla .op{text-align:center;min-height:64px;font-size:19px}
+.ops.dupla .op.armada::after{content:"";}
+
+/* apresentação da patente, ficha, notas */
+.intro-pat{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#1b2347),#1b2347);border:2px solid var(--c);border-radius:14px;padding:9px 12px;margin-top:10px}
+.intro-pat b{font-family:"Baloo 2",sans-serif;font-size:17px;color:var(--c)}
+.intro-pat p{font-size:14.5px}
+.ficha{text-align:left;background:var(--papel);color:var(--tinta);border-radius:16px;padding:10px 14px;margin-top:12px;box-shadow:0 5px 0 #b7ad93,0 10px 16px #0006;border-left:8px solid var(--c)}
+.ficha>b{font-family:"Baloo 2",sans-serif;font-size:17px}
+.ficha p{font-size:14.5px;margin-top:5px;font-weight:700}
+.ficha p i{display:block;font-style:normal;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--s);font-weight:800}
+.ficha details{margin-top:6px;font-size:14.5px}
+.ficha summary{font-weight:800;color:var(--s);min-height:36px;display:flex;align-items:center;cursor:pointer}
+.nota{font-size:13px;color:var(--suave);background:#f1e7cf;border-radius:12px;padding:8px 10px;margin-top:10px}
+.bt.raio{background:linear-gradient(180deg,#fff3b0,var(--ouro));box-shadow:0 5px 0 var(--ouro-s),0 9px 14px #0006}
+.fecho.arq .placa{margin:10px auto}
+.fecho .novo .placa{flex:0 0 44px}
+.cb{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;line-height:1}
+.cb.ouro{color:#5a3f00}.cb.prata{color:#2b3140}
+.selo{width:190px;height:190px}
+
+/* painel de medidores (cena das unidades 2 a 5) */
+.cenabox.painel{padding:8px;background:linear-gradient(180deg,#1b2347,#141a3a)}
+.cenabox.painel figcaption{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#c7cdf0;margin:0 2px 6px}
+.med{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.med .m{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;min-height:58px;border-radius:12px;padding:7px 9px;background:var(--papel);color:var(--tinta);box-shadow:0 3px 0 #b7ad93;border-left:7px solid #9aa3b8}
+.med .m i{grid-row:1/3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff;background:#9aa3b8;box-shadow:0 2px 0 #0004,inset 0 2px 2px #fff5}
+.med .m span{font-size:13.5px;font-weight:800;line-height:1.15}
+.med .m b{font-size:12.5px;font-weight:700;color:var(--suave);line-height:1.15}
+.med .m.sobe{border-left-color:#f59e0b}.med .m.sobe i{background:#f59e0b}
+.med .m.cai{border-left-color:#0ea5e9}.med .m.cai i{background:#0ea5e9}
+.med .m.para{border-left-color:#dc2626}.med .m.para i{background:#dc2626}
+.med .m.ok{border-left-color:#16a34a}.med .m.ok i{background:#16a34a}
+
+/* índice da série */
+.serie-pg{padding-top:calc(18px + env(safe-area-inset-top));text-align:center}
+.serie-pg h1{font-size:30px;line-height:1.05;margin-top:4px}
+.jg{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;background:var(--papel);color:var(--tinta);border-radius:20px;margin-top:12px;padding:12px;border-left:10px solid var(--c);box-shadow:0 6px 0 #b7ad93,0 12px 18px #0007;transition:transform .08s,box-shadow .08s}
+.jg:active{transform:translateY(4px);box-shadow:0 2px 0 #b7ad93}
+.jg small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--s)}
+.jg b{display:block;font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.05}
+.jg span span{font-size:14px;font-weight:700;color:var(--suave)}
