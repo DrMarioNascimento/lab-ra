@@ -38,3 +38,21 @@ Cada jogo tem só dois arquivos: `index.html` e `casos.js` (banco de casos, tema
 ## Para acrescentar um caso
 
 Copie um caso do mesmo nível no `casos.js`, troque o `id` e mantenha os campos. Rode `node valida.js <pasta>` (ver o relatório) e cuide para a alternativa certa não ser sempre a mais longa. Ao mudar qualquer arquivo, troque o `?v=` no `index.html`.
+
+
+## Segunda investigação por unidade (28/12/2026)
+
+Três unidades tinham conteúdo de aula demais para um jogo só. Cada uma ganhou uma segunda investigação, com 15 casos, 3 por patente:
+
+| Pasta | Unidade | O que cobre |
+|---|---|---|
+| `controle-motor/` | 2 | reflexo patelar, fuso e Golgi, reflexo × reação voluntária, previsão e correção da força, ajuste postural, do córtex ao motoneurônio α, raiz dorsal × ventral, cerebelo × núcleos da base |
+| `articulacoes/` | 3 | tendão × ligamento, cartilagem e líquido sinovial, disco intervertebral, artrite × artrose, entorse, LCA, fratura infantil, placa de crescimento, apofisite |
+| `sangue/` | 4 | plasma × soro, hemograma, hemoconcentração e hemodiluição, EPO e altitude, ferro, hemostasia primária e coagulação, Rh, leucócitos, imunidade inata × adaptativa |
+
+Decisões:
+
+- Alguns assuntos aparecem de propósito nas duas investigações da mesma unidade, vistos por outro lado. Exemplo: o dantroleno (alvo no músculo) volta na reviravolta do baclofeno (alvo na medula); a fratura e a placa de crescimento voltam em Articulações.
+- Patente 5, mesma regra da série. Remédio ou quadro que está na aula: do efeito na vida real para o alvo (baclofeno, AVC, varfarina, EPO, anabolizante, Osgood-Schlatter). Remédio que não está na aula: do alvo para a vida real (lidocaína, ácido acetilsalicílico, alopurinol).
+- A ordem na capa segue as unidades: Membrana, Músculo, Reflexos, Osso, Articulações, Sangue, Coração, Respiração.
+- Chaves de progresso: `deducao-fisio-controle-v1`, `deducao-fisio-articulacao-v1`, `deducao-fisio-sangue-v1`.

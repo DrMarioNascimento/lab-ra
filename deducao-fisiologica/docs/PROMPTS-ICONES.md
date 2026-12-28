@@ -1,6 +1,6 @@
 # Dedução Fisiológica · ícones
 
-Desde 28/12/2026 a série usa um conjunto próprio de 27 ícones, gerados no Grok em estilo massinha fosca, cada um sobre um bloco creme. Ficam em `motor/icones/` (384 px, webp, com o canto do bloco recortado). As três folhas de origem estão em `docs/icones-origem/`.
+Desde 28/12/2026 a série usa um conjunto próprio de 31 ícones, gerados no Grok em estilo massinha fosca, cada um sobre um bloco creme. Ficam em `motor/icones/` (384 px, webp, com o canto do bloco recortado). As folhas de origem estão em `docs/icones-origem/`.
 
 ## Como foram gerados
 
@@ -31,6 +31,8 @@ Folha de 9 dá cerca de 430 px por ícone. Folha de 30 dá só 190 px e fica bor
 | cadeado-fechado, cadeado-aberto | patente trancada e liberada |
 | binoculo, trofeu | patentes Olho Vivo e Lenda da Dedução |
 | membrana, musculo, osso, coracao, pulmao | as cinco unidades |
+| cerebro, joelho, sangue | as três investigações acrescentadas em 28/12/2026 (folha D1, grade 2x2) |
+| martelo | reserva (martelo de reflexo) |
 
 A membrana saiu roxa do Grok e foi recolorida para turquesa.
 

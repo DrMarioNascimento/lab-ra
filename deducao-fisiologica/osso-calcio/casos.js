@@ -1,5 +1,5 @@
 /* Dedução Fisiológica · Osso, cálcio e articulações · banco de casos */
-window.JOGO = { chave: "deducao-fisio-osso-v1", titulo: "Osso, cálcio e articulações", proxima: "quem segura a pressão quando você levanta?", nota: "Os painéis mostram só o sentido da mudança (sobe, cai, para), sem valores." };
+window.JOGO = { chave: "deducao-fisio-osso-v1", titulo: "Osso, cálcio e articulações", proxima: "quem segura um osso no outro?", nota: "Os painéis mostram só o sentido da mudança (sobe, cai, para), sem valores." };
 window.PATENTES = window.fazPatentes(["De que o osso é feito?", "O osso que se refaz", "O caminho do cálcio", "Quem mexeu no osso?", "Da vida real ao osso"]);
 window.SEM_RELAMPAGO = [];
 window.FATOS = [

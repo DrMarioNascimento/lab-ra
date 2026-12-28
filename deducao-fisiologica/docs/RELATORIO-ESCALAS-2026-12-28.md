@@ -104,3 +104,23 @@ Nenhum encontrado. Ressalva em K1: sem revisor independente, um erro de conteúd
 **Bateria repetida nos cinco jogos, com 100 sessões por perfil:** partida perfeita toda em dourado, 0 erro de página, 0 estouro de largura, 0 botão pequeno, caso em andamento retomado. Quem não sabe o conteúdo não libera a patente 4 em nenhum jogo.
 
 **Decisão do professor:** para a Dedução Fisiológica, jogo solo, vale a ficha F. Situação: as 12 dimensões acima de 9; Imersão, Diversão e Gratificação seguem pendentes de jogador real; Som pendente de escuta no aparelho.
+
+
+## Três investigações novas (28/12/2026, à tarde)
+
+Reflexos e comando do movimento, Articulações, tendões e crescimento, Sangue e defesa. Escritas a partir dos slides das unidades 2, 3 e 4 (parte de Sangue).
+
+| Verificação | Reflexos | Articulações | Sangue |
+|---|---|---|---|
+| Casos (por patente) | 15 (3/3/3/3/3) | 15 (3/3/3/3/3) | 15 (3/3/3/3/3) |
+| Erros de estrutura | 0 | 0 | 0 |
+| Resposta certa é a mais longa (acaso: 33%) | 37% | 33% | 30% |
+| Partida perfeita fora do dourado | 0 | 0 | 0 |
+| Erros de página | 0 | 0 | 0 |
+| Estouro de largura em 320, 390 e 430 | 0 | 0 | 0 |
+| Botão menor que 44 px | 0 | 0 | 0 |
+| Retoma o caso depois de recarregar | sim | sim | sim |
+| Jogador mediano simulado fecha (patentes 1 a 5) | 83, 91, 85, 82, 69% | 79, 88, 87, 82, 69% | 84, 94, 85, 82, 65% |
+| Quem não sabe o conteúdo libera a patente 4 | não | não | não |
+
+Ficha F (jogo solo), nota do autor: mesmas notas das cinco primeiras investigações, porque o motor, o ciclo do caso e os ícones são os mesmos. Seguem pendentes de jogador real: Imersão, Diversão e Gratificação. Som: pendente de escuta no aparelho. Conteúdo: sem revisor independente.

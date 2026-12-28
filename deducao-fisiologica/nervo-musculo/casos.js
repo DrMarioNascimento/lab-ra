@@ -1,5 +1,5 @@
 /* Dedução Fisiológica · Nervo, placa motora e contração · banco de casos */
-window.JOGO = { chave: "deducao-fisio-musculo-v1", titulo: "Nervo, placa motora e contração", proxima: "por que o osso é um banco de cálcio?", nota: "Os painéis mostram só o sentido da mudança (sobe, cai, para), sem valores." };
+window.JOGO = { chave: "deducao-fisio-musculo-v1", titulo: "Nervo, placa motora e contração", proxima: "reflexo ou vontade: quem manda no músculo?", nota: "Os painéis mostram só o sentido da mudança (sobe, cai, para), sem valores." };
 window.PATENTES = window.fazPatentes(["Que músculo é esse?", "Placa motora e ATP", "Do nervo à força", "Quem foi?", "Do remédio ao movimento"]);
 window.SEM_RELAMPAGO = [];
 window.FATOS = [
