@@ -1,11 +1,28 @@
 # Ângulos · Deliberação ética em equipe
 
-Protótipo de teste no LAB-RA. Cada grupo é um papel numa academia (recepção, equipe técnica, estagiários, gestão, responsável técnico, alunos, família) e vê a mesma cena 3D de um ângulo diferente. A atividade segue o roteiro de deliberação ética em três níveis: individual (uma foto), grupo (as fotos do papel + relato para outro papel) e intergrupos (laboratório de decisões, confronto 360° e "duas semanas depois").
+**Ética Interativa · Prof. Mário César Nascimento, PhD**
 
-- `simulador/`: aula simulada no PC (telão em cima, turma embaixo, alunos em piloto automático).
-- `js/content/cena.js`: papéis, pessoas, fotos (câmeras), frases, cartas, alternativas e efeitos.
-- `js/content/roteiro.js`: as 7 paradas da viagem pelo roteiro.
-- `js/scene3d.js`: cena 3D (three.js local em `vendor/`, modelos GLB em `assets/modelos/`), fotos por câmera e visor 360°.
-- `js/engine.js`: motor da sala. `docs/`: notas de projeto (não aparecem para o aluno).
+O que uma testemunha pode afirmar de onde está? Cada participante observa uma fotografia, compara sua interpretação com a dos colegas e decide como agir. Outro grupo recebe apenas o relato. No confronto em 360°, a turma reconstrói o percurso da informação e revê as justificativas.
 
-A versão definitiva vai para repositório próprio com Firebase.
+**Situação em 28/12/2026.** O projeto está congelado para revisão da cena 3D. É possível simular a aula no computador. A sala real com celulares permanece desativada. A versão definitiva prevê repositório próprio e Firebase.
+
+| Cenário | Curso | Ensaio no computador |
+| --- | --- | --- |
+| Academia às 19h · Desafio 90 dias | Educação Física · Bacharelado | [Simular Academia](https://lab-ra.dragongames.dev.br/angulos/simulador/?cena=academia) |
+| Escola às 15h30 · Véspera dos Jogos Escolares | Educação Física · Licenciatura | [Simular Escola](https://lab-ra.dragongames.dev.br/angulos-licenciatura/simulador/) |
+
+## Documentação
+
+- [Guia do professor](docs/GUIA.md) com as 11 fases, a passagem para o Comitê de Ética Profissional e critérios para discutir as decisões.
+- [Notas da Academia](docs/PROJETO.md) e [notas da Escola](../angulos-licenciatura/docs/PROJETO.md) com informações do roteiro reservadas à preparação da aula.
+- [Plano da cena em 360°](docs/CENA-360.md) com o piloto de três câmeras, critérios de validação e proposta de acesso sem WebGL.
+
+## Implementação da Academia
+
+- [Simulador](simulador/index.html) com telão, painel docente e participantes simulados.
+- [Caso e câmeras](js/content/cena.js) com papéis, frases, cartas, ações e efeitos.
+- [Roteiro](js/content/roteiro.js) com sete paradas de deliberação.
+- [Cena 3D](js/scene3d.js) com Three.js local em `vendor/`, [modelos GLB](docs/MODELOS.md) em `assets/modelos/`, fotografias e visor.
+- [Motor da sala](js/engine.js) com distribuição, decisões, relatos e desfechos.
+
+A [versão escolar](../angulos-licenciatura/README.md) mantém sua própria cópia do motor e dos recursos.

@@ -1,11 +1,23 @@
 # Ângulos · Licenciatura
 
-Versão escolar do Ângulos para as turmas de Licenciatura em Educação Física. Mesmo motor da versão da academia (`../angulos/`), com caso, papéis, fotos e cena próprios: uma escola estadual às 15h30, no último treino do time antes dos Jogos Escolares.
+**Ética Interativa · Prof. Mário César Nascimento, PhD**
 
-- `simulador/`: aula simulada no PC (telão em cima, turma embaixo, alunos em piloto automático).
-- `js/content/cena.js`: papéis, pessoas, fotos (câmeras), frases, alternativas e efeitos.
-- `js/content/roteiro.js`: as 7 paradas da viagem pelo roteiro.
-- `js/scene3d.js`: cena 3D (three.js local em `vendor/`, modelos GLB em `assets/modelos/`).
-- `docs/`: notas de projeto (não aparecem para o aluno).
+Escola estadual, 15h30, último treino antes dos Jogos Escolares. Sete papéis acompanham a mesma situação a partir de posições diferentes. Como decidir o que comunicar sobre a supervisão de uma turma quando cada pessoa dispõe de uma parte da informação?
 
-Pasta independente: tem as próprias cópias dos modelos, do three.js e do motor.
+**Situação em 28/12/2026.** O projeto está congelado para revisão da cena 3D. A [simulação no computador](https://lab-ra.dragongames.dev.br/angulos-licenciatura/simulador/) permite ensaiar a sequência. A sala real com celulares permanece desativada.
+
+## Documentação
+
+- [Guia do professor](../angulos/docs/GUIA.md) com a dinâmica em equipe e a passagem para o Comitê de Ética Profissional.
+- [Notas da Escola](docs/PROJETO.md) com informações do roteiro e exemplos de mediação sobre a supervisão do estágio.
+- [Plano da cena em 360°](../angulos/docs/CENA-360.md) com as verificações específicas da secretaria, da quadra e da sala de treino.
+
+## Implementação da Escola
+
+A versão escolar segue a dinâmica da [Academia](../angulos/README.md). A pasta é independente e reúne suas próprias cópias do motor, do Three.js e dos modelos.
+
+- [Simulador](simulador/index.html) com telão, painel docente e participantes simulados.
+- [Caso e câmeras](js/content/cena.js) com personagens, papéis, frases, alternativas e efeitos da escola.
+- [Roteiro](js/content/roteiro.js) com sete paradas de deliberação.
+- [Cena 3D](js/scene3d.js) com Three.js local em `vendor/` e [modelos GLB](docs/MODELOS.md) em `assets/modelos/`.
+- [Motor da sala](js/engine.js) com distribuição, decisões, relatos e desfechos.
