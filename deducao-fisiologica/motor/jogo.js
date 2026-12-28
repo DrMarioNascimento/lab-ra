@@ -71,7 +71,7 @@
     S.caso = null;
     const n = totalFechados(), aberto = P.and && CASOS.find(c => c.id === P.and.id);
     app.innerHTML = `<section class="capa">
-      <span class="placa capa-ic"><img src="${ic("lupa-caderno")}" alt="" width="150" height="150"></span>
+      <span class="placa capa-ic"><img src="${ic("lupa")}" alt="" width="150" height="150"></span>
       <p class="serie">DEDUÇÃO FISIOLÓGICA</p>
       <h1>${esc(JOGO.titulo)}</h1>
       <p class="papel">Nesta atividade você vive o papel de detetive do corpo humano.</p>
@@ -117,7 +117,7 @@
 
   function telaTempo() {
     app.innerHTML = cabecalho("Hoje") + `<section class="tempo">
-      ${placa("arquivo", "g")}
+      ${placa("tempo", "g")}
       <h2>Quanto tempo você tem para investigar hoje?</h2>
       <p>O tempo define a sua meta de hoje. O que você fechar fica guardado neste aparelho.</p>
       <div class="grade2">
@@ -147,7 +147,7 @@
     for (let n = 1; n <= 5; n++) {
       const p = PAT[n], lib = liberada(n), f = fechados(n), t = doNivel(n).length;
       h += `<article class="pat ${lib ? "" : "tranc"}" style="--c:${p.cor};--s:${p.sombra}">
-        <div class="pat-top">${placa(lib ? "caso" : "cadeado-fechado", "m")}
+        <div class="pat-top">${placa(lib ? PAT_IC[n] : "cadeado-fechado", "m")}
           <div><small>Patente ${n}</small><h2>${p.nome}</h2><p>${p.tema}</p></div></div>
         <p class="como">${p.como}</p>
         <div class="cbs" aria-label="${f} de ${t} casos fechados">${carimbos(n)}</div>
@@ -173,7 +173,7 @@
 
   function lupasHTML() {
     const k = S.caso, tot = PAT[k.c.nv].lupas; let h = "";
-    for (let j = 0; j < tot; j++) h += `<i class="${j < k.vidas ? "" : "gasta"}"></i>`;
+    for (let j = 0; j < tot; j++) h += `<img src="${ic("lupa")}" alt="" class="${j < k.vidas ? "" : "gasta"}">`;
     return `<div class="lupas" id="lupas" role="img" aria-label="${k.vidas} de ${tot} lupas">${h}</div>`;
   }
 
@@ -255,7 +255,7 @@
     }
     else if (nome === "virada") {
       k.st.ops = embaralha(c.virada.ops.map((t, i) => ({ t, i })));
-      moldura(etapa("suspeito", "Reviravolta") + `<p class="q">${esc(c.virada.q)}</p>` + opcoes(k.st.ops, "virada"));
+      moldura(etapa("dica", "Reviravolta") + `<p class="q">${esc(c.virada.q)}</p>` + opcoes(k.st.ops, "virada"));
     }
   }
 
@@ -264,7 +264,7 @@
     const k = S.caso, c = k.c, v = c.inv;
     if (v.tipo === "pares") {
       k.st.ops = embaralha(v.pistas.map((t, i) => ({ t, i })));
-      moldura(etapa("pista", "As pistas") + cenaHTML(c.cenaAntes) +
+      moldura(etapa("lupa", "As pistas") + cenaHTML(c.cenaAntes) +
         `<div class="regra"><b>A regra</b><p>${esc(v.regra)}</p></div><p class="q">Qual pista ativa a regra?</p>` + opcoes(k.st.ops, "par"), btLab());
     }
     else if (v.tipo === "ese") {
@@ -293,7 +293,7 @@
     const pool = st.pool.filter(o => !(o.i >= 0 && o.i < st.n)).map(o => ({ t: o.t, i: o.i, off: !!st.fora[o.i] || morto }));
     const fim = st.n >= v.elos.length;
     const cab = v.andares ? (c.sentido === "inv" ? "De trás para a frente: da vida real até o alvo." : "Do começo até a vida real.") : "Monte a cadeia, do começo ao fim.";
-    moldura(etapa("pista", "A cadeia") + (c.dado ? `<div class="dado mini"><p>${esc(c.dado)}</p></div>` : "") +
+    moldura(etapa("novelo", "A cadeia") + (c.dado ? `<div class="dado mini"><p>${esc(c.dado)}</p></div>` : "") +
       `<p class="q">${cab}</p><ol class="cadeia">${slots}</ol>` + (fim ? apostaTxt() : opcoes(pool, "elo", "elo")),
       morto ? btArq() : fim ? btSegue("Cadeia fechada. Seguir") : btLab());
     if (msg) fb(msg, tipo);
@@ -315,6 +315,7 @@
   }
 
   /* ── fecho e arquivo ── */
+  const PAT_IC = [null, "binoculo", "pista", "novelo", "suspeito", "trofeu"];
   const PUXOU = ["Fui pelo senso comum", "Troquei causa e efeito", "Não conhecia o mecanismo", "Chutei"];
   const NOMES = { par: "nas pistas", teste: "na escolha do teste", elo: "na cadeia", alibi: "nos álibis", selo: "na pista que selou", virada: "na reviravolta" };
   function ondeTropecou(k) { return Object.keys(k.trop).map(n => `${NOMES[n]} (${k.trop[n]})`).join(", "); }
@@ -358,7 +359,7 @@
       ${extra}
       ${fichaHTML(k)}
       ${ai.ok ? "" : `<div class="puxou" id="puxou"><b>Sua aposta não bateu. O que puxou você?</b><div>${PUXOU.map((t, j) => `<button class="chip" data-a="puxou" data-i="${j}">${t}</button>`).join("")}</div></div>`}
-      ${relOk ? `<button class="bt raio" data-a="relampago-abre">⚡ Caso relâmpago</button>` : ""}
+      ${relOk ? `<button class="bt raio" data-a="relampago-abre">${placa("raio", "pp")}Caso relâmpago</button>` : ""}
       <button class="bt cor" data-a="proximo">Próximo caso</button>
       <button class="bt" data-a="quadro">Voltar ao quadro</button>
     </section>`;
@@ -369,7 +370,7 @@
     const k = S.caso, c = k.c, p = PAT[c.nv];
     P.seq = 0; P.and = null; salva(); som("arquivo");
     app.innerHTML = cabecalho(p.nome, p.cor) + `<section class="fecho arq" style="--c:${p.cor};--s:${p.sombra}">
-      ${placa("arquivo", "g")}
+      ${placa("fita", "g")}
       <h2>Caso arquivado sem solução</h2>
       <p class="res">As lupas acabaram. O caso <b>${esc(c.tit)}</b> volta para a pilha e você pode reabrir quando quiser.</p>
       <p class="novo"><span>Você tropeçou ${ondeTropecou(k)}. Releia o que o jogo respondeu em cada tropeço: a pista está lá.</span></p>
@@ -388,7 +389,7 @@
     const lista = (Math.random() < 0.5 || !boatos.length) && fatos.length ? fatos : boatos;
     S.rel = lista[Math.floor(Math.random() * lista.length)]; S.caso = null;
     app.innerHTML = cabecalho("Caso relâmpago", "#ffc93c") + `<section class="caso rel" style="--c:#ffc93c;--s:#b8860b">
-      <div class="etapa">${placa("suspeito")}<b>Boato ou fato?</b></div>
+      <div class="etapa">${placa("raio")}<b>Boato ou fato?</b></div>
       <blockquote class="boato"><p>“${esc(S.rel.t)}”</p></blockquote>
       <div class="ops dupla"><button class="op" data-a="relampago" data-i="0">É boato</button><button class="op" data-a="relampago" data-i="1">É fato</button></div>${CONF}
       <div class="fb" id="fb" role="status" aria-live="polite"></div>
