@@ -48,16 +48,18 @@
 
   /* ---------- telas ---------- */
   var J = null, anim = null;
+  function chipCurso() { return window.CURSO ? '<p class="linha-curso">' + window.CURSO.chip() + '</p>' : ""; }
   function capa() {
     if (anim) cancelAnimationFrame(anim); J = null;
     var h = B.topo('<b>O Golpe dos Três Pulsos</b><small>Músculo: somação e recrutamento</small>') + '<section class="capa"><div class="heroi">' + img("marca", "gr") + '<div><h1>O Golpe dos Três Pulsos</h1><p>Oito cofres. Uma tranca copiada do músculo.</p></div></div>' +
-      '<p class="papel">A TI não abriu. Você faz estágio em fisiologia e a polícia chamou você: três pulsos iguais por tentativa, e só o momento de cada um muda.</p><div class="fases">';
+      '<p class="papel">A TI não abriu. Você faz estágio em fisiologia e a polícia chamou você: três pulsos iguais por tentativa, e só o momento de cada um muda.</p>' + chipCurso() + '<div class="fases">';
     D.casos.forEach(function (c, i) {
       var r = P.casos[c.id], lib = B.liberado(i, D.casos), cor = CORES[i % CORES.length];
       h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.curto) + '</small><em>' +
         (r && r.fechado ? "Cofre aberto · melhor: " + r.melhor + " pontos" : lib ? "Toque para ir ao cofre" : "Abra o cofre anterior") + '</em></span>' + (r && r.fechado ? img(r.limpo ? "estrela" : "carimbo", "st") : "") + '</button>';
     });
     app.innerHTML = h + '</div><p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p></section>';
+    if (window.CURSO) { window.CURSO.aoMudar = capa; if (!window.CURSO.get()) return window.CURSO.pede(capa); }
     if (!P.visto) B.manual(true);
   }
   var CORES = [["#5fe0c8", "#1ea58d"], ["#6fb6ff", "#2f78d0"], ["#ffd16b", "#e39a1c"], ["#ff9a8a", "#e0574a"]];
@@ -104,7 +106,7 @@
       if (fb) {
         h += '<div class="fb ' + (fb.ok ? "ok" : "no") + '"><b>' + (fb.ok ? "Acertou!" : "Errou.") + ' <span>' + (fb.delta > 0 ? "+" + fb.delta : fb.delta < 0 ? "−" + (-fb.delta) : "0") + '</span></b><p><u>' + esc(o.ops[o.certa]) + '.</u> ' + esc(o.pq || "") + '</p></div>' +
           '<button class="bt g" data-a="segue">Seguir</button>';
-      } else h += '<div class="cartao">' + B.pergunta(o.q, ops(k), J.sel, true) + '</div>';
+      } else h += '<div class="cartao">' + B.pergunta(window.CURSO ? window.CURSO.txt(o, "q") : o.q, ops(k), J.sel, true) + '</div>';
     } else if (J.etapa === "fim") {
       var ap = c.aposta, acertouAposta = J.aposta === ap.certa, r = P.casos[c.id];
       h += '<div class="res-fim">' + img(J.fechou ? (J.limpo ? "estrela" : "carimbo") : "vida", "gr") + '<div><h2>' + (J.fechou ? (J.limpo ? "Cofre aberto, sem erro!" : "Cofre aberto!") : "Cofre ainda trancado") + '</h2><p><b>' + J.pts + '</b> pontos · ' + J.disparos + ' disparos</p></div></div>' +

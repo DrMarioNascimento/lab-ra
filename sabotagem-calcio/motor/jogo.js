@@ -4,7 +4,7 @@
   var D = window.SABOTAGEM, app = document.getElementById("app"), FICHAS = 3;
   var B = window.BASE({
     chave: D.chave,
-    manual: '<p class="papel">Nesta atividade você vive o papel de quem investiga o caminho do cálcio. O recado se perdeu em alguma estação, e você descobre em qual.</p>' +
+    manual: '<p>O cálcio do sangue de alguém saiu do lugar, e ninguém sabe por quê. A ficha veio parar na sua mão.</p><p class="papel">Nesta atividade você vive o papel de quem faz estágio e investiga o caminho do cálcio. O recado se perdeu em alguma estação, e você descobre em qual.</p>' +
       '<ol><li><b>Investigue.</b> Toque numa estação para medir. Você tem 3 fichas por passagem, e cada medida gasta uma.</li>' +
       '<li><b>Acuse com prova.</b> Só quando você apertar Acusar. Para valer, a leitura que mostra a falha precisa estar aberta, e às vezes também o álibi de quem vem antes.</li>' +
       '<li><b>Feche o laudo.</b> Uma última pergunta sobre o caso, com grau de certeza.</li></ol>' +
@@ -19,16 +19,19 @@
   var J = null;
 
   function leitura(c, id) { if (id === "sangue") return c.sangue; return c.leituras[id] || [D.normal[id], "ok"]; }
+  function estagio() { var c = window.CURSO && window.CURSO.get(); return c === "lic" ? "numa escola" : c === "fisio" ? "numa clínica" : "num programa de treino e reabilitação"; }
+  function chipCurso() { return window.CURSO ? '<p class="linha-curso">' + window.CURSO.chip() + '</p>' : ""; }
   function capa() {
     J = null;
     var h = B.topo('<b>Sabotagem do Cálcio</b><small>Osso, rim, intestino e hormônios</small>') + '<section class="capa"><div class="heroi">' + img("marca", "gr") + '<div><h1>Sabotagem do Cálcio</h1><p>Onde o recado se perdeu?</p></div></div>' +
-      '<p class="papel">Nesta atividade você vive o papel de quem investiga o caminho do cálcio: inspeciona as estações, acha a que falhou e prova.</p><div class="fases">';
+      '<p class="papel">Você faz estágio ' + estagio() + '. Chegou uma ficha com o cálcio do sangue fora do lugar, e pediram a sua investigação: meça as estações, ache a que falhou e prove.</p>' + chipCurso() + '<div class="fases">';
     D.casos.forEach(function (c, i) {
       var r = P.casos[c.id], lib = B.liberado(i, D.casos), cor = CORES[i % CORES.length];
       h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.sub) + '</small><em>' +
         (r && r.fechado ? "Caso fechado · melhor: " + r.melhor + " pontos" : lib ? "Toque para abrir o caso" : "Feche o caso anterior") + '</em></span>' + (r && r.fechado ? img(r.limpo ? "estrela" : "carimbo", "st") : "") + '</button>';
     });
     app.innerHTML = h + '</div><p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p></section>';
+    if (window.CURSO) { window.CURSO.aoMudar = capa; if (!window.CURSO.get()) return window.CURSO.pede(capa); }
     if (!P.visto) B.manual(true);
   }
   function variante(i, n) {
@@ -61,7 +64,7 @@
   function tela(fb) {
     var c = J.c, cor = CORES[J.i % CORES.length], h = cab() + '<section class="jogo" style="--c:' + cor[0] + ';--s:' + cor[1] + '">';
     if (J.etapa === "boato") {
-      h += '<div class="cena compacta"><small><span>O caso</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(c.cena) + '</p><p class="fala2"><b>' + esc(c.boato.quem) + ':</b> “' + esc(c.boato.fala) + '”</p></div>' +
+      h += '<div class="cena compacta"><small><span>O caso</span><span class="vd">' + B.vidas(J.vidas) + '</span></small><p>' + esc(window.CURSO ? window.CURSO.txt(c, "cena") : c.cena) + '</p><p class="fala2"><b>' + esc(c.boato.quem) + ':</b> “' + esc(c.boato.fala) + '”</p></div>' +
         '<div class="como"><p><b>1</b> Meça as estações: 3 fichas por passagem.</p><p><b>2</b> Ache onde o recado se perdeu.</p><p><b>3</b> Acuse só quando tiver a prova.</p></div>' +
         '<button class="bt g" data-a="vai">Começar a investigar</button>';
     } else if (J.etapa === "inspecao" || J.etapa === "acusar") {

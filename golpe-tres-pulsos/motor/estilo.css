@@ -143,3 +143,5 @@ dialog::backdrop{background:#060916d9}
 .painel b{font:800 28px/1 "Baloo 2",sans-serif;color:#ffd75e}.painel small{font-size:11px;color:#c9d1f5}
 @media(max-height:700px){.mapa{grid-auto-rows:78px;gap:7px}.jogo .cena.compacta p{font-size:15.5px}.jogo{gap:7px}}
 @media(max-width:350px){.est b{font-size:11px}.est small{font-size:9.8px}.pq{font-size:16.5px}}
+
+.linha-curso{margin:0 0 10px;text-align:right}

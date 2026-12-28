@@ -12,6 +12,13 @@ Jogo solo, para fora de sala, da unidade de osso e cálcio. Usa a mecânica "seg
 
 Três vidas por caso; perde uma quem erra dizendo "Tenho certeza".
 
+## Variação e curso (28/12/2026)
+
+- A lista tem oito gavetas. Cada gaveta sorteia, em rodízio, uma variante do seu quadro do sangue: cálcio baixo (4 variantes: paratireoides, rim, osso, fígado), no limite de baixo (3: pele, comida, intestino), alto (2: paratireoides, megadose) e total × livre (2: pH alto, albumina baixa). São 11 casos escritos; a primeira volta não repete nenhum.
+- Três casos são novos: O fígado que não entrega, O intestino mais curto e O exame que assusta. O do intestino não está na aula da unidade (ressalva: aguarda aprovação do professor).
+- Na primeira vez, o jogo pergunta o curso (Educação Física Bacharelado, Educação Física Licenciatura ou Fisioterapia). A resposta fica no aparelho, na chave `fisiologia-curso-v1`, e vale para todos os jogos solo. É só direcionamento: dá para trocar no botão "Curso" da lista. `?curso=lic` no endereço fixa o curso sem perguntar.
+- O papel muda com o curso (estágio numa escola, numa clínica ou num programa de treino e reabilitação), e alguns casos têm a cena recontada (`cena_lic`, `cena_bach`).
+
 ## Estações
 
 Pele, fígado, rim (ativa a vitamina D), comida e suplementos, intestino, paratireoides, sangue (sempre visível), pH e albumina, osso, rim (segura o cálcio).

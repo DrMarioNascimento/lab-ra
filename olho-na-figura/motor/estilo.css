@@ -116,3 +116,5 @@ dialog::backdrop{background:#060916d9}
 .jogo .baixo{min-height:146px}
 @media(max-height:700px){.jogo .baixo{min-height:140px}.jogo .cert{min-height:66px}}
 .jogo .cena p{font-size:17.5px}.jogo .fb p{font-size:15px}.jogo{gap:8px}
+
+.linha-curso{margin:0 0 10px;text-align:right}

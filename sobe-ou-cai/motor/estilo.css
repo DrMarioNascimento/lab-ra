@@ -90,3 +90,5 @@ dialog::backdrop{background:#060916d9}
 @media(prefers-reduced-motion:reduce){.tempo i{transition:none}}
 @media(max-height:700px){.cena{min-height:100px}.var{min-height:78px}.dir{min-height:100px}.dir img{width:62px;height:62px}.fb{min-height:94px}.baixo{min-height:160px}.cert{min-height:76px}}
 @media(max-height:600px){.tempo{height:20px;padding:3px}.jogo{gap:6px}.rd{width:44px;height:44px}.placar{min-height:30px}.pt b{font-size:22px}.vd img{width:28px;height:28px}.cena{min-height:84px;padding:8px 12px}.cena p{font-size:17px}.var{min-height:62px;padding:7px 12px}.var p{font-size:20px}.dir{min-height:82px;padding:5px 4px 6px}.dir img{width:48px;height:48px}.dir span{font-size:15px}.cert{min-height:62px}.fb{min-height:84px;padding:7px 11px}.fb p{font-size:14.5px}.baixo{min-height:136px;gap:6px}.jogo .bt{min-height:46px;font-size:18px}.perg{font-size:17px}}
+
+.linha-curso{margin:0 0 10px;text-align:right}

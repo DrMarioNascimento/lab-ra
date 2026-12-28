@@ -48,10 +48,12 @@
       '<button class="rd txt" data-a="som" aria-label="Som">' + (P.som ? "🔊" : "🔇") + '</button><button class="rd txt" data-a="manual" aria-label="Como jogar">i</button></header>';
   }
 
+  function estagio() { var c = window.CURSO && window.CURSO.get(); return c === "lic" ? "numa escola" : c === "fisio" ? "numa clínica" : "num programa de treino e reabilitação"; }
+  function chipCurso() { return window.CURSO ? '<p class="linha-curso">' + window.CURSO.chip() + '</p>' : ""; }
   /* ---------- manual ---------- */
   function manual(primeira) {
     dlg.innerHTML = '<div class="man"><h2>' + img("marca") + ' Como jogar</h2>' +
-      '<p class="papel">Nesta atividade você vive o papel de quem lê a figura. A pergunta aparece e a resposta é um toque no lugar certo.</p>' +
+      '<p class="papel">Nesta atividade você vive o papel de quem faz estágio ' + estagio() + '. Antes de explicar o corpo para alguém, você precisa ler a figura: a pergunta aparece e a resposta é um toque no lugar certo.</p>' +
       '<ol><li><b>Leia a pergunta.</b> Ela aparece no cartão de cima.</li>' +
       '<li><b>Toque na figura,</b> no lugar que responde, antes de o tempo acabar.</li>' +
       '<li><b>Diga quanta certeza você tem.</b> Certeza vale mais e também tira mais.</li></ol>' +
@@ -70,7 +72,7 @@
     para();
     var h = topo('<b>Olho na Figura</b><small>' + esc(D.titulo) + '</small>') + '<section class="capa">' +
       '<div class="heroi">' + img(D.icone, "gr") + '<div><h1>Olho na Figura</h1><p>' + esc(D.titulo) + '</p></div></div>' +
-      '<p class="papel">Nesta atividade você vive o papel de quem lê a figura: a pergunta aparece e você toca no lugar certo.</p><div class="fases">';
+      '<p class="papel">Você faz estágio ' + estagio() + '. Amanhã você explica a membrana para quem acompanha. Hoje, prove que sabe ler a figura: a pergunta aparece e você toca no lugar certo.</p>' + chipCurso() + '<div class="fases">';
     FASES.forEach(function (f) {
       var r = P.fases[f.n], lib = liberada(f.n);
       h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="joga" data-n="' + f.n + '"' : "disabled") + ' style="--c:' + D.cores[f.n - 1][0] + ';--s:' + D.cores[f.n - 1][1] + '">' +
@@ -81,6 +83,7 @@
     h += '</div>' + (D.outra ? '<a class="outra" href="../' + D.outra[0] + '/">' + img(D.outra[2]) + '<span>Jogar também: <b>' + esc(D.outra[1]) + '</b></span></a>' : "") +
       '<p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p></section>';
     app.innerHTML = h;
+    if (window.CURSO) { window.CURSO.aoMudar = capa; if (!window.CURSO.get()) return window.CURSO.pede(capa); }
     if (!P.visto) manual(true);
   }
 

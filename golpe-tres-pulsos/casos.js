@@ -38,7 +38,7 @@ window.GOLPE = {
       aposta: { q: "Com os dois primeiros em {m0} e {m1}, atrasar o terceiro muda o pico?", ops: ["Não: o pico é sempre 14", "Sim: atrasado, ele deixa de somar no pico"], certa: 1 },
       selo: { q: "O que o terceiro pulso deixou de fazer?", ops: ["Chegou tarde e não somou com o pico dos dois primeiros", "Ficou mais fraco que os outros dois", "Apagou a força dos dois primeiros"], certa: 0 },
       laudo: "O pico depende de quanto os abalos se sobrepõem. O terceiro pulso, atrasado, encontra pouca força restante: o pico fica só com a soma dos dois primeiros.",
-      virada: { q: "Segurar um copo cheio com pulsos mais espaçados nas mesmas unidades motoras. A água...", ops: ["Oscila: a força sobe e desce entre os pulsos", "Fica parada: a força não muda", "Sobe sozinha"], certa: 0, pq: "Com relaxamento parcial entre os pulsos, a força oscila." }
+      virada: { q: "Segurar um copo cheio com pulsos mais espaçados nas mesmas unidades motoras. A água...", q_lic: "Na aula, a criança equilibra um copo cheio no percurso. Com pulsos mais espaçados nas mesmas unidades motoras, a água...", ops: ["Oscila: a força sobe e desce entre os pulsos", "Fica parada: a força não muda", "Sobe sozinha"], certa: 0, pq: "Com relaxamento parcial entre os pulsos, a força oscila." }
     },
     {
       id: "g5", tit: "A janela mudou", curto: "Segurar a força mais tarde.", metaTxt: "Agora mantenha a força em 8 ou mais nas marcas {m5}, {m6} e {m7}.", meta: [{ t: "janela", a: 5, b: 7, min: 8 }],
@@ -54,7 +54,7 @@ window.GOLPE = {
       aposta: { q: "Duas sequências chegam a 12 ou mais. As duas sustentam a janela?", ops: ["Sim: chegou a 12, sustenta", "Não: depende de quando o pico acontece"], certa: 1 },
       selo: { q: "O que separa a sequência que serve da que não serve?", ops: ["A força que ainda existe na marca {m6}", "O tamanho do maior pico", "A intensidade de cada pulso"], certa: 0 },
       laudo: "Chegar ao pico não prova sustentação. Em {m0}, {m1} e {m2} a força despenca para 4 na marca {m6}. Em {m0}, {m2} e {m3} o pico é 12 e a força ainda é 8 na marca {m6}.",
-      virada: { q: "A caixa quase caiu no fim da tarefa. O mais provável é que os pulsos tenham ficado...", ops: ["Concentrados no início", "Bem distribuídos", "Mais fortes no fim"], certa: 0, pq: "Força alta cedo e em queda no fim: faltou sustentação." }
+      virada: { q: "A caixa quase caiu no fim da tarefa. O mais provável é que os pulsos tenham ficado...", q_lic: "No cabo de guerra da aula, a turma puxa forte e solta a corda antes do apito. O mais provável é que os pulsos tenham ficado...", q_bach: "No treino, a barra sobe bem e quase cai no fim da série isométrica. O mais provável é que os pulsos tenham ficado...", ops: ["Concentrados no início", "Bem distribuídos", "Mais fortes no fim"], certa: 0, pq: "Força alta cedo e em queda no fim: faltou sustentação." }
     },
     {
       id: "g7", tit: "O reforço secreto", curto: "Passar do teto da somação.", metaTxt: "Faça o pico chegar a 18 ou mais.", meta: [{ t: "pico", min: 18 }], rec: true,
@@ -64,7 +64,7 @@ window.GOLPE = {
       aposta: { q: "Com uma unidade motora só, três pulsos juntos chegam a 18?", ops: ["Sim, bem juntos chegam", "Não: o máximo com uma unidade é 14"], certa: 1 },
       selo: { q: "O que permitiu passar de 14?", ops: ["Entrou outra unidade motora: recrutamento", "Os pulsos ficaram mais juntos ainda", "Cada pulso ficou mais forte"], certa: 0 },
       laudo: "A somação tem teto. Para ir além, o sistema nervoso recruta outra unidade motora: mais fibras recebem cálcio e mais pontes cruzadas fazem força.",
-      virada: { q: "Trocar a sacola leve por uma pesada. O que o sistema nervoso faz primeiro para dar conta?", ops: ["Recruta mais unidades motoras e dispara mais vezes", "Faz cada potencial de ação ficar maior", "Desliga as unidades pequenas"], certa: 0, pq: "O potencial de ação é tudo ou nada: a força cresce por recrutamento e frequência." }
+      virada: { q: "Trocar a sacola leve por uma pesada. O que o sistema nervoso faz primeiro para dar conta?", q_lic: "Na aula, a criança troca a bola leve pela bola pesada. O que o sistema nervoso faz primeiro para dar conta?", q_bach: "No treino, o aluno troca o halter leve por um pesado. O que o sistema nervoso faz primeiro para dar conta?", ops: ["Recruta mais unidades motoras e dispara mais vezes", "Faz cada potencial de ação ficar maior", "Desliga as unidades pequenas"], certa: 0, pq: "O potencial de ação é tudo ou nada: a força cresce por recrutamento e frequência." }
     },
     {
       id: "g8", tit: "O cofre com pressa", curto: "Força alta bem cedo.", metaTxt: "Chegue a 12 ou mais até a marca {m3}.", meta: [{ t: "ate", marca: 3, min: 12 }],
@@ -73,7 +73,7 @@ window.GOLPE = {
       aposta: { q: "Duas sequências chegam à mesma força máxima. O que faz uma delas vencer a trava mais cedo?", ops: ["Nada: força máxima igual, tempo igual", "Disparos iniciais mais próximos"], certa: 1 },
       selo: { q: "Por que a força subiu mais cedo?", ops: ["O novo pulso chegou com o cálcio livre ainda alto", "A fibra ficou mais grossa na hora", "O primeiro pulso foi mais forte"], certa: 0 },
       laudo: "Com os disparos iniciais mais próximos, cada pulso chega enquanto o cálcio livre ainda está elevado. A força sobe mais rápido e a trava cede mais cedo.",
-      virada: { q: "No corpo é igual. Dois saltos com a mesma força máxima, mas um sai tarde demais. Nele, os primeiros abalos...", ops: ["Se sobrepuseram menos", "Se sobrepuseram mais", "Foram mais fortes"], certa: 0, pq: "Menos sobreposição no início, força subindo mais devagar." }
+      virada: { q: "No corpo é igual. Dois saltos com a mesma força máxima, mas um sai tarde demais. Nele, os primeiros abalos...", q_lic: "No corpo é igual. Na largada da corrida da escola, dois alunos têm a mesma força máxima, mas um sai tarde demais. Nele, os primeiros abalos...", ops: ["Se sobrepuseram menos", "Se sobrepuseram mais", "Foram mais fortes"], certa: 0, pq: "Menos sobreposição no início, força subindo mais devagar." }
     }
   ]
 };

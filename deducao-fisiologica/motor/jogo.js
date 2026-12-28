@@ -75,6 +75,7 @@
       <p class="serie">DEDUÇÃO FISIOLÓGICA</p>
       <h1>${esc(JOGO.titulo)}</h1>
       <p class="papel">Nesta atividade você vive o papel de detetive do corpo humano.</p>
+      ${window.CURSO ? window.CURSO.chip() : ""}
       <p class="chamada">Todo caso começa com um boato que parece verdade. Você junta as pistas e fecha o caso.</p>
       ${aberto ? `<button class="bt grande" data-a="retomar">Retomar o caso em aberto</button><button class="bt" data-a="abrir">Ir para o quadro</button>`
         : `<button class="bt grande" data-a="abrir">${n ? "Continuar a investigação" : "Abrir a investigação"}</button>`}
@@ -82,6 +83,7 @@
       <a class="lk" href="../">Outros jogos da série</a>
       <p class="assina">${ASSINA}</p>
     </section>`;
+    if (window.CURSO) { window.CURSO.aoMudar = telaCapa; if (!window.CURSO.get()) window.CURSO.pede(telaCapa); }
   }
 
   function manualHTML() {
