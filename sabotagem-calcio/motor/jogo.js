@@ -25,14 +25,19 @@
       '<p class="papel">Nesta atividade você vive o papel de quem investiga o caminho do cálcio: inspeciona as estações, acha a que falhou e prova.</p><div class="fases">';
     D.casos.forEach(function (c, i) {
       var r = P.casos[c.id], lib = B.liberado(i, D.casos), cor = CORES[i % CORES.length];
-      h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.sangue[0]) + '</small><em>' +
+      h += '<button class="fase' + (lib ? "" : " tr") + '" ' + (lib ? 'data-a="abre" data-i="' + i + '"' : "disabled") + ' style="--c:' + cor[0] + ';--s:' + cor[1] + '"><span class="nf">' + (lib ? i + 1 : "🔒") + '</span><span class="tx"><b>' + esc(c.tit) + '</b><small>' + esc(c.sub) + '</small><em>' +
         (r && r.fechado ? "Caso fechado · melhor: " + r.melhor + " pontos" : lib ? "Toque para abrir o caso" : "Feche o caso anterior") + '</em></span>' + (r && r.fechado ? img(r.limpo ? "estrela" : "carimbo", "st") : "") + '</button>';
     });
     app.innerHTML = h + '</div><p class="assina">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</p></section>';
     if (!P.visto) B.manual(true);
   }
+  function variante(i, n) {
+    var g = D.casos[i], lista = D.variantes.filter(function (v) { return v.pool === g.pool; }), k = (n + g.j) % lista.length;
+    P.rec = P.rec || {}; if (lista.length > 1 && lista[k].id === P.rec[g.pool]) k = (k + 1) % lista.length;
+    var c = JSON.parse(JSON.stringify(lista[k])); c.vid = c.id; c.id = g.id; return c;
+  }
   function abre(i) {
-    var c = D.casos[i];
+    P.vez = P.vez || {}; var n = P.vez[D.casos[i].id] || 0, c = variante(i, n); P.vez[D.casos[i].id] = n + 1; P.rec[D.casos[i].pool] = c.vid; B.salva();
     J = { i: i, c: c, etapa: "boato", abertas: {}, fichas: FICHAS, passagens: 1, inspec: 0, aposta: null, alvo: null, pts: 0, vidas: 3, erros: 0, sel: null, msg: "", perm: B.embaralha([0, 1, 2].slice(0, c.virada.ops.length)) };
     tela();
   }
@@ -129,6 +134,6 @@
     if (a === "cert" && J.etapa === "virada" && J.sel != null && !J.respondida) return responde(+b.getAttribute("data-k"));
     if (a === "segue") { J.respondida = false; return encerra(J.vidas > 0); }
   });
-  window.__s = { estado: function () { return J ? { i: J.i, etapa: J.etapa, fichas: J.fichas, passagens: J.passagens, pts: J.pts, vidas: J.vidas, culpado: J.c.culpado, prova: J.c.prova, abertas: Object.keys(J.abertas), alvo: J.alvo, certa: J.etapa === "virada" ? J.perm.indexOf(J.c.virada.certa) : null, respondida: !!J.respondida } : null; }, P: P, casos: D.casos };
+  window.__s = { estado: function () { return J ? { i: J.i, etapa: J.etapa, fichas: J.fichas, passagens: J.passagens, pts: J.pts, vidas: J.vidas, culpado: J.c.culpado, prova: J.c.prova, abertas: Object.keys(J.abertas), alvo: J.alvo, certa: J.etapa === "virada" ? J.perm.indexOf(J.c.virada.certa) : null, respondida: !!J.respondida } : null; }, P: P, casos: D.casos, variantes: D.variantes, variante: variante, atual: function () { return J && J.c; } };
   capa();
 })();
