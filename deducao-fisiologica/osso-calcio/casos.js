@@ -267,5 +267,65 @@ window.CASOS = [
     selo: { ops: ["O H⁺ disputa com o cálcio as vagas da albumina", "As paratireoides ficam atrás da tireoide, no pescoço", "O cálcio também participa da coagulação do sangue"], certa: 0 },
     laudo: "Respirando demais sai CO₂, o pH sobe e sobra vaga na albumina. Mais cálcio gruda nela e o cálcio iônico cai. Nervo mais excitável: formigamento e espasmo, com cálcio total normal.",
     virada: { q: "Na acidose, com muito H⁺ no sangue, o cálcio iônico...", ops: ["Sobe: o H⁺ toma as vagas da albumina", "Cai ainda mais, porque ácido e cálcio não combinam", "Não muda"], certa: 0, pq: "Com H⁺ ocupando a albumina, sobra mais cálcio livre.", pqs: { 1: "Isso é o que acontece quando o pH sobe.", 2: "O pH muda quanto cálcio fica livre." } }
+  },
+  {
+    id: "o104", nv: 1, bloom: "entender", tit: "O braço do tenista", onde: "Úmero",
+    boato: { quem: "Colega de quadra", fala: "Osso de adulto é igual a pedra: está pronto e não muda mais." },
+    aposta: { q: "No tenista, o úmero do braço que bate na bola é...", ops: ["Igual ao do outro braço, porque osso adulto não muda", "Mais denso e mais grosso que o do outro braço", "Mais fino, de tanto uso"], certa: 1 },
+    cena: { tit: "Braço que bate, braço que não bate", painel: [["Carga no osso", "sobe", "braço da raquete"], ["Osteoblasto", "sobe", "deposita mais"], ["Massa óssea", "sobe"]] },
+    inv: { tipo: "pares", regra: "O osso se adapta à carga: onde a força é maior e repetida, o osteoblasto deposita mais matriz.",
+      pistas: ["O úmero do braço da raquete é mais grosso que o do outro braço", "O tenista treina desde os dez anos de idade", "Os dois braços têm o mesmo comprimento"], certa: 0,
+      alibis: { 1: "O tempo de treino não compara um braço com o outro.", 2: "O comprimento igual não fala de massa nem de espessura." }, lab: "A regra compara carga e osso. Qual pista compara os dois braços?" },
+    laudo: "O osso é vivo e se remodela a vida inteira. Onde recebe mais carga, ganha massa; onde a carga some, perde. No tenista, a diferença entre os dois braços mostra isso na mesma pessoa.",
+    virada: { q: "E o braço que fica semanas imobilizado no gesso?", ops: ["Perde massa óssea na região", "Ganha massa, porque descansou", "Fica igual, porque osso não muda"], certa: 0, pq: "Sem carga, a reabsorção passa a ganhar da formação.", pqs: { 1: "Descanso não estimula o osteoblasto.", 2: "O osso se remodela o tempo todo." } }
+  },
+  {
+    id: "o204", nv: 2, bloom: "aplicar", tit: "O sal que leva o cálcio", onde: "Rim",
+    boato: { quem: "Tio", fala: "Cálcio é questão de comer cálcio. O que a pessoa come de resto não interfere." },
+    aposta: { q: "Com muito sal na comida todos os dias, o cálcio que sai na urina...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Sal na medida", painel: [["Sódio na urina", "igual"], ["Cálcio na urina", "igual"], ["Cálcio que fica no corpo", "ok"]] },
+    cena: { tit: "Sal em excesso", painel: [["Sódio na urina", "sobe"], ["Cálcio na urina", "sobe", "vai junto"], ["Cálcio que fica no corpo", "cai"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Manter o cálcio da dieta igual, aumentar o sal e medir o cálcio da urina", "Dobrar o cálcio da dieta e medir o cálcio do sangue no dia seguinte", "Pesar a pessoa antes e depois de uma semana"], certa: 0, pqs: { 1: "Mudar o cálcio não testa o efeito do sal.", 2: "O peso não mostra para onde o cálcio foi." } },
+      mudanca: "Aumentar o sal", resultado: "Com sal em excesso, o rim solta mais sódio na urina e mais cálcio vai junto. O cálcio da comida é o mesmo, mas sobra menos no corpo.",
+      leituras: [["Sódio na urina", "sobe"], ["Cálcio na urina", "sobe"], ["Cálcio da dieta", "igual"]], lab: "Mude uma coisa só. O que precisa ficar igual para o teste valer?" },
+    selo: { ops: ["Com sal em excesso, o rim solta mais cálcio na urina", "A hidroxiapatita é feita de cálcio e fosfato", "Metade do cálcio do sangue circula livre"], certa: 0 },
+    laudo: "O saldo de cálcio depende do que entra e do que sai. Sal em excesso faz o rim perder mais cálcio na urina. Cafeína em excesso faz o mesmo. Comer cálcio é só um lado da conta.",
+    virada: { q: "Qual hábito também aumenta o cálcio perdido na urina?", ops: ["Muito café, chá preto e energético", "Tomar sol antes das dez da manhã", "Comer brócolis e couve todo dia"], certa: 0, pq: "Cafeína em excesso aumenta a perda de cálcio na urina.", pqs: { 1: "O sol ajuda a formar vitamina D.", 2: "São boas fontes de cálcio, com pouco oxalato." } }
+  },
+  {
+    id: "o304", nv: 3, bloom: "analisar", tit: "O osso que se remenda", onde: "Fratura",
+    boato: { quem: "Avô", fala: "Osso quebrado cola feito cola branca: juntou as pontas, secou, está pronto." },
+    aposta: { q: "O que aparece primeiro no lugar da fratura?", ops: ["Osso duro e definitivo", "Um coágulo de sangue", "Cartilagem lisa de articulação"], certa: 1 },
+    cena: { tit: "Do coágulo ao osso", painel: [["Hematoma", "ok", "horas"], ["Calo mole", "ok", "semanas"], ["Calo duro", "ok", "semanas a meses"], ["Remodelação", "ok", "meses a anos"]] },
+    inv: { tipo: "cadeia", elos: ["Os vasos rompem e forma-se um hematoma", "Células chegam e formam um calo mole, de cartilagem e colágeno", "O calo mole vira calo duro, de osso novo", "Osteoclastos e osteoblastos remodelam o calo", "O osso recupera a forma e a resistência"],
+      falsos: ["O osso antigo derrete e solda as pontas", "A cartilagem da articulação cresce até a fratura"], pqf: ["Não há solda: o reparo é feito por células.", "O calo nasce no local, não vem da articulação."], lab: "Primeiro o sangue, depois algo mole, depois algo duro. E no fim?" },
+    selo: { ops: ["O calo passa de mole a duro antes de ser remodelado", "O osso compacto fica por fora e o esponjoso por dentro", "A medula vermelha fabrica as células do sangue"], certa: 0 },
+    laudo: "Fratura cura em etapas: hematoma, calo mole, calo duro e remodelação. O osso unido ainda não está pronto: a remodelação, que devolve forma e resistência, leva meses.",
+    virada: { q: "Por que a volta à carga é aos poucos, mesmo depois de o osso unir?", ops: ["A remodelação ainda está devolvendo a resistência", "Porque o hematoma ainda não se formou", "Porque o osso unido não tem células vivas"], certa: 0, pq: "Unido não é pronto: a carga aos poucos guia a remodelação.", pqs: { 1: "O hematoma é a primeira etapa.", 2: "O osso novo está cheio de células." } }
+  },
+  {
+    id: "o404", nv: 4, bloom: "avaliar", tit: "Quem sente a carga?", onde: "Dentro do osso",
+    boato: { quem: "Colega de turma", fala: "Célula do osso é tudo igual: todas fabricam osso." },
+    dado: "Uma célula presa dentro da matriz, em uma pequena cavidade. Ela tem prolongamentos finos que passam por canalículos e avisa as vizinhas quando o osso recebe carga.",
+    aposta: { q: "Que célula é essa?" },
+    cena: { tit: "As células do osso", painel: [["Osteoblasto", "ok", "na superfície, fabrica"], ["Osteócito", "ok", "preso na matriz, sente"], ["Osteoclasto", "ok", "vários núcleos, reabsorve"], ["Condrócito", "ok", "na cartilagem"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Osteoblasto: fica na superfície e deposita matriz", "Osteoclasto: célula grande, de vários núcleos, que reabsorve", "Osteócito: preso na matriz, com prolongamentos", "Condrócito: célula da cartilagem"], culpado: 2,
+      pistas: ["A célula está dentro da matriz, e não na superfície", "A célula é pequena e tem um núcleo só", "A matriz em volta dela é mineralizada, com cálcio e fosfato", "A lâmina veio do fêmur"], ruido: 3, alibi: { 0: 0, 1: 1, 3: 2 },
+      porque: { 0: "O osteoblasto trabalha na superfície do osso.", 1: "O osteoclasto é grande e tem vários núcleos.", 3: "A matriz da cartilagem não é mineralizada assim." }, lab: "Onde ela fica, que tamanho tem e o que há em volta dela." },
+    laudo: "É o osteócito: um osteoblasto que ficou preso na matriz que ele mesmo fabricou. Pelos prolongamentos, ele sente a carga e avisa osteoblastos e osteoclastos onde formar e onde retirar osso.",
+    virada: { q: "Sem os osteócitos avisando, o que o osso perderia?", ops: ["A capacidade de se adaptar à carga", "A cor branca", "Todo o cálcio em um dia"], certa: 0, pq: "São eles que sentem a carga e coordenam a remodelação.", pqs: { 1: "A cor vem do mineral.", 2: "O cálcio sai aos poucos, por ação dos osteoclastos." } }
+  },
+  {
+    id: "o504", nv: 5, bloom: "avaliar", tit: "A caixa que quebrou a vértebra", onde: "Da coluna à célula", sentido: "inv",
+    boato: { quem: "Vizinho", fala: "Quebrou a coluna pegando uma caixa? Então a caixa era pesada demais." },
+    dado: "Ela usa um glicocorticoide em comprimido há anos, com receita, por causa de uma doença crônica. Ao pegar uma caixa leve no chão, sentiu uma dor forte nas costas: fratura de vértebra.",
+    dado_bach: "Uma aluna do grupo de exercício usa um glicocorticoide em comprimido há anos, com receita. Ao pegar um peso leve no chão, sentiu uma dor forte nas costas: fratura de vértebra.",
+    aposta: { q: "O que o uso prolongado desse remédio faz no osso?", ops: ["Deixa o osso mais denso", "Reduz a formação de osso novo", "Aumenta o colágeno do osso"], certa: 1 },
+    cena: { tit: "Anos de glicocorticoide", painel: [["Osteoblasto", "cai", "forma menos"], ["Absorção de cálcio no intestino", "cai"], ["Massa óssea", "cai"], ["Risco de fratura", "sobe"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Osso", "Osso", "Célula", "Alvo"], elos: ["Fratura de vértebra com esforço pequeno", "O osso esponjoso da vértebra ficou fraco", "A massa óssea caiu ao longo dos anos", "Os osteoblastos formam menos osso do que os osteoclastos retiram", "O glicocorticoide em uso prolongado freia o osteoblasto"],
+      falsos: ["A caixa era pesada demais para qualquer coluna", "O remédio dissolveu o osso em poucos dias"], pqf: ["A caixa era leve: o osso é que estava fraco.", "A perda leva meses e anos."], lab: "A caixa era leve. Então o problema estava no osso. O que tirou massa dele aos poucos?" },
+    selo: { ops: ["A massa óssea depende do saldo entre formar e reabsorver", "A epífise é a ponta do osso longo", "O periósteo cobre o osso por fora"], certa: 0 },
+    laudo: "O glicocorticoide usado por muito tempo freia o osteoblasto e reduz a absorção de cálcio. A formação perde da reabsorção e a massa óssea cai, sobretudo no osso esponjoso das vértebras. É um fator de risco conhecido de fratura por fragilidade. Quem decide sobre o remédio é a equipe médica.",
+    virada: { q: "Que outro fator, da mesma lista de risco, age pelo mesmo saldo negativo?", ops: ["A menopausa, com a queda do estrogênio", "Tomar sol todos os dias de manhã", "Treino de força com orientação"], certa: 0, pq: "Sem estrogênio, a reabsorção passa a ganhar da formação.", pqs: { 1: "O sol ajuda a formar vitamina D.", 2: "A carga estimula a formação de osso." } }
   }
 ];

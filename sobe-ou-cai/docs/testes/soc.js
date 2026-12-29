@@ -20,7 +20,7 @@ const exe=['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chro
  for(const [w,h] of [[320,568],[390,664],[430,740]]){
    const p=await b.newPage();await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});
    p.on('pageerror',e=>erros.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/fonts|ERR_|net::/.test(m.text()))erros.push(m.text())});
-   await p.goto(url);await p.evaluate(()=>localStorage.clear());await p.reload();
+   await p.goto(url);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('fisiologia-curso-v1','bach')));await p.reload();
    const man=await p.evaluate(()=>document.getElementById('dlg').open);await mede(p);await clica(p,'[data-a="fecha"]');await mede(p);
    let ok=[];for(let n=1;n<=4;n++){const r=await fase(p,n,'perfeito',h);ok.push((r.passou?'P':'x')+(r.limpa?'L':'-')+r.melhor);await clica(p,'[data-a="capa"]')}
    await p.reload();const dep=await p.evaluate(()=>({man:document.getElementById('dlg').open,f:Object.keys(window.__soc.progresso().fases).length,lib:document.querySelectorAll('.fase:not(.tr)').length}));
@@ -30,11 +30,11 @@ const exe=['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chro
  // perfis
  for(const perfil of ['mediano','naosabe']){const p=await b.newPage();await p.setViewport({width:390,height:664,isMobile:true});p.on('pageerror',e=>erros.push(String(e)));await p.goto(url);
    const res=[0,0,0,0],N=60;
-   for(let i=0;i<N;i++){await p.evaluate(()=>{localStorage.clear()});await p.reload();await clica(p,'[data-a="fecha"]');
+   for(let i=0;i<N;i++){await p.evaluate(()=>{(localStorage.clear(),localStorage.setItem('fisiologia-curso-v1','bach'))});await p.reload();await clica(p,'[data-a="fecha"]');
      for(let n=1;n<=4;n++){let passou=false;for(let t=0;t<2&&!passou;t++){const r=await fase(p,n,perfil,664);passou=!!r.passou;await clica(p,'[data-a="capa"]')}if(!passou)break;res[n-1]++}}
    console.log(dir,perfil,'conclui em até 2 tentativas (fases 1 a 4):',res.map(x=>Math.round(x/N*100)+'%').join(' '));await p.close()}
  // tempo esgotado
- {const p=await b.newPage();await p.setViewport({width:390,height:664,isMobile:true});await p.goto(url);await p.evaluate(()=>localStorage.clear());await p.reload();await clica(p,'[data-a="fecha"]');await clica(p,'[data-a="joga"][data-n="4"]').catch(()=>{});const tr=await p.evaluate(()=>window.__soc.estado());
+ {const p=await b.newPage();await p.setViewport({width:390,height:664,isMobile:true});await p.goto(url);await p.evaluate(()=>(localStorage.clear(),localStorage.setItem('fisiologia-curso-v1','bach')));await p.reload();await clica(p,'[data-a="fecha"]');await clica(p,'[data-a="joga"][data-n="4"]').catch(()=>{});const tr=await p.evaluate(()=>window.__soc.estado());
   await clica(p,'[data-a="joga"][data-n="1"]');await new Promise(r=>setTimeout(r,14800));const e=await p.evaluate(()=>({e:window.__soc.estado(),t:document.querySelector('.fb b')?.textContent}));console.log(dir,'fase trancada não abre:',tr===null,'| tempo esgotado:',e.e.etapa,JSON.stringify(e.t),'vidas',e.e.vidas);await p.close()}
  console.log(dir,'estouros',est,'botões <44px',peq,'telas mais altas que a janela',JSON.stringify([...new Set(alt)].slice(0,6)),'erros',erros.length,erros.slice(0,3));
  await b.close()})();

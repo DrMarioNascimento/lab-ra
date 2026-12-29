@@ -39,3 +39,10 @@ As perguntas seguem as duas aulas da unidade: Transporte de membrana e Potenciai
 `docs/testes/onf.js` (puppeteer): partida perfeita conclui as quatro fases limpas em 320, 390 e 430 de largura; 0 erro de página; 0 estouro de largura; 0 botão menor que 44 px; progresso mantido ao recarregar; fase trancada não abre; tempo esgotado tratado. Jogador simulado que acerta 80% conclui as fases em até duas tentativas em 82 a 98% das vezes, conforme a fase; quem toca ao acaso não passa da fase 1.
 
 Limites conhecidos: em tela de 320 por 568 a tela de jogo passa da altura e pede rolagem; nessa tela a menor zona tocável tem cerca de 30 px de largura. Falta teste em iPhone de verdade, escuta do som e jogador real.
+
+
+## Atualização de 28/12/2026 (noite)
+
+- Treze perguntas das fases 3 e 4 ganharam a pergunta de motivo (`mot`): depois do toque certo, o cartão de cima pergunta o porquê, com duas opções. Vale +1 e não tira ponto.
+- Verbo de Bloom em todas as perguntas (`bloom`): 3 lembrar, 27 entender, 3 aplicar, 20 analisar.
+- Pergunta de curso na entrada e papel de estágio por curso; `q_lic` e `q_bach` recontam a pergunta para outro curso.

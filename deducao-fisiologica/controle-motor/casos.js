@@ -268,5 +268,65 @@ window.CASOS = [
     selo: { ops: ["Sem entrada de sódio, o nervo não dispara o potencial de ação", "O nervo periférico leva fibras sensitivas e motoras", "A acetilcolina é o transmissor da placa motora"], certa: 0 },
     laudo: "O anestésico local bloqueia os canais de sódio do nervo. Sem entrada de sódio não há potencial de ação, e o sinal não passa por aquele trecho. Some a dor e, se o nervo levar fibras motoras, o comando também não chega: o lábio fica dormente e caído até o efeito passar.",
     virada: { q: "Com o lábio anestesiado, o córtex motor ainda envia o comando de sorrir?", ops: ["Sim: o comando sai, mas para no trecho bloqueado", "Não: o córtex para de enviar enquanto durar a anestesia", "Só dormindo"], certa: 0, pq: "O bloqueio é no caminho, não na origem.", pqs: { 1: "O córtex não foi anestesiado.", 2: "O comando existe acordado." } }
+  },
+  {
+    id: "n104", nv: 1, bloom: "entender", tit: "Pisou no prego", onde: "As duas pernas",
+    boato: { quem: "Primo", fala: "Pisou em algo que fura, a perna sobe e pronto. A outra perna não tem nada com isso." },
+    aposta: { q: "Quando um pé pisa no prego e sobe, a outra perna...", ops: ["Relaxa junto", "Estende e segura o corpo", "Fica do jeito que estava"], certa: 1 },
+    cena: { tit: "Retirada e extensão cruzada", painel: [["Perna que doeu", "sobe", "flexiona"], ["Perna do outro lado", "ok", "estende"], ["Equilíbrio", "ok", "mantido"]] },
+    inv: { tipo: "pares", regra: "No reflexo de retirada, o membro que dói flexiona e o membro do outro lado estende para sustentar o corpo.",
+      pistas: ["A outra perna ficou mais firme no chão no mesmo instante", "O pé que pisou no prego subiu antes de a pessoa sentir a dor", "O prego estava enferrujado"], certa: 0,
+      alibis: { 1: "Subir rápido mostra a retirada, não o que a outra perna fez.", 2: "A ferrugem não muda o caminho do reflexo." }, lab: "A regra fala de dois membros. Qual pista fala do outro lado?" },
+    laudo: "O mesmo sinal de dor entra na medula e faz duas coisas: flexiona a perna que doeu e, cruzando para o outro lado, estende a outra. Sem a extensão cruzada, a pessoa cairia.",
+    virada: { q: "Se a mão encosta na panela quente, o braço do outro lado precisa estender?", ops: ["Não: ele não está sustentando o peso do corpo", "Sim, sempre, e com a mesma força que a perna faria no chão", "Sim, senão o braço queimado não sobe"], certa: 0, pq: "A extensão cruzada importa onde há apoio do corpo.", pqs: { 1: "No braço não há peso para sustentar.", 2: "A retirada não depende do outro braço." } }
+  },
+  {
+    id: "n204", nv: 2, bloom: "aplicar", tit: "Para um puxar, o outro solta", onde: "Cotovelo",
+    boato: { quem: "Colega de academia", fala: "Para dobrar o cotovelo é só ligar o bíceps. O tríceps nem fica sabendo." },
+    aposta: { q: "Enquanto o bíceps contrai, a atividade do tríceps...", ops: ["Cai", "Sobe junto", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Braço parado", painel: [["Bíceps", "igual"], ["Tríceps", "igual"], ["Cotovelo", "igual"]] },
+    cena: { tit: "Dobrando o cotovelo", painel: [["Bíceps", "sobe", "contrai"], ["Tríceps", "cai", "é freado"], ["Cotovelo", "ok", "dobra solto"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Registrar a atividade do tríceps enquanto o bíceps contrai", "Medir a força máxima do bíceps em um aparelho, três vezes seguidas", "Medir o tamanho do braço com a fita métrica"], certa: 0, pqs: { 1: "A força do bíceps não mostra o que o tríceps fez.", 2: "O tamanho do braço não mostra atividade." } },
+      mudanca: "Contrair o bíceps", resultado: "O mesmo sinal que ativa o bíceps passa por um interneurônio inibitório e freia o neurônio motor do tríceps. O cotovelo dobra sem briga.",
+      leituras: [["Atividade do bíceps", "sobe"], ["Atividade do tríceps", "cai"], ["Resistência ao movimento", "cai"]], lab: "Agonista e antagonista. Se os dois puxassem juntos, o que aconteceria?" },
+    selo: { ops: ["Um interneurônio inibitório freia o músculo antagonista", "O fuso muscular avisa quando o músculo é esticado", "O neurônio motor sai da medula pela raiz da frente, a ventral"], certa: 0 },
+    laudo: "É a inibição recíproca. Quando um músculo é ativado, a medula freia o antagonista por um interneurônio inibitório. Sem isso, os dois puxariam ao mesmo tempo e o movimento sairia duro.",
+    virada: { q: "Para segurar o cotovelo firme, sem deixar ninguém mexer, o sistema nervoso...", ops: ["Ativa bíceps e tríceps juntos, de propósito", "Desliga os dois músculos e deixa a articulação por conta do osso", "Ativa só o tríceps"], certa: 0, pq: "É a coativação: os dois contraem para travar a articulação.", pqs: { 1: "Sem músculo ativo, o cotovelo fica solto.", 2: "Só o tríceps estenderia o cotovelo." } }
+  },
+  {
+    id: "n304", nv: 3, bloom: "analisar", tit: "O freio do tendão", onde: "Tendão e medula",
+    boato: { quem: "Colega de treino", fala: "Quanto mais tensão no tendão, mais o músculo contrai. Não existe freio." },
+    aposta: { q: "Quando a tensão no tendão sobe demais, o músculo dele tende a...", ops: ["Contrair ainda mais", "Relaxar", "Ficar igual"], certa: 1 },
+    cena: { tit: "Tensão alta no tendão", painel: [["Órgão tendinoso de Golgi", "sobe", "dispara"], ["Interneurônio inibitório", "sobe"], ["Neurônio motor do músculo", "cai"], ["Tensão", "cai"]] },
+    inv: { tipo: "cadeia", elos: ["A tensão no tendão sobe muito", "O órgão tendinoso de Golgi dispara", "O sinal chega à medula pela fibra sensitiva", "Um interneurônio inibitório freia o neurônio motor do mesmo músculo", "O músculo relaxa e a tensão cai"],
+      falsos: ["O fuso muscular manda o músculo contrair mais", "O cérebro precisa decidir antes"], pqf: ["O fuso responde ao estiramento, não à tensão do tendão.", "É reflexo: resolve na medula."], lab: "Quem mede tensão fica no tendão. Para onde ele manda o aviso?" },
+    selo: { ops: ["O órgão tendinoso mede tensão; o fuso mede estiramento", "O reflexo patelar tem uma sinapse só", "A substância cinzenta fica no centro da medula, em forma de H"], certa: 0 },
+    laudo: "O órgão tendinoso de Golgi mede a tensão. Quando ela sobe demais, ele ativa na medula um interneurônio inibitório que freia o próprio músculo. É uma proteção contra o excesso de força.",
+    virada: { q: "No reflexo do martelinho, o sensor que dispara é outro. Qual, e o que ele mede?", ops: ["O fuso muscular, que mede o estiramento", "O órgão tendinoso, que mede a tensão", "O receptor de dor da pele"], certa: 0, pq: "A batida estica o músculo e o fuso responde.", pqs: { 1: "O órgão tendinoso freia, não faz o chute.", 2: "O martelinho não precisa doer." } }
+  },
+  {
+    id: "n404", nv: 4, bloom: "avaliar", tit: "O tremor de quem está parado", onde: "Sistema motor",
+    boato: { quem: "Vizinha", fala: "Tremeu a mão? É fraqueza do músculo." },
+    dado: "A mão treme quando está parada no colo e melhora quando ele pega o copo. Os movimentos ficaram lentos, o passo curto e o rosto com pouca expressão. A força está normal.",
+    aposta: { q: "Que parte do sistema motor falhou?" },
+    cena: { tit: "Quem faz o quê", painel: [["Córtex motor", "ok", "dá a ordem"], ["Cerebelo", "ok", "ajusta o movimento"], ["Núcleos da base", "ok", "iniciam e dosam"], ["Neurônio motor", "ok", "leva ao músculo"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Cerebelo: erra o alvo e treme ao chegar perto dele", "Núcleos da base: tremor parado, movimento lento", "Neurônio motor da medula: fraqueza e músculo mole", "Córtex motor: perde a força de um lado do corpo"], culpado: 1,
+      pistas: ["O tremor aparece em repouso e melhora no movimento", "A força dos músculos está normal", "Os dois lados do corpo têm força igual", "Ele tem 68 anos"], ruido: 3, alibi: { 0: 0, 2: 1, 3: 2 },
+      porque: { 0: "No cerebelo o tremor aparece no movimento, perto do alvo.", 2: "Lesão do neurônio motor dá fraqueza.", 3: "Lesão do córtex motor tira a força de um lado." }, lab: "Quando treme: parado ou no movimento? E a força?" },
+    laudo: "Tremor de repouso, lentidão e pouca expressão apontam para os núcleos da base, como na doença de Parkinson, em que falta dopamina. A força se mantém: o problema é iniciar e dosar o movimento.",
+    virada: { q: "Por que a força dele continua normal?", ops: ["O caminho do córtex ao músculo está inteiro", "Porque o cerebelo compensa a falta de força", "Porque o tremor fortalece o músculo"], certa: 0, pq: "Os núcleos da base regulam o movimento; não são a via que leva a ordem ao músculo.", pqs: { 1: "O cerebelo ajusta a coordenação, não a força.", 2: "Tremor não é treino." } }
+  },
+  {
+    id: "n504", nv: 5, bloom: "avaliar", tit: "O passo que destravou", onde: "Do passo à sinapse", sentido: "inv",
+    boato: { quem: "Neto", fala: "Se melhorou o passo, o remédio deve ter fortalecido as pernas do vô." },
+    dado: "Um senhor com doença de Parkinson começa um remédio. Em semanas, levanta da cadeira mais depressa, o passo alonga e o tremor parado diminui. A força das pernas, medida no aparelho, não mudou.",
+    dado_bach: "No grupo de exercício, um senhor com doença de Parkinson começa um remédio. Em semanas, levanta da cadeira mais depressa, o passo alonga e o tremor parado diminui. A força das pernas, medida no aparelho, não mudou.",
+    aposta: { q: "O que esse remédio repõe?", ops: ["Cálcio no músculo", "Dopamina nos núcleos da base", "Acetilcolina na junção"], certa: 1 },
+    cena: { tit: "Com o remédio", painel: [["Dopamina nos núcleos da base", "sobe"], ["Início do movimento", "sobe", "mais fácil"], ["Tremor de repouso", "cai"], ["Força muscular", "igual"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Sistema motor", "Núcleos da base", "Alvo"], elos: ["Levanta e anda com mais facilidade", "O tremor parado diminui, e a força fica igual", "Iniciar e dosar o movimento ficou mais fácil", "Os núcleos da base voltam a receber dopamina", "A levodopa vira dopamina no cérebro"],
+      falsos: ["O remédio aumentou as fibras do músculo", "O remédio agiu na junção neuromuscular"], pqf: ["A força medida não mudou.", "A falha não estava entre o nervo e o músculo."], lab: "A força não mudou. O que mudou foi começar e dosar o movimento. Quem cuida disso?" },
+    selo: { ops: ["Na doença de Parkinson falta dopamina nos núcleos da base", "O cerebelo compara o movimento planejado com o executado", "O reflexo de retirada é resolvido na medula"], certa: 0 },
+    laudo: "Na doença de Parkinson, morrem neurônios que liberam dopamina nos núcleos da base. A levodopa atravessa para o cérebro e vira dopamina. O movimento fica mais fácil de iniciar e o tremor de repouso diminui. O músculo sempre esteve forte.",
+    virada: { q: "Se o efeito do remédio passa antes da próxima dose, o que volta primeiro?", ops: ["A lentidão e o tremor de repouso", "A fraqueza nas duas pernas", "A perda de sensibilidade nos pés"], certa: 0, pq: "Volta o que a falta de dopamina causa.", pqs: { 1: "A força nunca foi o problema.", 2: "A via da sensibilidade não depende dessa dopamina." } }
   }
 ];

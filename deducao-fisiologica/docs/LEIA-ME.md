@@ -56,3 +56,11 @@ Decisões:
 - Patente 5, mesma regra da série. Remédio ou quadro que está na aula: do efeito na vida real para o alvo (baclofeno, AVC, lidocaína, varfarina, EPO, anabolizante, Osgood-Schlatter). Remédio que não está na aula: do alvo para a vida real (ácido acetilsalicílico, alopurinol). A lidocaína está na aula de potenciais de ação, por isso passou para o sentido inverso em 28/12/2026.
 - A ordem na capa segue as unidades: Membrana, Músculo, Reflexos, Osso, Articulações, Sangue, Coração, Respiração.
 - Chaves de progresso: `deducao-fisio-controle-v1`, `deducao-fisio-articulacao-v1`, `deducao-fisio-sangue-v1`.
+
+
+## Atualização de 28/12/2026 (noite)
+
+- Sete jogos passaram de 15 para 20 casos: 4 por patente (entraram m104 a m504, n104 a n504, o104 a o504, a104 a a504, s104 a s504, v104 a v504 e r104 a r504). O de Transporte de membrana segue com 26.
+- Todo caso tem o verbo de Bloom marcado no campo `bloom` (só nos dados, nunca na tela): pares = entender, "e se?" = aplicar, cadeia = analisar, suspeitos e patente 5 = avaliar.
+- Pergunta de curso na entrada (`motor/curso.js`, chave `fisiologia-curso-v1`, comum a todos os jogos solo). O campo `dado` aceita `dado_lic` e `dado_bach`, a mesma cena contada para outro curso.
+- Ressalvas de conteúdo dos casos novos: os cinco de Coração e vasos (v104 a v504) não foram reconferidos contra os slides, porque só a parte de sangue da unidade estava disponível na conferência; o mecanismo do glicocorticoide no osteoblasto (o504) vai além do slide, que só o cita como fator de risco; a creatina (m504) aparece na aula, mas o ganho de peso por água na fibra é acréscimo.

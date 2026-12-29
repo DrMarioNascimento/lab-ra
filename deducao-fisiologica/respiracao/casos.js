@@ -267,5 +267,65 @@ window.CASOS = [
     selo: { ops: ["A tensão superficial puxa o alvéolo para fechar", "O pneumócito tipo I forma a superfície de troca do alvéolo", "O líquido pleural deixa as duas pleuras deslizarem"], certa: 0 },
     laudo: "O pneumócito tipo II só produz surfactante suficiente no fim da gestação. Sem ele, a tensão superficial fecha os alvéolos a cada expiração e reabrir custa muito trabalho. Repor o surfactante resolve a causa.",
     virada: { q: "Sem surfactante, a complacência do pulmão é...", ops: ["Baixa: é preciso muita pressão para pouco volume", "Alta: o pulmão enche fácil demais", "Normal"], certa: 0, pq: "Alvéolo que fecha é difícil de reabrir.", pqs: { 1: "Fácil de encher é o pulmão com surfactante.", 2: "A tensão superficial muda a complacência." } }
+  },
+  {
+    id: "r104", nv: 1, bloom: "entender", tit: "Quem puxa o ar?", onde: "Tórax",
+    boato: { quem: "Irmão mais novo", fala: "O pulmão é um músculo: ele se enche sozinho e puxa o ar." },
+    aposta: { q: "O ar entra porque...", ops: ["O pulmão contrai, feito um músculo, e suga o ar para dentro", "O tórax aumenta e a pressão lá dentro cai", "O nariz empurra o ar"], certa: 1 },
+    cena: { tit: "Inspiração", painel: [["Diafragma", "ok", "contrai e desce"], ["Volume do tórax", "sobe"], ["Pressão no pulmão", "cai", "abaixo da de fora"], ["Ar", "ok", "entra"]] },
+    inv: { tipo: "pares", regra: "Na inspiração o diafragma contrai e desce. O tórax aumenta, a pressão dentro do pulmão fica menor que a de fora e o ar entra.",
+      pistas: ["A barriga vai para a frente quando a pessoa inspira fundo", "O ar que sai do pulmão é mais quente e mais úmido do que o ar que entrou", "A pessoa respira cerca de 12 vezes por minuto"], certa: 0,
+      alibis: { 1: "Ar quente e úmido não mostra quem fez o ar entrar.", 2: "A frequência não mostra o mecanismo." }, lab: "Se o diafragma desce, quem ele empurra?" },
+    laudo: "O pulmão não tem músculo para se encher. O diafragma desce e empurra as vísceras: a barriga vai para a frente. O tórax fica maior, a pressão lá dentro cai e o ar entra a favor da diferença de pressão.",
+    virada: { q: "Em repouso, a expiração acontece porque...", ops: ["O diafragma relaxa e o pulmão recolhe sozinho", "Os músculos da barriga contraem com toda a força a cada ciclo", "O ar é sugado para fora"], certa: 0, pq: "Em repouso, soltar o ar é passivo: o pulmão é elástico.", pqs: { 1: "Isso só acontece na expiração forçada.", 2: "Nada suga: o pulmão volta ao tamanho menor." } }
+  },
+  {
+    id: "r204", nv: 2, bloom: "aplicar", tit: "O ar da montanha", onde: "3.000 metros",
+    boato: { quem: "Colega de trilha", fala: "Na montanha o ar tem menos oxigênio: a porcentagem cai lá em cima." },
+    aposta: { q: "A 3.000 metros, a porcentagem de oxigênio no ar...", ops: ["É a mesma: perto de 21%", "Cai para a metade", "Sobe"], certa: 0 },
+    cenaAntes: { tit: "No nível do mar", painel: [["Oxigênio no ar", "igual", "21%"], ["Pressão do ar", "igual"], ["Pressão de O₂ no alvéolo", "igual"]] },
+    cena: { tit: "A 3.000 metros", painel: [["Oxigênio no ar", "igual", "21%"], ["Pressão do ar", "cai"], ["Pressão de O₂ no alvéolo", "cai"], ["Ventilação", "sobe"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Medir a porcentagem de O₂ e a pressão do ar nos dois lugares", "Contar quantas vezes a pessoa respira no alto da montanha, logo ao chegar", "Medir a temperatura do ar"], certa: 0, pqs: { 1: "Respirar mais não diz o que mudou no ar.", 2: "A temperatura não mede oxigênio." } },
+      mudanca: "Subir a montanha", resultado: "A porcentagem de oxigênio é a mesma. O que cai é a pressão do ar e, com ela, a pressão de O₂ que empurra o gás do alvéolo para o sangue.",
+      leituras: [["Porcentagem de O₂ no ar", "igual"], ["Pressão do ar", "cai"], ["Pressão de O₂ no alvéolo", "cai"]], lab: "O gás passa para o sangue por diferença de pressão. O que mudou lá em cima?" },
+    selo: { ops: ["O gás se move pela diferença de pressão parcial", "A traqueia tem anéis de cartilagem", "O pulmão direito tem três lobos"], certa: 0 },
+    laudo: "O ar da montanha tem os mesmos 21% de oxigênio. O que cai é a pressão do ar. Com menos pressão de O₂ no alvéolo, menos oxigênio passa para o sangue. O corpo responde respirando mais.",
+    virada: { q: "Quem fica semanas na altitude passa a fabricar mais hemácias. Qual hormônio dá essa ordem?", ops: ["A EPO, feita principalmente no rim", "A insulina, feita no pâncreas depois das refeições", "A adrenalina"], certa: 0, pq: "Com menos O₂, o rim libera mais EPO.", pqs: { 1: "A insulina cuida da glicose.", 2: "A adrenalina age em segundos, não em semanas." } }
+  },
+  {
+    id: "r304", nv: 3, bloom: "analisar", tit: "A viagem do CO₂", onde: "Do músculo ao pulmão",
+    boato: { quem: "Colega de turma", fala: "O CO₂ viaja no sangue do mesmo jeito que o oxigênio: grudado na hemoglobina e pronto." },
+    aposta: { q: "A maior parte do CO₂ viaja no sangue como...", ops: ["Gás dissolvido no plasma, em bolhas bem pequenas", "Bicarbonato", "CO₂ preso ao ferro"], certa: 1 },
+    cena: { tit: "Na hemácia", painel: [["CO₂ que sai do músculo", "sobe"], ["Anidrase carbônica", "ok", "acelera"], ["Bicarbonato no plasma", "sobe"], ["H⁺", "sobe", "tamponado pela hemoglobina"]] },
+    inv: { tipo: "cadeia", elos: ["O músculo produz CO₂, que passa para o sangue", "O CO₂ entra na hemácia", "A anidrase carbônica junta CO₂ e água", "Formam-se H⁺ e bicarbonato, e o bicarbonato sai para o plasma", "No pulmão a reação volta, e o CO₂ sai no ar expirado"],
+      falsos: ["O CO₂ se prende ao ferro do heme", "O rim elimina o CO₂ na urina a cada minuto"], pqf: ["No ferro do heme quem se liga é o oxigênio.", "Quem elimina o CO₂ a cada respiração é o pulmão."], lab: "Dentro da hemácia há uma enzima. O que ela faz com CO₂ e água?" },
+    selo: { ops: ["A maior parte do CO₂ viaja como bicarbonato", "A hemoglobina tem quatro grupos heme", "O alvéolo é envolvido por capilares"], certa: 0 },
+    laudo: "A maior parte do CO₂ viaja como bicarbonato. Na hemácia, a anidrase carbônica junta CO₂ e água e forma H⁺ e bicarbonato. No pulmão, a reação volta e o CO₂ sai. Por isso CO₂ e pH andam juntos.",
+    virada: { q: "Se a pessoa respira de menos e o CO₂ se acumula, o pH do sangue...", ops: ["Cai", "Sobe, porque sobra bicarbonato para segurar todo o ácido", "Não muda"], certa: 0, pq: "Mais CO₂, mais H⁺ formado.", pqs: { 1: "O bicarbonato sobe junto com o H⁺.", 2: "CO₂ e pH estão ligados pela mesma reação." } }
+  },
+  {
+    id: "r404", nv: 4, bloom: "avaliar", tit: "O ar que nunca sai", onde: "Espirômetro",
+    boato: { quem: "Colega de natação", fala: "Se soprar com toda a força, o pulmão esvazia por completo." },
+    dado: "Depois de soprar tudo o que consegue, ainda fica ar nos pulmões. Esse ar não aparece no espirômetro comum e impede os alvéolos de colarem.",
+    aposta: { q: "Que volume é esse?" },
+    cena: { tit: "Os volumes do pulmão", painel: [["Volume corrente", "ok", "respiração calma"], ["Reserva inspiratória", "ok", "o a mais que entra"], ["Reserva expiratória", "ok", "o a mais que sai"], ["Volume residual", "ok", "o que sempre fica"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Volume corrente: o ar de uma respiração calma", "Reserva inspiratória: o que ainda entra depois de inspirar normal", "Reserva expiratória: o que ainda sai depois de expirar normal", "Volume residual: o que fica depois de soprar tudo"], culpado: 3,
+      pistas: ["Esse ar não entra nem sai na respiração calma", "Esse ar continua lá depois da inspiração máxima e da expiração máxima", "Esse ar não consegue ser soprado para fora", "A pessoa mede 1,70 m"], ruido: 3, alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "O volume corrente entra e sai a cada respiração calma.", 1: "A reserva inspiratória é ar que entra, não ar que fica.", 2: "A reserva expiratória pode ser soprada." }, lab: "Dá para soprar esse ar? Ele se move na respiração calma?" },
+    laudo: "É o volume residual: o ar que fica mesmo depois da expiração máxima. Ele mantém os alvéolos abertos e a troca de gases contínua entre uma respiração e outra. O espirômetro comum não o mede porque ele nunca sai.",
+    virada: { q: "No enfisema, o pulmão perde elasticidade e o ar fica preso. O volume residual...", ops: ["Aumenta", "Diminui, porque o pulmão passa a esvaziar com mais facilidade", "Vai a zero"], certa: 0, pq: "Com menos recolhimento elástico, sobra mais ar no fim da expiração.", pqs: { 1: "Esvaziar fica mais difícil, não mais fácil.", 2: "Sempre fica ar no pulmão." } }
+  },
+  {
+    id: "r504", nv: 5, bloom: "avaliar", tit: "O ar que entra e não sai", onde: "Da escada ao alvéolo", sentido: "inv",
+    boato: { quem: "Cunhado", fala: "Falta de ar em fumante é falta de preparo. É só treinar que passa." },
+    dado: "Ele fuma há trinta anos. Cansa para subir um lance de escada. O ar entra, mas demora a sair, e ele solta o ar com os lábios quase fechados.",
+    dado_bach: "No grupo de reabilitação pulmonar, um senhor que fumou por trinta anos cansa para subir um lance de escada. O ar entra, mas demora a sair, e ele solta o ar com os lábios quase fechados.",
+    aposta: { q: "O que foi destruído no pulmão dele?", ops: ["O diafragma", "As paredes dos alvéolos", "A traqueia"], certa: 1 },
+    cena: { tit: "Enfisema", painel: [["Paredes dos alvéolos", "cai", "destruídas"], ["Área de troca", "cai"], ["Recolhimento elástico", "cai"], ["Ar preso", "sobe"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Pulmão", "Alvéolo", "Alvo"], elos: ["Falta de ar para subir a escada", "O ar demora a sair e fica preso", "O pulmão recolhe mal e as vias pequenas fecham na expiração", "Paredes de alvéolos destruídas: menos área de troca e menos fibras elásticas", "A fumaça inflama o pulmão por anos e as enzimas da inflamação destroem as fibras elásticas"],
+      falsos: ["O diafragma perdeu a força", "Falta oxigênio no ar que ele respira"], pqf: ["O ar entra bem: a dificuldade é na saída.", "O ar é o mesmo de todo mundo."], lab: "O problema é para o ar entrar ou para sair? Quem faz o pulmão voltar ao tamanho menor?" },
+    selo: { ops: ["A expiração calma depende do recolhimento elástico do pulmão", "O surfactante reduz a tensão dentro do alvéolo", "O centro respiratório fica no tronco encefálico"], certa: 0 },
+    laudo: "No enfisema, a fumaça mantém o pulmão inflamado por anos e as paredes dos alvéolos são destruídas. Sobra menos área para a troca e menos elástico para empurrar o ar. O ar fica preso e a falta de ar aparece no esforço. O dano não volta, e parar de fumar freia a perda.",
+    virada: { q: "Por que soltar o ar com os lábios quase fechados ajuda?", ops: ["Mantém pressão nas vias pequenas, que demoram mais a fechar", "Porque aumenta a porcentagem de oxigênio do ar que ele inspira em seguida", "Porque fortalece os lábios"], certa: 0, pq: "A resistência na boca segura as vias abertas por mais tempo.", pqs: { 1: "O ar inspirado é o mesmo.", 2: "O efeito é na via aérea, não no lábio." } }
   }
 ];

@@ -267,5 +267,65 @@ window.CASOS = [
     selo: { ops: ["O simpático acelera o coração pela noradrenalina no receptor β1", "A pressão arterial média fica mais perto da diastólica", "O volume sistólico é o sangue que sai a cada batimento"], certa: 0 },
     laudo: "O betabloqueador ocupa o receptor β1. O simpático acelera menos o coração e a pressão cai. No treino, o pulso sobe menos: usar a frequência cardíaca para medir o esforço deixa de funcionar do mesmo jeito.",
     virada: { q: "Para quem usa esse remédio, o que serve melhor para dosar o esforço?", ops: ["A percepção de esforço", "A mesma tabela de pulso de antes", "A cor do rosto"], certa: 0, pq: "O pulso deixou de acompanhar o esforço como antes.", pqs: { 1: "A tabela foi feita para um coração sem o bloqueio.", 2: "Cor do rosto não mede intensidade." } }
+  },
+  {
+    id: "v104", nv: 1, bloom: "entender", tit: "Tum-tá", onde: "Valvas do coração",
+    boato: { quem: "Primo", fala: "O barulho do coração é o músculo batendo no peito." },
+    aposta: { q: "O som do coração vem...", ops: ["Do músculo batendo contra as costelas a cada contração", "Do fechamento das valvas", "Do sangue entrando nas veias"], certa: 1 },
+    cena: { tit: "Um batimento", painel: [["Valvas atrioventriculares", "ok", "fecham: primeiro som"], ["Valvas da aorta e da pulmonar", "ok", "fecham: segundo som"], ["Sangue", "ok", "um sentido só"]] },
+    inv: { tipo: "pares", regra: "As valvas abrem e fecham pela diferença de pressão entre os dois lados. Os sons do coração vêm do fechamento delas.",
+      pistas: ["O primeiro som aparece quando o ventrículo começa a contrair e a pressão dele sobe", "O coração bate cerca de 70 vezes por minuto em repouso", "O som é ouvido melhor do lado esquerdo do peito, perto do esterno"], certa: 0,
+      alibis: { 1: "A frequência não diz de onde vem o som.", 2: "O lugar onde se ouve não explica o que faz o som." }, lab: "A regra liga som a pressão. Qual pista liga os dois?" },
+    laudo: "Quando o ventrículo contrai, a pressão sobe e fecha as valvas atrioventriculares: é o primeiro som. Quando relaxa, as valvas da aorta e da pulmonar fecham: é o segundo. Valva não tem músculo próprio: quem manda é a pressão.",
+    virada: { q: "Uma valva que não fecha direito deixa o sangue...", ops: ["Voltar para trás", "Passar mais depressa para a frente, sem perda nenhuma", "Parar de vez"], certa: 0, pq: "A valva existe para o sangue ir em um sentido só.", pqs: { 1: "Parte do sangue retorna.", 2: "O fluxo continua, com refluxo." } }
+  },
+  {
+    id: "v204", nv: 2, bloom: "aplicar", tit: "Encheu mais, mandou mais", onde: "Ventrículo",
+    boato: { quem: "Colega de treino", fala: "O coração manda sempre a mesma quantidade de sangue por batida. Só muda a frequência." },
+    aposta: { q: "Chega mais sangue ao ventrículo antes da batida. O volume ejetado...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Em pé, parado", painel: [["Retorno venoso", "igual"], ["Enchimento do ventrículo", "igual"], ["Volume por batida", "igual"]] },
+    cena: { tit: "Deitado, pernas para cima", painel: [["Retorno venoso", "sobe"], ["Enchimento do ventrículo", "sobe", "fibra mais esticada"], ["Volume por batida", "sobe"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Aumentar o retorno venoso e medir o volume de cada batida", "Contar o pulso por um minuto, de manhã e à noite, por uma semana", "Medir a temperatura da pele"], certa: 0, pqs: { 1: "O pulso mostra frequência, não volume por batida.", 2: "A temperatura não mede o que o coração ejeta." } },
+      mudanca: "Aumentar o retorno venoso", resultado: "Com mais sangue chegando, o ventrículo enche mais e as fibras esticam. Dentro do limite, fibra mais esticada contrai com mais força e ejeta mais.",
+      leituras: [["Retorno venoso", "sobe"], ["Enchimento do ventrículo", "sobe"], ["Volume por batida", "sobe"]], lab: "O coração só ejeta o que recebe. E se receber mais?" },
+    selo: { ops: ["A fibra cardíaca mais esticada contrai com mais força", "O lado direito manda o sangue para os pulmões", "A aorta é a maior artéria do corpo"], certa: 0 },
+    laudo: "O coração ajusta a força a cada batida: quanto mais enche, mais forte contrai, dentro de um limite. Assim, o que chega pelas veias sai pelas artérias, sem sobrar sangue para trás.",
+    virada: { q: "No exercício, a bomba dos músculos da perna aumenta o retorno venoso. O volume por batida...", ops: ["Sobe", "Cai, porque o coração se cansa de receber tanto sangue", "Zera"], certa: 0, pq: "Mais retorno, mais enchimento, mais força.", pqs: { 1: "Dentro do limite, encher mais aumenta a força.", 2: "O coração segue ejetando." } }
+  },
+  {
+    id: "v304", nv: 3, bloom: "analisar", tit: "O caminho da faísca", onde: "Sistema de condução",
+    boato: { quem: "Colega de turma", fala: "O coração inteiro contrai de uma vez, feito um soco." },
+    aposta: { q: "Quem contrai primeiro?", ops: ["Os ventrículos", "Os átrios", "Todos juntos"], certa: 1 },
+    cena: { tit: "Do marca-passo à ponta", painel: [["Nó sinoatrial", "ok", "dispara"], ["Átrios", "ok", "contraem"], ["Nó atrioventricular", "ok", "atrasa"], ["Ventrículos", "ok", "contraem depois"]] },
+    inv: { tipo: "cadeia", elos: ["O nó sinoatrial dispara sozinho", "O sinal se espalha pelos átrios, que contraem", "O nó atrioventricular atrasa o sinal por um instante", "O sinal desce pelo feixe e pelos ramos até a ponta", "Os ventrículos contraem da ponta para cima"],
+      falsos: ["O cérebro manda cada batida", "Os ventrículos contraem antes dos átrios"], pqf: ["O coração bate sozinho; o sistema nervoso só ajusta o ritmo.", "Primeiro os átrios terminam de encher os ventrículos."], lab: "Onde nasce o sinal? E por que ele faz uma pausa no meio?" },
+    selo: { ops: ["O atraso no nó atrioventricular dá tempo de o ventrículo encher", "O coração tem quatro cavidades", "As artérias coronárias irrigam o próprio coração"], certa: 0 },
+    laudo: "O sinal nasce no nó sinoatrial, passa pelos átrios, faz uma pausa no nó atrioventricular e só então desce aos ventrículos. A pausa dá tempo de os átrios terminarem de encher os ventrículos antes da ejeção.",
+    virada: { q: "Sem esse atraso, o que aconteceria?", ops: ["Átrios e ventrículos contrairiam juntos e o enchimento seria pior", "O coração bateria mais forte e ejetaria mais sangue a cada batida", "Nada mudaria"], certa: 0, pq: "O ventrículo fecharia as valvas antes de receber o sangue do átrio.", pqs: { 1: "Com menos enchimento, sai menos sangue.", 2: "A ordem das contrações importa." } }
+  },
+  {
+    id: "v404", nv: 4, bloom: "avaliar", tit: "Que vaso é esse?", onde: "Circulação",
+    boato: { quem: "Colega de turma", fala: "Vaso é tudo cano: muda só o tamanho." },
+    dado: "Parede fina, pouco músculo, pressão baixa. Tem válvulas por dentro e, em repouso, guarda a maior parte do sangue do corpo.",
+    aposta: { q: "Que vaso é esse?" },
+    cena: { tit: "Quatro vasos, quatro tarefas", painel: [["Artéria grande", "ok", "pressão alta, elástica"], ["Arteríola", "ok", "controla a resistência"], ["Capilar", "ok", "faz a troca"], ["Veia", "ok", "guarda e devolve"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Artéria grande: parede elástica e pressão alta", "Arteríola: muito músculo, regula a resistência", "Capilar: uma camada de células, onde ocorre a troca", "Veia: parede fina, válvulas, reservatório"], culpado: 3,
+      pistas: ["A pressão dentro do vaso é baixa", "A parede tem pouco músculo", "O vaso tem válvulas e mais de uma camada na parede", "O vaso foi visto na perna"], ruido: 3, alibi: { 0: 0, 1: 1, 2: 2 },
+      porque: { 0: "Na artéria grande a pressão é alta.", 1: "A arteríola tem muito músculo na parede.", 2: "O capilar tem uma camada só e não tem válvulas." }, lab: "Pressão, músculo e válvulas: uma pista para cada suspeito." },
+    laudo: "É a veia: parede fina, pressão baixa, válvulas e muito sangue guardado. As válvulas e a contração dos músculos da perna empurram o sangue de volta ao coração, contra a gravidade.",
+    virada: { q: "Ficar muito tempo em pé, parado, faz o sangue...", ops: ["Acumular nas veias das pernas", "Subir todo para a cabeça, por causa da pressão das artérias", "Sair dos capilares"], certa: 0, pq: "Sem a bomba dos músculos, o retorno venoso cai.", pqs: { 1: "A gravidade puxa para baixo.", 2: "O sangue segue dentro dos vasos." } }
+  },
+  {
+    id: "v504", nv: 5, bloom: "avaliar", tit: "O remédio do banheiro", onde: "Do rim à pressão", sentido: "dir",
+    boato: { quem: "Vizinha", fala: "Remédio de pressão que faz urinar não presta: só tira água e não mexe na pressão." },
+    dado: "O médico receitou um diurético para a pressão alta. Esse remédio faz o rim reabsorver menos sódio.",
+    dado_bach: "Um aluno do grupo de exercício toma um diurético para a pressão alta, com receita. Esse remédio faz o rim reabsorver menos sódio.",
+    aposta: { q: "O que a pessoa nota primeiro?", ops: ["Mais idas ao banheiro", "Mais fome e mais vontade de comer doce durante o dia", "Mais sono"], certa: 0 },
+    cena: { tit: "Com o diurético", painel: [["Sódio reabsorvido no rim", "cai"], ["Sódio e água na urina", "sobe"], ["Volume de sangue", "cai"], ["Pressão arterial", "cai"]] },
+    inv: { tipo: "cadeia", andares: ["Alvo", "Rim", "Sangue", "Coração e vasos", "Vida real"], elos: ["O rim reabsorve menos sódio", "Mais sódio vai para a urina, e a água vai junto", "O volume de sangue diminui", "Com menos volume, o coração ejeta menos e a pressão cai", "Mais idas ao banheiro, e a pressão medida fica mais baixa"],
+      falsos: ["O remédio relaxa o músculo do coração", "O remédio destrói o sódio do sangue"], pqf: ["Ele age no rim, não no coração.", "O sódio sai pela urina; não é destruído."], lab: "Para onde a água vai quando o sódio fica na urina?" },
+    selo: { ops: ["A água acompanha o sódio que fica na urina", "A pressão é maior nas artérias do que nas veias", "O ventrículo esquerdo tem a parede mais grossa"], certa: 0 },
+    laudo: "Com menos sódio reabsorvido, mais sódio e mais água saem na urina. O volume de sangue cai, o coração ejeta menos e a pressão baixa. Urinar mais é o caminho do efeito. Alguns diuréticos também fazem perder potássio, o que pode dar cãibra e fraqueza.",
+    virada: { q: "Num dia de muito calor e treino longo, o que exige mais atenção em quem toma esse remédio?", ops: ["A desidratação e a queda de pressão", "O ganho de peso por água retida no corpo durante o treino", "O excesso de sódio no sangue"], certa: 0, pq: "Suor e diurético somam perda de água e de sais.", pqs: { 1: "O remédio reduz a água retida.", 2: "O sódio está sendo perdido, não acumulado." } }
   }
 ];

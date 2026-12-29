@@ -44,3 +44,10 @@ As situações seguem as aulas das unidades de cardiovascular e de respiratório
 `docs/testes/soc.js` (puppeteer). Nas duas versões: partida perfeita conclui as quatro fases limpas em 320, 390 e 430 de largura; 0 erro de página; 0 estouro de largura; 0 botão menor que 44 px; nenhuma tela de jogo mais alta que a janela; progresso mantido ao recarregar; fase trancada não abre; tempo esgotado tratado. Jogador simulado que acerta 80% conclui as fases em até duas tentativas em 87 a 98% das vezes; quem responde ao acaso quase nunca passa da fase 1.
 
 Falta: teste em iPhone de verdade, escuta do som no aparelho e jogador real.
+
+
+## Atualização de 28/12/2026 (noite)
+
+- Pergunta de curso na entrada e papel de estágio por curso. Oito situações da fase Vida real têm `cena_lic` ou `cena_bach`.
+- Verbo de Bloom em todas as situações (`bloom`): fase 1 aplicar; fases 2 a 4 analisar.
+- Limite conhecido: na versão Respiração, em tela de 664 px de altura, a tela de jogo passa 2 px.

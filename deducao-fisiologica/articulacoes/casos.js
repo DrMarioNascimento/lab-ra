@@ -268,5 +268,64 @@ window.CASOS = [
     selo: { ops: ["Cristais de urato na articulação desencadeiam a inflamação", "A membrana sinovial forra a cápsula da articulação", "A artrite pode afetar cartilagem, osso e sinóvia"], certa: 0 },
     laudo: "O alopurinol não tira a dor da crise: ele previne. Reduz a produção de ácido úrico, o urato do sangue cai e formam-se menos cristais na articulação. Por isso é de uso contínuo, com acompanhamento médico.",
     virada: { q: "Na crise, a articulação fica quente, vermelha e inchada. Isso é...", ops: ["Inflamação: uma artrite", "Desgaste: uma artrose, que se instala em poucas horas", "Fratura"], certa: 0, pq: "Calor, vermelhidão e inchaço são sinais de inflamação.", pqs: { 1: "A artrose se instala ao longo de anos.", 2: "Não houve trauma." } }
+  },
+  {
+    id: "a104", nv: 1, bloom: "entender", tit: "Torceu: tendão ou ligamento?", onde: "Tornozelo",
+    boato: { quem: "Colega de futsal", fala: "Tendão e ligamento são a mesma coisa. Muda só o nome." },
+    aposta: { q: "O ligamento prende...", ops: ["Músculo a osso", "Osso a osso", "Músculo a músculo"], certa: 1 },
+    cena: { tit: "Dois cordões, dois papéis", painel: [["Tendão", "ok", "músculo a osso"], ["Ligamento", "ok", "osso a osso"], ["Os dois", "ok", "colágeno"]] },
+    inv: { tipo: "pares", regra: "O tendão liga músculo a osso e transmite a força. O ligamento liga osso a osso e limita o movimento da articulação.",
+      pistas: ["A estrutura lesada ia de um osso da perna a um osso do pé", "O tornozelo inchou em menos de uma hora e ficou roxo no dia seguinte", "A torção aconteceu na aterrissagem de um salto"], certa: 0,
+      alibis: { 1: "Inchar não diz que estrutura foi lesada.", 2: "O jeito da torção não mostra onde a estrutura se prende." }, lab: "A regra fala do que cada um prende. Qual pista fala das duas pontas?" },
+    laudo: "Se a estrutura vai de osso a osso, é ligamento: ele segura a articulação no lugar. O tendão é a ponta do músculo que puxa o osso. Na entorse, o que estica ou rompe é o ligamento.",
+    virada: { q: "O que prende o músculo da panturrilha ao osso do calcanhar é...", ops: ["Um tendão", "Um ligamento", "Uma cartilagem"], certa: 0, pq: "Liga músculo a osso: é o tendão calcâneo.", pqs: { 1: "Ligamento vai de osso a osso.", 2: "A cartilagem reveste, não puxa." } }
+  },
+  {
+    id: "a204", nv: 2, bloom: "aplicar", tit: "Um dedo mais longe do eixo", onde: "Cotovelo",
+    boato: { quem: "Colega de academia", fala: "Braço forte é só músculo grande. Onde o tendão prende não muda nada." },
+    aposta: { q: "Se o tendão prende um pouco mais longe da articulação, com o mesmo músculo, o giro que ele produz...", ops: ["Aumenta", "Diminui", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Tendão perto do eixo", painel: [["Força do músculo", "igual"], ["Distância do eixo", "igual"], ["Giro produzido", "igual"]] },
+    cena: { tit: "Tendão mais longe do eixo", painel: [["Força do músculo", "igual"], ["Distância do eixo", "sobe"], ["Giro produzido", "sobe"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Manter a força do músculo e mudar só a distância entre o tendão e o eixo", "Comparar duas pessoas com músculos de tamanhos diferentes, em dias diferentes de treino", "Medir a circunferência do braço relaxado"], certa: 0, pqs: { 1: "Duas pessoas diferem em muitas coisas ao mesmo tempo.", 2: "A medida do braço não mostra a alavanca." } },
+      mudanca: "Afastar o tendão do eixo", resultado: "O osso funciona como alavanca. Com a mesma força, quanto mais longe do eixo o tendão puxa, maior o giro que ele produz na articulação.",
+      leituras: [["Força do músculo", "igual"], ["Distância do tendão ao eixo", "sobe"], ["Giro na articulação", "sobe"]], lab: "Pense na porta: empurrar perto da dobradiça ou longe dela?" },
+    selo: { ops: ["O músculo gera a força, o tendão puxa e o osso é a alavanca", "A cartilagem articular não tem vasos", "A cápsula envolve a articulação sinovial e guarda o líquido lá dentro"], certa: 0 },
+    laudo: "O movimento sai de três peças: o músculo gera a força, o tendão transmite e o osso faz de alavanca. O lugar onde o tendão prende muda o efeito da mesma força. Por isso duas pessoas com músculos parecidos podem ter resultados diferentes.",
+    virada: { q: "Segurar o halter com o braço esticado para a frente é mais difícil porque...", ops: ["O peso ficou mais longe do eixo do ombro", "O halter ficou mais pesado quando o braço saiu de perto do corpo", "O músculo perdeu fibras"], certa: 0, pq: "Mais distância do eixo, maior o giro que o peso produz.", pqs: { 1: "O peso do halter é o mesmo.", 2: "As fibras são as mesmas." } }
+  },
+  {
+    id: "a304", nv: 3, bloom: "analisar", tit: "A esponja do joelho", onde: "Cartilagem articular",
+    boato: { quem: "Tia", fala: "Cartilagem gasta com o uso. Quanto menos mexer, mais ela dura." },
+    aposta: { q: "A cartilagem não tem vasos. Como o alimento chega às células dela?", ops: ["Por vasos novos, que crescem dentro dela durante o repouso da noite", "Pelo líquido sinovial, que entra e sai com o movimento", "Ela não precisa de alimento"], certa: 1 },
+    cena: { tit: "Carga e descarga", painel: [["Cartilagem", "ok", "sem vasos"], ["Compressão", "sobe", "líquido sai"], ["Alívio", "ok", "líquido entra"], ["Condrócito", "ok", "nutrido"]] },
+    inv: { tipo: "cadeia", elos: ["O movimento comprime a cartilagem", "O líquido é espremido para fora, como numa esponja", "A carga alivia e a cartilagem suga líquido sinovial de volta", "Nutrientes e oxigênio chegam aos condrócitos", "A matriz da cartilagem é mantida"],
+      falsos: ["Vasos da cartilagem trazem o alimento", "O repouso total faz a cartilagem crescer"], pqf: ["A cartilagem articular não tem vasos.", "Sem movimento, o líquido não circula."], lab: "Pense na esponja debaixo d'água: aperta, solta, aperta, solta." },
+    selo: { ops: ["A cartilagem articular é nutrida pelo líquido sinovial", "O ligamento liga um osso a outro osso", "A membrana sinovial reveste a cápsula por dentro e fabrica o líquido"], certa: 0 },
+    laudo: "A cartilagem articular não tem vasos. Ela se alimenta do líquido sinovial, que entra e sai quando a articulação recebe e alivia a carga. Movimento na medida nutre a cartilagem; imobilização prolongada a deixa sem alimento.",
+    virada: { q: "Por que a cartilagem lesada demora tanto a se recuperar?", ops: ["Sem vasos, chegam poucas células e pouco alimento", "Porque ela é feita de osso muito duro, que quase não se regenera", "Porque o líquido sinovial a dissolve"], certa: 0, pq: "Sem sangue direto, o reparo é lento e limitado.", pqs: { 1: "Cartilagem não é osso.", 2: "O líquido sinovial nutre e lubrifica." } }
+  },
+  {
+    id: "a404", nv: 4, bloom: "avaliar", tit: "Que junta é essa?", onde: "Três articulações",
+    boato: { quem: "Colega de turma", fala: "Articulação é sempre a mesma coisa: dois ossos e um líquido no meio." },
+    dado: "Os ossos são cobertos de cartilagem e não se tocam direto. Entre eles há uma cavidade com líquido, fechada por uma cápsula. É a que mais se move.",
+    aposta: { q: "Que tipo de articulação é essa?" },
+    cena: { tit: "Três jeitos de unir ossos", painel: [["Fibrosa", "ok", "quase não move"], ["Cartilagínea", "ok", "move pouco"], ["Sinovial", "ok", "move muito"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Fibrosa: ossos presos por tecido fibroso, como na sutura do crânio", "Cartilagínea: ossos unidos por cartilagem, como entre as vértebras", "Sinovial: cavidade com líquido e cápsula, como no joelho"], culpado: 2,
+      pistas: ["Existe uma cavidade com líquido entre os ossos", "A articulação faz movimentos amplos", "Os ossos dela têm medula vermelha"], ruido: 2, alibi: { 0: 1, 1: 0 },
+      porque: { 0: "Na fibrosa os ossos quase não se movem.", 1: "Na cartilagínea não há cavidade: a cartilagem une os ossos." }, lab: "Tem cavidade? Move muito ou pouco?" },
+    laudo: "Cavidade com líquido, cápsula e cartilagem cobrindo os ossos: é articulação sinovial, como joelho, ombro e quadril. A fibrosa quase não move e a cartilagínea move pouco. A estrutura explica o quanto cada uma se mexe.",
+    virada: { q: "O disco entre duas vértebras une os ossos com cartilagem e permite pouco movimento. Ele é...", ops: ["Uma articulação cartilagínea", "Uma articulação sinovial, igual à do joelho", "Uma articulação fibrosa"], certa: 0, pq: "Sem cavidade, com cartilagem unindo os ossos.", pqs: { 1: "Não há cavidade com líquido.", 2: "O que une é cartilagem, não tecido fibroso." } }
+  },
+  {
+    id: "a504", nv: 5, bloom: "avaliar", tit: "As mãos duras de manhã", onde: "Da mão à sinóvia", sentido: "inv",
+    boato: { quem: "Cunhada", fala: "Junta dura de manhã é desgaste da idade. É só a cartilagem gasta." },
+    dado: "Ela tem 35 anos. Acorda com as duas mãos duras e inchadas por igual, e leva mais de uma hora para soltar. Anda cansada. Com o tempo, os dedos começaram a entortar.",
+    aposta: { q: "Onde a doença começa?", ops: ["Na cartilagem, por desgaste", "Na membrana sinovial, por inflamação", "No músculo da mão"], certa: 1 },
+    cena: { tit: "Artrite reumatoide", painel: [["Ataque do sistema imune", "sobe"], ["Membrana sinovial", "sobe", "inflama e engrossa"], ["Cartilagem e osso", "cai", "são corroídos"], ["Rigidez de manhã", "sobe"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Articulação", "Articulação", "Alvo"], elos: ["As duas mãos acordam duras por mais de uma hora", "Com os anos, os dedos entortam", "Cartilagem e osso são corroídos aos poucos", "A membrana sinovial inflama, engrossa e produz líquido demais", "O sistema imune ataca a própria membrana sinovial"],
+      falsos: ["A cartilagem gastou só pelo uso, como na artrose", "Um cristal se depositou em uma junta só"], pqf: ["Desgaste não pega as duas mãos por igual aos 35 anos.", "Cristal dá crise forte em uma articulação, não rigidez nas duas mãos."], lab: "Dois lados iguais, pessoa jovem, rigidez longa. Isso combina com desgaste?" },
+    selo: { ops: ["Na artrite a inflamação começa na membrana sinovial", "O disco entre as vértebras perde água ao longo do dia e a recupera à noite", "O tendão transmite a força do músculo ao osso"], certa: 0 },
+    laudo: "Na artrite reumatoide, o sistema imune ataca a membrana sinovial. Ela inflama, engrossa e passa a corroer cartilagem e osso. Por isso pega os dois lados por igual e deixa rigidez longa de manhã. Na artrose, o começo é o desgaste da cartilagem, e a rigidez passa em poucos minutos.",
+    virada: { q: "Qual sinal aponta mais para artrose do que para artrite?", ops: ["Dor que piora com o uso e rigidez de poucos minutos", "As duas mãos inchadas por igual, com cansaço no corpo todo", "Rigidez de mais de uma hora ao acordar"], certa: 0, pq: "Na artrose o problema é mecânico: piora com a carga.", pqs: { 1: "Simetria aponta para a artrite.", 2: "Rigidez longa aponta para inflamação." } }
   }
 ];

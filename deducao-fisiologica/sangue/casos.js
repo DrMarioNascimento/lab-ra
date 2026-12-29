@@ -268,5 +268,65 @@ window.CASOS = [
     selo: { ops: ["O tromboxano A₂ chama e ativa novas plaquetas", "As plaquetas em repouso têm a forma de discos lisos", "O megacariócito é a célula grande que solta as plaquetas"], certa: 0 },
     laudo: "O ácido acetilsalicílico reduz o tromboxano A₂ da plaqueta. Sem esse sinal, menos plaquetas se juntam e o tampão demora. Isso dificulta coágulos indesejados dentro das artérias, e também faz um corte sangrar por mais tempo. Uso contínuo, só com indicação médica.",
     virada: { q: "Antes de uma cirurgia, por que a equipe pode mandar suspender esse remédio?", ops: ["Para as plaquetas voltarem a formar bem o tampão", "Para o sangue engrossar e a pressão subir durante a operação", "Para subir as hemácias"], certa: 0, pq: "Com o tampão normal, o risco de sangrar na cirurgia é menor.", pqs: { 1: "Ele não muda a viscosidade nem a pressão.", 2: "Ele não age na produção de hemácias." } }
+  },
+  {
+    id: "s104", nv: 1, bloom: "entender", tit: "Quem pode doar para quem?", onde: "Bolsa de sangue",
+    boato: { quem: "Colega de turma", fala: "Sangue é tudo igual. Na emergência, qualquer bolsa serve para qualquer pessoa." },
+    aposta: { q: "Uma pessoa do tipo A recebe hemácias do tipo B. O que acontece?", ops: ["Nada: hemácia é tudo igual, em qualquer pessoa do mundo", "Os anticorpos dela grudam nas hemácias recebidas", "As hemácias viram do tipo A"], certa: 1 },
+    cena: { tit: "Tipo A recebe tipo B", painel: [["Hemácia doada", "ok", "antígeno B"], ["Plasma de quem recebe", "ok", "anticorpo anti-B"], ["Aglutinação", "sobe"]] },
+    inv: { tipo: "pares", regra: "A hemácia leva na membrana o antígeno do seu tipo. O plasma leva anticorpos contra o antígeno que a pessoa não tem.",
+      pistas: ["O plasma de quem é do tipo A tem anticorpo anti-B", "A bolsa ficou guardada na geladeira do hospital por duas semanas", "A transfusão foi feita em um braço só"], certa: 0,
+      alibis: { 1: "O tempo de geladeira não fala de antígeno nem de anticorpo.", 2: "O braço escolhido não muda o tipo do sangue." }, lab: "A regra fala de antígeno e de anticorpo. Qual pista fala de um deles?" },
+    laudo: "O tipo A tem antígeno A na hemácia e anticorpo anti-B no plasma. Se receber hemácias B, os anticorpos grudam nelas e elas aglutinam. Por isso o tipo é conferido antes de toda transfusão.",
+    virada: { q: "As hemácias do tipo O podem ser doadas a todos os tipos porque...", ops: ["Não têm antígeno A nem B na membrana", "São as maiores hemácias que existem", "Não têm hemoglobina"], certa: 0, pq: "Sem antígeno A ou B, os anticorpos não têm onde grudar.", pqs: { 1: "O tamanho não define o tipo.", 2: "Toda hemácia leva hemoglobina." } }
+  },
+  {
+    id: "s204", nv: 2, bloom: "aplicar", tit: "Doou hoje, corre amanhã?", onde: "Depois da doação",
+    boato: { quem: "Colega de equipe", fala: "Doou sangue, tomou um suco e pronto: no dia seguinte está tudo de volta." },
+    aposta: { q: "Depois de doar, o que volta primeiro ao normal?", ops: ["O volume de plasma", "O total de hemácias", "Os dois, no mesmo dia"], certa: 0 },
+    cenaAntes: { tit: "Antes de doar", painel: [["Volume de plasma", "igual"], ["Total de hemácias", "igual"], ["EPO", "igual"]] },
+    cena: { tit: "Dois dias depois", painel: [["Volume de plasma", "ok", "já voltou"], ["Total de hemácias", "cai", "ainda falta"], ["EPO", "sobe", "manda fabricar"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Medir plasma e hemácias em separado, nos dias seguintes à doação", "Perguntar ao doador se ele se sente bem no dia seguinte da doação", "Medir a pressão do doador logo depois"], certa: 0, pqs: { 1: "Sentir-se bem não mostra quantas hemácias voltaram.", 2: "A pressão não separa plasma de hemácia." } },
+      mudanca: "Retirar uma bolsa de sangue", resultado: "O plasma volta em um ou dois dias, com água e sais. As hemácias precisam ser fabricadas na medula: levam semanas. Nesse tempo, o sangue carrega menos oxigênio.",
+      leituras: [["Volume de plasma, em 2 dias", "igual"], ["Total de hemácias, em 2 dias", "cai"], ["EPO", "sobe"]], lab: "Água se repõe bebendo. E célula, como se repõe?" },
+    selo: { ops: ["Fabricar hemácias na medula leva dias a semanas", "O plasma é mais da metade do volume do sangue", "A hemoglobina dá a cor vermelha ao sangue"], certa: 0 },
+    laudo: "O volume volta depressa porque é água e sais. As hemácias não: a EPO sobe e a medula leva semanas para repor. Por isso o esforço máximo pode cair por um tempo depois da doação, mesmo com a pessoa se sentindo bem.",
+    virada: { q: "Qual esforço sente mais a falta dessas hemácias?", ops: ["Uma corrida longa em ritmo forte", "Um salto vertical, feito uma vez só e com descanso", "Um arremesso"], certa: 0, pq: "Esforço longo depende do oxigênio que o sangue leva.", pqs: { 1: "O salto dura menos de um segundo.", 2: "O arremesso quase não depende de oxigênio." } }
+  },
+  {
+    id: "s304", nv: 3, bloom: "analisar", tit: "Do tampão à rede", onde: "Coagulação",
+    boato: { quem: "Primo", fala: "Quem para o sangramento é a plaqueta. O resto do sangue só assiste." },
+    aposta: { q: "O tampão de plaquetas sozinho é...", ops: ["Firme e definitivo, capaz de segurar o corte por vários dias", "Frouxo: precisa de uma rede para firmar", "Feito de fibrina"], certa: 1 },
+    cena: { tit: "Hemostasia secundária", painel: [["Protrombina", "cai", "vira trombina"], ["Trombina", "sobe"], ["Fibrinogênio", "cai", "vira fibrina"], ["Rede de fibrina", "sobe", "firma o tampão"]] },
+    inv: { tipo: "cadeia", elos: ["A lesão ativa os fatores da coagulação, em cascata", "A protrombina vira trombina", "A trombina transforma o fibrinogênio em fibrina", "Os fios de fibrina formam uma rede sobre o tampão", "O coágulo fica firme"],
+      falsos: ["As plaquetas viram fibrina", "A hemoglobina endurece e fecha o corte"], pqf: ["A fibrina vem do fibrinogênio do plasma.", "A hemoglobina carrega gases; não faz coágulo."], lab: "Duas trocas de nome seguidas: quem vira trombina, e o que a trombina faz?" },
+    selo: { ops: ["A trombina transforma fibrinogênio em fibrina", "As plaquetas vivem cerca de dez dias no sangue", "O baço retira do sangue as hemácias que envelheceram"], certa: 0 },
+    laudo: "O tampão de plaquetas é a primeira resposta, mas é frouxo. A cascata da coagulação gera trombina, que transforma o fibrinogênio em fios de fibrina. A rede prende o tampão e forma o coágulo firme.",
+    virada: { q: "Os fatores da coagulação são fabricados no fígado. Com o fígado muito doente, o sangramento tende a...", ops: ["Demorar mais a parar", "Parar mais depressa do que o normal, por excesso de fibrina", "Não mudar"], certa: 0, pq: "Menos fatores, menos trombina e menos fibrina.", pqs: { 1: "Faltam fatores, não sobram.", 2: "A cascata depende do que o fígado fabrica." } }
+  },
+  {
+    id: "s404", nv: 4, bloom: "avaliar", tit: "Quem subiu no hemograma?", onde: "Leucograma",
+    boato: { quem: "Tia", fala: "Glóbulo branco alto é sempre infecção por bactéria." },
+    dado: "Uma criança com verminose e coceira de alergia. No hemograma, só um tipo de leucócito está acima da faixa.",
+    aposta: { q: "Qual leucócito subiu?" },
+    cena: { tit: "Cada um, uma tarefa", painel: [["Neutrófilo", "ok", "bactéria"], ["Linfócito", "ok", "vírus, memória"], ["Eosinófilo", "ok", "verme, alergia"], ["Monócito", "ok", "vira macrófago"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Neutrófilo: primeira linha contra bactérias", "Linfócito: resposta a vírus e memória", "Eosinófilo: parasitas e alergias", "Monócito: vira macrófago no tecido"], culpado: 2,
+      pistas: ["Não há febre nem pus em lugar nenhum", "Não há sinal de virose: nada de coriza, tosse ou dor no corpo", "Ninguém observou restos de tecido para limpar ou ferida aberta", "A coleta foi feita em jejum"], ruido: 3, alibi: { 0: 0, 1: 1, 3: 2 },
+      porque: { 0: "Neutrófilo sobe em infecção por bactéria, com febre e pus.", 1: "Linfócito sobe mais nas viroses.", 3: "O monócito age na limpeza dos tecidos." }, lab: "Verme e alergia juntos. Qual célula cuida dos dois?" },
+    laudo: "Parasita e alergia fazem subir os eosinófilos. O leucograma não diz só que há defesa em ação: o tipo de célula que sobe dá a pista do que o corpo está enfrentando.",
+    virada: { q: "Numa infecção por bactéria, com febre e pus, quem costuma subir?", ops: ["Os neutrófilos", "Os eosinófilos e os basófilos, ao mesmo tempo", "As plaquetas"], certa: 0, pq: "São a primeira linha contra bactérias.", pqs: { 1: "Esses respondem a parasitas e alergias.", 2: "Plaqueta é da hemostasia." } }
+  },
+  {
+    id: "s504", nv: 5, bloom: "avaliar", tit: "O comprimido das fezes escuras", onde: "Do fôlego à medula", sentido: "inv",
+    boato: { quem: "Colega de treino", fala: "Fezes escuras e mais fôlego? Deve ser algum estimulante." },
+    dado: "Ela começou um comprimido receitado depois de um exame de sangue. As fezes ficaram escuras. Em algumas semanas, o cansaço diminuiu e a subida da ladeira ficou mais fácil.",
+    dado_lic: "Uma aluna do ensino médio, sempre cansada na aula de Educação Física, começou um comprimido receitado depois de um exame de sangue. As fezes ficaram escuras. Em algumas semanas, ela passou a acompanhar a turma na corrida.",
+    aposta: { q: "Que comprimido explica as duas coisas?", ops: ["Cafeína em dose alta, tomada todos os dias de manhã", "Ferro", "Vitamina C"], certa: 1 },
+    cena: { tit: "Com o ferro", painel: [["Ferro disponível", "sobe"], ["Hemoglobina por hemácia", "sobe"], ["Oxigênio levado", "sobe"], ["Cansaço", "cai"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Sangue", "Medula", "Alvo"], elos: ["O cansaço diminui e o fôlego melhora", "As fezes escurecem, pelo ferro que não foi absorvido", "O sangue passa a levar mais oxigênio", "A medula monta hemácias com mais hemoglobina", "O ferro do comprimido repõe o que faltava"],
+      falsos: ["O comprimido acelerou o coração", "O comprimido aumentou o plasma"], pqf: ["Estimulante age em horas, não em semanas.", "Mais plasma diluiria a hemoglobina."], lab: "O efeito levou semanas. O que no sangue leva semanas para ser fabricado?" },
+    selo: { ops: ["O ferro fica no centro do grupo heme da hemoglobina", "A hemácia tem a forma de um disco de duas faces côncavas", "A medula vermelha fica dentro dos ossos"], certa: 0 },
+    laudo: "Sem ferro, a medula monta hemácias com pouca hemoglobina, e o sangue leva menos oxigênio. Com o ferro reposto, as hemácias novas saem completas. Leva semanas porque depende de fabricar células. O ferro que sobra no intestino escurece as fezes. Só com exame e receita.",
+    virada: { q: "Por que a melhora não aparece no dia seguinte?", ops: ["Porque depende de a medula fabricar hemácias novas", "Porque o ferro só é absorvido uma vez por mês, e em jejum", "Porque o fôlego não depende do sangue"], certa: 0, pq: "Hemácia nova leva dias para ficar pronta, e são muitas.", pqs: { 1: "A absorção acontece todos os dias.", 2: "O sangue leva o oxigênio do fôlego." } }
   }
 ];

@@ -19,7 +19,7 @@ Três vidas por caso; perde uma quem erra dizendo "Tenho certeza". Sem vidas, o 
 ## Variação a cada partida (28/12/2026)
 
 - O pulso 1 não sai mais sempre da marca 0: a cada partida ele fica na marca 0, 1, 2 ou 3, em rodízio, e cofres vizinhos começam em marcas diferentes. Metas, janelas, pulso preso e textos acompanham o deslocamento (no `casos.js`, `{m4}` quer dizer "marca 4 contada a partir do pulso 1").
-- Três cofres também trocam a meta em rodízio (`alts`): A tranca apressada (pico 12 ou 14), O reforço secreto (18, 24 ou 28) e O cofre com pressa (12 até a marca 3, 14 até a marca 3, 9 até a marca 2).
+- Os oito cofres trocam a meta em rodízio (`alts`); os cinco que só mudavam de posição ganharam metas novas em 28/12 à noite (somação parcial, janela com 9, pulso preso em outra marca, janela mais tarde, janela mais cedo). Os três primeiros a ter variação: A tranca apressada (pico 12 ou 14), O reforço secreto (18, 24 ou 28) e O cofre com pressa (12 até a marca 3, 14 até a marca 3, 9 até a marca 2).
 - Cinco tentativas por carga: na quinta sem abrir, o alarme toca, sai uma vida e a contagem recomeça. Sem vidas, o cofre fica trancado e pode ser jogado de novo.
 - Régua dos pulsos de 0 a 15, leitura até a marca 21. A tabela abaixo mostra a meta com o pulso 1 na marca 0.
 

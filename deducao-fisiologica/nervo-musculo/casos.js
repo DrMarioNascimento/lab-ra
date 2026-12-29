@@ -267,5 +267,66 @@ window.CASOS = [
     selo: { ops: ["Faltam os neurônios que levam dopamina aos núcleos da base", "O cerebelo compara o movimento previsto com o realizado e ajuda a corrigir", "O córtex motor primário executa o movimento"], certa: 0 },
     laudo: "Na doença de Parkinson falta dopamina nos núcleos da base, que ajudam a selecionar a ação. O músculo está inteiro. A levodopa vira dopamina no cérebro e repõe parte do que falta.",
     virada: { q: "Depois de beber, a pessoa erra o dedo no nariz e não anda em linha reta. Quem falhou?", ops: ["Os núcleos da base", "O cerebelo", "A placa motora"], certa: 1, pq: "O álcool atrapalha cedo o cerebelo, que corrige o movimento.", pqs: { 0: "Falha aí dá movimento lento e pequeno.", 2: "A placa motora segue passando o recado." } }
+  },
+  {
+    id: "m104", nv: 1, bloom: "entender", tit: "O filamento que não encolhe", onde: "Sarcômero",
+    boato: { quem: "Colega de treino", fala: "O músculo encurta porque os filamentos encolhem lá dentro." },
+    aposta: { q: "Quando o músculo encurta, os filamentos de actina e miosina...", ops: ["Encolhem, cada um um pouco", "Deslizam um sobre o outro, sem mudar de tamanho", "Enrolam feito mola"], certa: 1 },
+    cena: { tit: "Sarcômero contraído", painel: [["Banda A", "igual"], ["Banda I", "cai", "encurta"], ["Zona H", "cai", "quase some"], ["Filamentos", "igual", "mesmo tamanho"]] },
+    inv: { tipo: "pares", regra: "Na contração os filamentos deslizam: a banda I e a zona H encurtam, e a banda A fica do mesmo tamanho.",
+      pistas: ["A banda A mediu o mesmo antes e depois da contração", "O músculo ficou mais grosso e mais duro ao contrair", "A fibra gastou ATP durante a contração"], certa: 0,
+      alibis: { 1: "Ficar grosso não diz o que aconteceu com cada filamento.", 2: "Gastar ATP não mostra se o filamento encolheu ou deslizou." },
+      lab: "A banda A tem o comprimento do filamento grosso. O que ela mostra?" },
+    laudo: "A banda A tem o tamanho do filamento grosso de miosina. Se ela não mudou, o filamento não encolheu. O que diminui é o espaço entre eles: a actina desliza para o centro e a banda I e a zona H encurtam.",
+    virada: { q: "Num músculo esticado demais, a força cai porque...", ops: ["Sobra pouca sobreposição entre actina e miosina", "A miosina fica mais curta", "O cálcio do retículo acaba de uma vez"], certa: 0, pq: "Menos sobreposição, menos pontes cruzadas.", pqs: { 1: "O filamento não muda de tamanho.", 2: "O cálcio continua sendo liberado." } }
+  },
+  {
+    id: "m204", nv: 2, bloom: "aplicar", tit: "Relaxar também custa", onde: "Retículo sarcoplasmático",
+    boato: { quem: "Colega de academia", fala: "Músculo só gasta energia para contrair. Relaxar é de graça." },
+    aposta: { q: "Com a bomba de cálcio do retículo travada, o relaxamento...", ops: ["Fica mais lento", "Fica mais rápido", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Bomba funcionando", painel: [["Cálcio no citosol", "cai", "volta ao retículo"], ["Pontes cruzadas", "cai"], ["Relaxamento", "ok"]] },
+    cena: { tit: "Bomba travada", painel: [["Cálcio no citosol", "sobe", "fica"], ["Pontes cruzadas", "sobe", "seguem ciclando"], ["Relaxamento", "cai", "demora"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Travar a bomba de cálcio do retículo e medir o tempo de relaxamento", "Medir a força máxima de uma contração isolada", "Contar quantas fibras o músculo tem"], certa: 0, pqs: { 1: "Força máxima não mostra quanto custa relaxar.", 2: "O número de fibras não muda com o relaxamento." } },
+      mudanca: "Travar a bomba de cálcio", resultado: "O cálcio fica no citosol e continua preso à troponina. As pontes cruzadas seguem ciclando e o músculo demora a soltar.",
+      leituras: [["Cálcio no citosol", "sobe"], ["Pontes cruzadas ativas", "sobe"], ["Velocidade de relaxamento", "cai"]], lab: "Para relaxar, o cálcio precisa sair de perto da troponina. Quem tira?" },
+    selo: { ops: ["A bomba do retículo gasta ATP para recolher o cálcio", "O sarcômero vai de uma linha Z até a outra", "A fibra muscular esquelética tem vários núcleos"], certa: 0 },
+    laudo: "Relaxar também custa. A bomba do retículo sarcoplasmático gasta ATP para recolher o cálcio. Sem ela, o cálcio fica no citosol, a troponina continua ocupada e o músculo demora a soltar.",
+    virada: { q: "Num músculo muito cansado, com pouco ATP, o relaxamento tende a ficar...", ops: ["Mais lento", "Mais rápido", "Igual ao do músculo descansado"], certa: 0, pq: "Falta ATP para a bomba e para a miosina soltar.", pqs: { 1: "Sem ATP, o cálcio demora a ser recolhido.", 2: "A bomba depende de ATP." } }
+  },
+  {
+    id: "m304", nv: 3, bloom: "analisar", tit: "Prende, puxa, solta", onde: "Ponte cruzada",
+    boato: { quem: "Colega de treino", fala: "O ATP serve para a miosina puxar. Para soltar, não precisa de nada." },
+    aposta: { q: "Sem um ATP novo, a cabeça da miosina...", ops: ["Fica presa na actina", "Solta sozinha", "Puxa mais forte"], certa: 0 },
+    cena: { tit: "Uma volta do ciclo", painel: [["Cálcio na troponina", "sobe"], ["Sítios da actina", "ok", "livres"], ["Golpe de força", "ok"], ["ATP novo", "ok", "solta a miosina"]] },
+    inv: { tipo: "cadeia", elos: ["O cálcio se liga à troponina", "A tropomiosina sai de cima dos sítios da actina", "A cabeça da miosina se prende à actina", "A cabeça dobra e puxa a actina: é o golpe de força", "Um novo ATP se liga e a miosina solta a actina"],
+      falsos: ["A actina encolhe e puxa a linha Z", "O ATP se liga à troponina"], pqf: ["A actina desliza, não encolhe.", "Quem se liga à troponina é o cálcio."], lab: "Comece por quem libera o sítio. Depois: prender, puxar, soltar." },
+    selo: { ops: ["A miosina só solta a actina quando um novo ATP se liga", "O músculo esquelético é estriado e voluntário", "A unidade motora é um neurônio e as fibras dele"], certa: 0 },
+    laudo: "O cálcio libera o sítio, a miosina prende, dobra e puxa. Para soltar e armar de novo, precisa de um ATP novo. O ATP entra duas vezes na história: para soltar e para armar a cabeça.",
+    virada: { q: "Se o cálcio for recolhido no meio do ciclo, o que acontece?", ops: ["A tropomiosina volta a cobrir os sítios e o ciclo para", "A miosina continua puxando sem parar", "A actina se desfaz"], certa: 0, pq: "Sem cálcio na troponina, o sítio fica coberto.", pqs: { 1: "Sem sítio livre, a miosina não prende.", 2: "O filamento continua inteiro." } }
+  },
+  {
+    id: "m404", nv: 4, bloom: "avaliar", tit: "Que músculo é esse?", onde: "Lâmina de microscópio",
+    boato: { quem: "Colega de turma", fala: "Músculo é tudo igual: muda só o lugar onde fica." },
+    dado: "Na lâmina, células em fuso, com um núcleo cada. Vieram da parede do intestino e contraem devagar, sem a pessoa mandar.",
+    aposta: { q: "Que tipo de músculo está na lâmina?" },
+    cena: { tit: "Três músculos", painel: [["Esquelético", "ok", "estrias, voluntário"], ["Cardíaco", "ok", "estrias, involuntário"], ["Liso", "ok", "sem estrias, involuntário"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Esquelético: estriado, voluntário, vários núcleos", "Cardíaco: estriado, involuntário, discos intercalares", "Liso: sem estrias, involuntário, um núcleo"], culpado: 2,
+      pistas: ["Ao microscópio não aparecem estrias", "A contração acontece sem comando da vontade", "A lâmina foi corada de rosa e roxo"], ruido: 2, alibi: { 0: 1, 1: 0 },
+      porque: { 0: "O esquelético só contrai quando o nervo motor manda, por vontade ou reflexo.", 1: "O cardíaco é involuntário, mas tem estrias." }, lab: "Estrias e vontade: uma pista derruba cada suspeito." },
+    laudo: "Sem estrias, um núcleo por célula e contração involuntária: é músculo liso. Ele está na parede do intestino, dos vasos e dos brônquios. Os três tipos usam actina e miosina, mas com arranjo e comando diferentes.",
+    virada: { q: "O músculo que arrepia o pelo no frio é do mesmo tipo. Você consegue arrepiar de propósito?", ops: ["Não: ele é involuntário", "Sim, com treino de força", "Sim, se respirar fundo"], certa: 0, pq: "O liso responde ao sistema nervoso autônomo.", pqs: { 1: "Treino de força age no esquelético.", 2: "Respirar fundo não comanda esse músculo." } }
+  },
+  {
+    id: "m504", nv: 5, bloom: "avaliar", tit: "O pó da largada", onde: "Da pista à fibra", sentido: "inv",
+    boato: { quem: "Colega de treino", fala: "Esse pó é para a resistência: melhora até a corrida longa." },
+    dado: "Em poucas semanas, ele ganhou quase dois quilos e aguenta um ou dois tiros curtos a mais antes de perder velocidade. Na corrida longa, nada mudou.",
+    dado_lic: "Um aluno do ensino médio começou a tomar um pó por conta própria. Em poucas semanas ganhou quase dois quilos e aguenta um ou dois piques a mais no futsal. Na corrida longa da aula, nada mudou.",
+    aposta: { q: "Que suplemento explica tiro curto melhor e peso maior?", ops: ["Cafeína", "Creatina", "Vitamina C"], certa: 1 },
+    cena: { tit: "Com o suplemento", painel: [["Fosfocreatina no músculo", "sobe"], ["ATP refeito em segundos", "sobe"], ["Água na fibra", "sobe"], ["Corrida longa", "igual"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Fibra", "Fibra", "Alvo"], elos: ["Mais tiros curtos antes de cansar", "O peso subiu quase dois quilos", "O ATP é refeito mais depressa nos primeiros segundos", "Há mais fosfocreatina guardada, e ela puxa água para a fibra", "A creatina do suplemento aumentou a reserva do músculo"],
+      falsos: ["A fibra passou a usar mais oxigênio", "O músculo ganhou fibras novas"], pqf: ["Na corrida longa nada mudou: não foi a via do oxigênio.", "O peso veio de água na fibra, não de fibras novas."], lab: "O ganho apareceu só em esforço de poucos segundos. Que reserva manda nesse tempo?" },
+    selo: { ops: ["A fosfocreatina refaz o ATP nos primeiros segundos de esforço", "As fibras do tipo I resistem mais à fadiga", "O retículo sarcoplasmático guarda o cálcio da fibra"], certa: 0 },
+    laudo: "A creatina aumenta a reserva de fosfocreatina. Ela refaz ATP muito depressa, mas só por alguns segundos: por isso ajuda no tiro curto e não na corrida longa. O peso sobe porque a creatina puxa água para dentro da fibra. Suplemento, só com orientação.",
+    virada: { q: "Por que esse suplemento não muda uma corrida de dez quilômetros?", ops: ["Nela, o ATP vem quase todo da via que usa oxigênio", "Porque a creatina acaba no primeiro minuto de vida", "Porque o músculo da perna não guarda creatina"], certa: 0, pq: "A fosfocreatina dura segundos. Esforço longo depende do oxigênio.", pqs: { 1: "A reserva se refaz no descanso.", 2: "Todo músculo esquelético guarda creatina." } }
   }
 ];
