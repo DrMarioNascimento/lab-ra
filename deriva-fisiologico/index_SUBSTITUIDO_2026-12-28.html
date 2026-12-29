@@ -1,0 +1,1270 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DERIVA · Caravana entre Oásis</title>
+<style>
+:root{color-scheme:dark;--bg:#101720;--panel:#202d3c;--gold:#e0c38d;--line:#516378}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#263949,var(--bg) 68%);color:#f2ede0;font:15px system-ui,sans-serif;min-height:100svh}main{max-width:470px;margin:auto;padding:16px 14px 26px}h1,h2,h3,p{margin:0}h1{font-size:35px;line-height:1.05}h2{font-size:27px;line-height:1.08}h3{font-size:17px}small,p{color:#d3d9db;line-height:1.42}p{margin-top:8px}small{display:block}.eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em;color:var(--gold)}button{font:inherit;border:1px solid #60758a;border-radius:14px;padding:12px;text-align:center;color:#fff7e7;background:linear-gradient(#496079,#304255);box-shadow:0 3px 0 #172435;cursor:pointer;font-weight:700;min-height:46px}button:focus-visible{outline:3px solid #ffe9a7;outline-offset:2px}.gold,nav button{color:#272015;border-color:#fff3cf;background:linear-gradient(#f4e9cb,#d2bd8c);box-shadow:0 3px 0 #7b6944}button[aria-pressed=true]{background:linear-gradient(#dfc995,#bda475);color:#20190e}nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}nav button{font-size:11px;padding:4px;white-space:nowrap}button img{display:block;width:31px;height:28px;object-fit:contain;margin:0 auto 2px;border-radius:6px}.card{overflow:hidden;border:1px solid var(--line);border-radius:19px;background:linear-gradient(140deg,#293a4b,#192531);margin:12px 0;padding:13px}.scene{min-height:260px;align-content:end;background-image:linear-gradient(0deg,#111b25 15%,#111b2590 57%,transparent 94%),var(--art);background-size:cover;background-position:center;padding:16px}.cover{min-height:420px;min-height:min(64svh,620px);position:relative;isolation:isolate;background-position:center 45%}.cover .media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}.cover::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#101720 0%,#101720e0 11%,#10172074 29%,transparent 57%);pointer-events:none}.cover .sound{position:absolute;top:12px;right:12px;font-size:.84rem;background:#101720e0}.cover .stop-film{position:absolute;top:12px;left:12px;font-size:.84rem;background:#101720e0}.telemetry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}.metric{min-width:0;padding:8px;border:1px solid #516378;border-radius:12px;background:#121e29}.metric span{display:block;color:#d3d9db;font-size:.77rem;line-height:1.2}.metric strong{display:block;font-size:clamp(1.18rem,4vw,1.58rem);line-height:1.2;font-variant-numeric:tabular-nums}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.action-grid button{margin:0}.map-art{display:block;max-height:400px;width:100%;object-fit:contain;border-radius:14px;margin-top:10px}.travel-clip{display:block;width:100%;max-height:480px;border-radius:14px;background:#101720;margin-top:10px}.route span,.route strong{min-width:0;text-align:center;flex:1;overflow-wrap:anywhere}.route span{font-size:11px}.route strong{font-size:12px}.point-count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}.point-count small{color:inherit;font-size:11px}.legend{line-height:1.4}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.full{width:100%;margin-top:9px}.route{display:flex;justify-content:space-between;gap:8px;font-size:12px}.route span{color:#b6bdc8}.route strong{color:var(--gold)}.steps{height:4px;background:#526278;margin-top:10px;border-radius:3px}.steps i{display:block;height:4px;background:var(--gold);border-radius:3px}.row{border-bottom:1px solid #51637888;padding:9px 0}.row:last-child{border-bottom:none}.label{margin:9px 0;line-height:1.4}.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.quiet{font-size:11px;color:#aab7c6;margin-top:15px;text-align:center}
+
+:root{--deep:#09131e;--panelTop:#34475a;--gold:#e6c78f;--line:#607286}body{background:radial-gradient(ellipse at 45% -10%,#3e5161,var(--deep) 65%)}
+main{max-width:528px}button{box-shadow:inset 0 1px 0 #d6edff44,inset 0 -2px 2px #122334dd,0 3px 0 #091923,0 5px 12px #0005}button:active{transform:translateY(1px)}.card{background:linear-gradient(155deg,#314358,#1b2a3a 38%,#121e2b);box-shadow:inset 0 1px 0 #d2e3ff21,0 7px 16px #0005}.scene{background-color:#203044;background-image:linear-gradient(0deg,#111b25 12%,#111b2590 56%,transparent 94%),var(--art)}
+nav{position:sticky;top:0;z-index:5;padding:7px 1px 9px;background:#111e2c;border-radius:0 0 14px 14px;isolation:isolate;box-shadow:0 5px 11px #07101c93}
+nav button{background:linear-gradient(#feefd0 0%,#e0c89a 76%,#c3a77b);color:#201a11;box-shadow:inset 0 1px 0 #fff8,0 3px 0 #876f45,0 6px 8px #0009;min-height:51px;font-weight:750}
+nav button[aria-pressed=true]{background:linear-gradient(#d8be89,#b59561);box-shadow:inset 0 2px 4px #60513379,0 2px 0 #91754c;border-color:#fff0be}nav button img{width:30px;height:26px;object-fit:contain}
+.kicker{font-size:.67rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#eed09b;margin-bottom:5px}.monitor h2{font-size:1.28rem}.monitor h2 small{display:inline;font-size:.75rem}.monitor h3{font-size:.9rem;margin-top:10px}
+.metric{background:linear-gradient(145deg,#172638,#111c28);box-shadow:inset 0 1px 7px #080f1abb}.metric span{color:#e2eaf0}
+.crew-cols{display:grid;width:100%;grid-template-columns:minmax(80px,1.33fr) minmax(49px,.8fr) minmax(46px,.83fr) minmax(48px,.82fr);gap:3px;align-items:center;text-align:center;padding:5px 5px;margin:4px 0;font-size:.78rem;font-variant-numeric:tabular-nums}.crew-cols span:first-child{text-align:left}.crew-cols small{font-size:.62rem}.roster .crew-cols:first-child{color:#d4e0ed;font-size:.63rem}.animal-summary{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;width:100%;margin-top:8px;border-color:#a38b5f}.animal-summary small{grid-column:2;font-size:.65rem}.animal-head{display:flex;align-items:center;gap:10px}.animal-head img{width:66px;flex:0 0 66px}.animal{border-color:#a58b5a}.animal .telemetry{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.animal .telemetry .metric{padding:7px}.animal .telemetry .metric strong{white-space:nowrap;font-size:clamp(.94rem,4.15vw,1.23rem)}.animal .telemetry .metric span{min-height:2.25em}.animal .telemetry .metric small{font-size:.7rem}.load-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.load-pair .metric{border-color:#ad8f5c}.load-note{color:#f2d7a9;font-size:.85rem}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:#fff0d7;margin:6px 0}.field select{width:100%;min-height:44px;border-radius:10px;font:inherit;padding:7px;color:#f9edda;border:1px solid #718697;background:#152434}.compact{min-height:44px;font-size:.8rem;margin-top:7px}.context-strip{display:flex;flex-wrap:wrap;gap:4px 10px;padding:8px 11px;border:1px solid #69757d;border-radius:12px;background:#132333;font-variant-numeric:tabular-nums}.context-strip small{flex-basis:100%;font-size:.72rem}
+@media(max-width:370px){main{padding-inline:9px}.crew-cols{font-size:.73rem}.roster .crew-cols:first-child{font-size:.56rem}.scene{min-height:205px}.cover{min-height:min(64svh,620px)}.metric strong{font-size:1.13rem}}
+
+/* The photograph and the caption fade are separate layers; the generic card cannot reset the framing. */
+.card.scene{background-position:center,center var(--scene-y,64%);background-size:100% 100%,cover;background-repeat:no-repeat}
+.card.scene[data-scene="partida"],.card.scene[data-scene="dunas"]{--scene-y:76%}
+.card.scene[data-scene="mata"]{--scene-y:67%}
+.card.scene.cover{--scene-y:58%}
+.game-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.build-stamp{color:#aab8c7;font-size:.68rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.game-nav{--tab-art:46px;--tab-height:43px;grid-template-columns:repeat(var(--tabs),minmax(0,1fr))}
+.game-nav button{display:grid;grid-template-rows:var(--tab-height) auto;justify-items:center;align-items:center;gap:4px;min-width:0;min-height:70px;padding:5px 2px;color:#201a11;font-size:clamp(.69rem,3.15vw,.84rem);font-weight:780;line-height:1.05}
+.game-nav button[aria-pressed="true"]{border-color:#ffedac;box-shadow:inset 0 2px 4px #60513379,0 2px 0 #91754c,0 0 0 1px #e6c88766}
+.game-nav button>.tab-label{max-width:100%}
+.game-nav button>[data-tab-icon]{width:var(--tab-art);max-width:100%;height:var(--tab-height);margin:0;filter:drop-shadow(0 2px 1px #3c271a55);object-fit:contain}
+.game-nav button>img[data-tab-icon]{border-radius:5px}
+.game-nav button>.estrada-recorte,.game-nav button>.gente-crop{filter:none}
+.face-autor{display:inline-block;width:31px;height:31px;object-fit:contain;vertical-align:middle;flex:0 0 auto;filter:drop-shadow(0 2px 1px #09172388)}
+.action-autor{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:0}
+button.full.action-autor{display:flex;justify-content:center}
+button.action-autor>.face-autor,button.action-autor>.gente-crop{margin:0}
+.action-copy{min-width:0;max-width:100%;overflow-wrap:break-word}
+.point-count .action-autor{flex-direction:column;gap:4px;padding:7px 3px;line-height:1.15}
+.point-count .action-copy{font-size:.79rem;overflow-wrap:normal}
+.roles .action-autor{justify-content:flex-start;text-align:left;font-size:.88rem}
+.roles .face-autor{width:37px;height:37px}
+.roles .action-autor:last-child:nth-child(odd){grid-column:1 / -1}
+.titulo-autor{display:flex;gap:9px;align-items:center;margin-bottom:2px}.titulo-autor .face-autor{width:39px;height:36px}.titulo-autor h2,.titulo-autor h3{margin:0}
+.animal-head img{width:97px;flex:0 0 97px;height:116px;object-fit:contain;filter:drop-shadow(0 6px 4px #0009)}
+.animal-summary .face-autor{width:33px;height:33px;margin-right:6px}
+.metric .face-autor{width:25px;height:28px;margin-right:5px}
+.gente-crop{display:inline-block;position:relative;width:34px;height:auto;aspect-ratio:430/348;overflow:hidden;border-radius:5px;vertical-align:middle;flex:0 0 auto;background:#ceaa73;box-shadow:0 2px 2px #261c253b}
+.gente-crop img,.game-nav button .gente-crop img{position:absolute;left:-114.42%;top:-126.44%;width:416.75%;height:auto;max-width:none;margin:0;border-radius:0;filter:none;object-fit:unset}
+.game-nav button>.gente-crop{display:block;height:auto;align-self:center}
+.titulo-autor .gente-crop{width:39px;height:auto}
+.game-nav button>.estrada-recorte{display:block;position:relative;overflow:hidden;border-radius:5px;box-shadow:0 2px 2px #261c254a;background:#9e7750}
+.game-nav button .estrada-recorte img{position:absolute;left:-33%;top:-149%;width:156%;max-width:none;height:auto;margin:0;border-radius:0;filter:brightness(1.14) contrast(1.12)}
+.oasis-recorte{display:inline-block;position:relative;width:31px;height:31px;overflow:hidden;border-radius:5px;background:#af8760;flex:0 0 auto;vertical-align:middle}
+.oasis-recorte img, .game-nav button .oasis-recorte img{position:absolute;width:267%;height:auto;left:-164%;top:-23%;max-width:none;margin:0;border-radius:0;filter:brightness(1.21) saturate(1.21)}
+.game-nav button>.oasis-recorte{display:block}
+.titulo-autor .oasis-recorte{width:36px;height:36px}
+.crew-stress{line-height:1.12;white-space:nowrap}
+/* Enlarged illustrations for the opening and oasis actions only. */
+.oasis-action.action-autor{--action-art:clamp(44px,12.3vw,51px);min-height:calc(var(--action-art) + 18px);padding:7px 8px;gap:8px}
+.oasis-action.action-autor>.face-autor{width:var(--action-art);height:var(--action-art);max-width:none}
+.oasis-action.action-autor>.oasis-recorte{border-radius:6px;box-shadow:0 2px 4px #141f2a66}
+.oasis-resources .titulo-autor>.face-autor{width:clamp(44px,12.3vw,51px);height:clamp(44px,12.3vw,51px)}
+/* Sand backplates separate the darker resource art from the blue controls. */
+.oasis-resources .oasis-action.action-autor>img.face-autor,.oasis-resources .titulo-autor>img.face-autor{background:linear-gradient(155deg,#f0d8a9,#cba674);border:1px solid #f0d8a9;border-radius:9px;padding:2px;box-shadow:0 2px 4px #141f2a77;filter:none}
+@media(max-width:370px){
+ .oasis-resources .pair .oasis-action{padding-inline:5px;gap:6px}
+ .oasis-resources .pair .action-copy{font-size:.87rem;line-height:1.15;overflow-wrap:normal}
+}
+.crew-hint{font-size:.76rem;margin:6px 0 8px;color:#d0dfeb}
+@media(max-width:370px){
+ .game-nav{--tab-art:40px;--tab-height:39px;gap:5px}
+ .game-nav button{min-height:65px}
+ .face-autor{width:27px;height:28px}.action-autor{gap:7px}
+ .roles .face-autor{width:33px;height:34px}
+ .animal-head img{width:77px;flex-basis:77px;height:94px}
+ .animal-summary .face-autor{width:28px;height:28px}
+ .roster .crew-cols:first-child{font-size:.66rem}
+}
+
+.order-card p,.route-decision p{overflow-wrap:anywhere}
+.order-flags,.balance-head{color:#ebd7ad;font-size:.8rem}
+.orders{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.orders li,.order-list .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.orders li{padding:7px 8px;border-radius:9px;background:#111f2d;border:1px solid #4d6176}
+.orders li small,.order-option small{display:block;color:#c4d1de}
+.orders .compact{margin:0;min-height:44px}
+.order-picker{margin:10px 0;padding:9px;border-radius:10px;background:#152433;border:1px solid #bea477}
+.order-picker h4{margin:0 0 5px}.order-option{display:grid;gap:4px;margin:5px 0}
+.ordem-btn{justify-content:flex-start;text-align:left;min-height:44px;width:100%}
+.ordem-btn:disabled,button:disabled{opacity:.52;cursor:not-allowed}
+.order-status{border-left:2px solid #dbbf89;padding-left:9px}
+.order-choices{display:grid;gap:7px;margin-top:8px}
+.route-decision{border-color:#bc9d6a}
+.command-posts details[open] summary{margin-bottom:8px}
+.field textarea{width:100%;resize:vertical;padding:8px;background:#152434;color:#f9edda;border:1px solid #718697;border-radius:10px;font:inherit}
+
+.geo-gps{background:linear-gradient(145deg,#1d3040,#15212d);border:1px solid #7f8e9a;border-radius:13px;padding:10px 12px;margin:11px 0;box-shadow:inset 0 1px 0 #d5e4ee40,0 5px 11px #0005}
+.geo-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}.geo-line strong{color:#ffe3ac;font-size:1.22rem}.geo-line small{font-size:.76em;display:inline}.geo-gps p{font-size:.82rem;color:#f6ebd9;margin-top:6px}
+.geo-bar{height:12px;border:1px solid #939d9b;border-radius:8px;margin:7px 2px 0;position:relative;background:#101a24}.geo-bar span{height:100%;display:block;border-radius:7px;background:linear-gradient(90deg,#bf9b57,#ffda97)}.geo-bar i{position:absolute;top:50%;width:8px;height:8px;border:1px solid #101a24;transform:translate(-50%,-50%);border-radius:50%;background:#f5e0b6}.geo-bar .camp-mark{background:#83d5cf;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+.geo-pace-buttons{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;text-align:center;gap:7px;margin:7px 0}.geo-pace-buttons button{min-width:44px;min-height:44px;padding:4px;font-size:1.45rem}.geo-pace-buttons strong{font-size:1.45rem;color:#ffe4b2}.geo-pace-buttons small{font-size:.6em;display:inline}
+.geo-legs{list-style:none;padding:0;margin:10px 0}.geo-legs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;border-bottom:1px solid #536277;padding:7px 0}.geo-legs li>strong{color:#ffe4b2;white-space:nowrap}.geo-legs li>small{grid-column:1/-1;color:#aee3de}.geo-camp{border-color:#89cbc2}
+
+.perfil-travessia>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.perfis{display:grid;gap:8px}.perfis article{border:1px solid #817156;background:linear-gradient(155deg,#29363a,#16242b);border-radius:12px;padding:10px 12px}
+.perfis h4{font-size:1.08rem;color:#f7ce91;margin:.1rem 0 .35rem}.perfis p{margin:.3rem 0;font-size:.95rem}.perfis .pergunta{color:#f7ce91}
+@media(min-width:600px){.perfis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.squad-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.squad-actions button{min-height:48px;text-align:left;overflow-wrap:anywhere}.squad-actions .action-copy{white-space:normal}
+.sinal-estrada{display:grid;gap:7px;padding-inline-start:1.3em}.squad-person{width:100%;display:grid;text-align:left;gap:2px;min-height:48px}.squad-person[aria-pressed=true]{background:#5b462d;border-color:#ffda97;box-shadow:inset 3px 0 #ffda97}
+.order-card{scroll-margin-top:100px}.order-card .orders strong{overflow-wrap:anywhere}
+.balance-end .indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:8px}
+.balance-end .indicators div{border:1px solid rgba(246,214,160,.24);background:rgba(17,12,8,.42);border-radius:12px;padding:10px}
+.balance-end .indicators span{display:block;font-size:.78rem;opacity:.86}
+.balance-end table{border-collapse:collapse;width:100%;font-size:.82rem;text-align:left}
+.balance-end :is(th,td){padding:8px 4px;border-bottom:1px solid rgba(246,214,160,.17)}
+.balance-end details{margin-top:12px}
+.balance-chart{margin:12px 0 0;border:1px solid rgba(246,214,160,.24);border-radius:12px;padding:8px}
+.balance-chart svg{display:block;width:100%;height:auto;color:#ffce8a}
+.balance-chart svg text{fill:currentColor;font:500 12px system-ui,sans-serif}
+.balance-chart figcaption{font-size:.88rem;margin:4px}
+.balance-chart-reading{font-size:.84rem}
+
+.estudo{border-color:#69b6b2;background:linear-gradient(140deg,#244750,#162b38 60%,#152332);scroll-margin-top:112px}
+.estudo .eyebrow{color:#9de5da}
+.estudo h3,.estudo h4{margin:8px 0;font-size:1.06rem}
+.estudo .field,.reflexao-privada .field{margin:10px 0;min-width:0;font-size:.9rem}
+.estudo select,.estudo textarea,.reflexao-privada textarea{font-size:16px;min-width:0;min-height:46px}
+.estudo .f-selecao{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:7px}
+.estudo summary,.reflexao-privada summary{display:list-item;min-height:44px;cursor:pointer;padding:12px 0 9px;color:#f6dcaa}
+.estudo summary:focus-visible,.reflexao-privada summary:focus-visible,.estudo textarea:focus-visible,.estudo select:focus-visible{outline:2px solid #ffdda3;outline-offset:2px}
+.estudo small{margin-top:8px;line-height:1.45}
+.estudo button{font-size:.93rem;min-height:46px;overflow-wrap:anywhere}
+.estudo .f-direcoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}
+.estudo .f-direcoes button{padding:6px 1px}
+.estudo p,.reflexao-privada p{overflow-wrap:anywhere}
+.estudo .pessoal p{white-space:pre-wrap}
+.estudo [role=alert]{color:#ffdb9a}
+.estudo [role=alert]:empty{display:none}
+.estudo strong{color:#bcf5f2;font-variant-numeric:tabular-nums}
+@media(max-width:380px){.estudo .f-selecao{display:block}.estudo .f-direcoes button{font-size:.85rem}}
+@media print{.estudo,.reflexao-privada,.pessoal{display:none!important}}
+</style><main id="app"></main><script src="rota-100.js"></script><script src="rota-100-ui.js"></script><script>
+const A={"capa":"art/capa.webp","partida":"art/partida.webp","torre":"art/torre.webp","nascente":"art/nascente.webp","falesias":"art/falesias.webp","pomar":"art/pomar.webp","pocas":"art/pocas.webp","entreposto":"art/entreposto.webp","dunasoasis":"art/dunasoasis.webp","pedras":"art/pedras.webp","nevoa":"art/nevoa.webp","pedraseca":"art/pedraseca.webp","chegada":"art/chegada.webp","dunas":"art/dunas.webp","mata":"art/mata.webp","escarpas":"art/escarpas.webp","planicie":"art/planicie.webp","carta":"art/carta.webp"}, I=["art/autor/oasis.webp","art/autor/gente.webp","art/autor/estoque.webp","art/autor/camelo.webp","art/autor/diario.webp","art/autor/comando.webp","art/autor/carga.webp","art/autor/caravana.webp"], estradaImg="art/autor/estrada.b2998b4ee6.jpeg", oasisImg="art/autor/oasis-agua-palmeiras.b842c52184.jpeg", buildId="d94c1d7a06";
+const buildStamp='<small class="build-stamp">Rota 100 km · '+buildId+'</small>';
+globalThis.perfisCaravana = [
+ ['Haru','Preparador físico · Educação Física, Bacharelado','Quanto esforço a equipe consegue sustentar até amanhã?','Comanda a caravana e acompanha ritmo, tempo e recuperação.'],
+ ['Ayo','Professor · Educação Física, Licenciatura','A mesma marcha custa o mesmo para todos?','Escuta o esforço percebido e observa o terreno e as diferenças do grupo.'],
+ ['Sasha','Fisioterapeuta','Conseguir continuar é o mesmo que conseguir se mover bem?','Acompanha movimento, fadiga e condição funcional sob carga.'],
+ ['Noor','Médica da equipe','Como os sinais mudam juntos durante a marcha e a pausa?','Cruza pulso, carga térmica, hidratação, suor e evaporação sem dar a decisão pronta.'],
+ ['Torin','Especialista em logística e manejo animal','Quem assume o custo quando o peso muda de lugar?','Acompanha a condição do camelo-bactriano e reorganiza a carga.']
+];
+
+const CAMINHOS=Object.freeze({
+ dunas:{rad:12,evap:10,tempo:3,pausa:4},
+ mata:{rad:2,evap:2,tempo:4,pausa:1.5},
+ escarpas:{rad:6,evap:7,tempo:3,pausa:3},
+ planicie:{rad:10,evap:9,tempo:3,pausa:3}
+});
+// Modelo pedagógico: parâmetros sintéticos, sem calibração clínica. Tempo em unidades do jogo.
+function efeitoAmbiente(caminho,prep,situacao={calor:0,agua:5,energia:30,deficit:0}){
+ const f=CAMINHOS[caminho];
+ const pausa=prep.ritmo==='com-pausas', cobertura=prep.carga==='cobertura';
+ const sweat=(pausa?5:10)+Math.min(3,Math.floor(situacao.calor/8)); // calor acumulado pode aumentar secreção, sem bônus direto de umidade
+ const evaporado=Math.min(sweat, f.evap);
+ const solar=Math.max(0,f.rad-(cobertura?9:0));
+ const calorDaMarcha=pausa?4:10;
+ const saldo=Math.max(0,calorDaMarcha+solar-evaporado-(pausa?3:0));
+ const uso=pausa?1:2;
+ const gasto=Math.min(situacao.agua,uso);
+ // A falta de água é um custo extra de esforço/recuperação, não gera água ou prescreve dose.
+ const energia=Math.max(0,situacao.energia-(pausa?2:4)-(cobertura?1:0)-(gasto<uso?2:0));
+ const deficit=Math.max(0,(situacao.deficit??0)+sweat-5*gasto);
+ return {calor:situacao.calor+saldo,deficit,agua:situacao.agua-gasto,energia,suor:sweat,evaporado,solar,gasto,acao:pausa?'marcha moderada':'marcha contínua',tempo:f.tempo+(pausa?2:0)};
+}
+
+// A pausa não avança a rota. Proteção solar nas dunas altera o saldo de repouso.
+function pausaAmbiente(caminho,prep,s,unidades){
+ const f=CAMINHOS[caminho];
+ const protegido=prep.carga==='cobertura'||caminho==='mata'||caminho==='escarpas';
+ const taxa=protegido?f.pausa:(caminho==='dunas'?-1:.5);
+ const calor=Math.max(0,s.calor-unidades*taxa);
+ const suor=s.calor>=8 ? unidades : 0;
+ const evaporado=Math.min(suor,unidades*f.evap);
+ return {...s,calor,energia:Math.min(30,s.energia+unidades),deficit:s.deficit+suor,suor,evaporado,acao:'repouso',tempo:unidades};
+}
+function medir(s){
+ const base=s.acao==='marcha contínua'?118:s.acao==='marcha moderada'?101:74;
+ return {
+  tcore:37.1+s.calor*.08,
+  fc:Math.round(base+s.calor*.95+s.deficit*.7),
+  capacidade:Math.round(Math.max(0,Math.min(100,100-(30-s.energia)*2-s.calor*.9-s.deficit*.6)))
+ };
+}
+
+// Estado didático. Nenhuma unidade de carga, hidratação ou energia é uma prescrição ou medida veterinária.
+const PESSOAS=Object.freeze([
+ {nome:'Haru',cargo:'Condutor da caravana',passo:1,evap:1,energia:28,agua:95,comida:85},
+ {nome:'Ayo',cargo:'Guia de terreno',passo:.90,evap:1.12,energia:29,agua:92,comida:81},
+ {nome:'Sasha',cargo:'Gestor de água',passo:.96,evap:1.06,energia:27,agua:96,comida:89},
+ {nome:'Noor',cargo:'Mantimentos e abrigo',passo:1.06,evap:.94,energia:26,agua:93,comida:94},
+ {nome:'Torin',cargo:'Carregador e condutor do camelo',passo:1.12,evap:.91,energia:28,agua:91,comida:82}
+]);
+const ITENS={agua:{nome:'Água',u:2},racao:{nome:'Ração',u:1},lona:{nome:'Lona',u:3}};
+const mochila=(a=0,r=0,l=0)=>({agua:a,racao:r,lona:l});
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const peso=b=>Object.keys(ITENS).reduce((n,k)=>n+(b[k]??0)*ITENS[k].u,0);
+const soma=e=>[...e.gente.map(p=>p.bolsa),e.camelo.bolsa].reduce((m,b)=>mochila(m.agua+b.agua,m.racao+b.racao,m.lona+b.lona),mochila());
+const limiteAtual=c=>Math.floor(clamp(26 - .20*c.desgaste - .15*(100-c.agua) - .55*c.calor - .05*(100-c.energia),4,26));
+const excesso=c=>Math.max(0,peso(c.bolsa)-limiteAtual(c));
+function criarExp(seed=1, carga='agua-extra'){
+ return {seed,min:450,gente:PESSOAS.map((p,i)=>({...p,calor:0,energia:p.energia,estado:100,acao:'repouso',suor:0,evaporado:0,bolsa:[mochila(1,2),mochila(1,1),mochila(2,1),mochila(1,2),mochila(1,1)][i]})),
+ camelo:{agua:92,energia:93,calor:0,desgaste:5,bolsa:carga==='cobertura'?mochila(6,2,2):mochila(8,3,1)},local:mochila(),rota:null,parada:null,postos:[1,2,4],perdas:mochila(),consumo:mochila(),coleta:mochila()};
+}
+function arExp(e,rota){
+ const clock=((e.min%1440)+1440)%1440,hr=clock/60;
+ const sol=hr>=6&&hr<19 ? Math.max(0,Math.sin((hr-6)*Math.PI/13)):0;
+ const mata=rota==='mata';
+ const rajada=!mata&&sol>.43&&(((e.seed>>>0)%9+Math.floor(e.min/75))%7<=1);
+ return {sol,mata,rajada,temperatura:Math.round((mata?25:18)+sol*(mata?10:26)),ur:mata?Math.round(93-8*sol):Math.round(32-19*sol),
+   momento:sol>0?'Dia':'Noite',hora:String(Math.floor(hr)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')};
+}
+function lerPessoa(p){
+ const l=peso(p.bolsa), base=p.acao==='marcha contínua'?115:p.acao==='marcha moderada'?101:p.acao==='repouso'||p.acao==='em espera'?74:88;
+ return {temp:37.05+.079*p.calor,fc:Math.round(base+.75*p.calor+.31*(100-p.agua)+(p.acao==='repouso'?0:l*.65)),
+  sobrecarga:Math.round(clamp(p.calor*2.4+(100-p.agua)*.48+(30-p.energia)*1.3)),condicao:Math.round(p.estado)};
+}
+function lerCamelo(c,e){
+ const dia=(e.min%1440)/1440;
+ return {temp:37.7+.43*Math.sin(2*Math.PI*(dia-.42))+.092*c.calor,limite:limiteAtual(c),carga:peso(c.bolsa),excesso:excesso(c)};
+}
+function descansarOasis(e,id,automatico=true){
+ const bonuses={partida:[2,2],torre:[3,2],nascente:[7,1],falesias:[2,5],pomar:[3,6],pocas:[5,2],entreposto:[3,3],dunasoasis:[2,2],pedras:[3,2],nevoa:[2,2],pedraseca:[1,3]};
+ e.local=mochila(...(bonuses[id]??[0,0]),id==='entreposto'?1:0);
+ if(automatico)for(const p of e.gente){p.calor=Math.max(0,p.calor-7);p.energia=clamp(p.energia+4,0,30);p.acao='repouso';p.suor=0;p.evaporado=0}
+ if(automatico){e.camelo.calor=Math.max(0,e.camelo.calor-4);e.camelo.desgaste=Math.max(0,e.camelo.desgaste-4)}
+ e.rota=null;
+}
+function bolsaDe(e,i){return i===5?e.camelo.bolsa:e.gente[i]?.bolsa}
+function transferirExp(e,de,para,qual){
+ const fonte=bolsaDe(e,de),alvo=bolsaDe(e,para);
+ if(!fonte||!alvo||de===para||!Object.hasOwn(ITENS,qual)||fonte[qual]<1)return 'Não há essa porção na carga de origem.';
+ const max=para===5?limiteAtual(e.camelo):10;
+ if(peso(alvo)+ITENS[qual].u>max)return 'A carga ultrapassaria o limite de quem recebe.';
+ fonte[qual]--;alvo[qual]++;return '';
+}
+function deixarExp(e,de,qual){
+ const fonte=bolsaDe(e,de);
+ if(!fonte||!Object.hasOwn(ITENS,qual)||fonte[qual]<1)return false;
+ fonte[qual]--;e.perdas[qual]++;return true;
+}
+function coletarExp(e,qual,minutos=20,ordem=[5,0,1,2,3,4]){
+ if(!Object.hasOwn(ITENS,qual)||e.local[qual]<1)return 'Não há mais desse recurso neste oásis.';
+ const destinos=[...new Set(ordem)].filter(i=>peso(bolsaDe(e,i))+ITENS[qual].u<=(i===5?limiteAtual(e.camelo):10));
+ if(!destinos.length)return 'Não há espaço nas cargas.';
+ bolsaDe(e,destinos[0])[qual]++;e.local[qual]--;e.coleta[qual]++;e.min+=minutos;return '';
+}
+function darExp(e,para,qual){
+ const receptor=para===5?e.camelo:e.gente[para];
+ if(!receptor||!['agua','racao'].includes(qual))return 'Recurso indisponível.';
+ if(qual==='agua'&&receptor.agua>=100||qual==='racao'&&(para===5?receptor.energia:receptor.comida)>=100)return 'A reserva já está cheia.';
+ const fontes=[para,5,0,1,2,3,4].filter((i,k,a)=>a.indexOf(i)===k);
+ const i=fontes.find(i=>bolsaDe(e,i)[qual]>0);
+ if(i===undefined)return 'Estoque zerado. Nada foi distribuído.';
+ bolsaDe(e,i)[qual]--;e.consumo[qual]++;
+ if(qual==='agua')receptor.agua=clamp(receptor.agua+(para===5?16:13));
+ else if(para===5)receptor.energia=clamp(receptor.energia+6);
+ else receptor.comida=clamp(receptor.comida+18);
+ return '';
+}
+function agirExp(e,rota,ritmo,unidades=0,coberturaOverride=null,trecho=null){
+ const sky=arExp(e,rota), f=CAMINHOS[rota], pausou=unidades>0, lento=ritmo==='com-pausas';
+ const minutos=trecho?.minutes??(pausou?unidades*30:lento?95:75);
+ const x=trecho?clamp((trecho.chosen-3)/2.5,0,1):(lento?0:1);
+ // Coeficientes didáticos por exposição; fracionar a rodada num marco não duplica o efeito.
+ const exposure=trecho?minutos/(trecho.normal/1000/3.7*60):1;
+ const lerp=(a,b)=>a+(b-a)*x;
+ const calorSolar=f.rad*sky.sol;
+ const cobertura=pausou&&soma(e).lona>0&&coberturaOverride==='montada';
+ for(const [i,p] of e.gente.entries()){
+  const posto=e.postos?.indexOf(i)??-1, extra=posto===0?.45:posto>=0?.25:0;
+  const pl=peso(p.bolsa),drive=pausou?unidades:(trecho?lerp(4.3,8.6):(lento?5:8))+extra;
+  p.suor=Math.max(0,Math.round(drive*p.passo+Math.min(3,p.calor*.17)+(pausou?0:pl*.14)));
+  p.evaporado=Math.min(p.suor, Math.max(0,Math.round(f.evap*p.evap*(sky.mata?.95:1))));
+  const ganho=pausou? Math.max(0,calorSolar-(cobertura?10:0))*.29-(sky.mata?1.6:4.4)*unidades :
+    (trecho?lerp(3.7,8.6):(lento?4:8))*p.passo + calorSolar*.64 + pl*.20 - p.evaporado + (sky.rajada?1.1:0);
+  p.calor=clamp(p.calor+ganho*exposure,0,40);
+  p.agua=clamp(p.agua-p.suor*.72*exposure);
+  p.comida=clamp(p.comida-(pausou?.55*unidades:(trecho?lerp(2.3,4.2):(lento?2.6:3.8)))*exposure);
+  p.energia=clamp(p.energia+(pausou?unidades*(.6+p.comida/100):-((trecho?lerp(1.8,4):(lento?2:3.4))*p.passo+pl*.18+extra+(p.agua<50?.8:0))*exposure),0,30);
+  p.estado=clamp(p.estado-((p.calor>16?(p.calor-16)*.32:0)+(p.agua<56?(56-p.agua)*.15:0))*exposure+(pausou&&p.calor<12?.8*unidades:0));
+  p.acao=pausou?'repouso':lento?'marcha moderada':'marcha contínua';
+ }
+ const c=e.camelo, mais=excesso(c), kg=peso(c.bolsa);
+ if(pausou){
+   const solar=sky.sol*(cobertura?.10:sky.mata?.18:.9);
+   c.calor=clamp(c.calor+unidades*(solar-(sky.mata?1.65:4.1)),0,35);
+   c.desgaste=clamp(c.desgaste-unidades*(c.agua>55?6:3));
+   c.agua=clamp(c.agua-unidades*.65);
+ }else{
+   c.calor=clamp(c.calor+((sky.mata?3.1:1.3)+(trecho?lerp(.7,2.4):(lento?1.0:2.0))+sky.sol*(sky.mata?.5:2.25)+kg*.105+mais*.63-(sky.sol===0&&!sky.mata?3.2:0))*exposure,0,35);
+   c.desgaste=clamp(c.desgaste+((trecho?lerp(2.7,5.3):(lento?3:5))+kg*.14+mais*.75)*exposure);
+   c.agua=clamp(c.agua-((trecho?lerp(2.9,5.0):(lento?3.1:4.7))+kg*.035+(sky.rajada?1:0))*exposure);
+   c.energia=clamp(c.energia-((trecho?lerp(2.3,4.3):(lento?2.5:4))+kg*.065+mais*.28)*exposure);
+ }
+ e.min+=minutos;
+ return sky;
+}
+
+// Ações e relógio da parada; todas as grandezas são do jogo, não prescrições.
+const ORDENS=Object.freeze({
+ agua:{nome:'Recolher água',arte:'agua',min:30,recurso:'agua'},
+ racao:{nome:'Reunir ração',arte:'mantimentos',min:20,recurso:'racao'},
+ lona:{nome:'Recolher lona',arte:'abrigo',min:20,recurso:'lona'},
+ abrigo:{nome:'Montar abrigo',arte:'abrigo',min:30},
+ repouso:{nome:'Descansar',arte:'abrigo',min:30},
+ carta:{nome:'Observar o terreno',arte:'guia',min:20},
+ camelo:{nome:'Cuidar do camelo',arte:'camelo',min:30},
+ fogueira:{nome:'Organizar fogueira',arte:'abrigo',min:30},
+ refeicao:{nome:'Preparar uma refeição',arte:'mantimentos',min:30},
+});
+const POSTOS_MARCHA=['Guiar a marcha','Acompanhar a equipe','Conduzir o camelo'];
+function abrirParada(e,id){
+ descansarOasis(e,id,false);
+ e.parada={id,ordens:Array(5).fill(null),abrigo:false,observou:false,lenha:1,fogo:false};
+}
+function podeOrdenar(e,i,k){
+ const p=e.gente[i],q=e.parada,t=ORDENS[k];
+ if(!q||!p||!Object.hasOwn(ORDENS,k))return 'Ordem indisponível.';
+ if(q.ordens[i])return p.nome+' já tem uma tarefa em andamento.';
+ if(p.estado<=0)return p.nome+' não pode trabalhar agora.';
+ if(k!=='repouso'&&p.energia<3)return p.nome+' não tem energia para essa tarefa.';
+ if(q.camp&&t.recurso)return 'O acampamento não tem fonte nem provisões para recolher.';
+ if(k==='fogueira'&&(q.fogo||(q.lenha??1)<1))return 'Não há combustível disponível para outra fogueira.';
+ if(k==='refeicao'&&!soma(e).racao)return 'Não há ração no estoque.';
+ if(t.recurso&&e.local[t.recurso]<=q.ordens.filter(o=>o?.k===k).length)return 'Não há mais desse recurso disponível para atribuir.';
+ if(k==='abrigo'&&!soma(e).lona)return 'É preciso ter uma lona no estoque.';
+ if(k==='abrigo'&&q.abrigo)return 'O abrigo já foi montado nesta parada.';
+ if(k==='carta'&&q.observou)return 'O terreno já foi observado nesta parada.';
+ if(tarefaConjunta(k)&&q.ordens.some(o=>o?.k===k))return 'Já há um integrante nessa tarefa.';
+ return '';
+}
+function agendarOrdem(e,i,k,delegada=false){
+ const erro=podeOrdenar(e,i,k);
+ if(erro)return erro;
+ e.parada.ordens[i]={k,resta:ORDENS[k].min,origem:delegada?'Delegação':'Ordem'};
+ return '';
+}
+const tarefaConjunta=k=>['abrigo','carta','camelo','fogueira','refeicao'].includes(k);
+const duracaoOrdem=(k,n)=>tarefaConjunta(k)?Math.max(10,ORDENS[k].min-Math.max(0,n-1)*10):ORDENS[k].min;
+function erroPlano(e,k,pessoas,alvo){
+ if(!pessoas.length||new Set(pessoas).size!==pessoas.length)return 'Marque quem vai executar.';
+ for(const i of pessoas){const erro=podeOrdenar(e,i,k);if(erro)return erro;}
+ const t=ORDENS[k];
+ if(t.recurso&&pessoas.length>e.local[t.recurso]-e.parada.ordens.filter(o=>o?.k===k).length)return 'Não há recurso para todas as pessoas selecionadas.';
+ if(k==='refeicao'&&(!e.gente[alvo]||e.gente[alvo].comida>=100))return 'Escolha um destinatário com espaço para a porção.';
+ return '';
+}
+function agendarEquipe(e,k,pessoas,alvo){
+ const erro=erroPlano(e,k,pessoas,alvo);if(erro)return erro;
+ const q=e.parada, n=pessoas.length, resto=duracaoOrdem(k,n);
+ const grupo=tarefaConjunta(k)?(q.nr=(q.nr??0)+1):null;
+ for(const i of pessoas)q.ordens[i]={k,resta:resto,origem:'Ordem',grupo,alvo};
+ return '';
+}
+function cancelarEquipe(e,i){
+ const q=e.parada, ordem=q.ordens[i];if(!ordem)return [];
+ const donos=q.ordens.map((o,j)=>j===i||(ordem.grupo!=null&&o?.grupo===ordem.grupo)?j:-1).filter(j=>j>=0);
+ donos.forEach(j=>q.ordens[j]=null);
+ return donos;
+}
+function voluntario(e,k){
+ // Quando o jogador delega UMA tarefa, é a equipe, não o tutorial, que escolhe.
+ const oficio={agua:[2,1,3,4,0],racao:[3,2,1,4,0],lona:[3,4,1,2,0],abrigo:[3,4,2,1,0],carta:[1,0,2,3,4],camelo:[4,1,3,2,0]};
+ const todos=e.gente.map((p,i)=>i);
+ const ordem=k==='repouso'?todos.sort((a,b)=>e.gente[a].energia-e.gente[b].energia):oficio[k]??todos;
+ return ordem.find(i=>!podeOrdenar(e,i,k));
+}
+function resolverOrdem(e,i,k,colaboradores=[i],alvo){
+ const q=e.parada,p=e.gente[i],t=ORDENS[k],quem=colaboradores.map(j=>e.gente[j].nome).join(' e '),grupo=colaboradores.length>1;
+ if(k==='fogueira'){q.lenha=(q.lenha??1)-1;q.fogo=true;return {texto:quem+(grupo?' deixaram':' deixou')+' uma fogueira pronta para a noite. Foi usado o combustível do local.',feito:true};}
+ if(k==='refeicao'){const erro=darExp(e,alvo,'racao');return {texto:erro||quem+(grupo?' prepararam e entregaram':' preparou e entregou')+' 1 ração a '+e.gente[alvo].nome+'.',feito:!erro};}
+ if(t.recurso){
+  const msg=coletarExp(e,t.recurso,0,[i,5,0,1,2,3,4]);
+  if(msg)return {texto:p.nome+' voltou sem '+ITENS[t.recurso].nome.toLowerCase()+'. '+msg,feito:false};
+  return {texto:p.nome+' trouxe 1 '+ITENS[t.recurso].nome.toLowerCase()+'.',feito:true};
+ }
+ if(k==='abrigo'){
+  if(!soma(e).lona)return {texto:p.nome+' não montou o abrigo: não há mais lona.',feito:false};
+  q.abrigo=true;return {texto:quem+(grupo?' montaram':' montou')+' um abrigo. O descanso após a montagem tem proteção do sol.',feito:true};
+ }
+ if(k==='carta'){q.observou=true;return {texto:quem+(grupo?' concluíram':' concluiu')+' o reconhecimento dos caminhos. A previsão por rota está disponível na partida.',feito:true};}
+ if(k==='camelo'){
+  const c=e.camelo;c.desgaste=clamp(c.desgaste-7);c.calor=clamp(c.calor-4,0,35);
+  return {texto:quem+(grupo?' concluíram':' concluiu')+' os cuidados do camelo. O painel registra o novo limite de carga.',feito:true};
+ }
+ return {texto:p.nome+' concluiu a pausa. Confira as leituras na ficha.',feito:true};
+}
+function passarTempoParada(e,total){
+ if(!e.parada||!Number.isInteger(total)||total<10||total>60||total%10)return [];
+ const q=e.parada,resultados=[];
+ for(let decorrido=0;decorrido<total;decorrido+=10){
+  for(let i=0;i<5;i++){
+   const o=q.ordens[i],p=e.gente[i];
+   if(!o){p.acao='em espera';p.suor=0;p.evaporado=0;continue;}
+   const sol=arExp(e,e.rota??'dunas').sol;
+   if(o.k==='repouso'){
+    if(e.geo?.balanco)e.geo.balanco.pessoas[i].descanso+=10;
+    p.energia=clamp(p.energia+.85,0,30);p.calor=clamp(p.calor-(q.abrigo?1.8:sol>.7?.45:1.05),0,40);
+    p.agua=clamp(p.agua-(q.abrigo?.075:.15));p.acao='repouso';p.suor=0;p.evaporado=0;
+   }else{
+    p.energia=clamp(p.energia-(o.k==='carta'?.28:.55)*p.passo,0,30);
+    p.calor=clamp(p.calor+.36+.6*sol,0,40);p.agua=clamp(p.agua-(.38+.16*sol)*p.passo);
+    p.acao=ORDENS[o.k].nome.toLowerCase();p.suor=1;p.evaporado=1;
+   }
+   p.comida=clamp(p.comida-.11);
+   o.resta-=10;
+  }
+  e.min+=10;
+  for(let i=0;i<5;i++){
+   const o=q.ordens[i];if(!o||o.resta>0)continue;
+   const pessoas=o.grupo==null?[i]:q.ordens.map((v,j)=>v?.grupo===o.grupo?j:-1).filter(j=>j>=0);
+   const r=resolverOrdem(e,i,o.k,pessoas,o.alvo);
+   if(r.feito&&o.k!=='repouso'&&e.geo?.balanco)for(const j of pessoas)e.geo.balanco.pessoas[j].tarefas++;
+   resultados.push({...r,i,k:o.k,hora:arExp(e,e.rota??'dunas').hora});
+   pessoas.forEach(j=>q.ordens[j]=null);
+  }
+ }
+ return resultados;
+}
+function ordemMarcha(e,n,i){
+ if(!Number.isInteger(n)||n<0||n>=3||!e.gente[i])return false;
+ const atual=e.postos[n],outro=e.postos.indexOf(i);
+ if(i===atual)return false;
+ if(outro>=0)e.postos[outro]=atual;
+ e.postos[n]=i;
+ return true;
+}
+function fotoExp(e){
+ return {hora:arExp(e,e.rota??'dunas').hora,min:e.min,km:e.geo?.m,estoque:soma(e),
+  gente:e.gente.map((p,i)=>({i,nome:p.nome,agua:p.agua,energia:p.energia,calor:lerPessoa(p).temp,condicao:p.estado})),
+  camelo:{...lerCamelo(e.camelo,e),agua:e.camelo.agua,energia:e.camelo.energia}};
+}
+
+const iconeOasis=(aba=false)=>'<span '+(aba?'data-tab-icon ':'')+'class="oasis-recorte face-autor" aria-hidden="true"><img src="'+oasisImg+'" alt=""></span>';
+const arteIcone=(nome)=>nome==='oasis'?iconeOasis():nome==='gente'?'<span class="gente-crop face-autor" aria-hidden="true"><img src="art/autor/gente-foto.webp" alt="" decoding="async"></span>':'<img class="face-autor" src="art/autor/'+nome+'.webp" alt="" decoding="async">';
+const tituloArte=(arte,rotulo,tag='h2')=>'<div class="titulo-autor">'+arteIcone(arte)+'<'+tag+'>'+rotulo+'</'+tag+'></div>';
+const papelArte=(nome)=>({'Condutor da caravana':'comando','Guia de terreno':'guia','Gestor de água':'agua','Mantimentos e abrigo':'mantimentos','Carregador e condutor do camelo':'camelo'})[nome]??'gente';
+let ex=criarExp(), uiPessoa=null, uiCamelo='animal', uiItem='agua', uiAlvo=0, uiConsumo=0, uiAbrigo='aberto', note='', pMedida=[];
+const nfmt=(n,dec=0)=>Number(n).toFixed(dec).replace('.',',');
+const acaoComando=()=>mode==='Solo'||role==='Condutor da caravana';
+const indicePapel=()=>acaoComando()?0:Math.max(0,PESSOAS.findIndex(p=>p.cargo===role));
+const podeCamelo=()=>acaoComando()||indicePapel()===4;
+const nomeExp=i=>i===5?'Camelo':PESSOAS[i]?.nome;
+const navTab=i=>{tab=i;uiPessoa=null;note='';render();};
+function registro(msg){note=msg;anotarSolo(msg);render()}
+const medidas=()=>ex.gente.map(lerPessoa);
+function temperaturaHumana(i){const x=lerPessoa(ex.gente[i]);return nfmt(x.temp,1)+' °C'}
+function tendenciaEx(t,a){if(a==null)return 'Primeira leitura';const dif=t-a;return Math.abs(dif)<.05?'Estável':(dif>0?'Subiu ':'Caiu ')+nfmt(Math.abs(dif),1)+' °C'}
+const cel=(n,v,s='')=>'<div class="metric"><span>'+n+'</span><strong>'+v+'</strong>'+(s?'<small>'+s+'</small>':'')+'</div>';
+function painelPessoa(i,comVolta=false){
+ const p=ex.gente[i],m=lerPessoa(p);
+ return '<section class="card monitor"><div class="kicker">Leituras individuais</div>'+tituloArte(papelArte(p.cargo),p.nome+' <small>· '+p.cargo+'</small>')+''+
+ (comVolta?b('Voltar às leituras da equipe','abrirPessoa(null)','compact'):'')+
+ '<h3>Reservas e condição</h3><div class="telemetry">'+cel('Energia',nfmt(p.energia/30*100)+'/100')+cel('Hidratação',nfmt(p.agua)+'/100')+cel('Reserva alimentar',nfmt(p.comida)+'/100')+cel('Condição',m.condicao+'/100')+'</div>'+
+ '<h3>Resposta ao esforço</h3><div class="telemetry">'+cel('Temperatura interna',nfmt(m.temp,1)+' °C',tendenciaEx(m.temp,pMedida[i]?.temp))+cel('Frequência cardíaca',m.fc+' bpm',p.acao)+cel('Sudorese / evaporação',p.suor+' / '+p.evaporado+' pts','Produzido / evaporado')+cel('Estresse fisiológico: índice',m.sobrecarga+'/100','Índice do jogo que resume o desgaste durante a travessia.')+'</div><small>Valores simulados. Reservas e condição são índices da travessia.</small></section>';
+}
+function abrirPessoa(i){tab=1;uiPessoa=i;render();if(i!==null)document.querySelector?.('#app .monitor h2')?.scrollIntoView({block:'nearest'});}
+function equipe(){
+ return '<section class="card monitor"><div class="kicker">Comando · visão geral</div>'+tituloArte('gente','Integrantes')+'<p class="crew-hint">Toque em um integrante para ver a ficha completa.</p><div class="roster"><div class="crew-cols" aria-hidden="true"><span>Integrante</span><span>T interna</span><span>Hidratação</span><span class="crew-stress">Estresse<br>fisiológico</span></div>'+
+ ex.gente.map((p,i)=>'<button class="crew-cols" onclick="abrirPessoa('+i+')" aria-label="Detalhar '+p.nome+' · temperatura interna '+temperaturaHumana(i)+' · hidratação '+nfmt(p.agua)+' · estresse fisiológico '+lerPessoa(p).sobrecarga+'"><span><strong>'+p.nome+'</strong><small>'+['Comando','Guia','Água','Mantimentos','Carregador'][i]+'</small></span><span>'+temperaturaHumana(i)+'</span><span>'+nfmt(p.agua)+'</span><span>'+lerPessoa(p).sobrecarga+'</span></button>').join('')+'</div>'+
+ '<button class="animal-summary" onclick="navTab(3)"><span>'+arteIcone('camelo')+'Camelo · '+nfmt(lerCamelo(ex.camelo,ex).temp,1)+' °C</span><strong>'+peso(ex.camelo.bolsa)+' / '+limiteAtual(ex.camelo)+' u.</strong> <small>Carga / limite atual</small></button></section>';
+}
+function fichaCamelo(){const m=lerCamelo(ex.camelo,ex),c=ex.camelo;
+ return '<section class="card monitor animal"><div class="animal-head"><img alt="Arte original do camelo com os alforjes da caravana" src="art/autor/camelo.webp"><div><div class="kicker">Animal de carga · não jogável</div><h2>Camelo</h2><small>Espécie simulada: camelo-bactriano doméstico · <i>Camelus bactrianus</i></small></div></div>'+
+ '<div class="telemetry">'+cel('Temperatura interna',nfmt(m.temp,1)+' °C',tendenciaEx(m.temp,pMedida[5]?.temp))+cel('Reserva hídrica',nfmt(c.agua)+'/100')+cel('Reserva energética',nfmt(c.energia)+'/100')+'</div>'+
+ '<div class="load-pair">'+cel('Carga',m.carga+' u.')+cel('Limite atual',m.limite+' u.')+'</div>'+
+ '<p class="load-note">'+(m.excesso?'A carga está '+m.excesso+' u. acima do limite atual.':'Diferença até o limite: '+(m.limite-m.carga)+' u.')+'</p><small>Limite simulado, sem uso veterinário.</small>'+
+ '<div class="pair">'+b('Organizar carga',"uiCamelo='carga';render()")+b('Ver suprimentos','navTab(2)')+'</div></section>';
+}
+function escolha(l,change,opcoes,sel){
+ return '<label class="field">'+l+'<select onchange="'+change+'">'+opcoes.map(([val,label])=>'<option value="'+val+'"'+(val===sel?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+}
+function moverCarga(tipo){
+ const permit=podeCamelo()&&['oasis','partida','transito'].includes(phase);
+ if(!permit)return;
+ let msg='';
+ if(tipo==='deixar'){if(!deixarExp(ex,5,uiItem))msg='Não há esse item na carga do camelo.';else {if(mode==='Solo'&&phase==='transito')logDecisaoBalanco('Deixou uma porção de '+ITENS[uiItem].nome+' para trás');return registro(ITENS[uiItem].nome+': uma porção ficou para trás.')}}
+ else{const ida=tipo==='mochila',r=transferirExp(ex,ida?5:uiAlvo,ida?uiAlvo:5,uiItem);
+ if(r)msg=r;else {const destino=ida?'do camelo para '+nomeExp(uiAlvo):'de '+nomeExp(uiAlvo)+' para o camelo';if(mode==='Solo'&&phase==='transito')logDecisaoBalanco('Transferiu uma porção de '+ITENS[uiItem].nome+' '+destino);return registro(ITENS[uiItem].nome+': uma porção passou '+destino+'.')}}
+ note=msg;render();
+}
+function painelCarga(){
+ const totals=soma(ex),c=ex.camelo;
+ return '<section class="card monitor animal">'+tituloArte('carga','Carga da caravana')+'<p>Camelo: <strong>'+peso(c.bolsa)+' u.</strong> · Limite atual: <strong>'+limiteAtual(c)+' u.</strong></p><p>'+Object.keys(ITENS).map(k=>ITENS[k].nome+' '+c.bolsa[k]).join(' · ')+'</p>'+
+ '<div class="pair">'+escolha('Item','uiItem=this.value',Object.keys(ITENS).map(k=>[k,ITENS[k].nome+' ('+ITENS[k].u+' u.)']),uiItem)+
+ escolha('Integrante','uiAlvo=Number(this.value)',ex.gente.map((p,i)=>[i,p.nome+' · '+peso(p.bolsa)+'/10 u.']),uiAlvo)+'</div>'+
+ '<div class="pair">'+b('Passar para a mochila',"moverCarga('mochila')")+b('Passar para o camelo',"moverCarga('camelo')")+'</div>'+
+ b('Deixar um item para trás','pedirDescarte()','full')+
+ (note?'<p role="status">'+note+'</p>':'')+(typeof descarte!=='undefined'&&descarte?'<div class="decision-confirm"><p>Deixar uma porção de <strong>'+ITENS[descarte].nome+'</strong> que está com o camelo?</p><div class="pair">'+b('Confirmar descarte','confirmarDescarte()')+b('Cancelar','descarte=null;render()')+'</div></div>':'')+
+ '<details><summary>Ver mochilas e estoques</summary>'+ex.gente.map(p=>'<p>'+p.nome+': '+peso(p.bolsa)+'/10 u.</p>').join('')+'<p>Coletivo: '+totals.agua+' água · '+totals.racao+' ração · '+totals.lona+' lona.</p></details>'+
+ b('Voltar à ficha do camelo',"uiCamelo='animal';note='';render()",'full')+'</section>';
+}
+let descarte=null;
+function pedirDescarte(){if(!podeCamelo()||!['oasis','partida','transito'].includes(phase))return;if(ex.camelo.bolsa[uiItem]<=0){note='Não há esse item na carga do camelo.';render();return}descarte=uiItem;render()}
+function confirmarDescarte(){if(!descarte)return;uiItem=descarte;descarte=null;moverCarga('deixar')}
+function distribuir(qual){
+ const permitido=acaoComando()||qual==='agua'&&indicePapel()===2||qual==='racao'&&indicePapel()===3||uiConsumo===5&&indicePapel()===4;
+ if(!permitido||!['oasis','partida','transito'].includes(phase))return;
+ const msg=darExp(ex,uiConsumo,qual);
+ if(msg){note=msg;render();return}
+ if(mode==='Solo'&&phase==='transito')logDecisaoBalanco('Entregou uma porção de '+ITENS[qual].nome+' a '+nomeExp(uiConsumo));
+ registro('Uma porção: '+ITENS[qual].nome+' → '+nomeExp(uiConsumo)+'.');
+}
+function estoque(){
+ const s=soma(ex), emJogo=['oasis','partida','transito'].includes(phase),i=indicePapel(),perfis=acaoComando()||[2,3].includes(i)?[0,1,2,3,4,5]:i===4?[5]:[];
+ return '<section class="card monitor"><div class="kicker">Suprimentos coletivos</div>'+tituloArte('estoque','Estoque')+'<div class="telemetry">'+cel(arteIcone('agua')+'Água',s.agua+' porções')+cel(arteIcone('mantimentos')+'Rações',s.racao+' porções')+cel(arteIcone('abrigo')+'Lonas',s.lona+' un.')+'</div>'+
+ (emJogo&&perfis.length?escolha('Destinatário','uiConsumo=Number(this.value)',perfis.map(x=>[x,nomeExp(x)]),perfis.includes(uiConsumo)?uiConsumo:perfis[0])+
+ '<div class="pair">'+((acaoComando()||i===2||i===4)?b('Entregar água',"distribuir('agua')"):'')+((acaoComando()||i===3||i===4)?b('Entregar ração',"distribuir('racao')"):'')+'</div>':'')+
+ (note?'<p role="status">'+note+'</p>':'')+
+ '<details><summary>Consumo e descarte nesta partida</summary><p>Distribuídos: '+ex.consumo.agua+' água · '+ex.consumo.racao+' rações.</p><p>Descartados: '+ex.perdas.agua+' água · '+ex.perdas.racao+' rações · '+ex.perdas.lona+' lonas.</p></details></section>';
+}
+function climaCard(){
+ const c=arExp(ex,route);
+ return '<div class="context-strip"><strong>'+c.hora+' · '+c.momento+'</strong><span>'+c.temperatura+' °C · UR '+c.ur+'%</span><small>'+(c.rajada?'Rajadas com areia · visibilidade reduzida':'Condição de cenário · valores simulados')+'</small></div>';
+}
+function opcoesMarcha(){
+ if(!acaoComando()){
+  return '<section class="card"><h3>'+role+'</h3><p>'+jobs[role]+'</p><p>O avanço da equipe é confirmado pelo comandante.</p><div class="pair">'+b('Meus indicadores','navTab(1)')+(podeCamelo()?b('Ficha do camelo','navTab(3)'):b('Estoque','navTab(2)'))+'</div></section>';
+ }
+ if(ex.geo&&geoPernoitePendente())return geoDormirControle();
+ if(ex.geo)return seletorRitmo()+painelPrevisao()+geoAcoesMarcha();
+ return painelPrevisao()+'<section class="card monitor"><h3>Decisão da equipe</h3><p>Ritmo: '+(prep.ritmo==='com-pausas'?'marcha moderada':'marcha contínua')+'.</p><div class="pair">'+(decisaoPendente?'<button disabled>Resolva a decisão acima</button>':b('Avançar rodada','step()'))+b('Alternar ritmo','replan()')+'</div>'+
+ escolha('Local da pausa','uiAbrigo=this.value;render()',[['aberto','No local'],...(soma(ex).lona?[['montada','Montar lona']]:[])],uiAbrigo)+
+ '<div class="point-count">'+[1,2,3].map(n=>b('Pausar '+n*30+' min','rest('+n+')')).join('')+'</div><small>A pausa usa tempo simulado, sem avançar o trecho.</small></section>';
+}
+
+const SAVE_SOLO='deriva.caravana.solo.v1';
+const escSolo=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pessoasOrdem=[], alvoRefeicao=0;
+let ordemAberta='', ordemPessoa=null, ordemMsg='', confirmaSaida=false, confirmaNova=false;
+let trechoAntes=null, trechos=[], decisaoPendente='', decisoesTrecho=[], reflexao='';
+const temOrdens=()=>ex.parada?.ordens.some(Boolean);
+const espacoDeOrdens=()=>phase==='oasis'||(mode==='Solo'&&phase==='transito'&&!!geoPernoitePendente());
+function prepararQuadroNoturno(){
+ if(mode==='Solo'&&phase==='transito'&&geoPernoitePendente()&&ex.parada?.camp!==ex.geo.m){
+  ex.parada={id:'estrada',camp:ex.geo.m,ordens:Array(5).fill(null),abrigo:false,fogo:false,lenha:1,observou:false};
+  ordemAberta='';ordemPessoa=null;pessoasOrdem=[];ordemMsg='';
+ }
+}
+let salvoSolo=null;
+function lerSolo(){
+ try{
+  const v=JSON.parse(globalThis.localStorage?.getItem(SAVE_SOLO)??'null');
+  if(v?.schema!==1||!['oasis','partida','transito','resumo','desfecho'].includes(v.phase)||
+    !Array.isArray(v.stops)||v.stops.length<3||v.stops.length>5||
+    !v.stops.every(s=>Object.hasOwn(LOC,s))||!Number.isInteger(v.stop)||!v.stops[v.stop]||
+    !Object.hasOwn(CAMINHOS,v.route)||v.ex?.gente?.length!==5||v.ex?.parada?.ordens?.length!==5||
+    !Array.isArray(v.journal)||!Array.isArray(v.trechos)||!Array.isArray(v.decisoesTrecho)||!Array.isArray(v.ex.postos))return null;
+  // Reconcile names in saved game records; identifiers and player-authored reflections stay intact.
+  const prev={Lina:'Haru',Nadir:'Ayo',Samira:'Sasha',Caio:'Noor',Yara:'Torin'};
+  for(const [i,p] of v.ex.gente.entries())p.nome=PESSOAS[i].nome;
+  v.journal=v.journal.map(t=>String(t).replace(/\b(Lina|Nadir|Samira|Caio|Yara)\b/g,n=>prev[n]));
+  function corrigirLeituras(f){
+   for(const p of f?.gente??[])if(PESSOAS[p.i])p.nome=PESSOAS[p.i].nome;
+  }
+  corrigirLeituras(v.trechoAntes);
+  for(const t of v.trechos){corrigirLeituras(t.inicio);corrigirLeituras(t.fim);}
+  return v;
+ }catch{return null;}
+}
+function salvarSolo(){
+ if(mode!=='Solo'||!['oasis','partida','transito','resumo','desfecho'].includes(phase))return;
+ try{
+  const v={schema:1,phase,stop,legHour,route,points,seed,ex,prep,limit,journal,trechoAntes,trechos,decisaoPendente,decisoesTrecho,pMedida,uiAbrigo,stops};
+  if(legadoPrivado)v.reflexao=legadoPrivado;
+  const guarda=JSON.stringify(v);globalThis.localStorage?.setItem(SAVE_SOLO,guarda);salvoSolo=JSON.parse(guarda);
+ }catch{/* storage is optional; no failure interrupts play */}
+}
+function retomarSolo(){
+ const v=lerSolo();if(!v)return;
+ reiniciarComando();
+ ({phase,stop,legHour,route,points,seed,ex,prep,limit,journal,trechoAntes,trechos,decisaoPendente,decisoesTrecho,pMedida,uiAbrigo,stops}=v);
+ legadoPrivado=reflexao=typeof v.reflexao==='string'?v.reflexao.slice(0,2000):'';
+ mode='Solo';role='Condutor da caravana';tab=0;uiPessoa=null;uiCamelo='animal';uiConsumo=0;note='';
+ go(phase);
+}
+function novoSolo(ok=false){
+ if(salvoSolo&&salvoSolo.phase!=='desfecho'&&!ok){confirmaNova=true;render();return;}
+ confirmaNova=false;begin('Solo');
+}
+function reiniciarComando(){
+ limparCaderno();legadoPrivado='';
+ ordemAberta='';ordemPessoa=null;ordemMsg='';confirmaSaida=false;confirmaNova=false;
+ trechoAntes=null;trechos=[];decisaoPendente='';decisoesTrecho=[];reflexao='';
+}
+function horaJornada(){return arExp(ex,route).hora;}
+function anotarSolo(msg){journal.push(horaJornada()+' · '+msg);}
+function abrirOrdens(k=''){
+ if(!acaoComando()||!espacoDeOrdens())return;
+ ordemAberta=Object.hasOwn(ORDENS,k)?k:'';ordemPessoa=null;ordemMsg='';pessoasOrdem=[];alvoRefeicao=ex.gente.findIndex(p=>p.comida<100);render();
+ document.getElementById('ordens-caravana')?.scrollIntoView?.({block:'nearest'});
+}
+function fecharOrdens(){ordemAberta='';ordemPessoa=null;pessoasOrdem=[];ordemMsg='';render();}
+function alternarColaborador(i){
+ if(!espacoDeOrdens()||!ordemAberta)return;
+ pessoasOrdem=pessoasOrdem.includes(i)?pessoasOrdem.filter(j=>j!==i):[...pessoasOrdem,i];render();
+}
+function confirmarOrdem(){
+ if(!acaoComando()||!espacoDeOrdens()||!ordemAberta)return;
+ const k=ordemAberta,n=pessoasOrdem.length,erro=agendarEquipe(ex,k,pessoasOrdem,alvoRefeicao);
+ if(erro){ordemMsg=erro;render();return;}
+ const nomes=pessoasOrdem.map(i=>ex.gente[i].nome).join(' + ');
+ ordemMsg=nomes+' · '+ORDENS[k].nome+' · '+duracaoOrdem(k,n)+' min.';
+ anotarSolo('Ordem · '+ordemMsg);
+ ordemAberta='';ordemPessoa=null;pessoasOrdem=[];render();
+}
+function proximaTarefa(){
+ if(!espacoDeOrdens()||!temOrdens())return;
+ avancaOasis(Math.min(...ex.parada.ordens.filter(Boolean).map(o=>o.resta)));
+}
+function escolherOrdemPessoa(i){if(!acaoComando()||!espacoDeOrdens()||!ex.gente[i])return;ordemPessoa=i;ordemMsg='';render();document.querySelector?.('.order-picker')?.scrollIntoView({block:'nearest'});}
+function darOrdem(k,i,delegada=false){
+ if(!acaoComando()||!espacoDeOrdens()||!Object.hasOwn(ORDENS,k))return;
+ if(k==='refeicao'){abrirOrdens(k);pessoasOrdem=[i];render();return;}
+ if(delegada)i=voluntario(ex,k);
+ const erro=i===undefined?'Ninguém disponível para essa tarefa.':agendarOrdem(ex,i,k,delegada);
+ if(erro){ordemMsg=erro;render();return;}
+ ordemMsg=ex.gente[i].nome+' ficou com a tarefa '+ORDENS[k].nome.toLowerCase()+'.';
+ anotarSolo((delegada?'Delegação':'Ordem')+' · '+ex.gente[i].nome+' → '+ORDENS[k].nome.toLowerCase()+' ('+ORDENS[k].min+' min).');
+ ordemAberta='';ordemPessoa=null;render();
+}
+function cancelarOrdem(i){
+ if(!acaoComando()||!espacoDeOrdens()||!ex.parada?.ordens[i])return;
+ anotarSolo('Ordem cancelada · '+ex.gente[i].nome+' → '+ORDENS[ex.parada.ordens[i].k].nome.toLowerCase()+'.');
+ const donos=cancelarEquipe(ex,i);ordemMsg='Tarefa cancelada para '+donos.map(j=>ex.gente[j].nome).join(' + ')+'. O tempo e o esforço já gastos não voltam.';render();
+}
+function avancaOasis(min){
+ if(!acaoComando()||!espacoDeOrdens())return;
+ pMedida=medidas().concat(lerCamelo(ex.camelo,ex));
+ const antes=ex.min,fim=passarTempoParada(ex,min);
+ if(ex.geo?.balanco)ex.geo.balanco.estacao+=ex.min-antes;
+ if(ex.min>antes)registrarLeituraBalanco('Parada');
+ fim.forEach(r=>journal.push(r.hora+' · '+r.texto));
+ ordemMsg=fim.length?fim.map(r=>r.texto).join(' '):temOrdens()?'O relógio avançou. As ordens ainda estão em andamento.':'A caravana esperou '+min+' min. Ninguém recebeu ordem para descansar.';
+ if(!fim.length)anotarSolo('Tempo na parada: +'+min+' min.');
+ render();
+}
+function botaoOrdem(label,fn,arte,erro=''){
+ return '<button type="button" class="action-autor ordem-btn" '+(erro?'disabled':'onclick="'+fn+'"')+'>'+arteIcone(arte)+'<span class="action-copy">'+label+'</span></button>';
+}
+function painelOrdens(){
+ if(mode!=='Solo')return painelOrdensPrevia();
+ const par=ex.parada;if(!par)return '';
+ const pane=acaoComando();
+ let ed='';
+ if(pane&&ordemAberta){
+  const tarefa=ORDENS[ordemAberta];
+  const erro=erroPlano(ex,ordemAberta,pessoasOrdem,alvoRefeicao),n=pessoasOrdem.length;
+  ed='<div class="order-picker"><h4>'+tarefa.nome+' · '+duracaoOrdem(ordemAberta,n)+' min</h4><p>Marque uma ou mais pessoas. '+(tarefaConjunta(ordemAberta)?'Elas trabalham juntas em uma só tarefa.':'Cada pessoa executa sua parte em paralelo.')+'</p>'+
+   ex.gente.map((p,i)=>{const motivo=podeOrdenar(ex,i,ordemAberta),m=lerPessoa(p);return '<div class="order-option"><button type="button" class="compact squad-person" aria-pressed="'+pessoasOrdem.includes(i)+'" '+(motivo?'disabled':'onclick="alternarColaborador('+i+')"')+'><strong>'+p.nome+'</strong><small>Energia '+nfmt(p.energia,1)+'/30 · Hidratação '+nfmt(p.agua,0)+' · '+nfmt(m.temp,1)+' °C</small></button>'+(motivo?'<small>'+escSolo(motivo)+'</small>':'')+'</div>';}).join('')+
+   (ordemAberta==='refeicao'?escolha('Quem recebe a porção','alvoRefeicao=Number(this.value);render()',ex.gente.map((p,i)=>[i,p.nome]),alvoRefeicao):'')+
+   (n&&erro?'<p class="quiet">'+escSolo(erro)+'</p>':'')+
+   '<div class="pair"><button type="button" class="gold" '+(erro?'disabled':'onclick="confirmarOrdem()"')+'>Atribuir'+(n?' · '+n:'')+'</button>'+b('Voltar','fecharOrdens()')+'</div></div>';
+ }else if(pane&&ordemPessoa!==null){
+  const p=ex.gente[ordemPessoa];
+  ed='<div class="order-picker"><h4>Tarefa para '+p.nome+'</h4>'+
+   Object.entries(ORDENS).filter(([k,t])=>mode==='Solo'||!['fogueira','refeicao'].includes(k)).map(([k,t])=>{const erro=podeOrdenar(ex,ordemPessoa,k);return '<div class="order-option">'+botaoOrdem(t.nome+' · '+t.min+' min',"darOrdem('"+k+"',"+ordemPessoa+")",t.arte,erro)+(erro?'<small>'+escSolo(erro)+'</small>':'')+'</div>'}).join('')+
+   b('Cancelar escolha','fecharOrdens()','full')+'</div>';
+ }
+ const iVis=pane?[0,1,2,3,4]:[indicePapel()];
+ return '<section class="card order-card" id="ordens-caravana">'+tituloArte('comando',pane?'Ordens do comandante':'Sua tarefa','h3')+
+  '<p>'+(pane?'Escolha uma tarefa ou toque no nome. As ordens acontecem em paralelo no mesmo relógio.':'O comandante emite as ordens e avança o relógio.')+'</p>'+
+  '<p class="order-flags">'+(par.abrigo?'Abrigo montado':'Sem abrigo montado')+' · '+(par.observou?'Terreno observado':'Terreno não observado')+(mode==='Solo'?' · '+(par.fogo?'Fogueira pronta':'Sem fogueira'):'')+'</p>'+
+  (pane&&mode==='Solo'?'<div class="squad-actions">'+Object.entries(ORDENS).filter(([k,t])=>!par.camp||!t.recurso).map(([k,t])=>b(t.nome,"abrirOrdens('"+k+"')",'compact',t.arte)).join('')+'</div>':'')+ed+
+  '<ul class="orders">'+iVis.map(i=>{const p=ex.gente[i],o=par.ordens[i];return '<li><div><strong>'+p.nome+'</strong><small>'+(o?ORDENS[o.k].nome+' · faltam '+o.resta+' min':'Disponível')+'</small></div>'+
+   (pane?(o?b('Cancelar tarefa','cancelarOrdem('+i+')','compact'):b('Dar ordem a '+p.nome,'escolherOrdemPessoa('+i+')','compact')):'')+'</li>'}).join('')+'</ul>'+
+  (ordemMsg?'<p class="order-status" role="status">'+escSolo(ordemMsg)+'</p>':'')+
+  (pane&&mode==='Solo'&&temOrdens()?b('Avançar até a próxima tarefa terminar','proximaTarefa()','gold full'):'')+
+  (pane?'<div class="pair">'+b('Avançar 20 min','avancaOasis(20)')+b('Avançar 1 hora','avancaOasis(60)')+'</div>':'')+'</section>';
+}
+function painelOrdensPrevia(){
+ const par=ex.parada;if(!par)return '';
+ const pane=acaoComando();
+ let ed='';
+ if(pane&&ordemAberta){
+  const tarefa=ORDENS[ordemAberta];
+  ed='<div class="order-picker"><h4>'+tarefa.nome+' · '+tarefa.min+' min</h4><p>Escolha quem vai executar a ordem.</p>'+
+   ex.gente.map((p,i)=>{const erro=podeOrdenar(ex,i,ordemAberta);return '<div class="order-option">'+botaoOrdem(p.nome,"darOrdem('"+ordemAberta+"',"+i+")",papelArte(p.cargo),erro)+(erro?'<small>'+escSolo(erro)+'</small>':'')+'</div>'}).join('')+
+   b('Delegar à equipe',"darOrdem('"+ordemAberta+"',undefined,true)",'full')+b('Cancelar escolha','fecharOrdens()','full')+'</div>';
+ }else if(pane&&ordemPessoa!==null){
+  const p=ex.gente[ordemPessoa];
+  ed='<div class="order-picker"><h4>Tarefa para '+p.nome+'</h4>'+
+   Object.entries(ORDENS).map(([k,t])=>{const erro=podeOrdenar(ex,ordemPessoa,k);return '<div class="order-option">'+botaoOrdem(t.nome+' · '+t.min+' min',"darOrdem('"+k+"',"+ordemPessoa+")",t.arte,erro)+(erro?'<small>'+escSolo(erro)+'</small>':'')+'</div>'}).join('')+
+   b('Cancelar escolha','fecharOrdens()','full')+'</div>';
+ }
+ const iVis=pane?[0,1,2,3,4]:[indicePapel()];
+ return '<section class="card order-card" id="ordens-caravana">'+tituloArte('comando',pane?'Ordens do comandante':'Sua tarefa','h3')+
+  '<p>'+(pane?'Toque no nome para dar uma tarefa. As ordens acontecem em paralelo quando o relógio avança.':'O comandante emite as ordens e avança o relógio.')+'</p>'+
+  '<p class="order-flags">'+(par.abrigo?'Abrigo montado':'Sem abrigo montado')+' · '+(par.observou?'Terreno observado':'Terreno não observado')+'</p>'+
+  '<ul class="orders">'+iVis.map(i=>{const p=ex.gente[i],o=par.ordens[i];return '<li><div><strong>'+p.nome+'</strong><small>'+(o?ORDENS[o.k].nome+' · faltam '+o.resta+' min':'Disponível')+'</small></div>'+
+   (pane?(o?b('Cancelar tarefa','cancelarOrdem('+i+')','compact'):b('Dar ordem a '+p.nome,'escolherOrdemPessoa('+i+')','compact')):'')+'</li>'}).join('')+'</ul>'+ed+
+  (ordemMsg?'<p class="order-status" role="status">'+escSolo(ordemMsg)+'</p>':'')+
+  (pane?'<div class="pair">'+b('Avançar 20 min','avancaOasis(20)')+b('Avançar 1 hora','avancaOasis(60)')+'</div>':'')+'</section>';
+}
+function prepararSaidaOasis(confirmado=false){
+ if(!acaoComando()||phase!=='oasis'||geoPernoitePendente())return;
+ if(temOrdens()&&!confirmado){confirmaSaida=true;render();return;}
+ if(temOrdens()){for(const [i,o] of ex.parada.ordens.entries())if(o)anotarSolo('Tarefa interrompida na partida · '+nomeExp(i)+' → '+ORDENS[o.k].nome.toLowerCase()+'.');ex.parada.ordens.fill(null);}
+ confirmaSaida=false;ordemAberta='';ordemPessoa=null;ordemMsg='';go('partida');
+}
+function trocarPosto(n,i){
+ if(!acaoComando()||!['partida','transito'].includes(phase))return;
+ if(ordemMarcha(ex,n,i)){anotarSolo('Postos da marcha: '+ex.postos.map((p,j)=>POSTOS_MARCHA[j]+' → '+nomeExp(p)).join(' · ')+'.');note='Postos atualizados.';}
+ render();
+}
+function painelPostos(){
+ return '<div class="card command-posts"><details '+(phase==='partida'?'open':'')+'><summary>Postos da marcha</summary><p>Uma pessoa por posto. Trocar por alguém que já atua inverte os dois postos.</p>'+
+  (acaoComando()?POSTOS_MARCHA.map((p,i)=>escolha(p,'trocarPosto('+i+',Number(this.value))',ex.gente.map((p,j)=>[j,p.nome]),ex.postos[i])).join(''):
+   '<ul>'+POSTOS_MARCHA.map((p,i)=>'<li>'+p+': '+nomeExp(ex.postos[i])+'</li>').join('')+'</ul>')+
+  '</details></div>';
+}
+function previsaoRota(){
+ const a=arExp(ex,route),f=CAMINHOS[route];
+ return '<div class="card">'+tituloArte('guia','Leitura da rota','h3')+
+  (ex.geo?'<p>'+kmFmt(derivaRota.plan(stops.length).legs[stop])+' km neste trecho. O tempo muda com o ritmo efetivo e as pausas.</p>':'<p>'+f.tempo+' etapas de marcha · '+(prep.ritmo==='com-pausas'?'95':'75')+' min simulados por etapa, sem contar pausas.</p>')+
+  (ex.parada?.observou?'<p>Na saída: '+a.temperatura+' °C, umidade '+a.ur+'%. '+(a.mata?'Ar úmido e pouco vento sob a copa.':'Ar mais seco; exposição ao sol depende do horário e do terreno.')+'</p>':'<p>A observação do terreno no oásis revela mais condições antes da partida.</p>')+'</div>';
+}
+function cartaEmMarcha(){
+ if(phase!=='transito')return '';
+ const c=arExp(ex,route);
+ return '<details class="card"><summary>Observar o trecho</summary><p>'+(c.rajada?'Rajadas de areia reduzem a visibilidade neste horário.':routeInfo[route][1])+' A leitura descreve o momento e não antecipa como a equipe vai reagir.</p></details>';
+}
+// Sinais de jogo, não limiares clínicos. Um mesmo problema só reaparece após recuperação.
+function atualizarObservacoes(){
+ if(mode!=='Solo'||!ex.geo)return null;
+ const estado=ex.geo.observacoes??={};
+ const maxHeat=ex.gente.reduce((i,p,j,a)=>p.calor>a[i].calor?j:i,0);
+ const minWater=ex.gente.reduce((i,p,j,a)=>p.agua<a[i].agua?j:i,0);
+ const minEnergy=ex.gente.reduce((i,p,j,a)=>p.energia<a[i].energia?j:i,0);
+ const c=lerCamelo(ex.camelo,ex), sky=arExp(ex,route), n=i=>ex.gente[i].nome;
+ const rows=[
+  ['calor',ex.gente[maxHeat].calor,19,13,'Noor · '+n(maxHeat)+': '+nfmt(lerPessoa(ex.gente[maxHeat]).temp,1)+' °C e '+lerPessoa(ex.gente[maxHeat]).fc+' bpm após a marcha.'],
+  ['agua',100-ex.gente[minWater].agua,37,30,'Noor · hidratação de '+n(minWater)+': '+nfmt(ex.gente[minWater].agua,0)+'/100. Torin · estoque de água: '+soma(ex).agua+' porções.'],
+  ['carga',c.excesso,5,2,'Torin · camelo com '+c.carga+' unidades de carga para um limite atual de '+c.limite+'.'],
+  ['esforco',30-ex.gente[minEnergy].energia,19,15,'Ayo e Sasha · '+n(minEnergy)+' terminou a marcha com '+nfmt(ex.gente[minEnergy].energia,1)+'/30 de energia. Confira o desgaste antes de manter os postos.'],
+  ['areia',Number(sky.rajada),1,0,'Ayo · rajadas de areia reduziram a visibilidade.']
+ ];
+ const itens=[];
+ for(const [id,valor,abre,fecha,leitura] of rows){
+  if(estado[id]&&valor<=fecha)estado[id]=false;
+  if(!estado[id]&&valor>=abre){estado[id]=true;itens.push({id,leitura});}
+ }
+ return itens.length?{tipo:'observacoes',itens}:null;
+}
+function fichaDecisao(){
+ if(!decisaoPendente||!acaoComando())return '';
+ const vento=decisaoPendente==='rajada', avisos=decisaoPendente?.tipo==='observacoes'?decisaoPendente.itens:null;
+ return '<section class="card route-decision">'+tituloArte('guia',avisos?'A equipe trouxe novas leituras':vento?'Mudança na estrada':'Decisão no trecho','h3')+
+ (avisos?'<ul class="sinal-estrada">'+avisos.map(x=>'<li>'+escSolo(x.leitura)+'</li>').join('')+'</ul>':'<p>'+(vento?'A areia passou a cruzar o caminho em rajadas. A visibilidade caiu.':route==='mata'?'O vento enfraqueceu sob a copa. O ar segue úmido e o suor não evapora na mesma proporção.':'O próximo trecho está exposto e o sol mudou de posição. O corpo de cada integrante pode responder de forma diferente.')+'</p>')+
+ '<p>Consulte as leituras ou os suprimentos antes de confirmar. A decisão fica no Diário.</p><div class="pair">'+b('Ver integrantes','navTab(1)')+b('Ver estoque','navTab(2)')+(avisos?b('Ver camelo e carga','navTab(3)'):'')+'</div>'+
+ '<div class="order-choices">'+b('Manter o ritmo atual',"decidirTrecho('manter')",'full')+b('Mudar para marcha moderada',"decidirTrecho('moderada')",'full')+b('Pausar 30 min aqui',"decidirTrecho('pausa')",'full')+'</div></section>';
+}
+function decidirTrecho(k){
+ if(!acaoComando()||phase!=='transito'||!decisaoPendente||!['manter','moderada','pausa'].includes(k))return;
+ const texto={manter:'Manteve o ritmo atual',moderada:ex.geo?'Limitou o ritmo a '+nfmt(Math.min(ex.geo.pace,4),1)+' km/h':'Escolheu marcha moderada',pausa:'Fez uma pausa de 30 min'}[k];
+ decisoesTrecho.push({turno:legHour+1,sinal:typeof decisaoPendente==='object'?decisaoPendente.itens.map(x=>x.id).join(', '):decisaoPendente,texto,hora:horaJornada(),km:ex.geo?.m});
+ if(decisaoPendente?.tipo==='observacoes')for(const o of decisaoPendente.itens)anotarSolo('Leitura · '+o.leitura);
+ anotarSolo('Decisão do trecho · '+texto+'.');
+ decisaoPendente='';
+ if(k==='moderada'){prep.ritmo='com-pausas';if(ex.geo)ex.geo.pace=Math.min(ex.geo.pace,4);}
+ if(k==='pausa'){uiAbrigo='aberto';rest(1,true);return;}
+ note=texto+'.';render();
+}
+function limitesDaTravessia(e){
+ const limites=[];
+ for(const p of e.gente){
+  if(p.calor>=35)limites.push({nome:p.nome,tipo:'limite térmico'});
+  if(p.estado<=0)limites.push({nome:p.nome,tipo:'condição funcional no mínimo'});
+ }
+ if(e.camelo.calor>=32)limites.push({nome:'Camelo',tipo:'limite térmico'});
+ if(e.camelo.energia<=2)limites.push({nome:'Camelo',tipo:'reserva de energia no limite'});
+ if(e.camelo.agua<=2)limites.push({nome:'Camelo',tipo:'reserva hídrica no limite'});
+ return limites;
+}
+function logDecisaoBalanco(texto){
+ decisoesTrecho.push({texto,hora:horaJornada(),km:ex.geo?.m,turno:legHour+1});
+}
+function guardarTrecho(interrompido=false,motivos=[]){
+ if(!trechoAntes||trechos.some(t=>t.i===stop))return;
+ trechos.push({i:stop,de:stops[stop],para:stops[stop+1],rota:route,inicio:trechoAntes,fim:fotoExp(ex),decisoes:[...decisoesTrecho],interrompido,motivos});
+}
+const sinalDelta=(n,dec=0)=> (n>0?'+':'')+nfmt(n,dec);
+function resumoTrecho(t){
+ if(!t)return '';
+ return '<section class="card monitor">'+tituloArte('gente','Balanço do trecho','h3')+
+  '<p>'+title(t.de)+' → '+title(t.para)+' · '+routeInfo[t.rota][0]+'</p><p>'+t.inicio.hora+' → '+t.fim.hora+' · '+(t.fim.min-t.inicio.min)+' min simulados.'+(t.fim.km!=null?' · '+kmFmt(t.fim.km-t.inicio.km)+' km neste trecho.':'')+'</p>'+
+  '<div class="order-list"><div class="balance-head">Mudança individual: temperatura interna · hidratação · energia</div>'+
+  t.fim.gente.map((p,i)=>{const a=t.inicio.gente[i];return '<div class="row"><strong>'+p.nome+'</strong><span>'+sinalDelta(p.calor-a.calor,1)+' °C · '+sinalDelta(p.agua-a.agua)+' pts · '+sinalDelta((p.energia-a.energia)/30*100)+' pts</span></div>'}).join('')+'</div>'+
+  '<p>Reserva de água: '+t.inicio.estoque.agua+' → '+t.fim.estoque.agua+' porções. Carga / limite do camelo: '+t.fim.camelo.carga+' / '+t.fim.camelo.limite+' u.</p>'+
+  (t.decisoes.length?'<details><summary>Decisões registradas neste trecho</summary>'+t.decisoes.map(d=>'<p>'+d.hora+' · '+escSolo(d.texto)+'</p>').join('')+'</details>':'')+'</section>';
+}
+function diarioSolo(){
+ const registros=journal.length?journal.map(x=>'<div class="row">'+escSolo(x)+'</div>').join(''):'<p>O Diário começa quando a expedição é formada.</p>';
+ return '<section class="card">'+tituloArte('diario','Diário')+(journal.length?b('Baixar diário','baixarDiario()','compact'):'')+registros+'</section>';
+}
+function baixarDiario(){
+ if(!journal.length)return;
+ const conteudo=['DERIVA · Caravana entre Oásis','',...journal,'','© Prof. Mário César Nascimento, PhD · Fisiologia Interativa'].join('\n');
+ arquivoPessoal('diario-deriva-caravana.txt',conteudo);
+}
+function arquivoPessoal(nome,conteudo){
+ const url=URL.createObjectURL(new Blob([conteudo],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function guardarReflexao(v){reflexao=v.slice(0,2000);}
+function painelFinal(){
+ if(mode==='Solo'&&ex.geo)return balancoTravessia();
+ return painelFinalPrevia();
+}
+function registrarLeituraBalanco(evento){
+ if(mode!=='Solo'||!Array.isArray(ex.geo?.balanco?.leituras))return;
+ const pontos=ex.geo.balanco.leituras;
+ const f=fotoExp(ex), p={min:f.min,km:f.km,stop,evento,cam:f.camelo,hum:f.gente.map(x=>({i:x.i,calor:x.calor,agua:x.agua}))};
+ // Uma leitura por instante; a última leitura reflete o estado após os comandos sem avanço de relógio.
+ if(pontos.at(-1)?.min===p.min&&pontos.at(-1)?.stop===p.stop)pontos[pontos.length-1]=p;else pontos.push(p);
+}
+function graficoBalanco(pontos,titulo,unidade,fmt,dica){
+ const p=pontos.filter(o=>Number.isFinite(o.min)&&Number.isFinite(o.valor));
+ if(p.length<3||p.at(-1).min<=p[0].min)return '';
+ const menor=Math.min(...p.map(o=>o.valor)),maior=Math.max(...p.map(o=>o.valor));
+ const margem=(maior-menor)*.12||.5,isIndice=unidade==='/100',min=isIndice?Math.max(0,menor-margem):menor-margem,max=isIndice?Math.min(100,maior+margem):maior+margem;
+ const x=t=>55+310*(t-p[0].min)/(p.at(-1).min-p[0].min), y=v=>125-100*(v-min)/(max-min);
+ const line=p.map(o=>x(o.min).toFixed(1)+','+y(o.valor).toFixed(1)).join(' ');
+ const ticks=[min,(min+max)/2,max].map(v=>'<line x1="50" x2="367" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" opacity=".23"/><text x="46" y="'+(y(v)+4)+'" text-anchor="end">'+escSolo(fmt(v))+'</text>').join('');
+ const dots=p.map((o,i)=>i===0||i===p.length-1||p.length<=24?'<circle cx="'+x(o.min)+'" cy="'+y(o.valor)+'" r="2.7" fill="currentColor"/>':'').join('');
+ return '<figure class="balance-chart"><figcaption><strong>'+escSolo(titulo)+'</strong> · '+escSolo(unidade)+'</figcaption>'+
+  '<svg aria-hidden="true" viewBox="0 0 380 158">'+ticks+'<polyline points="'+line+'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>'+dots+
+  '<text x="55" y="148">Início</text><text x="365" y="148" text-anchor="end">'+nfmt((p.at(-1).min-p[0].min)/60,1)+' h depois</text></svg>'+
+  '<p class="balance-chart-reading">'+escSolo(fmt(p[0].valor)+' → '+fmt(p.at(-1).valor)+' '+unidade+' · '+p.length+' leituras. '+dica)+'</p>'+
+  '<details><summary>Leituras do gráfico</summary><table><thead><tr><th scope="col">Dia / hora</th><th scope="col">Distância</th><th scope="col">'+escSolo(unidade)+'</th></tr></thead><tbody>'+
+  p.map(o=>'<tr><td>Dia '+derivaRota.day(o.min)+' · '+String(Math.floor(o.min%1440/60)).padStart(2,'0')+':'+String(o.min%60).padStart(2,'0')+'</td><td>'+kmFmt(o.km)+' km</td><td>'+escSolo(fmt(o.valor))+'</td></tr>').join('')+'</tbody></table></details></figure>';
+}
+function graficosDaTravessia(t,alvo){
+ const logs=ex.geo?.balanco?.leituras;
+ if(!Array.isArray(logs)||!t)return '';
+ const pts=logs.filter(p=>p.stop===t.i&&p.min>=t.inicio.min&&p.min<=t.fim.min);
+ if(pts.length<3)return '';
+ const who=ex.gente.findIndex(p=>p.nome===alvo), cam=who<0, nome=cam?'Camelo':alvo;
+ const by=(k,base=pts)=>base.map(p=>({...p,valor:cam?p.cam?.[k==='calor'?'temp':'agua']:p.hum?.[who]?.[k]}));
+ return '<section aria-label="Gráficos do último trecho">'+
+  graficoBalanco(by('calor'),'Temperatura · '+nome,'°C',v=>nfmt(v,1),'Tempo simulado no trecho.')+
+  '<details><summary>Ver também hidratação</summary>'+graficoBalanco(by('agua'),'Hidratação · '+nome,'/100',v=>nfmt(v,0),'Índice didático; não representa porcentagem de água corporal.')+'</details>'+
+  (logs.some(p=>p.stop!==t.i)?'<details><summary>Ver temperatura ao longo da travessia</summary>'+graficoBalanco(by('calor',logs),'Temperatura · '+nome,'°C',v=>nfmt(v,1),'Leituras registradas ao longo da travessia.')+'</details>':'')+'</section>';
+}
+function balancoTravessia(){
+ const trecho=trechos.at(-1), ini=trecho?.inicio, fim=trecho?.fim;
+ const motivos=limit&&Array.isArray(trecho?.motivos)?trecho.motivos:[];
+ const alvo=motivos.find(m=>m.tipo==='limite térmico')?.nome||motivos[0]?.nome;
+ const pessoaI=ini?.gente.find(p=>p.nome===alvo), pessoaF=fim?.gente.find(p=>p.nome===alvo);
+ const valid=n=>typeof n==='number'&&Number.isFinite(n);
+ const faixa=(a,b,d,u)=>valid(a)&&valid(b)?nfmt(a,d)+' → '+nfmt(b,d)+' '+u:null;
+ const itens=alvo&&alvo!=='Camelo'&&pessoaI&&pessoaF?
+  [['Temperatura de '+alvo,faixa(pessoaI.calor,pessoaF.calor,1,'°C')],['Condição funcional de '+alvo,faixa(pessoaI.condicao,pessoaF.condicao,0,'/100')]]:
+  [['Temperatura do camelo',faixa(ini?.camelo?.temp,fim?.camelo?.temp,1,'°C')],['Carga / limite do camelo',ini?.camelo&&fim?.camelo?ini.camelo.carga+'/'+ini.camelo.limite+' → '+fim.camelo.carga+'/'+fim.camelo.limite+' u.':null]];
+ const stat=ex.geo.balanco, d=trecho?.decisoes?.at(-1), leitura=ini&&fim&&valid(ini.km)&&valid(fim.km)?'Km '+kmFmt(ini.km)+' → '+kmFmt(fim.km)+' · '+routeInfo[trecho.rota][0]:'Trecho final';
+ const horario=d&&valid(d.km)?'Km '+kmFmt(d.km)+' · ':'';
+ return '<section class="card monitor balance-end">'+tituloArte('diario','Balanço da Travessia','h3')+
+  '<p><strong>'+(limit?'Travessia interrompida':'Cinco integrantes e o camelo chegaram ao destino')+'</strong> · '+trechos.filter(x=>!x.interrompido).length+' de '+(stops.length-1)+' trechos concluídos.</p>'+
+  (limit?'<p><strong>Motivo registrado:</strong> '+(motivos.length?escSolo(motivos.map(m=>m.nome+' · '+m.tipo).join('; '))+'.':'O registro desta partida não identifica o limite específico.')+'</p>':'')+
+  (ini&&fim?'<h3>O que os dados mostram</h3><p>'+escSolo(leitura)+'</p><div class="indicators">'+itens.filter(([,v])=>v).map(([k,v])=>'<div><span>'+escSolo(k)+'</span><strong>'+escSolo(v)+'</strong></div>').join('')+'</div>':'')+
+  graficosDaTravessia(trecho,alvo)+
+  (d?'<p><strong>Decisão executada no trecho:</strong> '+escSolo(horario+d.hora+' · '+d.texto)+'.</p>':'')+
+  '<details><summary>Distância, tempo e recursos</summary><p>Água no estoque final: '+soma(ex).agua+' porções. Água distribuída: '+ex.consumo.agua+' porções. Água descartada: '+ex.perdas.agua+' porções.</p>'+
+  (stat?'<p>Em marcha: '+stat.marcha+' min · pausas na estrada: '+stat.pausa+' min · tempo nas paradas (sem pernoite): '+stat.estacao+' min · pernoites: '+stat.pernoite+' min.</p>':'<p>Esta partida salva não tem totais de tempo por atividade.</p>')+'</details>'+
+  (stat?'<details><summary>Tarefas e descanso por integrante</summary><p>Tarefas em dupla contam uma participação para cada pessoa. O descanso abaixo é o programado individualmente na parada, sem incluir pernoites nem pausas coletivas.</p><table><thead><tr><th scope="col">Integrante</th><th scope="col">Tarefas</th><th scope="col">Descanso</th></tr></thead><tbody>'+ex.gente.map((p,i)=>'<tr><th scope="row">'+escSolo(p.nome)+'</th><td>'+stat.pessoas[i].tarefas+'</td><td>'+stat.pessoas[i].descanso+' min</td></tr>').join('')+'</tbody></table></details>':'')+
+  '<details><summary>Rever os balanços por trecho</summary>'+trechos.map(resumoTrecho).join('')+'</details>'+
+  balancoPessoal()+
+  '<div class="pair">'+b('Abrir diário','navTab(4)')+b('Baixar diário','baixarDiario()')+'</div><p class="quiet">Resultados e limites de um modelo didático.</p></section>';
+}
+function painelFinalPrevia(){
+ const h=trechos.flatMap(t=>t.fim.gente).reduce((min,p)=>!min||p.agua<min.agua?p:min,null);
+ const t=trechos.flatMap(t=>t.fim.gente).reduce((max,p)=>!max||p.calor>max.calor?p:max,null);
+ return '<section class="card monitor">'+tituloArte('diario','Leitura da expedição','h3')+
+  '<p>'+trechos.filter(x=>!x.interrompido).length+' de '+(stops.length-1)+' trechos concluídos. '+(limit?'A jornada foi interrompida quando um limite didático do simulador foi atingido.':'A equipe chegou ao destino.')+'</p>'+
+  (h&&t?'<p>Nos resumos de trecho, a menor hidratação registrada foi de '+h.nome+' ('+nfmt(h.agua)+'/100). A maior temperatura interna foi de '+t.nome+' ('+nfmt(t.calor,1)+' °C).</p>':'')+
+  '<details><summary>Rever os balanços por trecho</summary>'+trechos.map(resumoTrecho).join('')+'</details>'+
+  balancoPessoal()+
+  '<div class="pair">'+b('Abrir diário','navTab(4)')+b('Baixar diário','baixarDiario()')+'</div></section>';
+}
+const manualSolo=()=>'<details class="card"><summary>Manual de campo · como jogar</summary><ol><li>No oásis, escolha quem busca recursos, monta abrigo, cuida do camelo, observa ou descansa. Avance o relógio para concluir as ordens.</li><li>Antes de sair, confira pessoal, carga, água, rota e ritmo.</li><li>Na estrada, observe os sinais, decida quando marchar, redistribuir carga, entregar porções ou pausar.</li><li>Em marcha, use “Prever a resposta do corpo” para testar uma ação. Compare a leitura com sua previsão e mude uma condição sem gastar recursos.</li><li>Em cada chegada, compare as leituras com a saída. Use o Diário para explicar o desfecho.</li></ol><p>Modelo de ensino, sem prescrição. A partida Solo é salva só neste navegador quando o armazenamento está disponível. As previsões e reflexões novas não vão para o Diário. São apagadas ao voltar à capa ou recarregar.</p></details>';
+
+// Caderno pessoal da sessão. Nenhum destes campos integra ex, journal ou o salvamento Solo.
+const SINAIS = {
+ temp: {nome:'Temperatura interna', unidade:' °C', casas:1},
+ agua: {nome:'Hidratação', unidade:'/100', casas:0},
+ fc: {nome:'Frequência cardíaca', unidade:' bpm', casas:0}
+};
+const direcoes = {'-1':'Cai','0':'Fica igual','1':'Sobe'};
+const tendencias = {'-1':'Menor','0':'Igual','1':'Maior'};
+const tentativas = [];
+let rascunho=null, ultimaAcao=null, estudoAberto=false, legadoPrivado='';
+function limparCaderno(){
+ tentativas.length=0;
+ rascunho=null;ultimaAcao=null;estudoAberto=false;revisada=null;reflexao='';
+}
+function medidaDaPessoa(p){
+ const {temp,fc}=lerPessoa(p);
+ return {temp,fc,agua:p.agua,suor:p.suor,evap:p.evaporado,carga:peso(p.bolsa)};
+}
+const nivel=(dados,k)=>Number(dados[k].toFixed(SINAIS[k].casas));
+const comUnidade=(dados,k)=>nfmt(dados[k],SINAIS[k].casas)+SINAIS[k].unidade;
+function situacaoAtual(){
+ // Uma mudança de plano, água, carga ou horário invalida a hipótese ainda não executada.
+ return JSON.stringify([stop,legHour,ex.min,route,ex.geo?.pace,prep.ritmo,uiAbrigo,ex.postos,
+  ex.gente.map(p=>[p.agua,p.comida,p.bolsa]),ex.camelo.bolsa,ex.camelo.agua,ex.camelo.energia]);
+}
+function roteiro(){
+ const situacao=situacaoAtual();
+ if(!rascunho||rascunho.situacao!==situacao){
+  const i=(stop+legHour)%5;
+  rascunho={situacao,i,k:['temp','agua','fc'][stop%3],n:0,dir:'',motivo:''};
+ }
+ return rascunho;
+}
+function escolherPrevisao(campo,valor){
+ const a=roteiro();
+ if(campo==='k'&&Object.hasOwn(SINAIS,valor))a.k=valor;
+ else if(campo==='i'&&ex.gente[Number(valor)])a.i=Number(valor);
+ else if(campo==='n'&&[0,1,2,3].includes(Number(valor)))a.n=Number(valor);
+ else return;
+ a.dir='';a.motivo='';
+ render();
+}
+function abrirEstudo(){
+ estudoAberto=!estudoAberto;
+ render();
+ document.getElementById('botao-previsao')?.focus?.({preventScroll:true});
+}
+function opcoesDeSentido(chave,rotulos,sel,rotulo){
+ return '<div class="f-direcoes" role="group" aria-label="'+rotulo+'">'+['-1','0','1'].map(x=>
+  '<button type="button" aria-pressed="'+(x===sel)+'" onclick="marcarSentido('+chave+',this)" data-sentido="'+x+'">'+rotulos[x]+'</button>').join('')+'</div>';
+}
+function marcarSentido(idx,el){
+ const r=idx<0?roteiro():tentativas[idx];
+ if(!r||r.comparou)return;
+ r.dir=el.dataset.sentido;
+ for(const outro of el.parentElement.children)outro.setAttribute('aria-pressed',String(outro===el));
+}
+function nomeRitmo(){
+ return ex.geo?nfmt(ex.geo.pace,1)+' km/h':prep.ritmo==='constante'?'contínua':'moderada';
+}
+function textoDaAcao(n){
+ const lona=uiAbrigo==='montada'&&soma(ex).lona;
+ return n?'Pausa de '+(n*30)+' min '+(lona?'sob a lona':'no local'):'Marcha · '+nomeRitmo();
+}
+function painelPrevisao(){
+ if(!acaoComando()||phase!=='transito'||decisaoPendente||geoPernoitePendente())return '';
+ const a=roteiro(),nome=nomeExp(a.i),s=SINAIS[a.k],v=medidaDaPessoa(ex.gente[a.i]);
+ const sair=estudoAberto?'Fechar previsão':'Prever a resposta do corpo';
+ const id='id="botao-previsao" type="button" aria-expanded="'+estudoAberto+'"';
+ return '<section class="card estudo"><div class="eyebrow">Antes de agir · opcional</div>'+
+  '<button '+id+' class="full" onclick="abrirEstudo()">'+sair+'</button>'+
+  (!estudoAberto?'':'<form onsubmit="executarPrevisao();return false" autocomplete="off">'+
+   escolha('Decisão a testar',"escolherPrevisao('n',this.value)",[0,1,2,3].map(n=>[n,textoDaAcao(n)]),a.n)+
+   '<div class="f-selecao">'+escolha('Integrante',"escolherPrevisao('i',this.value)",ex.gente.map((p,i)=>[i,p.nome]),a.i)+
+   escolha('Indicador',"escolherPrevisao('k',this.value)",Object.entries(SINAIS).map(([k,s])=>[k,s.nome]),a.k)+'</div>'+
+   '<p>'+s.nome+' de '+nome+' agora <strong>'+comUnidade(v,a.k)+'</strong>. O que você espera ao fim dessa ação?</p>'+
+   opcoesDeSentido(-1,direcoes,a.dir,'Previsão da mudança')+
+   '<label class="field">Que mecanismo explicaria essa mudança?'+
+   '<textarea rows="2" maxlength="360" oninput="rascunho.motivo=this.value" placeholder="Ligue a decisão à resposta do corpo.">'+escSolo(a.motivo)+'</textarea></label>'+
+   '<small>Use os controles de ritmo e de lona para ajustar o plano antes de prever. As anotações ficam só nesta tela de jogo, fora do Diário.</small>'+
+   '<p id="erro-previsao" role="alert"></p><button class="gold full" type="submit">'+(a.n?'Registrar e pausar '+a.n*30+' min':'Registrar e marchar')+'</button>'+
+   '<small>Esta ação avança o relógio. Os controles comuns seguem disponíveis para jogar sem previsão.</small></form>')+'</section>';
+}
+function avisarPrevisao(msg,id='erro-previsao'){
+ const el=document.getElementById(id);
+ if(el)el.textContent=msg;
+ return false;
+}
+function executarPrevisao(){
+ if(!acaoComando()||phase!=='transito'||decisaoPendente||geoPernoitePendente())return false;
+ const a=roteiro();
+ if(!Object.hasOwn(direcoes,a.dir)||!a.motivo.trim())return avisarPrevisao('Escolha uma direção e explique o mecanismo antes de registrar.');
+ const antes=tentativas.length;
+ if(a.n)rest(a.n,false,a);else step(a);
+ if(tentativas.length===antes)return false;
+ focarDecisao();
+ return true;
+}
+function focarDecisao(){
+ const el=document.getElementById('resposta-fisiologica');
+ el?.focus?.({preventScroll:true});el?.scrollIntoView?.({block:'start'});
+}
+// Dados medidos no intervalo exato da ação. A rota de comparação parte de uma cópia
+// da mesma caravana sem ler ou alterar o histórico, o relógio ou os recursos da partida.
+function antesDaDecisao(n,move,a){
+ const i=a?.i??(stop+legHour)%5,k=a?.k??['temp','agua','fc'][stop%3];
+ const alt=JSON.parse(JSON.stringify({min:ex.min,seed:ex.seed,camelo:ex.camelo,gente:ex.gente,postos:ex.postos}));
+ const reg={i,k,n,rota:route,trecho:stop,km:ex.geo?.m,min:ex.min,hora:horaJornada(),acao:textoDaAcao(n),
+   antes:medidaDaPessoa(ex.gente[i]),clima:arExp(ex,route),lona:n>0&&uiAbrigo==='montada'&&soma(ex).lona>0};
+ if(a){reg.previsao=a.dir;reg.motivo=a.motivo.trim();reg.dir='';reg.porque='';reg.revisao='';reg.evidencia='';reg.comparou=false;}
+ if(n){
+  const tempo=(n===1?2:n-1);
+  reg.troca='pausar '+tempo*30+' min em vez de '+n*30+' min, no mesmo local e com a mesma proteção';
+  agirExp(alt,route,prep.ritmo,tempo,uiAbrigo);
+ }else if(move){
+  const chosen=derivaRota.pace(move.chosen<=4.5?move.chosen+1:move.chosen-1);
+  const effective=geoCtx(chosen).effective,minutes=derivaRota.timeFor(move.to-move.from,effective);
+  reg.troca='escolher '+nfmt(chosen,1)+' km/h no mesmo percurso de '+kmFmt(move.to-move.from)+' km';
+  agirExp(alt,route,chosen<=4?'com-pausas':'constante',0,null,{...move,chosen,effective,minutes});
+ }else{
+  const ritmo=prep.ritmo==='constante'?'com-pausas':'constante';
+  reg.troca='escolher marcha '+(ritmo==='constante'?'contínua':'moderada')+' na mesma rodada';
+  agirExp(alt,route,ritmo,0,null,null);
+ }
+ reg.alternativa=medidaDaPessoa(alt.gente[i]);reg.tempoAlt=alt.min-ex.min;
+ return reg;
+}
+function depoisDaDecisao(reg){
+ reg.depois=medidaDaPessoa(ex.gente[reg.i]);reg.tempo=ex.min-reg.min;
+ reg.mudanca=String(Math.sign(nivel(reg.depois,reg.k)-nivel(reg.antes,reg.k)));
+ reg.diferenca=String(Math.sign(nivel(reg.alternativa,reg.k)-nivel(reg.depois,reg.k)));
+ if(reg.previsao!==undefined)tentativas.push(reg);
+ ultimaAcao=reg;rascunho=null;estudoAberto=false;
+}
+function leituraMecanismo(r){
+ const {depois:d,n,k}=r;
+ if(k==='agua')return 'O jogo desconta água pelo suor produzido durante a ação. Só uma parte pode evaporar. Descansar não repõe água automaticamente.';
+ if(k==='fc')return 'O pulso simulado depende do esforço, do calor acumulado e da hidratação. '+(n?'Em repouso, sai a parcela do esforço de marcha.':'Na marcha, entram a carga e a categoria de ritmo escolhida.')+' Uma leitura isolada não separa essas influências.';
+ if(n)return 'O repouso reduz a produção de calor associada à marcha. '+(r.lona?'A lona atenua a exposição ao sol no modelo.':'A exposição ao sol depende da rota e do horário.')+' A temperatura simulada tem um piso.';
+ return 'Na marcha, esforço e radiação favorecem o acúmulo de calor. A parcela do suor que evapora ajuda a dissipá-lo. '+(d.evap<d.suor?'Parte do suor produzido não evaporou.':'Nesta ação o modelo registrou evaporação de todo o suor produzido.');
+}
+function leiturasDoTeste(r){
+ const {antes:a,depois:d}=r;
+ return Object.entries(SINAIS).map(([k,s])=>s.nome+' · '+comUnidade(a,k)+' → '+comUnidade(d,k)).concat(
+  'Índices de produção e evaporação de suor por exposição de referência · '+d.suor+' e '+d.evap+' pontos. A perda total de água também depende da duração.',
+  'Tempo de ação · '+r.tempo+' min');
+}
+function tratarComparacao(idx){
+ const r=tentativas[idx];
+ if(!r||r.comparou)return;
+ if(!r.evidencia||!r.revisao.trim())return avisarPrevisao('Escolha uma leitura e diga como ela sustenta ou muda sua explicação.','erro-contraste');
+ if(!Object.hasOwn(tendencias,r.dir)||!r.porque.trim())return avisarPrevisao('Preveja o resultado da outra decisão e justifique sua previsão.','erro-contraste');
+ r.comparou=true;render();focarDecisao();
+}
+function transferencia(r,idx){
+ const alt=r.alternativa,k=r.k;
+ const sinal=SINAIS[k].nome.toLowerCase(),pergunta='Se você pudesse '+r.troca+', como ficaria a '+sinal+' de '+nomeExp(r.i)+' em relação ao resultado que obteve?';
+ if(!r.comparou)return '<form autocomplete="off" onsubmit="tratarComparacao('+idx+');return false">'+
+  escolha('Qual leitura fundamenta sua interpretação?','tentativas['+idx+'].evidencia=this.value',[['','Escolher uma leitura'],...leiturasDoTeste(r).map((t,i)=>[String(i),t])],r.evidencia)+
+  '<label class="field">O que você manteria ou mudaria na explicação? Por quê?<textarea rows="2" maxlength="360" oninput="tentativas['+idx+'].revisao=this.value">'+escSolo(r.revisao)+'</textarea></label>'+
+  '<h4>Outra decisão</h4><p>'+pergunta+'</p>'+
+  opcoesDeSentido(idx,tendencias,r.dir,'Comparar com a leitura obtida')+
+  '<label class="field">Por que você espera esse resultado?<textarea rows="2" maxlength="360" oninput="tentativas['+idx+'].porque=this.value">'+escSolo(r.porque)+'</textarea></label>'+
+  '<p id="erro-contraste" role="alert"></p><button type="submit" class="gold full">Comparar sem mudar a partida</button></form>';
+ return '<p><strong>Outra decisão</strong> · '+r.troca+'.</p><p>Você previu “'+tendencias[r.dir]+'”. '+(r.dir===r.diferenca?'A direção coincidiu com o cálculo.':'A direção diferiu do cálculo.')+'</p>'+
+  '<p>'+SINAIS[k].nome+' na comparação <strong>'+comUnidade(alt,k)+'</strong> em '+r.tempoAlt+' min, frente a <strong>'+comUnidade(r.depois,k)+'</strong> em '+r.tempo+' min na sua decisão.</p>'+
+  '<p>'+(!r.n?'O ritmo pode mudar tanto o esforço quanto o tempo de exposição.':'O tempo de pausa influencia a recuperação e a exposição ao ambiente.')+
+  (r.diferenca==='0'?' Na precisão da tela, as leituras coincidem. Que outro sinal você compararia para distinguir as duas situações?':' Que outra leitura ajudaria a explicar a diferença?')+'</p>'+
+  '<details class="pessoal"><summary>Rever minhas justificativas</summary><p>'+escSolo(leiturasDoTeste(r)[r.evidencia])+'</p><p>'+escSolo(r.revisao)+'</p><p>'+escSolo(r.porque)+'</p></details>';
+}
+function resultadoFisiologico(r,final=false){
+ if(!r)return '';
+ const idx=tentativas.indexOf(r),dados=leiturasDoTeste(r),real=idx>=0;
+ const direcao={'-1':'A leitura caiu.','0':'A leitura se manteve na precisão da tela.','1':'A leitura subiu.'}[r.mudanca];
+ return '<section id="resposta-fisiologica" tabindex="-1" class="card estudo retorno">'+
+  '<div class="eyebrow">Trecho '+(r.trecho+1)+' · '+r.hora+(r.km==null?'':' · km '+kmFmt(r.km))+'</div>'+
+  '<h3>'+nomeExp(r.i)+' · '+r.acao+'</h3><small>'+routeInfo[r.rota][0]+' · '+r.clima.temperatura+' °C e UR '+r.clima.ur+'% no início</small>'+
+  '<p>'+SINAIS[r.k].nome+' <strong>'+comUnidade(r.antes,r.k)+' → '+comUnidade(r.depois,r.k)+'</strong> em '+r.tempo+' min.</p>'+
+  (real?'<p>Você previu “'+direcoes[r.previsao]+'”. '+direcao+' '+(r.previsao===r.mudanca?'O mecanismo que você propôs explica os dados?':'O que poderia explicar a diferença?')+'</p>'+
+   '<details class="pessoal"><summary>Minha explicação inicial</summary><p>'+escSolo(r.motivo)+'</p></details>':'<small>Esta ação foi executada sem previsão registrada.</small>')+
+  '<details><summary>Conferir os outros sinais e o mecanismo</summary>'+dados.map(t=>'<p>'+t+'</p>').join('')+'<p>'+leituraMecanismo(r)+'</p><small>Os índices representam o modelo do jogo.</small></details>'+
+  (real?transferencia(r,idx):(final?'<p>O que mudaria na resposta de '+nomeExp(r.i)+' se você pudesse '+r.troca+'?</p>':''))+
+  (final&&tentativas.length>1?escolha('Rever outra decisão','reverDecisao(Number(this.value))',tentativas.map((t,i)=>[i,'Trecho '+(t.trecho+1)+' · '+t.hora+' · '+nomeExp(t.i)]),idx):'')+
+  '</section>';
+}
+let revisada=null;
+function reverDecisao(i){revisada=tentativas[i];render();focarDecisao()}
+function estudoNaEstrada(){
+ if(!acaoComando()||!ultimaAcao||ultimaAcao.trecho!==stop)return '';
+ return ultimaAcao===tentativas.at(-1)?resultadoFisiologico(ultimaAcao):
+  '<details class="card"><summary>O que mudou na última ação?</summary>'+resultadoFisiologico(ultimaAcao)+'</details>';
+}
+function balancoPessoal(){
+ const r=revisada??tentativas.at(-1)??ultimaAcao;
+ return resultadoFisiologico(r,true)+'<div class="reflexao-privada"><h3>Reflexão pessoal · opcional</h3>'+
+  '<p>'+(r?'Qual decisão você tomaria agora para '+nomeExp(r.i)+'? Explique o mecanismo com uma leitura da ação acima.':'Qual decisão de ritmo ou descanso você reveria? Use uma leitura do trecho e explique o mecanismo.')+' Como aplicaria a mesma ideia em um treino em outro horário?</p>'+
+  '<details class="pessoal"><summary>Escrever em particular</summary>'+
+  '<p>As anotações novas só ficam nesta sessão. Recarregar a página ou voltar à capa as apaga. O Diário não as inclui.</p>'+
+  (legadoPrivado?'<p>Esta partida contém uma anotação antiga salva no navegador. Você pode apagá-la abaixo.</p>':'')+
+  '<label class="field">Minha reflexão<textarea autocomplete="off" maxlength="2000" rows="4" oninput="guardarReflexao(this.value)">'+escSolo(reflexao)+'</textarea></label>'+
+  b('Baixar só minha reflexão','baixarReflexao()','full','')+b('Apagar anotações pessoais','apagarAnotacoes()','full','')+
+  '<p id="aviso-nota" role="status"></p></details></div>';
+}
+function baixarReflexao(){
+ if(!reflexao.trim())return avisarPrevisao('Escreva uma reflexão antes de baixar.','aviso-nota');
+ arquivoPessoal('minha-reflexao-deriva.txt',reflexao);
+}
+function apagarAnotacoes(){
+ legadoPrivado='';limparCaderno();revisada=null;salvarSolo();render();
+}
+
+let phase='intro',mode='Solo',tab=0,stop=0,legHour=0,route='dunas',role='Condutor da caravana',points=4,seed=0;
+const LOC={
+ partida:['Oásis do Recomeço','Organize descanso, provisões e carga antes de partir.'],
+ torre:['Oásis da Torre','A torre de arenito dá uma referência para orientar a partida.'],
+ nascente:['Oásis da Nascente','Água mais disponível; pouca comida à vista.'],
+ falesias:['Oásis das Falésias','Os terraços guardam mantimentos. O poço é estreito.'],
+ pomar:['Oásis do Pomar','Entre as árvores baixas há frutos e sombra.'],
+ pocas:['Oásis das Poças','Água rasa entre as pedras e pouca área de cultivo.'],
+ entreposto:['Oásis do Entreposto','Um abrigo de lona e material para pequenos reparos.'],
+ dunasoasis:['Oásis das Dunas','As dunas cercam um poço; a sombra é curta.'],
+ pedras:['Oásis das Pedras','O caminho sai por terreno pedregoso, com sombra descontínua.'],
+ nevoa:['Oásis da Névoa','Névoa baixa sobre a água; o horizonte demora a aparecer.'],
+ pedraseca:['Oásis da Pedra Seca','Uma rocha larga dá sombra; o entorno é seco.'],
+ chegada:['Oásis da Chegada','A travessia termina junto ao povoado.']
+};
+const POOL=Object.keys(LOC).filter(x=>x!=='partida'&&x!=='chegada');
+function draw(seed,mode,n){
+ let x=(seed>>>0)||1;const pool=POOL.filter(id=>mode==='Solo'||id!=='pedraseca');
+ const chosen=[];for(let i=0;i<n-2;i++){x^=x<<13;x>>>=0;x^=x>>>17;x>>>=0;x^=x<<5;x>>>=0;chosen.push(pool.splice(x%pool.length,1)[0])}
+ return ['partida',...chosen,'chegada'];
+}
+let stops=draw(1,'Solo',4);
+const title=(id)=>LOC[id][0];
+const allowedRoutes=(leg)=>leg===0?['dunas','mata']:['escarpas','planicie'];
+const freshSeed=()=>((Math.random()*0xffffffff)>>>0)||1;
+function briefingTravessia(inline=false){
+ const story='<p>Cinco integrantes e um camelo-bactriano partem do <strong>Oásis do Recomeço</strong> rumo ao <strong>Oásis da Chegada</strong>. São 100 km em quatro dias planejados. Entre dunas e mata, cada decisão de ritmo, água, carga e descanso deixa marcas para o dia seguinte.</p>';
+ const list='<div class="perfis">'+perfisCaravana.map(([n,p,q,d])=>'<article><h4>'+n+'</h4><p><strong>'+p+'</strong></p><p>'+d+'</p><p class="pergunta">'+q+'</p></article>').join('')+'</div>';
+ return '<details class="card perfil-travessia"><summary>'+(inline?'Quem viaja com você':'A história e os cinco integrantes')+'</summary>'+story+list+'</details>';
+}
+const jobs={'Condutor da caravana':'Chefe da caravana. Coordena a partida, o ritmo e as decisões.','Guia de terreno':'Lê carta, terreno, sombra, vento e umidade e avisa o grupo.','Gestor de água':'Confere o estoque de água e responde aos pedidos de porções.','Mantimentos e abrigo':'Cuida das rações e organiza abrigo, sombra e descanso do grupo.','Carregador e condutor do camelo':'Conduz e cuida do camelo, confere arreios, peso, distribuição de carga e pausas do animal.'};
+const routeInfo={dunas:['Dunas Abertas','Sol direto, ar mais seco e areia fofa.','dunas'],mata:['Mata do Cânion','Copa fechada, ar úmido, vento fraco e piso irregular.','mata'],escarpas:['Passagem das Escarpas','Passagem estreita, chão irregular e sombra descontínua de rocha.','escarpas'],planicie:['Planície de Pedra','Terreno aberto, solo firme e sem sombra contínua.','planicie']};
+const PREPAROS={ritmo:'constante',carga:'agua-extra'};
+let prep={...PREPAROS}, limit=false, journal=[];
+const prepControls=()=>ex.geo?seletorRitmo():'<div class="card"><h3>Ritmo de saída</h3><div class="pair">'+prepButton('ritmo','constante','Marcha contínua')+prepButton('ritmo','com-pausas','Marcha moderada')+'</div><p>O estoque e as mochilas podem ser organizados nas abas <strong>Estoque</strong> e <strong>Camelo</strong>.</p></div>';
+const prepButton=(key,value,label)=>'<button aria-pressed="'+(prep[key]===value)+'" onclick="setPrep(this.dataset.key,this.dataset.value)" data-key="'+key+'" data-value="'+value+'">'+label+'</button>';
+function setPrep(k,v){if(!acaoComando()||!Object.hasOwn(PREPAROS,k))return;prep[k]=v;render()}
+function escolherPapel(j){if(mode!=='Caravana'||phase!=='entrada'||!Object.hasOwn(jobs,j))return; role=j; uiPessoa=null; render()}
+const iconeDaAcao=(label)=>{
+ if(/água/i.test(label))return 'agua';
+ if(/r[aã]ção|rações/i.test(label))return 'mantimentos';
+ if(/paus|lona|abrigo/i.test(label)&&!label.includes('vídeo'))return 'abrigo';
+ if(/carga|mochila|descart|item para/i.test(label))return 'carga';
+ if(/suprimentos|estoque/i.test(label))return 'estoque';
+ if(/camelo|Caravana/i.test(label))return 'caravana';
+ if(/marcha|caminhada|rodada|ritmo/i.test(label))return 'gente';
+ if(/partida|desfecho/i.test(label))return 'comando';
+ if(/oásis|capa/i.test(label))return 'oasis';
+ return '';
+};
+const b=(label,fn,cl='',key=iconeDaAcao(label))=>'<button class="'+cl+(key?' action-autor':'')+'" onclick="'+fn+'">'+(key?arteIcone(key)+'<span class="action-copy">'+label+'</span>':label)+'</button>';
+const art=(key)=>' data-scene="'+key+'" style="--art:url('+A[key]+')"';
+function go(p){if(p==='intro'){limparCaderno();legadoPrivado='';}phase=p;tab=0;render();window.scrollTo(0,0)}
+function begin(m){reiniciarComando();mode=m;stop=0;legHour=0;role='Condutor da caravana';journal=[];prep={...PREPAROS};ex=criarExp();limit=false;pMedida=[];uiPessoa=null;uiCamelo='animal';uiAbrigo='aberto';uiConsumo=0;descarte=null;note='';go('entrada')}
+function play(chosenSeed=freshSeed()){seed=chosenSeed;ex=criarExp(seed);if(mode==='Solo'){ex.geo={m:0,pace:4,rest:[],balanco:{marcha:0,pausa:0,estacao:0,pernoite:0,leituras:[],pessoas:Array.from({length:5},()=>({tarefas:0,descanso:0}))}};prep.ritmo='com-pausas';}stops=draw(seed,mode,points);abrirParada(ex,stops[0]);route=allowedRoutes(0)[0];uiConsumo=indicePapel()===4?5:indicePapel();journal.push('Caravana formada. '+stops.map(title).join(' → ')+'.');go('oasis')}
+function depart(){if(phase!=='partida'||geoPernoitePendente())return;legHour=0;ex.rota=route;pMedida=medidas().concat(lerCamelo(ex.camelo,ex));uiAbrigo='aberto';note='';trechoAntes=fotoExp(ex);registrarLeituraBalanco('Partida');decisoesTrecho=[];decisaoPendente='';anotarSolo('Partida: '+routeInfo[route][0]+'. '+(prep.ritmo==='com-pausas'?'Marcha moderada.':'Marcha contínua.')+' Postos: '+ex.postos.map((p,i)=>POSTOS_MARCHA[i]+' → '+nomeExp(p)).join(' · ')+'.');go('transito')}
+function step(estudo=null){
+ if(!acaoComando()||phase!=='transito'||decisaoPendente||geoPernoitePendente())return;
+ let move=null;
+ if(ex.geo){
+  const {j,km,chosen,effective}=geoCtx(), piece=geoProximaMarcha(km);
+  if(!piece)return;
+  move={...piece,chosen,effective,minutes:derivaRota.timeFor(piece.to-piece.from,effective)};
+ }
+ const registroDaAcao=antesDaDecisao(0,move,estudo);
+ pMedida=medidas().concat(lerCamelo(ex.camelo,ex));legHour++;const sky=agirExp(ex,route,prep.ritmo,0,null,move);note='';
+ if(move){ex.geo.m=move.to;if(ex.geo.balanco)ex.geo.balanco.marcha+=move.minutes;anotarSolo('Marcha: '+kmFmt(move.to-move.from)+' km em '+move.minutes+' min, a '+nfmt(move.effective,1)+' km/h. Percurso: '+kmFmt(ex.geo.m)+'/100 km.');}
+ const c=lerCamelo(ex.camelo,ex);
+ journal.push(sky.hora+' · '+routeInfo[route][0]+' · marcha '+legHour+': camelo '+c.carga+' / '+c.limite+' u., '+nfmt(c.temp,1)+' °C.'+(sky.rajada?' Rajadas com areia durante a marcha.':''));
+ depoisDaDecisao(registroDaAcao);
+ registrarLeituraBalanco('Marcha');
+ const motivos=limitesDaTravessia(ex);
+ if(motivos.length){
+  limit=true;guardarTrecho(true,motivos);anotarSolo('Travessia interrompida antes do próximo oásis. Limites registrados: '+motivos.map(m=>m.nome+' · '+m.tipo).join('; ')+'.');go('desfecho');return
+ }
+ if(ex.geo?ex.geo.m===derivaRota.plan(stops.length).marks[stop+1]:legHour===CAMINHOS[route].tempo){guardarTrecho();anotarSolo('Chegada: '+title(stops[stop+1])+'.');go('resumo')}else{if(!geoPernoitePendente()){decisaoPendente=atualizarObservacoes()||(legHour===1?(arExp(ex,route).rajada?'rajada':'terreno'):'');if(decisaoPendente)anotarSolo('Novas leituras no trecho. Aguardando decisão do comandante.');}render()}
+}
+function replan(){if(!acaoComando())return;prep.ritmo=prep.ritmo==='constante'?'com-pausas':'constante';registro('Ritmo escolhido: '+(prep.ritmo==='constante'?'marcha contínua':'marcha moderada')+'.')}
+function rest(n,jaRegistrada=false,estudo=null){
+ if(!acaoComando()||phase!=='transito'||geoPernoitePendente()||![1,2,3].includes(n))return;
+ const registroDaAcao=antesDaDecisao(n,null,estudo);
+ pMedida=medidas().concat(lerCamelo(ex.camelo,ex));const sky=agirExp(ex,route,prep.ritmo,n,uiAbrigo);
+ depoisDaDecisao(registroDaAcao);
+ if(ex.geo?.balanco)ex.geo.balanco.pausa+=n*30;
+ registrarLeituraBalanco('Pausa');
+ if(mode==='Solo'&&!jaRegistrada)logDecisaoBalanco('Fez uma pausa de '+n*30+' min');
+ const c=lerCamelo(ex.camelo,ex);registro(sky.hora+' · Pausa de '+n+' u. · Camelo: '+nfmt(pMedida[5].temp,1)+' → '+nfmt(c.temp,1)+' °C; limite atual '+c.limite+' u.');
+}
+function arrive(){if(phase!=='resumo')return;stop++;if(stop===stops.length-1){anotarSolo('Expedição concluída.');go('desfecho');return}abrirParada(ex,stops[stop]);ordemMsg='';note='';route=allowedRoutes(stop)[0];go('oasis')}
+function openingPause(){
+ const v=document.getElementById('opening-film'),app=document.getElementById('app');
+ v.pause();v.muted=true;v.hidden=true;app.querySelector('.sound').textContent='Ouvir abertura';app.querySelector('.stop-film').hidden=true;
+}
+function openingSound(){
+ const v=document.getElementById('opening-film'),app=document.getElementById('app'),button=app.querySelector('.sound');
+ if(!v.muted&&!v.paused){v.muted=true;button.textContent='Ligar som';return}
+ const restart=v.hidden||v.ended||v.paused||v.duration-v.currentTime<.8;
+ v.hidden=false;if(restart)v.currentTime=0;v.muted=false;button.textContent='Silenciar';
+ const pause=app.querySelector('.stop-film');if(pause)pause.hidden=false;
+ v.play().catch(()=>{v.muted=true;button.textContent='Ouvir abertura'});
+}
+let ultimaFaseRender='';
+function render(){
+ const app=document.getElementById('app'), active=document.activeElement;
+ const current=ultimaFaseRender;
+ const ctl=active?.closest?.('button,select,summary');
+ const attr=ctl?.tagName==='SELECT'?'onchange':'onclick', hook=ctl?.getAttribute?.(attr);
+ const oldDetails=ctl?.closest?.('details');
+ const summary=oldDetails?.querySelector('summary')?.textContent;
+ renderConteudo();
+ ultimaFaseRender=phase;
+ if(mode==='Solo'){
+  if(phase==='desfecho'&&current!==phase){document.getElementById('titulo-balanco')?.focus?.({preventScroll:true});return;}
+  if(current===phase&&ctl&&hook&&app.querySelectorAll){
+   const next=[...app.querySelectorAll(ctl.tagName.toLowerCase())].find(n=>n.getAttribute(attr)===hook);
+   if(next&&!next.disabled){
+    if(oldDetails?.open&&next.closest('details')?.querySelector('summary')?.textContent===summary)next.closest('details').open=true;
+    next.focus({preventScroll:true});
+   }
+  }
+ }
+}
+function renderConteudo(){
+const app=document.getElementById('app');
+prepararQuadroNoturno();salvarSolo();
+if(phase==='intro'){const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ app.innerHTML='<div class="card scene cover"'+art('capa')+'><video id="opening-film" class="media" poster="'+A.capa+'" src="art/abertura.mp4" playsinline muted '+(reduced?'preload="none"':'autoplay preload="metadata"')+' aria-hidden="true"></video>'+b('Ouvir abertura','openingSound()','sound')+(reduced?'<button hidden class="stop-film" onclick="openingPause()">Parar vídeo</button>':b('Parar vídeo','openingPause()','stop-film'))+'<div class="eyebrow">Fisiologia em jogo</div><h1>DERIVA</h1><h2>Caravana entre Oásis</h2><p>Não basta chegar aos 100 km. Faça a equipe chegar.</p></div><div class="pair">'+b('Modo Solo','novoSolo()','gold')+b('Prévia Caravana',"begin('Caravana')")+'</div>'+(salvoSolo?b(salvoSolo.phase==='desfecho'?'Rever o último desfecho':'Retomar expedição Solo','retomarSolo()','gold full'):'')+(confirmaNova?'<section class="card"><p>Uma nova expedição substituirá a partida salva quando você entrar no oásis.</p><div class="pair">'+b('Começar nova expedição','novoSolo(true)')+b('Cancelar nova expedição','confirmaNova=false;render()')+'</div></section>':'')+briefingTravessia()+'<div class="quiet">Modo Solo aberto · demonstração Caravana em um aparelho</div><footer class="quiet" data-assinatura-autoral="2026-12">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</footer>';
+ const film=document.getElementById('opening-film');
+ if(film&&film.addEventListener){
+  film.addEventListener('ended',()=>{film.muted=true;film.hidden=true;const ctrl=app.querySelector('.sound');if(ctrl)ctrl.textContent='Ouvir abertura';const pause=app.querySelector('.stop-film');if(pause)pause.hidden=true;});
+  film.addEventListener('error',()=>{film.hidden=true;const ctrl=app.querySelector('.sound');if(ctrl)ctrl.hidden=true;const pause=app.querySelector('.stop-film');if(pause)pause.hidden=true;});
+ }
+ return}
+const first={entrada:'Entrada',oasis:'Oásis',partida:'Partida',transito:'Estrada',resumo:'Resumo',desfecho:'Desfecho'}[phase];
+const names=[first,'Gente','Estoque','Camelo','Diário'];
+const ii=[{entrada:0,oasis:0,partida:6,transito:7,resumo:5,desfecho:5}[phase],1,2,3,4];
+const navArt=i=>i===0&&(phase==='entrada'||phase==='oasis')?iconeOasis(true):i===1?arteIcone('gente').replace('class="gente-crop','data-tab-icon class="gente-crop'):i===0&&phase==='transito'?'<span class="estrada-recorte" data-tab-icon aria-hidden="true"><img alt="" src="'+estradaImg+'"></span>':'<img data-tab-icon alt="" src="'+I[ii[i]]+'">';
+let html='<div class="eyebrow">DERIVA · Caravana entre Oásis</div><div class="game-meta"><small>'+role+'</small>'+buildStamp+'</div><nav class="game-nav" style="--tabs:'+(podeCamelo()?5:4)+'" aria-label="Seções">'+names.map((n,i)=>i===3&&!podeCamelo()?'':'<button aria-pressed="'+(i===tab)+'" onclick="navTab('+i+')">'+navArt(i)+'<span class="tab-label">'+n+'</span></button>').join('')+'</nav>';
+if(ex.geo&&(phase!=='desfecho'||tab))html+=geoPainel();
+if(tab){
+ let panel='';
+ if(tab===1)panel=acaoComando()?(uiPessoa===null?equipe():painelPessoa(uiPessoa,true)):painelPessoa(indicePapel());
+ if(tab===2)panel=estoque();
+ if(tab===3&&podeCamelo())panel=uiCamelo==='carga'?painelCarga():fichaCamelo();
+ if(tab===4)panel=diarioSolo();
+ app.innerHTML=html+panel;return;
+}
+if(ex.geo&&phase!=='desfecho')html+='<details class="card geo-map"><summary>Mapa · distância entre oásis</summary>'+geoMapa()+'<img class="map-art" src="'+A.carta+'" loading="lazy" alt="Vista aérea das dunas, escarpas e corredor verde"></details>';
+else if(!ex.geo)html+='<div class="card"><div class="route">'+(phase==='entrada'?'<span>As paradas são sorteadas ao entrar</span>':stops.map((s,i)=>i===stop?'<strong>'+title(s)+'</strong>':'<span>'+title(s)+'</span>').join(''))+'</div><div class="steps"><i style="width:'+(phase==='entrada'?0:Math.min(100,(stop+(phase==='transito'||phase==='resumo'?legHour/CAMINHOS[route].tempo:0))*100/(stops.length-1)))+'%"></i></div>'+(phase==='entrada'?'':'<details><summary>Ver a carta do terreno</summary><img class="map-art" src="'+A.carta+'" loading="lazy" alt="Vista aérea das dunas, escarpas e corredor verde"></details>')+'</div>';
+if(phase==='entrada'){
+html+='<div class="card"><h2>'+(mode==='Solo'?'Você assume o comando':'Funções da Caravana')+'</h2><p>'+(mode==='Solo'?'Você organiza a equipe e toma as decisões.':'Experimente as perspectivas por função. A sala em rede ainda não faz parte desta prévia.')+'</p>';
+if(mode==='Caravana'){html+='<div class="roles">'+Object.keys(jobs).map(j=>'<button aria-pressed="'+(role===j)+'" onclick="escolherPapel(this.dataset.role)" data-role="'+j+'" class="action-autor">'+arteIcone(papelArte(j))+'<span class="action-copy">'+j+'</span></button>').join('')+'</div><p>'+jobs[role]+'</p>'}html+='<div class="label legend"><strong>Tamanho da jornada</strong><small>Inclui saída e chegada. Os oásis do meio são sorteados sem repetir.</small></div><div class="point-count">'+[3,4,5].map(n=>'<button aria-pressed="'+(points===n)+'" onclick="points='+n+';render()">'+n+' pontos<small>'+(n-1)+' travessias</small></button>').join('')+'</div></div>'+briefingTravessia(true)+manualSolo()+b('Entrar no oásis','play()','gold full oasis-action');
+}
+if(phase==='oasis'){html+='<div class="card scene"'+art(stops[stop])+'><div class="eyebrow">Sua parada atual</div><h2>'+title(stops[stop])+'</h2><p>'+LOC[stops[stop]][1]+'</p></div>'+climaCard()+'<section class="card oasis-resources">'+tituloArte('estoque','Recursos do ponto','h3')+'<p>'+ex.local.agua+' água · '+ex.local.racao+' rações · '+ex.local.lona+' lona.</p><div class="pair">'+(acaoComando()?b('Recolher água',"abrirOrdens('agua')",'oasis-action')+b('Reunir ração',"abrirOrdens('racao')",'oasis-action'):'')+'</div>'+(acaoComando()&&ex.local.lona?b('Recolher lona',"abrirOrdens('lona')",'full oasis-action'):'')+(note?'<p role="status">'+note+'</p>':'')+'</section>'+painelOrdens()+geoDormirControle()+(acaoComando()?(confirmaSaida?'<section class="card"><p>Há tarefas em andamento. Sair agora cancela o que ainda não foi concluído.</p><div class="pair">'+b('Sair mesmo assim','prepararSaidaOasis(true)')+b('Ficar no oásis','confirmaSaida=false;render()')+'</div></section>':'')+(geoPernoitePendente()?'':b('Preparar partida','prepararSaidaOasis()','gold full oasis-action')):b('Ver preparação local',"go('partida')",'full'))}
+if(phase==='partida'){html+='<div class="card">'+tituloArte('comando','Preparar partida')+'<p>Confira os caminhos possíveis.</p><div class="pair">'+allowedRoutes(stop).map(k=>'<button aria-pressed="'+(route===k)+'" onclick="route=this.dataset.route;render()" data-route="'+k+'">'+routeInfo[k][0]+'</button>').join('')+'</div></div><div class="card scene"'+art(routeInfo[route][2])+'><div class="eyebrow">Trecho '+(stop+1)+'</div><h2>'+routeInfo[route][0]+'</h2><p>'+routeInfo[route][1]+'</p></div>'+climaCard()+previsaoRota()+painelPostos()+prepControls()+b(acaoComando()?'Iniciar caminhada':'Acompanhar travessia local','depart()','gold full')+b('Voltar ao oásis',"go('oasis')",'full')}
+if(phase==='transito'){
+ html+='<div class="card scene"'+art(routeInfo[route][2])+'><div class="eyebrow">'+(ex.geo?'Em travessia · trecho '+(stop+1):'Em travessia · rodada '+(legHour+1)+' de '+CAMINHOS[route].tempo)+'</div><h2>'+routeInfo[route][0]+'</h2><p>'+routeInfo[route][1]+'</p></div>'+climaCard()+estudoNaEstrada()+cartaEmMarcha()+(geoPernoitePendente()?'':fichaDecisao())+opcoesMarcha()+painelPostos()+
+ (acaoComando()?equipe():painelPessoa(indicePapel()))+
+ (route==='dunas'&&legHour===0?'<div class="card"><details><summary>Ver a travessia nas dunas</summary><video class="travel-clip" src="art/dunas.mp4" controls playsinline preload="none" aria-label="Travessia nas dunas"></video></details></div>':'')
+}
+if(phase==='resumo'||phase==='desfecho'){
+ const id=stops[phase==='desfecho'?stop:stop+1];
+ const titulo=limit?'A caravana não prosseguiu':title(id);
+ html+='<div class="card scene"'+art(limit?routeInfo[route][2]:id)+'><div class="eyebrow">'+(limit?'Travessia interrompida':phase==='desfecho'?'Fim da jornada':'Fim do trecho')+'</div><h2'+(phase==='desfecho'?' id="titulo-balanco" tabindex="-1"':'')+'>'+titulo+'</h2><p>'+(phase==='desfecho'&&mode==='Solo'?kmFmt(ex.geo?.m??0)+' / 100 km · Dia '+derivaRota.day(ex.min)+' · '+horaJornada():'O diário guarda as condições e as escolhas feitas pelo grupo.')+'</p></div>'+
+ (phase==='resumo'?estudoNaEstrada()+resumoTrecho(trechos.at(-1)):painelFinal())+
+ (phase==='desfecho'&&mode==='Solo'?'':acaoComando()?equipe():painelPessoa(indicePapel()))+
+ (phase==='resumo'?b(stop===stops.length-2?'Abrir desfecho':'Entrar no próximo oásis','arrive()','gold full'):b('Voltar à capa',"go('intro')",'gold full'));
+}
+app.innerHTML=html+'<div class="quiet">Prévia jogável · modo Caravana local, sem sala em rede</div><footer class="quiet" data-assinatura-autoral="2026-12">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</footer>';
+}
+salvoSolo=lerSolo();render();</script></html>

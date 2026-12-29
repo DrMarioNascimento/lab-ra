@@ -52,6 +52,6 @@ A colaboração não é obrigatória. Fica o registro do que cada jogo já abre.
 - **Grau de certeza nos jogos de ação.** A tabela do guia pede certeza no tipo "Jogo", pensada para o Sobe ou Cai?. Em jogo de tiro ou de ritmo, parar para declarar certeza quebra a partida. Sugestão: o guia ganhar o tipo "Jogo de ação", sem certeza e com vidas, tempo e fases.
 - **Verbo de Bloom dentro do código dos jogos de ação.** Esses jogos estão publicados como arquivo único já montado. O verbo por fase fica registrado nesta tabela.
 - **Limiar Ético e Deriva.** Sem pergunta de curso e sem os termos de curso na tela, por decisão anterior.
-- **DERIVA Fisiológico.** Fica em site externo, fora deste repositório. Não foi possível ler nem corrigir daqui.
+- **DERIVA Fisiológico.** Trazido para `deriva-fisiologico/` em 28/12/2026. Ajustado: papel do jogador na abertura e manual em três passos. A tela de preparo do modo Caravana continua com muitas escolhas (é prévia).
 - **Mosaico Homeodinâmico e TR Lab.** A abertura continua longa. São protótipos, e encurtar a primeira tela pede redesenho.
 - **Deriva, versão 3D anterior (pasta `deriva/`).** Mostra os contadores das teorias éticas durante a partida. A versão nova só revela isso no fim. Ficou como está, à espera de decisão sobre manter ou retirar o card.
