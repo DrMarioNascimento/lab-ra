@@ -75,3 +75,22 @@ Todo jogo de sala tem `/simulador`: telão em cima, turma simulada embaixo, coma
 
 Escopo agora: **só as atividades que estão no PRISMA**. Ordem: Íon Race, Chaveamento, OSTEON, depois as demais de grupo do PRISMA. Um jogo por vez, testado do começo ao fim (celular, telão, professor). Dúvida na implantação: perguntar ao professor.
 Unidade 4: ainda falta criar a atividade de grupo. Unidade 5 e demais: o professor informa qual será. Nota mínima das escalas: fica como está (atividade competitiva).
+
+## 11. Gravação na sala: cada pessoa no próprio documento (28/12/2026)
+
+Regra: ninguém além de quem conduz edita o documento da sala. Cada participante grava só no que é dele, em uma de duas formas:
+
+- **Documento próprio:** `salas/{id}/jogadores/{uid}` (ou `equipes/{uid}`, `alunos/{id}`). A regra do banco só deixa a pessoa escrever onde o `uid` é o dela.
+- **Ação avulsa:** `salas/{id}/acoes/{autoId}` (ou `pedidos/{autoId}`). Cada toque vira um documento novo, e só o navegador de quem conduz junta as ações e atualiza o estado.
+
+Motivo: com trinta celulares escrevendo no mesmo documento, as gravações colidem, refazem e atrasam. Com um documento por pessoa ou por ação, não há disputa.
+
+Situação conferida em 28/12/2026:
+
+| Atividade | Como grava | Situação |
+|---|---|---|
+| Operações de sala (16) | `salas/{id}/equipes/{uid}` | Dentro da regra |
+| Íon Race, Chaveamento Muscular, OSTEON, VAR (3), TR Lab da sala | `jogos/{c}/pedidos/{autoId}`; só quem conduz grava o estado | Dentro da regra |
+| Mosaico Vila, DERIVA Tripulação | `salas/{c}/pedidos/{autoId}`; só quem conduz grava o estado | Dentro da regra |
+| Limiar Ético (sala) | `sessoes/{codigo}/alunos/{id}` | Dentro da regra |
+| Mosaico Loop | Todos atualizam `loopRooms/{code}` por transação (entrar, sair, avançar) | **Fora da regra.** Migrar exige trocar as regras no console do Firebase. |
