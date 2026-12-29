@@ -117,7 +117,7 @@
     var h = topo('<b>Fase ' + J.n + ' · ' + J.f.nome + '</b><small>' + (J.i + 1) + ' de ' + J.fila.length + '</small>') +
       '<section class="jogo" style="--c:' + D.cores[J.n - 1][0] + ';--s:' + D.cores[J.n - 1][1] + '">' +
       '<div class="placar"><span class="pt"><b id="pts">' + J.pts + '</b> pontos</span><span class="vd">' + vidasHtml() + '</span></div>' +
-      '<div class="cena"><small>A mudança</small><p>' + esc(s.cena) + '</p>' +
+      '<div class="cena"><small>A mudança</small><p>' + esc(window.CURSO ? window.CURSO.txt(s, "cena") : s.cena) + '</p>' +
       (q.total > 1 ? '<div class="elos">' + s.itens.map(function (_, k) { return '<i class="' + (k < q.k ? "f" : k === q.k ? "a" : "") + '"></i>'; }).join("") + '</div>' : "") + '</div>' +
       '<div class="var"><small>' + (it.q ? esc(it.q) : "O que acontece com") + '</small><p>' + esc(it.v) + '</p></div>' +
       '<div class="tempo"><i id="barra"' + (fb || J.etapa !== "dir" ? ' style="transform:scaleX(' + Math.max(0, J.resta / J.f.tempo) + ')"' : "") + '></i></div>';
