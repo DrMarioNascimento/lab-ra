@@ -122,11 +122,13 @@
     var q = J.fila[J.i];
     var h = topo('<b>' + J.f.nome + '</b><small>' + (J.i + 1) + ' de ' + J.fila.length + ' · <b id="pts">' + J.pts + '</b> pontos' + (J.seq >= 2 ? ' · ' + J.seq + ' seguidas' : "") + '</small>') +
       '<section class="jogo" style="--c:' + D.cores[J.n - 1][0] + ';--s:' + D.cores[J.n - 1][1] + '">' +
-      '<div class="cena"><small><span>Toque na figura</span><span class="vd">' + vidasHtml() + '</span></small><p>' + esc(q.q) + '</p></div>' +
+      '<div class="cena"><small><span>' + (fb && fb.ok && q.mot && J.mot == null ? "Acertou! +" + fb.delta + " · e por quê? Vale +1" : "Toque na figura") + '</span><span class="vd">' + vidasHtml() + '</span></small><p>' + esc(fb && fb.ok && q.mot && J.mot == null ? q.mot.q : window.CURSO ? window.CURSO.txt(q, "q") : q.q) + '</p></div>' +
       '<div class="tempo"><i id="barra"' + (fb || J.etapa !== "dir" ? ' style="transform:scaleX(' + Math.max(0, J.resta / J.f.tempo) + ')"' : "") + '></i></div>' +
       '<div class="figura">' + window.FIGURAS[q.fig]() + '</div><div class="baixo">';
-    if (fb) {
-      h += '<div class="fb ' + (fb.ok ? "ok" : "no") + '"><b>' + (fb.tempo ? "Acabou o tempo." : fb.ok ? "Acertou!" : "Errou.") + ' <span>' + (fb.delta > 0 ? "+" + fb.delta : fb.delta < 0 ? "−" + (-fb.delta) : "0") + (fb.bonus ? " +" + BONUS + " sequência" : "") + '</span></b>' +
+    if (fb && fb.ok && q.mot && J.mot == null) {
+      h += J.motOrd.map(function (ix, k) { return '<button class="bt mt" data-a="mot" data-i="' + k + '">' + esc(q.mot.ops[ix]) + '</button>'; }).join("");
+    } else if (fb) {
+      h += '<div class="fb ' + (fb.ok ? "ok" : "no") + '"><b>' + (fb.tempo ? "Acabou o tempo." : fb.ok ? "Acertou!" : "Errou.") + ' <span>' + (fb.delta > 0 ? "+" + fb.delta : fb.delta < 0 ? "−" + (-fb.delta) : "0") + (fb.bonus ? " +" + BONUS + " sequência" : "") + (q.mot && fb.ok ? (J.mot === q.mot.certa ? " · motivo +1" : " · motivo: era outro") : "") + '</span></b>' +
         '<p><u>' + esc(q.r) + '.</u> ' + esc(q.pq) + '</p></div><button class="bt g" data-a="segue">Seguir</button>';
     } else if (J.etapa === "cert") {
       h += '<p class="perg">Quanta certeza? <small>Para trocar, toque de novo na figura.</small></p><div class="certs">' + CERT.map(function (c, k) {
@@ -145,7 +147,7 @@
     else { J.certos++; J.seq++; if (J.seq % 4 === 0) { bonus = true; J.pts += BONUS; } }
     J.pts = Math.max(0, J.pts + delta);
     J.reg.push({ q: q.q, r: q.r, dir: dir, cert: cert.k, ok: ok, tempo: !!tempo, pq: q.pq });
-    J.etapa = "fb"; J.dir = dir;
+    J.etapa = "fb"; J.dir = dir; J.mot = null; J.motOrd = q.mot ? embaralha([0, 1]) : null; J.fb = { ok: ok, delta: delta, bonus: bonus, tempo: !!tempo };
     if (ok) { if (bonus) somCombo(); else somCerto(); } else somErro();
     tela({ ok: ok, delta: delta, bonus: bonus, tempo: !!tempo });
   }
@@ -182,11 +184,12 @@
     if (a === "zona" && J.etapa === "dir") { para(); J.dir = b.getAttribute("data-z"); J.etapa = "cert"; bip(520, 0.06, "square", 0.03); return tela(); }
     if (a === "zona" && J.etapa === "cert") { J.dir = b.getAttribute("data-z"); bip(520, 0.06, "square", 0.03); return marca(); }
     if (a === "cert" && J.etapa === "cert") return resolve(J.dir, CERT[+b.getAttribute("data-k")], false);
+    if (a === "mot" && J.etapa === "fb" && J.mot == null) { J.mot = J.motOrd[+b.getAttribute("data-i")]; if (J.mot === J.fila[J.i].mot.certa) { J.pts += 1; somCerto(); } else bip(240, 0.12, "square", 0.04); return tela(J.fb); }
     if (a === "segue" && J.etapa === "fb") { J.i++; return passo(); }
   });
 
   /* ---------- porta de teste ---------- */
-  window.__onf = {
+  window.__onf = { motCerta: function () { return J && J.motOrd && J.fb && J.fb.ok && J.etapa === "fb" && J.mot == null ? J.motOrd.indexOf(J.fila[J.i].mot.certa) : null; },
     estado: function () { return J ? { n: J.n, i: J.i, total: J.fila.length, etapa: J.etapa, pts: J.pts, vidas: J.vidas, certa: J.fila[J.i] ? J.fila[J.i].ok : null, fig: J.fila[J.i] ? J.fila[J.i].fig : null } : null; },
     progresso: function () { return P; }, fases: FASES, corte: CORTE
   };
