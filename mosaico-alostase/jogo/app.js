@@ -64,6 +64,7 @@ function telaModos(aba = 'jogo') {
   let conteudo = '';
   if (aba === 'jogo') {
     conteudo = `
+    <p class="muted" style="margin:4px 2px 10px">Nesta atividade você vive o papel de fisiologista: lê uma rotina e prevê o que o corpo vai mostrar.</p>
     <section class="card modo"><div class="rotulo">Modo Prognóstico</div><h2>O jogo dá a rotina, você estima</h2>
       <p class="muted">Preveja as leituras do dia ou da semana. Os pontos medem a precisão da estimativa. No fim, você pode revisar o mecanismo.</p>
       <button class="btn ok block" id="m-prog">Jogar o Prognóstico</button>

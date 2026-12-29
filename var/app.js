@@ -40,7 +40,7 @@ const pitch=`<div class="stadium"><svg class="pitch" viewBox="0 0 540 225" aria-
 function form(screen=false){return `<form id="${screen?'screen':'join'}" class="stack"><label>Código da sala<input name="code" required maxlength="5" minlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label><button class="primary">${screen?'Projetar sala':'Entrar com o código'}</button></form>`}
 function home(){
  $('#label').textContent='Fisiologia Humana'
- page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','Entrar como professor','primary')+btn('screen','Abrir telão'))}</div>`,'home','home')
+ page(`<section class="hero">${tag('Fisiologia Humana · Unidade 0'+unit)}<h1>VAR <span>do ${heart?'Coração':'Fôlego'}</span></h1><p>${heart?'Pressão, fluxo e batimentos':'Ventilação, gases e exercício'} em campo. Nesta atividade você vive o papel de quem joga num time e julga cada lance. Convença os rivais ou descubra o blefe.</p>${pitch}</section><div class="stack">${box('<h2>Participar</h2>'+form())}${box('<h2>Conduzir</h2>'+btn('teacher','Entrar como professor','primary')+btn('screen','Abrir telão'))}</div>`,'home','home')
  N.boot().catch(()=>{})
 }
 function settings(){
