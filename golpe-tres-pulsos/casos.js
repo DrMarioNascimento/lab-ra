@@ -18,6 +18,11 @@ window.GOLPE = {
     },
     {
       id: "g2", tit: "Pausa total", curto: "Três abalos separados.", metaTxt: "Faça a força voltar a zero antes de cada novo pulso.", meta: [{ t: "zera" }],
+      alts: [{}, { metaTxt: "Um abalo sozinho e depois dois somados: a força zera antes do segundo pulso e o pico chega a 9 ou mais.", meta: [{ t: "zera1" }, { t: "pico", min: 9 }],
+        aposta: { q: "Dá para ter, na mesma sequência, um abalo isolado e uma somação?", ops: ["Sim: um intervalo longo e depois um curto", "Não: ou todos somam ou nenhum soma", "Só com pulsos de forças diferentes"], certa: 0 },
+        selo: { q: "O que a curva mostrou?", ops: ["A força zerou depois do primeiro pulso e somou entre o segundo e o terceiro", "A força ficou parada no pico o tempo todo", "O terceiro pulso saiu mais forte"], certa: 0 },
+        laudo: "O intervalo decide. Com tempo para relaxar, o primeiro pulso dá um abalo isolado. Com pouco tempo, o terceiro chega com força do segundo ainda presente e os dois se somam.",
+        virada: { q: "E afastando o terceiro pulso para 6 marcas depois do segundo?", ops: ["Três abalos isolados: o pico volta a 6", "A somação aumenta", "A força não zera mais"], certa: 0, pq: "Com 6 marcas de intervalo, cada abalo termina antes do próximo." } }],
       boato: { quem: "Técnico de TI", fala: "Mandou três pulsos, a fibra da tranca fica contraída direto. Não tem como relaxar no meio." },
       aposta: { q: "Dá para mandar três pulsos e ver três abalos separados?", ops: ["Sim, se houver tempo para relaxar entre eles", "Não: três pulsos sempre se somam", "Só com pulsos mais fracos"], certa: 0 },
       selo: { q: "O que a curva mostrou entre um pulso e outro?", ops: ["A força voltou à linha de base: relaxamento completo", "A força ficou parada no pico", "A força caiu abaixo de zero"], certa: 0 },
@@ -26,6 +31,9 @@ window.GOLPE = {
     },
     {
       id: "g3", tit: "A trava que não pode fechar", curto: "Segurar a força numa janela.", metaTxt: "Mantenha a força em 8 ou mais nas marcas {m4}, {m5} e {m6}.", meta: [{ t: "janela", a: 4, b: 6, min: 8 }],
+      alts: [{}, { metaTxt: "Mantenha a força em 9 ou mais nas marcas {m4}, {m5} e {m6}.", meta: [{ t: "janela", a: 4, b: 6, min: 9 }],
+        aposta: { q: "Os pulsos em {m0}, {m1} e {m2} dão o maior pico (14). Eles seguram 9 ou mais até a marca {m6}?" },
+        virada: { q: "A sequência {m0}, {m2} e {m3} seguraria 9 ou mais nas marcas {m4}, {m5} e {m6}?", ops: ["Não", "Sim"], certa: 0, pq: "Dá 12, 12 e 8: falta força na última marca." } }],
       boato: { quem: "Chefe da segurança", fala: "Para segurar a trava aberta, é só fazer o maior pico que der." },
       aposta: { q: "Os pulsos em {m0}, {m1} e {m2} dão o maior pico (14). Eles seguram 8 ou mais até a marca {m6}?", ops: ["Sim: quem tem o maior pico segura mais tempo", "Não: o pico vem cedo e a força cai antes"], certa: 1 },
       selo: { q: "Por que juntar tudo no começo não serve aqui?", ops: ["O pico veio cedo e a força já tinha caído na marca {m6}", "O pico ficou baixo demais", "Os pulsos ficaram fracos"], certa: 0 },
@@ -34,6 +42,8 @@ window.GOLPE = {
     },
     {
       id: "g4", tit: "A chave delicada", curto: "Pico na medida, sem alarme.", metaTxt: "O segundo pulso está preso na marca {m1}. Deixe o pico entre 9 e 11: mais que isso, o alarme toca.", meta: [{ t: "pico", min: 9, max: 11 }], fixo: { p2: 1 }, ini: [0, 1, 2],
+      alts: [{}, { metaTxt: "O segundo pulso está preso na marca {m2}. Deixe o pico entre 9 e 11: mais que isso, o alarme toca.", fixo: { p2: 2 }, ini: [0, 2, 3],
+        aposta: { q: "Com os dois primeiros em {m0} e {m2}, atrasar o terceiro muda o pico?", ops: ["Não: o pico é sempre o mesmo", "Sim: atrasado, ele deixa de somar no pico"], certa: 1 } }],
       boato: { quem: "Chaveiro do banco", fala: "Com três pulsos, o pico é sempre o mesmo. Tanto faz onde fica o terceiro." },
       aposta: { q: "Com os dois primeiros em {m0} e {m1}, atrasar o terceiro muda o pico?", ops: ["Não: o pico é sempre 14", "Sim: atrasado, ele deixa de somar no pico"], certa: 1 },
       selo: { q: "O que o terceiro pulso deixou de fazer?", ops: ["Chegou tarde e não somou com o pico dos dois primeiros", "Ficou mais fraco que os outros dois", "Apagou a força dos dois primeiros"], certa: 0 },
@@ -42,6 +52,8 @@ window.GOLPE = {
     },
     {
       id: "g5", tit: "A janela mudou", curto: "Segurar a força mais tarde.", metaTxt: "Agora mantenha a força em 8 ou mais nas marcas {m5}, {m6} e {m7}.", meta: [{ t: "janela", a: 5, b: 7, min: 8 }],
+      alts: [{}, { metaTxt: "Agora mantenha a força em 8 ou mais nas marcas {m6}, {m7} e {m8}.", meta: [{ t: "janela", a: 6, b: 8, min: 8 }],
+        aposta: { q: "Os pulsos em {m0}, {m2} e {m4} seguram as marcas {m4} a {m6}. Seguram a marca {m8}?", ops: ["Sim: a força se mantém por muito tempo", "Não: na marca {m8} a força já caiu"], certa: 1 } }],
       boato: { quem: "Técnico de TI", fala: "A sequência que segurou a trava do outro cofre segura esta também." },
       aposta: { q: "Os pulsos em {m0}, {m2} e {m4} seguram as marcas {m4} a {m6}. Seguram a marca {m7}?", ops: ["Sim: a força se mantém por muito tempo", "Não: na marca {m7} a força já caiu"], certa: 1 },
       selo: { q: "O que foi preciso mudar para a janela nova?", ops: ["Deslocar os pulsos para mais tarde", "Aumentar a intensidade dos pulsos", "Juntar os três no começo"], certa: 0 },
@@ -50,6 +62,9 @@ window.GOLPE = {
     },
     {
       id: "g6", tit: "O pico inocente", curto: "Pico e sustentação juntos.", metaTxt: "Uma sequência só: pico de 12 ou mais e força de 8 ou mais nas marcas {m4}, {m5} e {m6}.", meta: [{ t: "pico", min: 12 }, { t: "janela", a: 4, b: 6, min: 8 }],
+      alts: [{}, { metaTxt: "Uma sequência só: pico de 12 ou mais e força de 9 ou mais nas marcas {m3}, {m4} e {m5}.", meta: [{ t: "pico", min: 12 }, { t: "janela", a: 3, b: 5, min: 9 }],
+        selo: { q: "O que separa a sequência que serve da que não serve?", ops: ["A força que já existe na marca {m3}", "O tamanho do maior pico", "A intensidade de cada pulso"], certa: 0 },
+        laudo: "Chegar ao pico não basta: importa quando. Em {m0}, {m2} e {m3} o pico também é 12, mas na marca {m3} a força ainda é 8. Em {m0}, {m1} e {m2} a força já é 14 nas marcas {m3} e {m4} e 9 na {m5}." }],
       boato: { quem: "Chefe da segurança", fala: "As duas gravações chegaram a 12. Então as duas abriram as duas trancas." },
       aposta: { q: "Duas sequências chegam a 12 ou mais. As duas sustentam a janela?", ops: ["Sim: chegou a 12, sustenta", "Não: depende de quando o pico acontece"], certa: 1 },
       selo: { q: "O que separa a sequência que serve da que não serve?", ops: ["A força que ainda existe na marca {m6}", "O tamanho do maior pico", "A intensidade de cada pulso"], certa: 0 },

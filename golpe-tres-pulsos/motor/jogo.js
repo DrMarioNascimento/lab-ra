@@ -20,6 +20,7 @@
     var pico = Math.max.apply(null, f);
     if (m.t === "pico") return pico >= m.min && (m.max == null || pico <= m.max);
     if (m.t === "janela") { for (var t = m.a; t <= m.b; t++) if (f[t] < m.min) return false; return true; }
+    if (m.t === "zera1") return ps[1] - ps[0] >= SEQ.length - 1;
     if (m.t === "zera") return ps[1] - ps[0] >= SEQ.length - 1 && ps[2] - ps[1] >= SEQ.length - 1;
     if (m.t === "ate") { for (var u = 0; u <= m.marca; u++) if (f[u] >= m.min) return true; return false; }
     return false;
