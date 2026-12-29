@@ -85,7 +85,7 @@ Regra: ninguém além de quem conduz edita o documento da sala. Cada participant
 
 Motivo: com trinta celulares escrevendo no mesmo documento, as gravações colidem, refazem e atrasam. Com um documento por pessoa ou por ação, não há disputa.
 
-Situação conferida em 28/12/2026:
+Situação conferida em 28/12/2026 (Mosaico Loop corrigido em 29/12/2026):
 
 | Atividade | Como grava | Situação |
 |---|---|---|
@@ -93,4 +93,5 @@ Situação conferida em 28/12/2026:
 | Íon Race, Chaveamento Muscular, OSTEON, VAR (3), TR Lab da sala | `jogos/{c}/pedidos/{autoId}`; só quem conduz grava o estado | Dentro da regra |
 | Mosaico Vila, DERIVA Tripulação | `salas/{c}/pedidos/{autoId}`; só quem conduz grava o estado | Dentro da regra |
 | Limiar Ético (sala) | `sessoes/{codigo}/alunos/{id}` | Dentro da regra |
-| Mosaico Loop | Todos atualizam `loopRooms/{code}` por transação (entrar, sair, avançar) | **Fora da regra.** Migrar exige trocar as regras no console do Firebase. |
+| Mosaico Loop, sala conduzida | `mosaico/{salaId}/jogadores/{uid}`; só quem conduz grava a sala | Dentro da regra |
+| Mosaico Loop, sala cooperativa entre amigos (até 6 pessoas) | Documento único `loopRooms/{code}`: cada pessoa grava uma vez, ao entrar ou sair, e depois só quem abriu a sala avança | Fora do desenho, mas sem disputa de gravação na prática. Fica como está. |
