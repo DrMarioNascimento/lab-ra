@@ -41,7 +41,7 @@ grupo('fisiologia-integrada','∞','Fisiologia integrada','O corpo inteiro: roti
   item('mosaico-alostase','Mosaico Alostase','Cortisol, glicemia e sono ao longo do dia e da semana.','mosaico-alostase/jogo/icones/dia.jpg','mosaico-alostase/',[SOLO,SL]),
   item('lastro','Mosaico Homeodinâmico','Campanhas de 28 a 365 dias: a vida acontece, o corpo registra.',m('lastro'),'mosaico-lastro/',[SOLO,PR],[('Proposta','mosaico-lastro/proposta.html'),('Versão antiga individual','mosaico-lastro/legacy.html'),('Versão antiga em equipes','mosaico-lastro/legacy-teams.html')]),
   item('limiar','Alostase','Uma noite, um corpo e escolhas que se conectam.',m('alostase'),'limiar/',[SOLO],[('Arquivos e documentação','alostase-arquivos/#alostase')]),
-  item('deriva-fisiologico','DERIVA Fisiológico','Caravana entre oásis: esforço, calor e hidratação.',m('caravana'),'https://deriva-caravana-entre-oasis.mariocnascimento.chatgpt.site/?edicao=travessia',[SOLO,PR]),
+  item('deriva-fisiologico','DERIVA Fisiológico','Caravana entre oásis: esforço, calor e hidratação.',m('caravana'),'deriva-fisiologico/?edicao=travessia',[SOLO,PR]),
   item('tr-lab','TR Lab','Meça o seu tempo de reação: visual, auditivo e tátil.',m('trlab'),'tr-lab/',[SOLO,PR]),
   item('sistemas-em-corrida','Sistemas em Corrida','Oito sistemas, um atleta, uma meta coletiva.',m('sistemas'),None,[SL,BR])])],['gamificacao-em-fisiologia']),
 grupo('avaliacao-fisiologia','✓','Recuperação','Avaliação 1 · Unidades 1 e 2','#7de1d0',[
