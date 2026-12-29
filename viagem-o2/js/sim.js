@@ -1,7 +1,7 @@
 // /simulador: telão em cima, turma embaixo. O "cérebro" da sala roda nesta página.
 import { estadoInicial, reduzir, FASES } from "./engine.js?v=desfecho-20261111";
 import { renderTelao } from "./views/telao.js?v=desfecho-20261111";
-import { renderAluno, acaoAluno, novoLocal } from "./views/aluno.js?v=desfecho-20261111";
+import { renderAluno, acaoAluno, novoLocal } from "./views/aluno.js?v=desfecho-20261229";
 import { renderProfessor, acaoProfessor } from "./views/professor.js?v=desfecho-20261111";
 import { montar, setPath } from "./ui.js?v=desfecho-20261111";
 import { passoBot, NOMES } from "./bots.js";

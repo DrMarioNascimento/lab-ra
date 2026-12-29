@@ -76,6 +76,20 @@ Todo jogo de sala tem `/simulador`: telão em cima, turma simulada embaixo, coma
 Escopo agora: **só as atividades que estão no PRISMA**. Ordem: Íon Race, Chaveamento, OSTEON, depois as demais de grupo do PRISMA. Um jogo por vez, testado do começo ao fim (celular, telão, professor). Dúvida na implantação: perguntar ao professor.
 Unidade 4: ainda falta criar a atividade de grupo. Unidade 5 e demais: o professor informa qual será. Nota mínima das escalas: fica como está (atividade competitiva).
 
+## 10-A. Situação em 29/12/2026
+
+| Atividade | Onde | Situação |
+|---|---|---|
+| Operações de sala (16), Íon Race, Chaveamento Muscular, OSTEON, VAR (3), TR Lab da sala | PRISMA | Entrada no padrão, com as três formas de conduzir, e painel **Turma · relatórios** (PDF, imagem e CSV) |
+| Mosaico Vila Ética | Site de Ética | No padrão desde 29/12/2026: figurinha, Como você conduz (celular + telão, só celular com a tela da vila no celular, só telão com o painel em gaveta), Liberar entrada e Turma · relatórios |
+| DERIVA Tripulação | Site de Ética | No padrão desde 20/12/2026. Em 29/12/2026 ganhou Turma · relatórios (um cartão por barco) |
+| Limiar Ético | Site de Ética e lab-ra | Hoje é atividade individual. A sala ao vivo ficou só como arquivo histórico; não há sala para padronizar |
+| Casos Éticos | Site de Ética | Atividade individual. O professor só gera um link que fixa o caso; não há sala |
+| Comitê de Ética Profissional | Repositório próprio | Modelo do padrão. Tem liberar entrada, expulsar, reentrada e relatório em CSV. Não tem figurinha nem as formas "só celular" e "só telão" |
+| Cópias do lab-ra (Mosaico Vila, Mosaico Vila Ética, DERIVA) | lab-ra | Não recebem esta padronização: o lab-ra é o laboratório e a referência é o PRISMA |
+
+O componente da turma (`turma-ao-vivo.js`) tem cópia própria em cada projeto.
+
 ## 11. Gravação na sala: cada pessoa no próprio documento (28/12/2026)
 
 Regra: ninguém além de quem conduz edita o documento da sala. Cada participante grava só no que é dele, em uma de duas formas:

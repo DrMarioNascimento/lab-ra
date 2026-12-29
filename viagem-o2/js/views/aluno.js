@@ -46,6 +46,19 @@ function hipoteseForm(path, d, posto, { comLei = true } = {}) {
 
 function completo(d, posto) { return d && d.mec && d.papel && posto.vars.every((v) => d.prev?.[v]?.dir) && (d.porque || "").trim().length > 3; }
 
+// 29/12/2026: a ordem das alternativas muda a cada vez que a página abre (antes a certa nunca era a última).
+// O sorteio é por parada e fica fixo enquanto a página está aberta, para a tela não trocar de lugar ao redesenhar.
+const SAL_OPCOES = Math.floor(Math.random() * 2147483647);
+const ordensGuardadas = new Map();
+function ordemDasOpcoes(p) {
+  if (ordensGuardadas.has(p.id)) return ordensGuardadas.get(p.id);
+  let h = SAL_OPCOES; for (const c of String(p.id)) h = (Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0);
+  const rnd = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return h / 4294967296; };
+  const o = p.pergunta.op.map((_, k) => k);
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  ordensGuardadas.set(p.id, o); return o;
+}
+
 export function renderAluno(st, id, loc, { individual = false, investigationBack = null } = {}) {
   const me = st.alunos[id];
   const caso = casoById(st.casoId);
@@ -114,7 +127,7 @@ export function renderAluno(st, id, loc, { individual = false, investigationBack
         ${values.map((v) => `<tr><td>${VAR_META[v].label}</td><td class="n">${val(v, VREP)}</td><td class="n">${val(v, VEX)}</td>
           <td style="width:44px"><button class="btn sm ${naMochila(v) ? "warn on" : "sec"}" title="Guardar na mochila" ${individual ? `data-key="mochila-${v}"` : ""} aria-label="${naMochila(v) ? "Retirar" : "Guardar"} ${VAR_META[v].label}" aria-pressed="${naMochila(v)}" data-a="mochila" data-v="${v}" ${!naMochila(v) && resp.mochila.length >= 3 ? "disabled" : ""}> ${icon("mochila", "inline")}</button></td></tr>`).join("")}</table>
         <p class="muted" style="font-size:14px">${p.exercicio}</p>
-        <div class="card"><b>${p.pergunta.q}</b>${p.pergunta.op.map((o, k) => `<button class="opt ${r == null ? "" : k === p.pergunta.certa ? "right" : r === k ? "wrong" : ""}" data-a="viagemResp" data-val="${k}" ${r != null ? "disabled" : ""}>${o}</button>`).join("")}
+        <div class="card"><b>${p.pergunta.q}</b>${ordemDasOpcoes(p).map((k) => `<button class="opt ${r == null ? "" : k === p.pergunta.certa ? "right" : r === k ? "wrong" : ""}" data-a="viagemResp" data-val="${k}" ${r != null ? "disabled" : ""}>${p.pergunta.op[k]}</button>`).join("")}
         ${r != null ? `<p ${individual ? 'data-solo-feedback tabindex="-1" role="status"' : ''} class="${r === p.pergunta.certa ? "pill-ok" : "pill-bad"}">${r === p.pergunta.certa ? "Isso." : "Não foi dessa vez."}</p><p class="muted">${p.pergunta.fb}</p>` : ""}</div>
         <div class="row trip-navigation"><button class="btn sec grow" data-a="parada" data-val="-1" ${i === 0 ? "disabled" : ""}>Anterior</button>${i === PARADAS.length - 1 ? `<button class="btn grow" data-a="resumoViagem">${!individual && tot === PARADAS.length ? "Concluir viagem" : "Ver resumo"}</button>` : `<button class="btn grow" data-a="parada" data-val="1">Próxima parada →</button>`}</div>
         ${individual && investigationBack ? '<button class="btn sec block" data-a="solo-voltar">Voltar à investigação</button>' : ''}</div>`;

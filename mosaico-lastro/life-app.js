@@ -245,7 +245,9 @@ function home() {
 }
 function setup() {
   return (
-    '<section class="setup"><div class="eyebrow">Uma vida, muitas escolhas</div><div class="setup-title"><h1 style="font-size:56px">Prepare a campanha.</h1><p>O organismo é fictício. O histórico será construído pelas decisões.</p></div><div class="grid2"><div class="card"><div class="field-row"><label>Modo<select id="setup-mode">' +
+    '<section class="setup"><div class="eyebrow">Uma vida, muitas escolhas</div><div class="setup-title"><h1 style="font-size:56px">Prepare a campanha.</h1><p>O organismo é fictício. O histórico será construído pelas decisões.</p></div><div class="button-row quick-start">' +
+    button("begin", "Começar já com estas escolhas", "primary") +
+    '</div><p class="micro">As opções abaixo já vêm marcadas. Mude só se quiser outra duração ou outro cenário.</p><div class="grid2"><div class="card"><div class="field-row"><label>Modo<select id="setup-mode">' +
     options(
       [
         ["solo", "Individual"],

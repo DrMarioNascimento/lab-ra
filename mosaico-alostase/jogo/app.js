@@ -303,7 +303,7 @@ function telaFim(retirada = false) {
     ${balanco({
       meta: `Estimar o cortisol e a glicemia ao longo de «${p.rotina.nome}» (${N} estimativas) e compará-los com o que o modelo espera.`,
       resultado: k ? `${total} de ${maximo} pontos nas ${k} estimativas respondidas; ${naFaixa} de ${k} dentro da faixa.` : 'Nenhuma estimativa respondida: não há pontos nem comparação.',
-      encerramento: retirada && k < N ? `Retirada escolhida por você após ${k} de ${N} estimativas. As ${N - k} restantes não entram na conta e não valem zero.` : `Concluída: as ${N} estimativas foram respondidas.`,
+      encerramento: retirada && k < N ? `Retirada escolhida por você após ${k} de ${N} estimativas. ${N - k === 1 ? "A que faltou não entra na conta e não vale zero." : `As ${N - k} restantes não entram na conta e não valem zero.`}` : `Concluída: as ${N} estimativas foram respondidas.`,
       dados: k ? [memoriaPrevisao(R[0]), ...dados] : dados,
       acao: k ? `Você respondeu ${k} estimativas (${R.filter((x) => x.variavel === 'cortisol').length} de cortisol e ${R.filter((x) => x.variavel === 'glicemia').length} de glicemia).` : 'Nenhuma estimativa foi respondida.',
       observado: k ? `${naFaixa} dentro da faixa, ${R.filter((x) => x.pontos > 0 && x.pontos < 100).length} parcialmente e ${R.filter((x) => x.pontos === 0).length} sem pontos.` : 'Sem registro para observar.',

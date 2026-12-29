@@ -1,5 +1,5 @@
 import { estadoInicial, reduzir, CORES_GRUPO } from './engine.js?v=desfecho-20261111';
-import { renderAluno, acaoAluno, novoLocal } from './views/aluno.js?v=solo-20261211';
+import { renderAluno, acaoAluno, novoLocal } from './views/aluno.js?v=solo-20261229';
 import { montar } from './ui.js?v=desfecho-20261111';
 import { renderInvestigation } from './solo-investigacao.js?v=solo-20261211';
 import { PARADAS } from './content/viagem.js';
