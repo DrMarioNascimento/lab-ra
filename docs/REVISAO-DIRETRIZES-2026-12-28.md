@@ -27,7 +27,7 @@ O que foi olhado em cada jogo: papel do jogador na abertura, primeira ação sem
 | Mosaico Homeodinâmico | Simulador | Faltava, incluído | Não: abertura longa | Campanhas de 28 a 365 dias | aplicar → avaliar | Eventos | Ajustado em parte (protótipo) |
 | TR Lab | Laboratório de medida | Faltava, incluído | Não: muitas escolhas na primeira tela | Não se aplica | Não se aplica | Estímulos sorteados | Ajustado em parte (protótipo) |
 | Limiar Ético | Ética, decisão | Sim ("Você faz estágio…") | Sim | Situações hora a hora, por nível de tensão | Não se aplica | Cenas sorteadas | Conforme |
-| Deriva, modo solo | Ética, decisão | Sim | Sim | 4 ou 5 pontos, ilhas sorteadas | Não se aplica | Ilhas, clima e maré | Conforme |
+| Deriva, modo solo | Ética, decisão | Sim | Não: manual com seis blocos longos. Ajustado para três passos, com o resto em "Mais detalhes" | 4 ou 5 pontos, ilhas sorteadas | Não se aplica | Ilhas, clima e maré | Ajustado |
 | Dragon Arena | Jogo geral | Não se aplica | Tem tela de controles | Três missões | Não se aplica | Sim | Fora da régua de Fisiologia |
 | Mosaico Loop, modo solo | Mistério | Sim | Sim | Voltas do museu | Não se aplica | Sim | Conforme |
 | Recuperação de Fisiologia | Avaliação | Não se aplica | Não se aplica | Não se aplica | Não se aplica | Não se aplica | Não é jogo: fora desta revisão |
@@ -43,7 +43,7 @@ A colaboração não é obrigatória. Fica o registro do que cada jogo já abre.
 | OSTEON | Sim | Modo Construtor é cooperativo | Sim | Conforme |
 | VAR do Coração e VAR do Fôlego | Faltava, incluído | O time sugere a frase ao capitão e defende em cena | Sim (cada pessoa julga) | Ajustado |
 | Mosaico Vila | Faltava no manual, incluído | A família discute antes de responder | Voto por celular | Ajustado |
-| Deriva, modo Tripulação | Sim | Funções dependem umas das outras | Sim (cada função decide) | Conforme |
+| Deriva, modo Tripulação | Sim | Funções dependem umas das outras | Sim (cada função decide) | Ajustado: manual em três passos |
 | Mosaico Loop, modo sala | Sim | Duplas trocam de lado para acusar e defender | Sim | Conforme |
 
 ## O que ficou de fora, e por quê
@@ -54,3 +54,4 @@ A colaboração não é obrigatória. Fica o registro do que cada jogo já abre.
 - **Limiar Ético e Deriva.** Sem pergunta de curso e sem os termos de curso na tela, por decisão anterior.
 - **DERIVA Fisiológico.** Fica em site externo, fora deste repositório. Não foi possível ler nem corrigir daqui.
 - **Mosaico Homeodinâmico e TR Lab.** A abertura continua longa. São protótipos, e encurtar a primeira tela pede redesenho.
+- **Deriva, versão 3D anterior (pasta `deriva/`).** Mostra os contadores das teorias éticas durante a partida. A versão nova só revela isso no fim. Ficou como está, à espera de decisão sobre manter ou retirar o card.
