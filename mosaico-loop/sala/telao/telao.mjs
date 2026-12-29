@@ -1,7 +1,7 @@
 // Loop (MOSAICO) · telão: só lê a sala e mostra o que a turma inteira pode ver. Nunca mostra pistas.
 // O conteúdo fica em páginas por tema (Relógio, Mapa, Turma, Máquina; no fim: Desfecho, A noite, Para conversar, Turma),
 // com abas, setas do teclado e troca automática (que dá para parar). As salas são só as 15 da história (LOOP_SALAS).
-import { transporteTelao, transporteFalso, ms } from '../transporte.mjs';
+import { transporteTelao, transporteFalso, ms, jogadoresDaRodada } from '../transporte.mjs?v=rodada2';
 import { ANDARES, INICIO, LOOP_SALAS, definirMuseu } from '../conteudo.js?v=8';
 
 const P = new URLSearchParams(location.search);
@@ -234,12 +234,12 @@ async function main() {
   await T.sincronizar().catch(() => {});
   let etapaAntes = '';
   T.aoMudar((r, ps) => {
-    room = r; players = ps || [];
+    room = r; players = jogadoresDaRodada(r, ps);
     const et = room ? room.fase + ':' + room.etapa + ':' + room.volta : '';
     if (et !== etapaAntes) { etapaAntes = et; pag = 0; trocaEm = Date.now() + GIRO_MS; }   // etapa nova começa pela primeira página
     desenhar();
   });
-  room = T.sala; players = T.jogadores; trocaEm = Date.now() + GIRO_MS; desenhar();
+  room = T.sala; players = jogadoresDaRodada(room, T.jogadores); trocaEm = Date.now() + GIRO_MS; desenhar();
   setInterval(() => {
     if (!room) return;
     if (auto && Date.now() >= trocaEm && paginasDaEtapa().length > 1) { irPara(pag + 1); return; }

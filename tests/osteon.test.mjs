@@ -417,6 +417,7 @@ test('Uma leva de pedidos preserva planos válidos, rejeita os atrasados e ignor
     html.indexOf('    async function identify()')
   );
   const s = sala(35);
+  s.panelId = 'painel-ativo';
   const path = 'salas/OTABC';
   const docs = new Map([
     [path, { dono: 'professor', jogo: 'osteon' }],
@@ -451,7 +452,7 @@ test('Uma leva de pedidos preserva planos válidos, rejeita os atrasados e ignor
     'fs',
     'user',
     `
-    const GAME = 'osteon', db = {}, root = c => 'salas/' + c, ref = k => k, parse = JSON.parse;
+    const panelId = 'painel-ativo', GAME = 'osteon', db = {}, root = c => 'salas/' + c, ref = k => k, parse = JSON.parse;
     ${adapter}
     return mutate;
   `
@@ -486,4 +487,9 @@ test('Uma leva de pedidos preserva planos válidos, rejeita os atrasados e ignor
   });
   assert.equal(next.paused, true);
   assert.equal(next.revision, 6);
+  // Outra aba retomou a sala. A anterior não pode confirmar mais pedidos.
+  const novoPainel = { ...next, panelId: 'outro-painel' };
+  docs.set(path + '/kv/estado', { j: JSON.stringify(novoPainel) });
+  await assert.rejects(mutate('OTABC', () => {}), /retomada em outro painel/);
+  assert.deepEqual(JSON.parse(docs.get(path + '/kv/estado').j), novoPainel);
 });

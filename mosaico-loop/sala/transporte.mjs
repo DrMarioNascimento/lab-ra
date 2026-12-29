@@ -31,6 +31,12 @@ async function relogioDoServidor(fs, db, codigo, uid) {
 }
 
 // ---------------------------------------------------------------- jogador e Mestre (firebase-room.js)
+// Uma foto antiga de jogadores pode chegar entre duas fotos da sala.
+export function jogadoresDaRodada(s, jogadores = []) {
+  return (jogadores || []).map(p => !p.resp || (p.resp.rodada || 1) === (s?.rodada || 1)
+    ? p : { ...p, resp: null, respEm: null });
+}
+
 export async function transporteReal(DS) {
   const fs = await import(`${SDK}/firebase-firestore.js`);
   let base = Date.now() - performance.now();
@@ -44,6 +50,30 @@ export async function transporteReal(DS) {
     agora: () => performance.now() + base,
     carimbo: () => fs.serverTimestamp(),
     atualizarSala: (c) => DS.atualizarSala(c),
+    async novaPartida(c) {
+      // As regras aceitam resp uma vez por documento. Só o Curador pode
+      // limpar as respostas, na mesma transação que abre a próxima partida.
+      const sala = fs.doc(DS.db, RAIZ, DS.codigo);
+      const lista = await fs.getDocsFromServer(fs.collection(sala, 'jogadores'));
+      return fs.runTransaction(DS.db, async tx => {
+        const atual = (await tx.get(sala)).data();
+        if (!atual?.ativa || atual.etapa !== 'result' || (atual.rodada || 1) + 1 !== c.rodada) return false;
+        for (const j of lista.docs) tx.update(j.ref, { resp: fs.deleteField(), respEm: fs.deleteField(),
+          amb: fs.deleteField(), ambVolta: fs.deleteField(), papel5: fs.deleteField(), papelVolta: fs.deleteField() });
+        tx.update(sala, c);
+        return true;
+      });
+    },
+    async responder(resp) {
+      const sala = fs.doc(DS.db, RAIZ, DS.codigo), eu = fs.doc(sala, 'jogadores', DS.uid);
+      return fs.runTransaction(DS.db, async tx => {
+        const s = (await tx.get(sala)).data(), j = (await tx.get(eu)).data();
+        if (!s?.ativa || s.aulaEncerrada || s.etapa !== 'final' || (s.rodada || 1) !== resp.rodada || !j || j.expulso) return false;
+        if (j.resp) return (j.resp.rodada || 1) === resp.rodada;
+        tx.update(eu, { resp, respEm: fs.serverTimestamp() });
+        return true;
+      });
+    },
     atualizarEu: (c) => DS.atualizarEu(c),
     atualizarJogador: (id, c) => DS.atualizarJogador(id, c),
     aoMudar: (cb) => DS.aoMudar(cb),
@@ -113,6 +143,18 @@ export function transporteFalso({ codigo = 'SIMUL', papel = 'guest', uid, nome =
     agora: () => Date.now(),
     carimbo: () => Date.now(),
     atualizarSala: async (c) => { gravar('sala', { ...(sala() || {}), ...c }); olhar(); return true; },
+    async novaPartida(c) {
+      if (papel !== 'master' || sala()?.etapa !== 'result' || (sala().rodada || 1) + 1 !== c.rodada) return false;
+      const todos = ler('jogadores') || {};
+      for (const j of Object.values(todos)) for (const k of ['resp', 'respEm', 'amb', 'ambVolta', 'papel5', 'papelVolta']) delete j[k];
+      gravar('jogadores', todos); gravar('sala', { ...sala(), ...c }); olhar(); return true;
+    },
+    async responder(resp) {
+      const s = sala(), j = (ler('jogadores') || {})[meu];
+      if (!s?.ativa || s.aulaEncerrada || s.etapa !== 'final' || (s.rodada || 1) !== resp.rodada || !j || j.expulso) return false;
+      if (j.resp) return (j.resp.rodada || 1) === resp.rodada;
+      eu({ resp, respEm: Date.now() }); return true;
+    },
     atualizarEu: async (c) => { eu(c); return true; },
     atualizarJogador: async (id, c) => { const todos = ler('jogadores') || {}; if (!todos[id]) return false; todos[id] = { ...todos[id], ...c, atualizadoEmMs: Date.now() }; gravar('jogadores', todos); olhar(); return true; },
     aoMudar: (cb) => ouvintes.push(cb),

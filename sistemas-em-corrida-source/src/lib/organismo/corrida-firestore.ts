@@ -4,7 +4,7 @@ import {
   signInAnonymously, signInWithPopup,
 } from "firebase/auth";
 import {
-  connectFirestoreEmulator, doc, getDocFromServer, getFirestore, onSnapshot, runTransaction,
+  type Transaction, connectFirestoreEmulator, doc, getDocFromServer, getFirestore, onSnapshot, runTransaction,
   serverTimestamp, Timestamp, type DocumentData,
 } from "firebase/firestore";
 import { asPack, createSim, GROUP_IDS, packState, resolveVotos, type Controls, type GroupId, type Pack, type Vitals, type Voto } from "./model";
@@ -38,6 +38,27 @@ const COMMAND_REFILL_MS = 60000;
 const COMMAND_BURST = 2;
 const CLAIM_MS = 12000;
 const ROOM_MS = 7 * 60 * 60 * 1000;
+// A posse definitiva é verificada pelo Firestore. Para a exibição, estimar o
+// horário na própria origem HTTPS, sem depender de relógios iguais nos celulares.
+// Uma única consulta por conexão. O ensaio e o emulador continuam sem tráfego externo.
+async function networkClock() {
+  let origin = Date.now() - performance.now();
+  if (typeof location !== "undefined" && location.protocol === "https:" && !isEmu) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    try {
+      const start = performance.now();
+      const res = await fetch(location.pathname, {method:"HEAD", mode:"same-origin", credentials:"omit",
+        cache:"no-store", referrerPolicy:"no-referrer", signal:controller.signal});
+      const end = performance.now(), epoch = Date.parse(res.headers.get("date") || "");
+      const age = Number(res.headers.get("age") || 0);
+      if (res.ok && Number.isFinite(epoch) && Number.isFinite(age) && age >= 0)
+        origin = epoch + 500 + age * 1000 - (start + end) / 2;
+    } catch { /* Sem cabeçalho de hora, só a estimativa local fica indisponível. */ }
+    finally { clearTimeout(timer); }
+  }
+  return () => origin + performance.now();
+}
 const defaults = () => packState(createSim());
 const round = (n: number, digits: number) => Number(n.toFixed(digits));
 const env = import.meta.env;
@@ -152,7 +173,7 @@ class Room {
   private active = true;
   private lockRelease: (()=>void) | null=null;
   hostPack: Pack | null = null;
-  constructor(readonly code: string, readonly role: Role, readonly uid: string) {}
+  constructor(readonly code: string, readonly role: Role, readonly uid: string, private readonly now: () => number) {}
   roomRef(...path: string[]) { return ref(this.code, ...path); }
 
   private listen(path: string[], f: (d?: DocumentData) => void, bag: (()=>void)[] | null = this.closeWatches, onError?: () => void) {
@@ -173,6 +194,12 @@ class Room {
     this.stopVoteWatches(); this.closeDisplay?.();this.closeDisplay=null;
   }
 
+  private async checkHost(tx:Transaction) {
+    if (!this.active || this.role !== "professor") throw Error("Mesa inativa.");
+    const current = (await tx.get(this.roomRef("views", "display"))).data();
+    if (!this.active || Number(current?.revision) !== this.revision)
+      throw Error("A Mesa mudou em outro dispositivo. Retome a sala antes de continuar.");
+  }
   async initialize() {
     if (this.role === "professor") {
       // Same-browser peers must not advance one room in two tabs. Authentication
@@ -183,11 +210,21 @@ class Room {
           await new Promise<void>(unlock=>{this.lockRelease=unlock;resolve();});
         }).catch(reject);
       });
-      const [pack, ballot, display] = await Promise.all([serverGet(this.roomRef("views","mesa")), serverGet(this.roomRef("ballot","current")), serverGet(this.roomRef("views","display"))]);
-      this.hostPack=asPack(parse<Pack>(pack.data()));
-      if(!this.hostPack || !ballot.exists() || !display.exists()) throw Error("Sala indisponível.");
-      this.revision=Number(display.data()?.revision || 0);
-      this.ballot=ballot.data() as Ballot;
+      // Ao reassumir, reservar a revisão antes de aceitar qualquer comando.
+      // A Mesa anterior não pode publicar, liberar grupos ou encerrar a sala.
+      const restored = await confirmed(async tx => {
+        const output = this.roomRef("views","display");
+        const [pack, ballot, display] = await Promise.all([
+          tx.get(this.roomRef("views","mesa")), tx.get(this.roomRef("ballot","current")), tx.get(output)]);
+        const state = asPack(parse<Pack>(pack.data()));
+        if (!state || !ballot.exists() || !display.exists()) throw Error("Sala indisponível.");
+        const revision = Number(display.data().revision || 0) + 1;
+        tx.update(output, {revision});
+        return {state, revision, ballot:ballot.data() as Ballot};
+      });
+      this.hostPack=restored.state;
+      this.revision=restored.revision;
+      this.ballot=restored.ballot;
       // Restore claims immediately so a resumed game does not silently reset manual groups.
       const claims = await Promise.all(GROUP_IDS.map(g => serverGet(this.roomRef("claims",g))));
       for (const [i, c] of claims.entries()) if(c.exists())this.claims[GROUP_IDS[i]]=c.data() as Claim;
@@ -214,7 +251,7 @@ class Room {
       try {
         const claim=await serverGet(this.roomRef("claims",group));
         const data=claim.data() as Claim | undefined;
-        if(this.fresh(data) && data!.uid===this.uid)this.watchGroup(group,data!);
+        if(this.fresh(data) && data!.uid===this.uid && data!.generation===member.data()?.generation)this.watchGroup(group,data!);
       } catch { /* Previously held group has expired or changed owner. */ }
     }
   }
@@ -233,7 +270,13 @@ class Room {
   private watchGroup(group: GroupId, claim: Claim) {
     this.stopGroupWatches();
     this.memberGroup=group;this.ownClaim=claim;
+    // O pulso de retorno parte do comando confirmado, mesmo se a projeção
+    // particular da Mesa ainda estiver atrasada ou não tiver chegado.
+    this.lastCommand=JSON.stringify(claim.values);
+    this.lastHeartbeat=claim.seenAt.toMillis();
+    this.lastRefill=this.now();
     this.listen(["groups",group],d=>{
+      if(this.memberGroup!==group || this.ownClaim?.generation!==claim.generation)return;
       const view=parse<Restricted>(d);
       if(!view||view.group!==group||!view.common)return;
       this.privateView=view;
@@ -241,16 +284,16 @@ class Room {
       // one public copy of the same physiological snapshot.
       this.display=view.common;
       this.closeDisplay?.();this.closeDisplay=null;
-    },this.closeGroupWatches,()=>this.revokeGroup());
+    },this.closeGroupWatches,()=>{if(this.memberGroup===group && this.ownClaim?.generation===claim.generation)this.revokeGroup();});
     if(this.ballot.open)void serverGet(this.roomRef("votes",group)).then(v=>{
-      if(this.active&&this.memberGroup===group&&v.exists())this.votes[group]=v.data() as Vote;
+      if(this.active&&this.memberGroup===group&&this.ownClaim?.generation===claim.generation&&v.exists())this.votes[group]=v.data() as Vote;
     }).catch(()=>undefined);
   }
   private revokeGroup() {
     this.stopGroupWatches();this.memberGroup=null;
     this.watchDisplay();
   }
-  private fresh(c?: Claim | null) { return !!c && !c.blocked && (c.seenAt?.toMillis() ?? 0) + CLAIM_MS > Date.now(); }
+  private fresh(c?: Claim | null) { return !!c && !c.blocked && (c.seenAt?.toMillis() ?? 0) + CLAIM_MS > this.now(); }
   private currentVotes(claims = this.claims, votes = this.votes): Pack["votacao"]["votos"] {
     const out: Pack["votacao"]["votos"]={};
     for(const g of GROUP_IDS) {
@@ -273,12 +316,18 @@ class Room {
       const v=this.memberGroup ? this.votes[this.memberGroup] : null;
       state=hydrate(this.display,this.privateView,this.ballot,v?.epoch===this.ballot.epoch&&v.uid===this.uid&&v.generation===this.ownClaim?.generation?v:undefined);
     }
+    if (state && this.memberGroup && this.ownClaim && owned.length) {
+      Object.assign(state.controls[this.memberGroup],this.ownClaim.values);
+      state.manual[this.memberGroup]=true;
+    }
     return state ? {state,commands,occupied,owned,blocked:GROUP_IDS.filter(g=>this.claims[g]?.blocked),epoch:this.ballot.epoch,isHost:this.role==="professor"} : null;
   }
 
   async claim(group:GroupId, values:Controls[GroupId]) {
     const old=this.memberGroup, oldGeneration=this.ownClaim?.generation;
-    const payload={uid:this.uid, generation:crypto.randomUUID(), seenAt:serverTimestamp(), blocked:false, values};
+    if (this.role!=="aluno" || !this.active) return false;
+    if (old===group && this.fresh(this.ownClaim)) return true;
+    const payload={uid:this.uid, generation:crypto.randomUUID(), seenAt:serverTimestamp(), blocked:false, values:structuredClone(values)};
     await confirmed(async tx=>{
       if(old&&old!==group){
         const previous=this.roomRef("claims",old), claim=(await tx.get(previous)).data() as Claim | undefined;
@@ -287,32 +336,35 @@ class Room {
       tx.update(this.roomRef("members",this.uid),{group,generation:payload.generation});
       tx.set(this.roomRef("claims",group),payload);
     });
-    this.lastHeartbeat=Date.now();this.lastRefill=this.lastHeartbeat;this.credits=COMMAND_BURST;this.lastCommand=JSON.stringify(values);
-    this.watchGroup(group,{...payload, seenAt:Timestamp.now()});
+    this.credits=COMMAND_BURST;
+    if(!this.active)return false;
+    this.watchGroup(group,{...payload, seenAt:Timestamp.fromMillis(this.now())});
     return true;
   }
   async heartbeat(group:GroupId, values:Controls[GroupId]) {
     const lease=this.ownClaim;
     if(this.memberGroup!==group||!this.fresh(lease)){if(this.memberGroup===group)this.revokeGroup();return false;}
-    const now=Date.now(), j=JSON.stringify(values), elapsed=now-this.lastHeartbeat;
+    const now=this.now(), j=JSON.stringify(values), elapsed=now-this.lastHeartbeat;
     this.credits=Math.min(COMMAND_BURST,this.credits+(now-this.lastRefill)/COMMAND_REFILL_MS);
     this.lastRefill=now;
     if(elapsed<HEARTBEAT_MS){
       if(elapsed<COMMAND_MS||j===this.lastCommand||this.credits<1)return true;
       this.credits-=1;
     }
-    const last=this.lastHeartbeat;
+    const last=this.lastHeartbeat, sentValues=structuredClone(values);
     this.lastHeartbeat=now;
     try {
       await confirmed(async tx=>{
         // update() cannot recreate a removed claim; rules also fence takeover
         // and disallow heartbeat after the prior generation's lease ends.
-        tx.update(this.roomRef("claims",group),{uid:this.uid,generation:lease!.generation,seenAt:serverTimestamp(),blocked:false,values});
+        tx.update(this.roomRef("claims",group),{uid:this.uid,generation:lease!.generation,seenAt:serverTimestamp(),blocked:false,values:sentValues});
       });
+      if(!this.active || this.memberGroup!==group || this.ownClaim?.generation!==lease!.generation) return false;
       this.lastCommand=j;
-      if(this.memberGroup===group && this.ownClaim && this.ownClaim.generation===lease!.generation && this.ownClaim.seenAt.toMillis()<now)this.ownClaim={...this.ownClaim,seenAt:Timestamp.fromMillis(now),values};
+      if(this.memberGroup===group && this.ownClaim && this.ownClaim.generation===lease!.generation && this.ownClaim.seenAt.toMillis()<now)this.ownClaim={...this.ownClaim,seenAt:Timestamp.fromMillis(now),values:sentValues};
       return true;
     } catch(e) {
+      if(!this.active || this.memberGroup!==group || this.ownClaim?.generation!==lease!.generation) return false;
       this.lastHeartbeat=last;
       if((e as {code?:string}).code==="permission-denied"||(e as {code?:string}).code==="not-found"){
         this.revokeGroup();return false;
@@ -330,11 +382,12 @@ class Room {
       if(this.fresh(claim)&&claim?.uid===this.uid&&claim.generation===generation)tx.delete(claimRef);
       tx.update(this.roomRef("members",this.uid),{group:null,generation:null});
     });
-    this.revokeGroup();
+    if(this.memberGroup===group && this.ownClaim?.generation===generation)this.revokeGroup();
     return true;
   }
   async release(group:GroupId, blocked:boolean) {
     await confirmed(async tx=>{
+      await this.checkHost(tx);
       if(blocked)tx.set(this.roomRef("claims",group),{uid:this.uid,seenAt:serverTimestamp(),generation:crypto.randomUUID(),blocked:true,values:defaults().controls[group]});
       else tx.delete(this.roomRef("claims",group));
     });
@@ -347,7 +400,7 @@ class Room {
       if(!force)return true;
       await this.publishing;
     }
-    const now=Date.now();
+    const now=this.now();
     const occupied=GROUP_IDS.filter(g=>this.claims[g]?.blocked||this.fresh(this.claims[g]));
     // Ready/pause/arrival publish changes, never duplicate idle samples. Running
     // uses the same clock cadence at 2x and 8x; animation/engine remain local.
@@ -373,25 +426,25 @@ class Room {
       // slot needs its own view before navigation and throughout the race.
       if(this.fresh(this.claims[g]))stage(["groups",g],restrictedView(state,g,p));
     }
-    this.lastPublish=now;this.lastMeta=meta;
-    if(!next.size)return true;
+    if(!next.size){this.lastPublish=now;this.lastMeta=meta;return true;}
     this.publishing=confirmed(async tx=>{
       const publication=this.roomRef("views","display"), actual=Number((await tx.get(publication)).data()?.revision);
       if(!this.active || actual!==expected)throw Error("A Mesa mudou em outro dispositivo. Recarregue para recuperar o estado mais recente.");
       for(const [path,j] of next)tx.set(this.roomRef(...path.split("/")),{j,revision});
       if(!next.has("views/display"))tx.set(publication,serialize(p,revision));
-    }).then(()=>{this.revision=revision;for(const [k,j] of next)this.previous.set(k,j);if(checkpoint){this.hostPack=state;this.lastCheckpoint=now;}}).finally(()=>{this.publishing=null;});
+    }).then(()=>{this.lastPublish=now;this.lastMeta=meta;this.revision=revision;for(const [k,j] of next)this.previous.set(k,j);if(checkpoint){this.hostPack=state;this.lastCheckpoint=now;}}).finally(()=>{this.publishing=null;});
     await this.publishing;
     return true;
   }
   async end() {
     if(this.role!=="professor")return false;
     if(this.publishing)await this.publishing;
-    await confirmed(async tx=>{tx.update(this.roomRef(),{closed:true});});
+    await confirmed(async tx=>{await this.checkHost(tx);tx.update(this.roomRef(),{closed:true});});
     return true;
   }
   async openBallot() {
     const result=await confirmed(async tx=>{
+      await this.checkHost(tx);
       const b=this.roomRef("ballot","current");
       const epoch=Number((await tx.get(b)).data()?.epoch ?? 0)+1;
       tx.set(b,{epoch,open:true});
@@ -404,6 +457,8 @@ class Room {
     if(!this.fresh(this.ownClaim)||group!==this.memberGroup||epoch!==this.ballot.epoch||!this.ballot.open)return false;
     const vote={uid:this.uid,epoch,generation:this.ownClaim!.generation,...voto};
     await confirmed(async tx=>{tx.set(this.roomRef("votes",group),vote);});
+    if (!this.active || this.memberGroup!==group || this.ownClaim?.generation!==vote.generation ||
+        this.ballot.epoch!==epoch || !this.ballot.open) return false;
     this.votes[group]=vote;
     return true;
   }
@@ -454,8 +509,8 @@ export function disconnectCorrida(code:string) {
   const prev=current;
   if(prev?.code===code){prev.close();current=null;}
 }
-async function enterCorrida(code:string, role:Role, userId:string) {
-  const candidate=new Room(code,role,userId);
+async function enterCorrida(code:string, role:Role, userId:string, now:()=>number) {
+  const candidate=new Room(code,role,userId,now);
   try {await candidate.initialize();}
   catch(e){candidate.close();throw e;}
   if(current)current.close();
@@ -473,14 +528,15 @@ async function authorizedProfessor(interactive: boolean) {
 export async function authorizeCorridaMesa() { await authorizedProfessor(true); }
 export async function createSala({data:{code,state}}:{data:{code:string;state:Pack}}) {
   const user=await authorizedProfessor(false);
+  const now=await networkClock();
   await confirmed(async tx=>{
-    tx.set(ref(code),{hostUid:user.uid, createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+ROOM_MS),closed:false});
+    tx.set(ref(code),{hostUid:user.uid, createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(now()+ROOM_MS),closed:false});
     tx.set(ref(code,"views","mesa"),serialize(state,0));
     tx.set(ref(code,"views","display"),serialize(publicView(state,[]),0));
     tx.set(ref(code,"ballot","current"),{epoch:0,open:false});
     for(const g of GROUP_IDS)tx.set(ref(code,"groups",g),serialize(restrictedView(state,g,publicView(state,[])),0));
   });
-  return enterCorrida(code,"professor",user.uid);
+  return enterCorrida(code,"professor",user.uid,now);
 }
 export async function joinCorrida(code:string, role:Role, restore=false) {
   if(!/^[A-Z0-9]{4}$/.test(code))throw Error("O código tem quatro caracteres.");
@@ -498,7 +554,7 @@ export async function joinCorrida(code:string, role:Role, restore=false) {
     });
 
   }
-  return enterCorrida(code,role,user.uid);
+  return enterCorrida(code,role,user.uid,await networkClock());
 }
 export async function pullSala({data:{code}}:{data:{code:string}}) { return useRoom(code).snapshot(); }
 export async function pushSala({data:{code,state,force}}:{data:{code:string;state:Pack;force?:boolean}}) { return useRoom(code).publish(state,force); }

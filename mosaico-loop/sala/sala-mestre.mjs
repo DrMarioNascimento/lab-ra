@@ -4,7 +4,7 @@ import { conviteHtml, ligarCopia } from './convite.mjs';
 // cada participante escolhe o próprio ambiente, guarda o próprio dossiê e envia a própria conclusão.
 // Liga as fases do jogo e o envio dos resultados ao transporte da sala.
 // Estado da sala (documento mosaico/{código}): etapa, volta, caso, seg, iniEm, rodada. Do jogador: amb, ambVolta, resp, respEm.
-import { transporteReal, transporteFalso, ms } from './transporte.mjs';
+import { transporteReal, transporteFalso, ms, jogadoresDaRodada } from './transporte.mjs?v=rodada2';
 import { CASES, ROOMS } from './conteudo.js?v=8';
 
 const P = new URLSearchParams(location.search);
@@ -57,7 +57,7 @@ function fimDaVolta() { const i = ms(room.iniEm); return i == null ? null : i + 
 function restante() { const f = fimDaVolta(); return f == null ? room.seg : Math.max(0, Math.min(room.seg, (f - T.agora()) / 1000)); }
 
 function aceitar(r, ps) {
-  room = r; players = ps || [];
+  room = r; players = jogadoresDaRodada(r, ps);
   if (!room) return;
   avisoDeSaida(); desenharTurma();
   esperaDoMestre();
@@ -112,11 +112,11 @@ function desenhar(leve) {
 function marcarEnvio() {
   const mandou = !!euJogador().resp || enviou;
   const b = $('answerForm').querySelector('button[type=submit]');
-  b.textContent = mandou ? 'Desfecho contado' : 'Contar meu desfecho';
+  b.textContent = enviou && !euJogador().resp ? 'Confirmando desfecho…' : mandou ? 'Desfecho contado' : 'Contar meu desfecho';
   b.disabled = mandou;
   for (const k of EIXOS) { const el = $(k); if (el) el.disabled = mandou; }
   lockAnswerExtras(mandou);
-  $('final').querySelector('.large').textContent = mandou
+  $('final').querySelector('.large').textContent = enviou && !euJogador().resp ? 'Aguardando confirmação da sala…' : mandou
     ? 'Seu desfecho foi registrado. O Curador da sala abre o resultado da turma.'
     : 'Conte como a noite acabou para você: o telão junta o que a turma achou.';
 }
@@ -165,11 +165,13 @@ function tick() {
 
 // A conclusão de cada participante: o jogo chama move('result', respostas) no envio do formulário.
 async function move(fase, respostas) {
-  if (fase !== 'result' || !respostas) return;
+  if (fase !== 'result' || !respostas || enviou || euJogador().resp || room?.etapa !== 'final') return;
   enviou = true; marcarEnvio();
   const loopFinal = lcFinal();
   const interv = lcS().conserto === 5 ? 'break' : state.intervention ? 'other' : 'none';
-  const ok = await T.atualizarEu({ resp: { ...respostas, interv, loopFinal, loopFatos: window.lcFatos ? window.lcFatos() : [], loopSato: typeof lcTem === 'function' && lcTem('sato_teo'), loopTeo: typeof lcTem === 'function' && lcTem('teo_1'), loopDefeito: window.lcDefeito ? window.lcDefeito() : '', loopPapel: (typeof lcPapelNome === 'function' && lcPapelNome(lcS().papel5)) || '', loopMissao: lcS().missaoOk ? lcMissao().t : '' }, respEm: Date.now() });
+  const rodada = room.rodada || 1;
+  const ok = await T.responder({ ...respostas, rodada, interv, loopFinal, loopFatos: window.lcFatos ? window.lcFatos() : [], loopSato: typeof lcTem === 'function' && lcTem('sato_teo'), loopTeo: typeof lcTem === 'function' && lcTem('teo_1'), loopDefeito: window.lcDefeito ? window.lcDefeito() : '', loopPapel: (typeof lcPapelNome === 'function' && lcPapelNome(lcS().papel5)) || '', loopMissao: lcS().missaoOk ? lcMissao().t : '' }).catch(() => false);
+  if (rodada !== (room?.rodada || 1)) return;
   if (!ok) { enviou = false; marcarEnvio(); toast('Não consegui enviar. Tente de novo.'); }
 }
 
@@ -185,7 +187,7 @@ async function avancar(para) {
     else if (para === 'final' && room.etapa === 'between' && room.volta === 5) c = { etapa: 'final' };
     else if (para === 'result' && room.etapa === 'final') c = { etapa: 'result' };
     else if (para === 'nova' && room.etapa === 'result') c = { ...partidaNova(room.seg, (room.rodada || 1) + 1) };
-    if (c && (await T.atualizarSala(c)) === false) toast('Não consegui avançar. Confira a conexão e tente de novo.');
+    if (c && (await (para === 'nova' ? T.novaPartida(c) : T.atualizarSala(c))) === false) toast('Não consegui avançar. Confira a conexão e tente de novo.');
   } catch (e) { toast('Não consegui avançar. Tente de novo.'); console.warn(e); }
   finally { movendo = false; barra(); }
 }
