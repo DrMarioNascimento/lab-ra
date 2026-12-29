@@ -4,16 +4,41 @@ import { JOGO } from './visoes.js?v=4';
 import { estadoInicial, reduzir } from './engine.js?v=4';
 import { renderProfessor, acaoProfessor, esc } from './views.js?v=4';
 import { montar } from './ui.js';
-import { conectar, abrirSala, retomarSala } from './transporte.js?v=4';
+import { conectar, abrirSala, retomarSala } from './transporte.js?v=5';
 
 const CHAVE = 'alostase-prof-sala';
 const app = document.getElementById('app');
 let st = estadoInicial(), sala = null, liberada = true;
 const subs = new Set(); let agendado = false;
+let fechando = false;
 function dispatch(a) {
-  const novo = reduzir(st, a); if (novo === st) return; st = novo;
+  if (!sala?.ativa) return;
+  if (a.t === 'revelar') {
+    if (fechando || st.fase !== 'pergunta') return;
+    fechando = true;
+    const atual = sala, fase = st.qi, rodada = st.rodada;
+    atual.conferirFila().then(() => {
+      if (atual === sala && atual.ativa && st.qi === fase && st.rodada === rodada) {
+        aplicar(a);
+        return atual.gravar();
+      }
+    }).catch(() => {
+      if (atual === sala && atual.ativa) {
+        const aviso = document.getElementById('estado-sala');
+        aviso.hidden = false;
+        aviso.textContent = 'Não foi possível confirmar a apuração. Confira a conexão antes de avançar.';
+      }
+    }).finally(() => { fechando = false; });
+    return;
+  }
+  if (fechando && a.t !== 'responder' && a.t !== 'entrar') return;
+  return aplicar(a);
+}
+function aplicar(a) {
+  const novo = reduzir(st, a); if (novo === st) return false; st = novo;
   sala.publicar(st);
   if (!agendado) { agendado = true; requestAnimationFrame(() => { agendado = false; subs.forEach((f) => f()); }); }
+  return true;
 }
 const topo = () => `<div class="ent-topo"><span class="selo">MA</span><div><div class="ent-kicker">Sala de jogo · professor</div><div class="ent-titulo">Mosaico Alostase</div></div></div>`;
 const cadeado = `<svg class="cadeado" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path d="M10 16v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#ddd6fe" stroke-width="3.5" stroke-linecap="round"/><rect x="6" y="15" width="24" height="17" rx="4" fill="#a78bfa"/><rect x="6" y="15" width="24" height="17" rx="4" fill="none" stroke="#4c1d95" stroke-width="1.5"/><circle cx="18" cy="23" r="2.6" fill="#4c1d95"/></svg>`;
@@ -44,7 +69,7 @@ function aoEntrar(nome, uid, atual) {
   dispatch({ t: 'entrar', id, nome });
   return { ok: true, id };
 }
-const aoAcao = (a, idJogo) => { if (a.t === 'responder') dispatch({ t: 'responder', id: idJogo, valor: a.valor, rodada: a.rodada, qi: a.qi }); };
+const aoAcao = (a, idJogo) => { if (a.t === 'responder') return dispatch({ t: 'responder', id: idJogo, valor: a.valor, rodada: a.rodada, qi: a.qi }); };
 
 function codigoGuardado() {
   try { return sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE); } catch { return null; }
@@ -102,7 +127,7 @@ function painel() {
   const prof = montar(document.getElementById('prof'), () => renderProfessor(st), (a, el) => acaoProfessor(a, el, dispatch, st), chave);
   subs.add(() => prof.draw()); prof.draw(true);
   const status = document.getElementById('estado-sala');
-  sala.avisos((msg) => { status.hidden = !msg; status.textContent = msg; });
+  sala.avisos((msg) => { status.hidden = !msg; status.textContent = msg; if (!sala.ativa) document.getElementById('prof').inert = true; });
   sala.publicar(st);
   const lib = document.getElementById('lib');
   const aviso = document.getElementById('copia-aviso');

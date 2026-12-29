@@ -5,7 +5,7 @@
  */
 import { CHAR_ORDER } from '../lib/engine/data'
 import { OPPORTUNITIES } from '../lib/engine/opportunities'
-import { entrar, novaSala, sortear, tirarDaPartida, voltarParaPartida } from '../lib/sala/lobby'
+import { EMOJIS, entrar, novaSala, sortear, tirarDaPartida, voltarParaPartida } from '../lib/sala/lobby'
 import { cargoRequests } from '../lib/engine/sim'
 import { frasesDeAviso } from '../lib/engine/funcoes'
 import { abrirEleicao, aplicarAcao, eleicaoAberta, iniciarPartida, repetirVotacao, sincronizar } from '../lib/sala/partida'
@@ -14,7 +14,7 @@ const n = Number(process.argv[2]) || 5
 const pontos = (Number(process.argv[3]) as 3 | 4 | 5) || 4
 
 let l = novaSala('TESTE')
-for (let i = 1; i <= n; i++) l = entrar(l, `Pessoa ${i}`, false).lobby
+for (let i = 1; i <= n; i++) l = entrar(l, `Pessoa ${i}`, false, undefined, EMOJIS[i - 1]).lobby
 l = { ...l, tamanho: n, pontos, semente: 12345 }
 l = sortear(l)
 const p = iniciarPartida(l)
@@ -219,7 +219,7 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
 {
   const q = novaSala('T2')
   let l2 = q
-  for (let i = 1; i <= 5; i++) l2 = entrar(l2, `P${i}`, false).lobby
+  for (let i = 1; i <= 5; i++) l2 = entrar(l2, `Par ${i}`, false, undefined, EMOJIS[i - 1]).lobby
   l2 = sortear({ ...l2, tamanho: 5, pontos: 4, semente: 99 })
   const p2 = iniciarPartida(l2)
   const b2 = p2.barcos[1]
@@ -248,8 +248,11 @@ while (b.estado.phase !== 'ending' && passos++ < MAX) {
   espera(!eleicaoAberta(b2), 'T2: voltar não deveria abrir eleição')
   // repetir eleição pedida pelo professor
   espera(abrirEleicao(p2, 1).ok && eleicaoAberta(b2), 'T2: nova votação do capitão não abriu')
+  const rodada = b2.rodadaVoto
   ids2.slice(0, 2).forEach((id) => aplicarAcao(p2, 1, id, { tipo: 'ELEICAO', voto: b2.quem[ids2[0]] }))
+  espera(b2.rodadaVoto === rodada, 'T2: a votação mudou de identificação entre dois votos')
   espera(repetirVotacao(p2, 1).ok && Object.keys(b2.eleicao!.votos).length === 0, 'T2: repetir não zerou os votos')
+  espera(b2.rodadaVoto !== rodada, 'T2: a nova votação ainda aceitaria pedidos da anterior')
   // votação de cena: sai quem faltava votar e a votação fecha com quem ficou
   ids2.forEach((id) => aplicarAcao(p2, 1, id, { tipo: 'ELEICAO', voto: b2.quem[ids2[2]] }))
   console.log('T2: capitão final', b2.estado.captain)

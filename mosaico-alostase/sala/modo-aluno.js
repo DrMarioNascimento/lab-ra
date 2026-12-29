@@ -3,7 +3,7 @@ import { renderAluno, chaveDoAluno, esc } from './views.js?v=4';
 import { AVISO_VERSAO } from './visoes.js?v=4';
 import { acaoPessoal, novaRodada, prepararEnvio } from './raciocinio.js?v=4';
 import { montar } from './ui.js';
-import { conectar, ouvirAluno, entrarNaSala, enviarAcao, lerSala, normalizar } from './transporte.js?v=4';
+import { conectar, ouvirAluno, entrarNaSala, enviarAcao, lerSala, normalizar } from './transporte.js?v=5';
 
 const app = document.getElementById('app');
 const codigo = normalizar(new URLSearchParams(location.search).get('sala'));
