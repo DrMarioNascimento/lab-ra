@@ -237,7 +237,7 @@
       const nova = !P.vistas[c.nv];
       moldura((nova ? `<div class="intro-pat"><b>Patente ${c.nv}: ${p.nome}</b><p>${p.como} Você tem ${p.lupas} lupas por caso.</p></div>` : "") +
         etapa("boato", "O boato") + `<blockquote class="boato"><p>“${esc(c.boato.fala)}”</p><cite>${esc(c.boato.quem)}</cite></blockquote>
-        ${c.dado ? `<div class="dado"><b>${c.sentido === "inv" ? "O que chegou até você" : "O que você já sabe"}</b><p>${esc(c.dado)}</p></div>` : ""}
+        ${c.dado ? `<div class="dado"><b>${c.sentido === "inv" ? "O que chegou até você" : "O que você já sabe"}</b><p>${esc(window.CURSO ? window.CURSO.txt(c, "dado") : c.dado)}</p></div>` : ""}
         <p class="dica">Parece verdade. Será?</p>`, btSegue("Investigar"));
     }
     else if (nome === "aposta") {
@@ -295,7 +295,7 @@
     const pool = st.pool.filter(o => !(o.i >= 0 && o.i < st.n)).map(o => ({ t: o.t, i: o.i, off: !!st.fora[o.i] || morto }));
     const fim = st.n >= v.elos.length;
     const cab = v.andares ? (c.sentido === "inv" ? "De trás para a frente: da vida real até o alvo." : "Do começo até a vida real.") : "Monte a cadeia, do começo ao fim.";
-    moldura(etapa("novelo", "A cadeia") + (c.dado ? `<div class="dado mini"><p>${esc(c.dado)}</p></div>` : "") +
+    moldura(etapa("novelo", "A cadeia") + (c.dado ? `<div class="dado mini"><p>${esc(window.CURSO ? window.CURSO.txt(c, "dado") : c.dado)}</p></div>` : "") +
       `<p class="q">${cab}</p><ol class="cadeia">${slots}</ol>` + (fim ? apostaTxt() : opcoes(pool, "elo", "elo")),
       morto ? btArq() : fim ? btSegue("Cadeia fechada. Seguir") : btLab());
     if (msg) fb(msg, tipo);

@@ -16,7 +16,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "a101", nv: 1, tit: "A corda do calcanhar", onde: "Tornozelo",
+    id: "a101", nv: 1, bloom: "entender", tit: "A corda do calcanhar", onde: "Tornozelo",
     boato: { quem: "Colega de treino", fala: "Tendão e ligamento são a mesma coisa, com dois nomes." },
     aposta: { q: "O que prende o músculo ao osso?", ops: ["O ligamento", "O tendão", "A cartilagem articular"], certa: 1 },
     cena: { tit: "Duas cordas, dois papéis", painel: [["Tendão", "ok", "músculo com osso"], ["Ligamento", "ok", "osso com osso"]] },
@@ -30,7 +30,7 @@ window.CASOS = [
     virada: { q: "O LCA prende o fêmur à tíbia, dentro do joelho. Ele é...", ops: ["Um ligamento", "Um tendão, porque fica perto do músculo da coxa", "Um menisco"], certa: 0, pq: "Osso com osso: ligamento.", pqs: { 1: "Tendão teria um músculo numa das pontas.", 2: "O LCA é uma corda que prende, não um coxim." } }
   },
   {
-    id: "a102", nv: 1, tit: "Estalar os dedos", onde: "Mão",
+    id: "a102", nv: 1, bloom: "entender", tit: "Estalar os dedos", onde: "Mão",
     boato: { quem: "Avó", fala: "Para de estalar esse dedo que dá artrose!" },
     aposta: { q: "O estalo do dedo vem de...", ops: ["Osso raspando em osso, sem cartilagem entre eles", "Uma bolha de gás no líquido sinovial", "Um tendão rasgando"], certa: 1 },
     cena: { tit: "Dentro da articulação", painel: [["Líquido sinovial", "ok", "lubrifica e nutre"], ["Bolha de gás", "sobe", "o estalo"], ["Cartilagem", "igual"]] },
@@ -44,7 +44,7 @@ window.CASOS = [
     virada: { q: "Joelho 'enferrujado' de manhã melhora depois de andar. Por quê?", ops: ["Com o movimento, o líquido sinovial fica mais fluido", "A cartilagem cria vasos novos a cada passo que a pessoa dá", "O osso esquenta"], certa: 0, pq: "Fluido, ele lubrifica e nutre melhor.", pqs: { 1: "A cartilagem articular não tem vasos.", 2: "Quem muda é o líquido, não o osso." } }
   },
   {
-    id: "a103", nv: 1, tit: "Mais baixo no fim do dia", onde: "Coluna",
+    id: "a103", nv: 1, bloom: "entender", tit: "Mais baixo no fim do dia", onde: "Coluna",
     boato: { quem: "Colega de turma", fala: "Altura de adulto não muda. É a mesma de manhã e de noite." },
     aposta: { q: "Do acordar até a hora de deitar, a sua altura...", ops: ["Aumenta de 1 a 2 cm", "Diminui de 1 a 2 cm", "Fica exatamente igual"], certa: 1 },
     cena: { tit: "Disco entre as vértebras", painel: [["Carga do dia", "sobe"], ["Água no disco", "cai"], ["Altura", "cai", "1 a 2 cm"]] },
@@ -60,7 +60,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "a201", nv: 2, tit: "Joelho no gesso", onde: "Articulação parada",
+    id: "a201", nv: 2, bloom: "aplicar", tit: "Joelho no gesso", onde: "Articulação parada",
     boato: { quem: "Tio", fala: "Articulação parada é articulação poupada. Quanto menos mexer, melhor." },
     aposta: { q: "Semanas sem mexer. A nutrição da cartilagem...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Em movimento", painel: [["Líquido sinovial", "ok", "circula"], ["Nutrição da cartilagem", "ok"]] },
@@ -78,7 +78,7 @@ window.CASOS = [
     virada: { q: "Na artrose, o exercício bem dosado...", ops: ["Ajuda", "Piora sempre, porque gasta o que sobrou da cartilagem", "Não faz diferença"], certa: 0, pq: "Força, mobilidade e tolerância à carga melhoram a função.", pqs: { 1: "Bem dosado, ele ajuda.", 2: "A função muda com o treino." } }
   },
   {
-    id: "a202", nv: 2, tit: "A junta que inchou", onde: "Joelho",
+    id: "a202", nv: 2, bloom: "aplicar", tit: "A junta que inchou", onde: "Joelho",
     boato: { quem: "Vizinha", fala: "Junta inchada é osso crescendo para fora." },
     aposta: { q: "Com a membrana sinovial inflamada, a produção de líquido...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Sem inflamação", painel: [["Membrana sinovial", "ok"], ["Líquido", "igual"], ["Movimento", "ok"]] },
@@ -96,7 +96,7 @@ window.CASOS = [
     virada: { q: "Dor súbita, articulação quente, muito inchada, e febre. O que fazer?", ops: ["Buscar avaliação rápida", "Treinar mais forte, para soltar a articulação de uma vez", "Esperar um mês"], certa: 0, pq: "Pode ser infecção dentro da articulação.", pqs: { 1: "Carga numa articulação assim pode piorar a lesão.", 2: "Esse quadro não espera." } }
   },
   {
-    id: "a203", nv: 2, tit: "Unido não é pronto", onde: "Pé, oito semanas depois",
+    id: "a203", nv: 2, bloom: "aplicar", tit: "Unido não é pronto", onde: "Pé, oito semanas depois",
     boato: { quem: "Colega do futsal", fala: "Tirou o gesso e não dói? Pode jogar." },
     aposta: { q: "Trocando a caminhada pelo jogo, a exigência sobre o osso...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Caminhar em linha reta", painel: [["Carga", "ok", "leve, numa direção"], ["Calo ósseo", "ok", "aguenta"]] },
@@ -116,7 +116,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "a301", nv: 3, tit: "Quem estende o joelho?", onde: "Coxa e joelho",
+    id: "a301", nv: 3, bloom: "analisar", tit: "Quem estende o joelho?", onde: "Coxa e joelho",
     boato: { quem: "Colega de turma", fala: "Quem mexe o osso é a articulação." },
     aposta: { q: "Quem gera a força que move o osso?", ops: ["A cartilagem", "O músculo", "O ligamento"], certa: 1 },
     cena: { tit: "A força anda em fila", painel: [["Quadríceps", "sobe", "contrai"], ["Tendão patelar", "sobe", "tracionado"], ["Tíbia", "ok", "alavanca"], ["Joelho", "ok", "estende"]] },
@@ -132,7 +132,7 @@ window.CASOS = [
     virada: { q: "Nesse chute, quem impede a tíbia de escorregar para a frente do fêmur?", ops: ["O LCA, um ligamento", "O tendão patelar, que é quem puxa a tíbia", "O líquido sinovial"], certa: 0, pq: "Ligamento liga osso a osso e limita o movimento.", pqs: { 1: "O tendão transmite força: não é ele que trava.", 2: "O líquido lubrifica, não segura." } }
   },
   {
-    id: "a302", nv: 3, tit: "Artrose não é só cartilagem", onde: "Joelho",
+    id: "a302", nv: 3, bloom: "analisar", tit: "Artrose não é só cartilagem", onde: "Joelho",
     boato: { quem: "Vizinho", fala: "Artrose é a cartilagem que gastou, e mais nada." },
     aposta: { q: "Na artrose, o que muda?", ops: ["Só a cartilagem", "A articulação toda: cartilagem, osso e sinóvia", "Só o líquido"], certa: 1 },
     cena: { tit: "Artrose", painel: [["Cartilagem", "cai", "fissuras, mais fina"], ["Osso sob a cartilagem", "sobe", "remodela"], ["Osteófitos", "sobe", "nas margens"], ["Sinóvia", "sobe", "inflama em episódios"]] },
@@ -148,7 +148,7 @@ window.CASOS = [
     virada: { q: "Duas pessoas com radiografias de joelho parecidas. A capacidade de subir escada...", ops: ["Pode ser bem diferente entre as duas", "É igual: a imagem já diz tudo o que a pessoa consegue fazer", "Depende só da idade"], certa: 0, pq: "A radiografia explica só parte da dor e da função.", pqs: { 1: "Imagem parecida não garante função parecida.", 2: "Força e mobilidade também pesam." } }
   },
   {
-    id: "a303", nv: 3, tit: "Torceu e inchou", onde: "Tornozelo",
+    id: "a303", nv: 3, bloom: "analisar", tit: "Torceu e inchou", onde: "Tornozelo",
     boato: { quem: "Colega do vôlei", fala: "Inchou assim? Quebrou o osso, certeza." },
     aposta: { q: "Na torção do tornozelo, a peça que mais sofre costuma ser...", ops: ["O tendão", "O ligamento", "A cartilagem"], certa: 1 },
     cena: { tit: "Entorse", painel: [["Ligamento", "cai", "estirado"], ["Inflamação", "sobe"], ["Sangue e líquido no local", "sobe"], ["Volume", "sobe", "incha"]] },
@@ -166,7 +166,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "a401", nv: 4, tit: "O dedão da madrugada", onde: "Pé",
+    id: "a401", nv: 4, bloom: "avaliar", tit: "O dedão da madrugada", onde: "Pé",
     boato: { quem: "Cunhado", fala: "Dor na junta é tudo reumatismo. É da idade." },
     dado: "Ele acorda de madrugada com dor muito forte na base do dedão do pé. Está vermelho, quente e inchado.",
     aposta: { q: "Que tipo de problema articular é esse?" },
@@ -183,7 +183,7 @@ window.CASOS = [
     virada: { q: "A palavra 'artrite' quer dizer...", ops: ["Inflamação da articulação", "Desgaste do osso por falta de cálcio na alimentação", "Ruptura de tendão"], certa: 0, pq: "O final 'ite' indica inflamação.", pqs: { 1: "Isso não é artrite.", 2: "Tendão rompido é outra lesão." } }
   },
   {
-    id: "a402", nv: 4, tit: "O joelho que falseia", onde: "Campo de futebol",
+    id: "a402", nv: 4, bloom: "avaliar", tit: "O joelho que falseia", onde: "Campo de futebol",
     boato: { quem: "Colega do time", fala: "Foi só um mau jeito. Gelo e amanhã joga." },
     dado: "Giro com o pé preso no chão. O joelho incha e, nos dias seguintes, 'falseia': sai do lugar ao mudar de direção.",
     aposta: { q: "Que peça rompeu?" },
@@ -200,7 +200,7 @@ window.CASOS = [
     virada: { q: "Por que o joelho 'falseia' sem o LCA?", ops: ["Falta quem limite o deslize da tíbia em relação ao fêmur", "Falta força no quadríceps, que para de contrair por completo", "Falta líquido"], certa: 0, pq: "Ligamento segura os ossos no lugar e limita o movimento.", pqs: { 1: "A força do músculo continua lá.", 2: "O líquido não segura um osso no outro." } }
   },
   {
-    id: "a403", nv: 4, tit: "O braço que dobrou", onde: "Antebraço, 8 anos",
+    id: "a403", nv: 4, bloom: "avaliar", tit: "O braço que dobrou", onde: "Antebraço, 8 anos",
     boato: { quem: "Pai", fala: "Osso de criança quebra igual ao de adulto, só que menor." },
     dado: "Uma criança de 8 anos cai do balanço sobre o braço. No raio X, o osso curvou e quebrou só de um lado.",
     aposta: { q: "Que tipo de lesão é essa?" },
@@ -219,7 +219,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "a501", nv: 5, tit: "O caroço abaixo da patela", onde: "Vida real", sentido: "inv",
+    id: "a501", nv: 5, bloom: "avaliar", tit: "O caroço abaixo da patela", onde: "Vida real", sentido: "inv",
     boato: { quem: "Treinador", fala: "Dor no joelho de menino é manha. Treina que passa." },
     dado: "Um menino de 12 anos, em pleno estirão, treina salto e chute quase todo dia. Dói logo abaixo da patela, onde apareceu um carocinho.",
     aposta: { q: "Onde está o problema?", ops: ["Dentro da articulação, na cartilagem que cobre o fêmur", "Onde o tendão se prende ao osso que cresce", "Na panturrilha"], certa: 1 },
@@ -236,7 +236,7 @@ window.CASOS = [
     virada: { q: "Na doença de Sever, a dor é no calcanhar. Que tendão traciona ali?", ops: ["O de Aquiles, da panturrilha", "O patelar, o mesmo do joelho, que desce até o pé", "O do bíceps"], certa: 0, pq: "Na propulsão, a panturrilha puxa o calcâneo pelo tendão de Aquiles.", pqs: { 1: "O patelar termina na tíbia.", 2: "O bíceps fica no braço." } }
   },
   {
-    id: "a502", nv: 5, tit: "O mais baixo dos irmãos", onde: "Vida real", sentido: "inv",
+    id: "a502", nv: 5, bloom: "avaliar", tit: "O mais baixo dos irmãos", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de academia", fala: "Anabolizante cedo faz crescer mais. Olha o tamanho dele." },
     dado: "Aos 14 anos ele usa anabolizante por conta própria e cresce depressa por um tempo. Aos 20, é o mais baixo dos irmãos.",
     aposta: { q: "O que encurtou a altura final?", ops: ["O peso do músculo comprimiu os ossos da perna", "A placa de crescimento fechou antes da hora", "Faltou proteína"], certa: 1 },
@@ -253,7 +253,7 @@ window.CASOS = [
     virada: { q: "Uma criança entra na puberdade muito cedo. Na vida adulta, ela pode ficar...", ops: ["Mais baixa: a placa fecha mais cedo", "Mais alta, porque começou a crescer antes de todo mundo", "Igual"], certa: 0, pq: "Cresce antes, mas para antes também.", pqs: { 1: "Sair na frente não garante chegar mais longe.", 2: "O momento do fechamento muda a altura final." } }
   },
   {
-    id: "a503", nv: 5, tit: "O remédio de todo dia", onde: "Vida real", sentido: "dir",
+    id: "a503", nv: 5, bloom: "avaliar", tit: "O remédio de todo dia", onde: "Vida real", sentido: "dir",
     boato: { quem: "Cunhado", fala: "Remédio de gota é analgésico. Toma quando dói." },
     dado: "Depois de várias crises de gota, o médico receita alopurinol, para tomar todo dia, mesmo sem dor.",
     aposta: { q: "Onde esse remédio age?", ops: ["Na dor, como um analgésico comum de farmácia", "Na produção de ácido úrico", "Na cartilagem"], certa: 1 },

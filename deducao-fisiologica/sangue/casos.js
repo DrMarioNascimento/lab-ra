@@ -16,7 +16,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "s101", nv: 1, tit: "A bolha do tênis novo", onde: "Calcanhar",
+    id: "s101", nv: 1, bloom: "entender", tit: "A bolha do tênis novo", onde: "Calcanhar",
     boato: { quem: "Colega de corrida", fala: "Bolha é suor que ficou preso debaixo da pele." },
     aposta: { q: "O líquido claro da bolha vem...", ops: ["Do suor que não conseguiu sair pelos poros", "Do plasma, a parte líquida do sangue", "Da gordura da pele"], certa: 1 },
     cena: { tit: "As duas partes do sangue", painel: [["Plasma", "ok", "líquido, amarelado"], ["Hemácias", "ok", "ficam nos vasos"]] },
@@ -30,7 +30,7 @@ window.CASOS = [
     virada: { q: "O sangue coagulou no tubo e foi centrifugado. O líquido que sobra é...", ops: ["Soro: plasma sem as proteínas da coagulação", "Plasma completo, com o fibrinogênio ainda dentro dele", "Água pura"], certa: 0, pq: "O fibrinogênio foi gasto no coágulo: o que sobra é o soro.", pqs: { 1: "O fibrinogênio virou fibrina e ficou no coágulo.", 2: "O soro ainda leva proteínas, sais e nutrientes." } }
   },
   {
-    id: "s102", nv: 1, tit: "Sangue azul", onde: "Veia do braço",
+    id: "s102", nv: 1, bloom: "entender", tit: "Sangue azul", onde: "Veia do braço",
     boato: { quem: "Primo", fala: "Sangue da veia é azul. Fica vermelho quando encontra o ar." },
     aposta: { q: "O sangue que sai da veia, na coleta, é...", ops: ["Azul, e muda de cor assim que toca o ar do tubo", "Vermelho-escuro", "Vermelho-vivo"], certa: 1 },
     cena: { tit: "A cor depende do O₂", painel: [["Hemoglobina com O₂", "ok", "vermelho-vivo"], ["Hemoglobina sem O₂", "ok", "vermelho-escuro"]] },
@@ -44,7 +44,7 @@ window.CASOS = [
     virada: { q: "Cada hemoglobina leva até quantas moléculas de O₂?", ops: ["Até 4, uma em cada ferro", "Só 1, presa na globina", "Até 120"], certa: 0, pq: "São 4 hemes, cada um com um ferro que liga 1 O₂.", pqs: { 1: "O O₂ liga no ferro do heme, e são quatro.", 2: "120 é a vida da hemácia, em dias." } }
   },
   {
-    id: "s103", nv: 1, tit: "Segmentados altos", onde: "Hemograma",
+    id: "s103", nv: 1, bloom: "entender", tit: "Segmentados altos", onde: "Hemograma",
     boato: { quem: "Colega de turma", fala: "Glóbulo branco é tudo igual. Subiu, é virose." },
     aposta: { q: "Febre e 'segmentados altos' no laudo. Que célula subiu?", ops: ["O linfócito", "O neutrófilo", "A plaqueta"], certa: 1 },
     cena: { tit: "Leucograma", painel: [["Neutrófilos", "sobe", "segmentados"], ["Linfócitos", "igual"], ["Hemácias", "igual"]] },
@@ -60,7 +60,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "s201", nv: 2, tit: "A hemoglobina que caiu", onde: "Três dias depois da maratona",
+    id: "s201", nv: 2, bloom: "aplicar", tit: "A hemoglobina que caiu", onde: "Três dias depois da maratona",
     boato: { quem: "Colega de corrida", fala: "Hemoglobina caiu depois da maratona? Perdeu hemácia. É anemia." },
     aposta: { q: "O plasma aumentou e as hemácias são as mesmas. A hemoglobina por decilitro...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Antes da maratona", painel: [["Volume de plasma", "igual"], ["Total de hemácias", "ok"], ["Hemoglobina por dL", "igual"]] },
@@ -78,7 +78,7 @@ window.CASOS = [
     virada: { q: "Na hora da corrida, desidratado, o hematócrito desse corredor...", ops: ["Sobe: as mesmas hemácias em menos plasma", "Não muda, porque nenhuma hemácia nova foi fabricada", "Cai"], certa: 0, pq: "É a hemoconcentração: menos líquido, sangue mais grosso.", pqs: { 1: "Sem hemácia nova, ainda muda o líquido em volta.", 2: "Perder plasma concentra, não dilui." } }
   },
   {
-    id: "s202", nv: 2, tit: "Jogo em La Paz", onde: "3.600 m de altitude",
+    id: "s202", nv: 2, bloom: "aplicar", tit: "Jogo em La Paz", onde: "3.600 m de altitude",
     boato: { quem: "Comentarista", fala: "Chegou na altitude, o corpo fabrica hemácia na hora." },
     aposta: { q: "Nas primeiras horas na altitude, o que sobe primeiro?", ops: ["A EPO", "O número de hemácias", "O tamanho de cada hemácia"], certa: 0 },
     cenaAntes: { tit: "Ao nível do mar", painel: [["O₂ no sangue", "ok"], ["EPO", "igual"], ["Hemácias", "igual"]] },
@@ -96,7 +96,7 @@ window.CASOS = [
     virada: { q: "Na doença renal crônica, por que aparece anemia?", ops: ["O rim doente produz pouca EPO", "O rim doente destrói as hemácias que passam por dentro dele", "A medula fica sem espaço"], certa: 0, pq: "Sem a ordem do rim, a medula produz menos hemácias.", pqs: { 1: "Quem retira hemácia velha é o baço.", 2: "O problema é a falta da ordem, não de espaço." } }
   },
   {
-    id: "s203", nv: 2, tit: "Ferro e fôlego", onde: "Medula óssea",
+    id: "s203", nv: 2, bloom: "aplicar", tit: "Ferro e fôlego", onde: "Medula óssea",
     boato: { quem: "Tia", fala: "Anemia é sangue fraco. Descansa uns dias que passa." },
     aposta: { q: "Falta ferro por meses. A hemoglobina...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Ferro em dia", painel: [["Ferro", "ok"], ["Hemoglobina", "ok"], ["O₂ por litro de sangue", "ok"]] },
@@ -116,7 +116,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "s301", nv: 3, tit: "A plaqueta que só gruda no furo", onde: "Vaso lesado",
+    id: "s301", nv: 3, bloom: "analisar", tit: "A plaqueta que só gruda no furo", onde: "Vaso lesado",
     boato: { quem: "Colega de turma", fala: "Plaqueta vive grudando na parede do vaso. É o trabalho dela." },
     aposta: { q: "No vaso inteiro, sadio, as plaquetas...", ops: ["Grudam na parede o tempo todo, para deixar o vaso forrado", "Passam sem grudar", "Ficam paradas"], certa: 1 },
     cena: { tit: "Hemostasia primária", painel: [["Endotélio sadio", "ok", "freia as plaquetas"], ["Colágeno exposto", "sobe", "na lesão"], ["Plaquetas ativadas", "sobe"], ["Tampão", "ok", "em segundos"]] },
@@ -132,7 +132,7 @@ window.CASOS = [
     virada: { q: "Plaqueta ativada chama plaqueta, que chama mais plaqueta. Isso é...", ops: ["Uma resposta que cresce sozinha, até fechar o furo", "Uma retroalimentação negativa, que freia a si mesma", "Um reflexo"], certa: 0, pq: "ADP e TXA₂ aumentam a ativação: o sinal se amplifica.", pqs: { 1: "Na negativa, o resultado freia o começo. Aqui ele acelera.", 2: "Reflexo envolve nervo: aqui é química local." } }
   },
   {
-    id: "s302", nv: 3, tit: "Ferro velho, ferro novo", onde: "Baço e medula",
+    id: "s302", nv: 3, bloom: "analisar", tit: "Ferro velho, ferro novo", onde: "Baço e medula",
     boato: { quem: "Colega de turma", fala: "Hemácia velha é jogada fora inteira, com ferro e tudo." },
     aposta: { q: "O ferro de uma hemácia velha, na maior parte...", ops: ["Sai pela urina no mesmo dia em que a célula é destruída", "É reaproveitado", "Fica solto no plasma"], certa: 1 },
     cena: { tit: "Reciclagem do ferro", painel: [["Hemácia velha", "para", "120 dias"], ["Macrófago", "ok", "engole e desmonta"], ["Transferrina", "ok", "leva o ferro"], ["Medula", "sobe", "hemácia nova"]] },
@@ -148,7 +148,7 @@ window.CASOS = [
     virada: { q: "E o heme, depois que o ferro sai, vira o quê?", ops: ["Bilirrubina, eliminada na bile", "Fibrina, que forma a rede do coágulo no vaso lesado", "Glicose"], certa: 0, pq: "Heme vira biliverdina e depois bilirrubina. É o que muda a cor da mancha roxa.", pqs: { 1: "Fibrina vem do fibrinogênio, não do heme.", 2: "O heme não vira açúcar." } }
   },
   {
-    id: "s303", nv: 3, tit: "A segunda gestação", onde: "Mãe Rh⁻, bebê Rh⁺",
+    id: "s303", nv: 3, bloom: "analisar", tit: "A segunda gestação", onde: "Mãe Rh⁻, bebê Rh⁺",
     boato: { quem: "Vizinha", fala: "Se o primeiro filho nasceu bem, o segundo não tem risco nenhum." },
     aposta: { q: "A mãe Rh⁻ já nasce com anti-D no plasma?", ops: ["Sim, desde que nasceu, como acontece no sistema ABO", "Não: o anti-D só surge depois de contato", "Sim, mas só nas hemácias"], certa: 1 },
     cena: { tit: "Rh na gestação", painel: [["1ª gestação", "ok", "sem anti-D"], ["Parto", "sobe", "hemácias do bebê entram na mãe"], ["Anti-D da mãe", "sobe"], ["2º bebê Rh⁺", "cai", "hemácias destruídas"]] },
@@ -166,7 +166,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "s401", nv: 4, tit: "Quem é quem na lâmina", onde: "Esfregaço de sangue",
+    id: "s401", nv: 4, bloom: "avaliar", tit: "Quem é quem na lâmina", onde: "Esfregaço de sangue",
     boato: { quem: "Colega de turma", fala: "No microscópio, glóbulo branco é tudo a mesma bolinha." },
     dado: "Na lâmina, uma célula grande com núcleo em forma de rim. Ela sai do sangue, entra no tecido e passa a engolir restos de células.",
     aposta: { q: "Que leucócito é esse?" },
@@ -183,7 +183,7 @@ window.CASOS = [
     virada: { q: "Qual célula fabrica os anticorpos?", ops: ["O linfócito B, que vira plasmócito", "O neutrófilo, logo depois de engolir a bactéria", "A plaqueta"], certa: 0, pq: "O B reconhece o antígeno e vira plasmócito, a fábrica de anticorpos.", pqs: { 1: "O neutrófilo fagocita: não faz anticorpo.", 2: "Plaqueta cuida do tampão." } }
   },
   {
-    id: "s402", nv: 4, tit: "O sangramento que volta", onde: "Corte no dedo",
+    id: "s402", nv: 4, bloom: "avaliar", tit: "O sangramento que volta", onde: "Corte no dedo",
     boato: { quem: "Tio", fala: "Sangra muito? É falta de plaqueta. Sempre." },
     dado: "Um corte pequeno para de sangrar em poucos minutos e volta a sangrar horas depois. Isso se repete desde a infância.",
     aposta: { q: "Que etapa falha?" },
@@ -200,7 +200,7 @@ window.CASOS = [
     virada: { q: "Sangue num tubo de vidro coagula sem nenhum tecido machucado por perto. Qual via começou?", ops: ["A intrínseca: começa no próprio sangue, por contato", "A extrínseca: começa com o fator tecidual de um tecido lesado", "Nenhuma"], certa: 0, pq: "O vidro tem carga negativa e ativa a via de contato.", pqs: { 1: "No tubo não há tecido lesado para expor fator tecidual.", 2: "Se coagulou, alguma via começou." } }
   },
   {
-    id: "s403", nv: 4, tit: "Catapora, uma vez só", onde: "Em casa",
+    id: "s403", nv: 4, bloom: "avaliar", tit: "Catapora, uma vez só", onde: "Em casa",
     boato: { quem: "Avó", fala: "Ela não pegou de novo porque tem o sangue forte." },
     dado: "Ela teve catapora aos 6 anos. Aos 30, cuida do filho com catapora por uma semana e não adoece.",
     aposta: { q: "Quem a protegeu?" },
@@ -219,7 +219,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "s501", nv: 5, tit: "O sangue grosso do ciclista", onde: "Vida real", sentido: "inv",
+    id: "s501", nv: 5, bloom: "avaliar", tit: "O sangue grosso do ciclista", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de pedal", fala: "Hematócrito alto é sinal de saúde. Quanto mais, melhor." },
     dado: "Um ciclista aparece com o hematócrito muito acima da faixa, sem ter subido serra e sem estar desidratado. Semanas depois, tem uma trombose na perna.",
     aposta: { q: "O que pode subir as hemácias sem altitude?", ops: ["Comer muita carne vermelha durante a semana da corrida", "EPO aplicada de fora", "Treino de força"], certa: 1 },
@@ -236,7 +236,7 @@ window.CASOS = [
     virada: { q: "Com hemácias sobrando, a EPO do próprio rim desse ciclista...", ops: ["Cai: é a retroalimentação negativa", "Sobe junto, para acompanhar a dose aplicada", "Fica igual"], certa: 0, pq: "Com O₂ de sobra, o rim reduz a EPO.", pqs: { 1: "O rim responde ao O₂, não à dose.", 2: "O rim ajusta a EPO o tempo todo." } }
   },
   {
-    id: "s502", nv: 5, tit: "A mancha que cresce", onde: "Vida real", sentido: "inv",
+    id: "s502", nv: 5, bloom: "avaliar", tit: "A mancha que cresce", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de academia", fala: "Ficou roxo fácil? É pele fina." },
     dado: "Sasha toma varfarina, receitada pela equipe médica. Bate o antebraço na máquina e a mancha roxa cresce em poucos minutos.",
     aposta: { q: "Que etapa está mais lenta?", ops: ["A contração do vaso logo depois da pancada", "A rede de fibrina", "O tampão de plaquetas"], certa: 1 },
@@ -253,7 +253,7 @@ window.CASOS = [
     virada: { q: "Suspensos hoje, qual deixa de fazer efeito primeiro: heparina na veia ou varfarina?", ops: ["A heparina: ela bloqueia a trombina direto no sangue", "A varfarina: o fígado repõe todos os fatores em minutos", "As duas, juntas"], certa: 0, pq: "Depois da varfarina, o fígado ainda leva dias para repor os fatores.", pqs: { 1: "Fabricar fator leva de horas a dias.", 2: "Os alvos são diferentes, e os tempos também." } }
   },
   {
-    id: "s503", nv: 5, tit: "O corte da barba", onde: "Vida real", sentido: "dir",
+    id: "s503", nv: 5, bloom: "avaliar", tit: "O corte da barba", onde: "Vida real", sentido: "dir",
     boato: { quem: "Vizinho", fala: "Esse remedinho afina o sangue: tira água dele." },
     dado: "Um senhor toma ácido acetilsalicílico (Aspirina®) em dose baixa todo dia, por indicação médica.",
     aposta: { q: "Onde esse remédio pega?", ops: ["No fígado, na fabricação dos fatores de coagulação", "Na plaqueta", "Na hemácia"], certa: 1 },

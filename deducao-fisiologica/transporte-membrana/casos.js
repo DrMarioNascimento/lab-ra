@@ -24,7 +24,7 @@ window.ESPECIES = {
 
 window.CASOS = [
 /* ───────────── PATENTE 1 · OLHO VIVO ───────────── */
-{ id: "c101", nv: 1, tit: "Na corrida, quem fura a fila?", onde: "Fibra muscular",
+{ id: "c101", nv: 1, bloom: "entender", tit: "Na corrida, quem fura a fila?", onde: "Fibra muscular",
   boato: { quem: "Colega da academia", fala: "Passa pela membrana quem é pequeno. Simples assim." },
   aposta: { q: "O₂ e Na⁺ são pequenos. Os dois atravessam a bicamada sozinhos?", ops: ["Sim, os dois passam", "Só o O₂ passa", "Só o Na⁺ passa", "Nenhum passa"], certa: 1 },
   cenaAntes: { fora: "Fora da fibra", dentro: "Dentro da fibra", pf: { O2: 4, Na: 4 }, pd: { CO2: 3, K: 4 } },
@@ -36,7 +36,7 @@ window.CASOS = [
   laudo: "O₂ e CO₂ não têm carga e atravessam o miolo de gordura da bicamada. Na⁺ e K⁺ têm carga: só passam por proteína.",
   virada: { q: "E o K⁺, que também é pequeno?", ops: ["Passa direto pela bicamada, do mesmo jeito que o O₂", "Precisa de uma proteína, como o Na⁺", "Não atravessa de jeito nenhum"], certa: 1, pq: "Tem carga. Sem canal ou bomba, não passa.", pqs: { 0: "O K⁺ tem carga. O miolo de gordura barra íon.", 2: "Atravessa, sim: por canal ou pela bomba." } } },
 
-{ id: "c102", nv: 1, tit: "O adesivo que atravessa a pele", onde: "Pele",
+{ id: "c102", nv: 1, bloom: "entender", tit: "O adesivo que atravessa a pele", onde: "Pele",
   boato: { quem: "Vídeo de trinta segundos", fala: "A pele absorve qualquer coisa. É só deixar tempo suficiente." },
   aposta: { q: "Um fármaco hidrossolúvel no mesmo adesivo chegaria ao sangue do mesmo jeito?", ops: ["Sim, é só esperar", "Não, ele fica barrado na bicamada"], certa: 1 },
   cenaAntes: { fora: "Adesivo", dentro: "Pele e sangue", pf: { Fa: 6 }, pd: { Fa: 1 } },
@@ -48,7 +48,7 @@ window.CASOS = [
   laudo: "A nicotina é lipossolúvel: dissolve no miolo de gordura e atravessa sem proteína e sem gastar energia.",
   virada: { q: "Qual hormônio entra na célula do mesmo jeito que a nicotina?", ops: ["Insulina", "Adrenalina", "Cortisol"], certa: 2, pq: "O cortisol é um esteroide, lipossolúvel. Insulina e adrenalina ficam na membrana.", pqs: { 0: "A insulina é hidrossolúvel: fica no receptor da membrana.", 1: "A adrenalina é hidrossolúvel: age por receptor de membrana." } } },
 
-{ id: "c103", nv: 1, tit: "O bafômetro não mente", onde: "Alvéolo do pulmão",
+{ id: "c103", nv: 1, bloom: "entender", tit: "O bafômetro não mente", onde: "Alvéolo do pulmão",
   boato: { quem: "Tio do churrasco", fala: "O álcool sai no bafo porque o pulmão expulsa o que faz mal." },
   aposta: { q: "O pulmão gasta energia para pôr o álcool no ar que você sopra?", ops: ["Sim, é um trabalho ativo", "Não, o álcool passa sozinho"], certa: 1 },
   cenaAntes: { fora: "Ar do alvéolo", dentro: "Sangue", pf: { Al: 1 }, pd: { Al: 6 } },
@@ -60,7 +60,7 @@ window.CASOS = [
   laudo: "O álcool atravessa a barreira fina entre o sangue e o ar do alvéolo por difusão: do mais para o menos concentrado.",
   virada: { q: "No mesmo alvéolo, para onde vai o O₂?", ops: ["Do ar para o sangue", "Do sangue para o ar", "Fica parado"], certa: 0, pq: "Há mais O₂ no ar do alvéolo do que no sangue. Mesma regra, sentido contrário.", pqs: { 1: "No sangue que chega ao alvéolo há menos O₂ do que no ar.", 2: "Havendo diferença de concentração, há difusão." } } },
 
-{ id: "c104", nv: 1, tit: "Confusão na porta do canal", onde: "Canal de K⁺",
+{ id: "c104", nv: 1, bloom: "entender", tit: "Confusão na porta do canal", onde: "Canal de K⁺",
   boato: { quem: "Colega de turma", fala: "Se o maior passa, o menor passa também. É lógica." },
   aposta: { q: "O Na⁺ é menor que o K⁺. Ele passa pelo canal de K⁺?", ops: ["Passa, e mais fácil", "Não passa"], certa: 1 },
   cenaAntes: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "canal", r: "canal de K⁺" }, pf: { Na: 5, K: 1 }, pd: { K: 6 } },
@@ -72,7 +72,7 @@ window.CASOS = [
   laudo: "No filtro, o K⁺ tira a capa de água e encaixa no anel. O Na⁺, menor, fica frouxo e é barrado. O canal escolhe pelo encaixe.",
   virada: { q: "Um canal aberto gasta ATP para o íon passar?", ops: ["Sim", "Não"], certa: 1, pq: "Canal é um poro: o íon passa a favor do gradiente, sem ATP.", pqs: { 0: "Quem gasta ATP é a bomba. O canal é só um poro." } } },
 
-{ id: "c105", nv: 1, tit: "Por onde a água entra?", onde: "Membrana celular",
+{ id: "c105", nv: 1, bloom: "entender", tit: "Por onde a água entra?", onde: "Membrana celular",
   boato: { quem: "Grupo da família", fala: "Água atravessa qualquer membrana livremente." },
   aposta: { q: "Por onde passa quase toda a água que entra na célula?", ops: ["Pelo miolo da bicamada", "Por um canal próprio", "Por uma bomba com ATP"], certa: 1 },
   cenaAntes: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "canal", r: "?" }, pf: { H2O: 7 }, pd: { H2O: 3 } },
@@ -85,7 +85,7 @@ window.CASOS = [
   virada: { q: "A água passando pela aquaporina é transporte...", ops: ["Passivo, a favor do gradiente", "Ativo, com gasto direto de ATP"], certa: 0, pq: "É osmose por um canal: sem gasto de energia.", pqs: { 1: "Não existe bomba de água. Ela segue o gradiente, por osmose." } } },
 
 /* ───────────── PATENTE 2 · FARO FINO ───────────── */
-{ id: "c201", nv: 2, tit: "A bomba que tirou folga", onde: "Membrana celular",
+{ id: "c201", nv: 2, bloom: "aplicar", tit: "A bomba que tirou folga", onde: "Membrana celular",
   boato: { quem: "Colega do laboratório", fala: "Parou a bomba, a célula perde tudo na mesma hora." },
   aposta: { q: "A bomba de sódio e potássio parou. O que acontece com o Na⁺ dentro da célula?", ops: ["Sobe aos poucos", "Cai aos poucos", "Não muda", "Dispara no mesmo instante"], certa: 0 },
   cenaAntes: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "bomba", r: "bomba Na⁺/K⁺" }, pf: { Na: 6, K: 1 }, pd: { K: 6, Na: 1 }, fl: [{ e: "Na", d: "out", v: "prot" }, { e: "K", d: "in", v: "prot" }] },
@@ -98,7 +98,7 @@ window.CASOS = [
   laudo: "A bomba não cria os íons, ela devolve os que vazam. Parada, os gradientes se desfazem aos poucos, não de uma vez.",
   virada: { q: "Sem o gradiente de Na⁺, o que para junto?", ops: ["A difusão do O₂ pela bicamada da membrana", "O cotransporte de sódio e glicose", "Nada: cada transporte é independente"], certa: 1, pq: "O transporte ativo secundário depende do gradiente que a bomba mantém.", pqs: { 0: "A difusão do O₂ pela bicamada não usa o gradiente de Na⁺.", 2: "Tudo que pega carona no Na⁺ depende desse gradiente." } } },
 
-{ id: "c202", nv: 2, tit: "Mistério na geladeira do hemocentro", onde: "Bolsa de sangue",
+{ id: "c202", nv: 2, bloom: "aplicar", tit: "Mistério na geladeira do hemocentro", onde: "Bolsa de sangue",
   boato: { quem: "Estagiário do hemocentro", fala: "Na geladeira nada se mexe. O sangue fica igualzinho." },
   aposta: { q: "Depois de dias no frio, onde aumenta o K⁺?", ops: ["Dentro das hemácias", "No líquido da bolsa", "Em nenhum lugar"], certa: 1 },
   cenaAntes: { fora: "Líquido da bolsa", dentro: "Dentro da hemácia", prot: { t: "bomba", r: "bomba Na⁺/K⁺" }, pf: { Na: 6, K: 1 }, pd: { K: 6, Na: 1 }, fl: [{ e: "Na", d: "out", v: "prot" }, { e: "K", d: "in", v: "prot" }] },
@@ -111,7 +111,7 @@ window.CASOS = [
   laudo: "Com a bomba mais lenta, o vazamento de K⁺ ganha. A hemácia perde K⁺ e o líquido da bolsa ganha.",
   virada: { q: "E o Na⁺ dentro da hemácia, nesse mesmo frio?", ops: ["Sobe", "Cai", "Não muda"], certa: 0, pq: "A bomba também deixa de tirar o Na⁺ que entra.", pqs: { 1: "Para cair, alguém teria de tirar o Na⁺. Quem tira é a bomba, e ela está lenta.", 2: "O Na⁺ continua entrando pelos canais, e a bomba devolve menos." } } },
 
-{ id: "c203", nv: 2, tit: "O cálcio sumido do citosol", onde: "Citosol",
+{ id: "c203", nv: 2, bloom: "aplicar", tit: "O cálcio sumido do citosol", onde: "Citosol",
   boato: { quem: "Colega de turma", fala: "O cálcio é baixo dentro da célula porque ele não consegue entrar." },
   aposta: { q: "As bombas de cálcio passam a trabalhar menos. O Ca²⁺ livre no citosol...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
   cenaAntes: { fora: "Fora da célula", dentro: "Citosol", prot: { t: "bomba", r: "bomba de Ca²⁺" }, pf: { Ca: 8 }, pd: { Ca: 1 }, fl: [{ e: "Ca", d: "out", v: "prot" }] },
@@ -124,7 +124,7 @@ window.CASOS = [
   laudo: "O cálcio entra, sim. Ele fica baixo no citosol porque bombas o tiram o tempo todo: para fora da célula e para dentro do retículo.",
   virada: { q: "Manter o Ca²⁺ do citosol 10.000 vezes mais baixo é transporte...", ops: ["Passivo, por difusão", "Ativo primário", "Em vesícula, por exocitose"], certa: 1, pq: "Vai contra o gradiente e gasta ATP direto.", pqs: { 0: "Passivo vai a favor do gradiente. Aqui é contra.", 2: "Vesícula leva carga grande. Íon sai por bomba." } } },
 
-{ id: "c204", nv: 2, tit: "Quem cuida do ácido do sangue?", onde: "Túbulo do rim",
+{ id: "c204", nv: 2, bloom: "aplicar", tit: "Quem cuida do ácido do sangue?", onde: "Túbulo do rim",
   boato: { quem: "Vizinha", fala: "O pH do sangue se ajusta sozinho. O corpo é perfeito." },
   aposta: { q: "A bomba de H⁺ do rim passa a trabalhar menos. O H⁺ no sangue...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
   cenaAntes: { fora: "Urina (túbulo)", dentro: "Célula do rim", prot: { t: "bomba", r: "bomba de H⁺" }, pf: { H: 6 }, pd: { H: 2 }, fl: [{ e: "H", d: "out", v: "prot" }] },
@@ -138,7 +138,7 @@ window.CASOS = [
   virada: { q: "Onde mais uma bomba de H⁺ concentra esse íon cerca de um milhão de vezes?", ops: ["No estômago", "Nos pulmões", "No músculo"], certa: 0, pq: "Nas células do estômago que fazem o ácido.", pqs: { 1: "O pulmão troca gases por difusão, sem concentrar H⁺ assim.", 2: "O músculo não concentra ácido desse jeito." } } },
 
 /* ───────────── PATENTE 3 · FIO DA MEADA ───────────── */
-{ id: "c301", nv: 3, tit: "O segredo da garrafinha", onde: "Intestino",
+{ id: "c301", nv: 3, bloom: "analisar", tit: "O segredo da garrafinha", onde: "Intestino",
   boato: { quem: "Colega de corrida", fala: "O sal da bebida esportiva é só para repor o que sai no suor." },
   aposta: { q: "Sal e açúcar juntos na bebida fazem o intestino absorver água...", ops: ["Mais rápido", "Mais devagar", "Igual"], certa: 0 },
   cena: { fora: "Dentro do intestino", dentro: "Célula do intestino", prot: { t: "simporte", r: "cotransportador" }, pf: { Na: 5, Gli: 4, H2O: 2 }, pd: { Na: 1, Gli: 2 }, fl: [{ e: "Na", d: "in", v: "prot" }, { e: "Gli", d: "in", v: "prot2" }, { e: "H2O", d: "in", v: "bi" }] },
@@ -150,7 +150,7 @@ window.CASOS = [
   laudo: "No intestino, dois Na⁺ entram com cada glicose, e a água vai atrás. Por isso sal e açúcar juntos hidratam mais rápido.",
   virada: { q: "E se a bebida tiver açúcar e nenhum sal?", ops: ["A glicose entra mais devagar", "Nada muda: açúcar e sal entram separados", "A glicose entra mais rápido"], certa: 0, pq: "O cotransportador precisa do Na⁺ para trabalhar.", pqs: { 1: "O cotransportador só trabalha com o Na⁺ ligado.", 2: "Sem o Na⁺, falta o empurrão." } } },
 
-{ id: "c302", nv: 3, tit: "Apagão na célula", onde: "Célula do intestino",
+{ id: "c302", nv: 3, bloom: "analisar", tit: "Apagão na célula", onde: "Célula do intestino",
   boato: { quem: "Colega esperto", fala: "Se não gasta ATP, não depende de ATP." },
   aposta: { q: "O cotransportador de sódio e glicose não usa ATP. Se faltar ATP na célula, a glicose...", ops: ["Continua entrando normal", "Para de entrar depois de um tempo", "Entra mais rápido"], certa: 1 },
   cena: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "simporte", r: "cotransportador parado", off: 1 }, pf: { Na: 4, Gli: 4 }, pd: { Na: 4, Gli: 1 }, bar: [{ e: "Gli", d: "in", v: "prot" }] },
@@ -162,7 +162,7 @@ window.CASOS = [
   laudo: "O secundário não gasta ATP direto, mas vive do gradiente que a bomba constrói com ATP. Um depende do outro.",
   virada: { q: "Quem paga a conta no transporte ativo secundário?", ops: ["O ATP, direto", "O gradiente de Na⁺", "Ninguém, é passivo"], certa: 1, pq: "A descida do Na⁺ fornece a energia.", pqs: { 0: "Direto, não. O ATP é gasto pela bomba, um passo antes.", 2: "A glicose sobe contra o próprio gradiente: alguém paga." } } },
 
-{ id: "c303", nv: 3, tit: "Sobrou sódio no coração", onde: "Célula do coração",
+{ id: "c303", nv: 3, bloom: "analisar", tit: "Sobrou sódio no coração", onde: "Célula do coração",
   boato: { quem: "Colega de turma", fala: "Cada íon tem seu caminho. Um não mexe no outro." },
   aposta: { q: "Sobra Na⁺ dentro da célula do coração. A saída de Ca²⁺ pelo trocador...", ops: ["Aumenta", "Diminui", "Não muda"], certa: 1 },
   cena: { fora: "Fora da célula", dentro: "Célula do coração", prot: { t: "antiporte", r: "trocador Na⁺/Ca²⁺" }, pf: { Na: 5, Ca: 4 }, pd: { Na: 2, Ca: 2 }, fl: [{ e: "Na", d: "in", v: "prot" }, { e: "Ca", d: "out", v: "prot2" }] },
@@ -174,7 +174,7 @@ window.CASOS = [
   laudo: "No antiporte, um íon desce o gradiente e o outro sobe. Se o Na⁺ entra menos, o Ca²⁺ sai menos e fica na célula.",
   virada: { q: "Sódio para um lado e cálcio para o outro, no mesmo transportador. Isso é...", ops: ["Uniporte", "Simporte", "Antiporte"], certa: 2, pq: "Sentidos opostos: antiporte, ou contratransporte.", pqs: { 0: "Uniporte leva uma substância só.", 1: "No simporte, os dois vão no mesmo sentido." } } },
 
-{ id: "c304", nv: 3, tit: "Glicose onde não devia", onde: "Túbulo do rim",
+{ id: "c304", nv: 3, bloom: "analisar", tit: "Glicose onde não devia", onde: "Túbulo do rim",
   boato: { quem: "Tia do grupo da família", fala: "Glicose na urina? Então o rim está doente." },
   aposta: { q: "O rim está perfeito e mesmo assim aparece glicose na urina. Pode?", ops: ["Não pode", "Pode, se houver glicose demais no sangue"], certa: 1 },
   cena: { fora: "Túbulo (vira urina)", dentro: "Célula do rim", prot: { t: "simporte", r: "cotransportador lotado" }, pf: { Na: 3, Gli: 8 }, pd: { Na: 1, Gli: 2 }, fl: [{ e: "Na", d: "in", v: "prot" }, { e: "Gli", d: "in", v: "prot2" }], bar: [{ e: "Gli", d: "in", v: "bi" }] },
@@ -187,7 +187,7 @@ window.CASOS = [
   virada: { q: "Um canal aberto tem esse mesmo teto?", ops: ["Sim, o canal lota do mesmo jeito que o carreador", "Não do mesmo jeito: canal é um poro"], certa: 1, pq: "Quem satura assim é o carreador, que encaixa e muda de forma a cada viagem.", pqs: { 0: "O canal não encaixa e muda de forma a cada íon: ele não lota desse jeito." } } },
 
 /* ───────────── PATENTE 4 · DETETIVE ───────────── */
-{ id: "c401", nv: 4, tit: "O LDL quer entrar", onde: "Membrana celular",
+{ id: "c401", nv: 4, bloom: "avaliar", tit: "O LDL quer entrar", onde: "Membrana celular",
   boato: { quem: "Colega de academia", fala: "LDL é gordura, e gordura atravessa a membrana direto." },
   aposta: { q: "Como o LDL entra na célula?" },
   cena: { fora: "Sangue", dentro: "Dentro da célula", prot: { t: "vesicula", r: "receptor de LDL", modo: "endo" }, pf: { LDL: 3 }, pd: {}, ves: "LDL" },
@@ -200,7 +200,7 @@ window.CASOS = [
   laudo: "O LDL é gordura, mas é uma partícula grande demais. Ele liga no receptor, a membrana dobra e forma uma vesícula: endocitose mediada por receptor.",
   virada: { q: "No colesterol alto de família, o receptor de LDL vem com defeito. O LDL...", ops: ["Sobra no sangue", "Entra mais rápido", "Some do sangue"], certa: 0, pq: "Sem receptor que funcione, a vesícula não se forma.", pqs: { 1: "Sem receptor, falta a porta de entrada.", 2: "Ele sai do sangue quando entra nas células. Aqui, não entra." } } },
 
-{ id: "c402", nv: 4, tit: "A saída da insulina", onde: "Célula do pâncreas",
+{ id: "c402", nv: 4, bloom: "avaliar", tit: "A saída da insulina", onde: "Célula do pâncreas",
   boato: { quem: "Colega de turma", fala: "Foi a favor do gradiente? Então é passivo e não gasta nada." },
   aposta: { q: "Como a insulina sai da célula que a fabrica?" },
   cena: { fora: "Sangue", dentro: "Célula do pâncreas", prot: { t: "vesicula", r: "fusão da vesícula", modo: "exo" }, pf: { Ins: 3 }, pd: {}, ves: "Ins" },
@@ -213,7 +213,7 @@ window.CASOS = [
   laudo: "A insulina vai para onde há menos, mas é grande demais para canal ou carreador. Sai por exocitose, e fundir a vesícula gasta ATP. A favor do gradiente não quer dizer sem energia.",
   virada: { q: "Que outra substância sai da célula do mesmo jeito?", ops: ["O CO₂ que a célula produz", "O neurotransmissor", "O K⁺ que vaza da célula"], certa: 1, pq: "Neurotransmissores também saem por exocitose.", pqs: { 0: "O CO₂ é pequeno e sem carga: sai pela bicamada.", 2: "O K⁺ sai por canal." } } },
 
-{ id: "c403", nv: 4, tit: "O que a insulina faz de verdade?", onde: "Fibra muscular",
+{ id: "c403", nv: 4, bloom: "avaliar", tit: "O que a insulina faz de verdade?", onde: "Fibra muscular",
   boato: { quem: "Vídeo de trinta segundos", fala: "A insulina abre a célula e a glicose entra junto com ela." },
   aposta: { q: "Com insulina, a glicose entra no músculo. O que mudou?" },
   cena: { fora: "Sangue", dentro: "Fibra muscular", prot: { t: "carreador", r: "GLUT4" }, glut: 1, pf: { Gli: 6, Ins: 2 }, pd: { Gli: 2 }, fl: [{ e: "Gli", d: "in", v: "prot" }] },
@@ -226,7 +226,7 @@ window.CASOS = [
   laudo: "A insulina é o recado. O receptor passa o sinal para dentro, vesículas com GLUT4 se fundem à membrana e a glicose entra pelo GLUT4, a favor do gradiente.",
   virada: { q: "A glicose passando pelo GLUT4 gasta ATP?", ops: ["Sim: é transporte ativo, com gasto de ATP", "Não: é difusão facilitada, a favor do gradiente"], certa: 1, pq: "O GLUT é um carreador de uniporte.", pqs: { 0: "A glicose vai do lado com mais para o lado com menos. Não precisa de ATP." } } },
 
-{ id: "c404", nv: 4, tit: "A caminhada depois do almoço", onde: "Fibra muscular",
+{ id: "c404", nv: 4, bloom: "avaliar", tit: "A caminhada depois do almoço", onde: "Fibra muscular",
   boato: { quem: "Colega de treino", fala: "Sem mais insulina, não entra mais glicose no músculo. Ponto." },
   aposta: { q: "A insulina é a mesma, e com a caminhada entra mais glicose no músculo. Por quê?" },
   cena: { fora: "Sangue", dentro: "Fibra muscular em contração", prot: { t: "carreador", r: "GLUT4" }, glut: 1, pf: { Gli: 5 }, pd: { Gli: 3 }, fl: [{ e: "Gli", d: "in", v: "prot" }] },
@@ -239,7 +239,7 @@ window.CASOS = [
   laudo: "O músculo que contrai leva GLUT4 à membrana por um sinal próprio. São dois caminhos para o mesmo transportador: o da insulina e o da contração.",
   virada: { q: "Insulina e contração ao mesmo tempo. O efeito sobre a entrada de glicose...", ops: ["Se soma", "Se anula", "Fica igual ao de um só"], certa: 0, pq: "São sinais diferentes chegando ao mesmo GLUT4.", pqs: { 1: "Os dois sinais levam GLUT4 para a membrana. Um não desfaz o outro.", 2: "São caminhos diferentes: cada um acrescenta transportadores." } } },
 
-{ id: "c405", nv: 4, tit: "A glicose que parou de acelerar", onde: "Membrana celular",
+{ id: "c405", nv: 4, bloom: "avaliar", tit: "A glicose que parou de acelerar", onde: "Membrana celular",
   boato: { quem: "Colega de turma", fala: "Quanto mais glicose fora, mais rápido ela entra. Sempre." },
   aposta: { q: "A glicose de fora dobrou, dobrou de novo, e a entrada parou de aumentar. Por quê?" },
   cena: { fora: "Fora da célula", dentro: "Dentro da célula", prot: { t: "carreador", r: "GLUT lotado" }, pf: { Gli: 9 }, pd: { Gli: 2 }, fl: [{ e: "Gli", d: "in", v: "prot" }], bar: [{ e: "Gli", d: "in", v: "bi" }] },
@@ -253,7 +253,7 @@ window.CASOS = [
   virada: { q: "O que faria a glicose entrar mais rápido agora?", ops: ["Mais glicose do lado de fora da célula", "Mais carreadores na membrana", "Mais ATP"], certa: 1, pq: "É o que a insulina faz com o GLUT4 no músculo.", pqs: { 0: "Os carreadores já estão todos ocupados.", 2: "Esse carreador não usa ATP." } } },
 
 /* ───────────── PATENTE 5 · LENDA DA DEDUÇÃO ───────────── */
-{ id: "c501", nv: 5, sentido: "inv", tit: "O caso das idas ao banheiro", onde: "Rim",
+{ id: "c501", nv: 5, bloom: "avaliar", sentido: "inv", tit: "O caso das idas ao banheiro", onde: "Rim",
   boato: { quem: "Vizinho", fala: "Diurético tira água do corpo e pronto." },
   dado: "A pessoa começou furosemida (Lasix®) para a pressão. Agora vai mais vezes ao banheiro, sente sede e tem câimbra.",
   aposta: { q: "Onde esse remédio age?", ops: ["Em um canal de água da bexiga", "Em um cotransportador de sódio do rim", "Na bomba de H⁺ do estômago"], certa: 1 },
@@ -267,7 +267,7 @@ window.CASOS = [
   laudo: "A furosemida bloqueia um cotransportador de sódio do rim, que leva Na⁺, K⁺ e Cl⁻ juntos. O sódio fica no túbulo, a água fica com ele, e sai mais urina.",
   virada: { q: "A câimbra é pista de um segundo efeito. Qual?", ops: ["Perda de K⁺ na urina", "Excesso de cálcio no sangue", "Falta de O₂ no músculo"], certa: 0, pq: "Com mais sal e água passando, o rim perde K⁺ junto. Por isso usar para “secar” sem orientação é perigoso.", pqs: { 1: "O remédio faz perder sais na urina, não acumular.", 2: "O remédio age no rim, não na chegada de O₂." } } },
 
-{ id: "c502", nv: 5, sentido: "inv", tit: "A azia que sumiu", onde: "Estômago",
+{ id: "c502", nv: 5, bloom: "avaliar", sentido: "inv", tit: "A azia que sumiu", onde: "Estômago",
   boato: { quem: "Colega de trabalho", fala: "Esse remédio neutraliza o ácido que já está no estômago." },
   dado: "Com omeprazol (Losec®), a azia e o refluxo aliviaram. Depois de anos de uso sem acompanhamento, apareceu falta de vitamina B12.",
   aposta: { q: "O que o remédio faz?", ops: ["Neutraliza o ácido já pronto", "Trava a bomba que fabrica o ácido", "Fecha a entrada do estômago"], certa: 1 },
@@ -281,7 +281,7 @@ window.CASOS = [
   laudo: "O omeprazol trava a bomba de prótons da célula do estômago. Menos H⁺ sai, menos ácido se forma.",
   virada: { q: "Por que anos de uso podem baixar a vitamina B12?", ops: ["Com menos ácido, a absorção de B12 cai", "O remédio destrói a vitamina B12", "A B12 sai na urina"], certa: 0, pq: "O ácido ajuda a soltar a B12 do alimento. Uso longo pede acompanhamento.", pqs: { 1: "O remédio age na bomba de H⁺, não na vitamina.", 2: "O problema está na entrada da B12, não na saída." } } },
 
-{ id: "c503", nv: 5, sentido: "inv", tit: "O coração que ganhou força", onde: "Coração",
+{ id: "c503", nv: 5, bloom: "avaliar", sentido: "inv", tit: "O coração que ganhou força", onde: "Coração",
   boato: { quem: "Colega de turma", fala: "Travar uma bomba só pode enfraquecer a célula." },
   dado: "Uma pessoa com insuficiência cardíaca toma digoxina (Lanoxin®) e o coração passa a contrair mais forte.",
   aposta: { q: "O que esse remédio trava?", ops: ["A bomba de cálcio", "Parte das bombas de sódio e potássio", "O canal de potássio"], certa: 1 },
@@ -295,7 +295,7 @@ window.CASOS = [
   laudo: "Com parte das bombas travada, sobra Na⁺ dentro. O trocador sódio-cálcio tira menos Ca²⁺, sobra Ca²⁺ e a contração fica mais forte.",
   virada: { q: "E se o remédio travasse todas as bombas?", ops: ["Os gradientes de Na⁺ e K⁺ se desfariam", "A célula do coração ficaria ainda mais forte", "Nada mudaria"], certa: 0, pq: "Por isso ele trava só uma parte. Sem gradiente, a célula não funciona.", pqs: { 1: "Sem gradiente de Na⁺, a célula nem dispara.", 2: "É a bomba que mantém os gradientes." } } },
 
-{ id: "c504", nv: 5, sentido: "dir", tit: "Glicose na urina, de propósito", onde: "Rim",
+{ id: "c504", nv: 5, bloom: "avaliar", sentido: "dir", tit: "Glicose na urina, de propósito", onde: "Rim",
   boato: { quem: "Tia do grupo da família", fala: "Glicose na urina é sempre sinal de piora." },
   dado: "A dapagliflozina (Forxiga®) bloqueia o cotransportador de sódio e glicose do rim.",
   aposta: { q: "O que a pessoa vai notar?", ops: ["Menos urina", "Mais urina e mais sede", "Azia"], certa: 1 },
@@ -309,7 +309,7 @@ window.CASOS = [
   laudo: "Bloqueado o cotransporte, a glicose filtrada fica no túbulo e sai na urina, levando água. Aqui, glicose na urina é o efeito esperado do remédio.",
   virada: { q: "E a glicose do sangue dessa pessoa?", ops: ["Sobe", "Cai", "Não muda"], certa: 1, pq: "Parte dela está indo embora pela urina.", pqs: { 0: "Ela está saindo pela urina, não entrando no sangue.", 2: "O que sai na urina veio do sangue." } } },
 
-{ id: "c505", nv: 5, sentido: "inv", tit: "O soro que ganha da água", onde: "Intestino",
+{ id: "c505", nv: 5, bloom: "avaliar", sentido: "inv", tit: "O soro que ganha da água", onde: "Intestino",
   boato: { quem: "Vizinha", fala: "Para hidratar, água pura é sempre o melhor." },
   dado: "Com diarreia, a pessoa se reidrata melhor com soro caseiro (água, sal e açúcar) do que com água pura.",
   aposta: { q: "Quem faz a água entrar mais rápido?", ops: ["O sabor do soro", "O sódio e a glicose entrando juntos", "A temperatura do soro"], certa: 1 },
@@ -323,7 +323,7 @@ window.CASOS = [
   laudo: "No intestino, sódio e glicose entram juntos pelo cotransportador, e a água vai atrás. Um sem o outro não rende igual.",
   virada: { q: "E se a pessoa fizer o soro só com açúcar, sem sal?", ops: ["Funciona igual: o que importa é o açúcar e a água", "Perde boa parte do efeito: falta o Na⁺", "Funciona melhor"], certa: 1, pq: "A glicose precisa do Na⁺ para entrar por essa via.", pqs: { 0: "Sem Na⁺, o cotransportador fica sem parceiro.", 2: "Tirar o sal tira metade da dupla." } } },
 
-{ id: "c506", nv: 5, sentido: "dir", tit: "O número que cai no exame", onde: "Fígado",
+{ id: "c506", nv: 5, bloom: "avaliar", sentido: "dir", tit: "O número que cai no exame", onde: "Fígado",
   boato: { quem: "Colega de academia", fala: "O remédio dissolve a gordura do sangue." },
   dado: "Com a estatina (sinvastatina), a célula do fígado fabrica menos colesterol e põe mais receptores de LDL na membrana.",
   aposta: { q: "O que muda no exame de sangue?", ops: ["O LDL sobe", "O LDL cai", "Nada"], certa: 1 },
@@ -337,7 +337,7 @@ window.CASOS = [
   laudo: "Com mais receptores na membrana, mais LDL entra por endocitose e sai do sangue. Nada é dissolvido: é mais porta para o LDL entrar.",
   virada: { q: "Em quem tem o receptor de LDL com defeito de família, esse caminho...", ops: ["Funciona pior", "Funciona melhor", "Funciona igual"], certa: 0, pq: "O efeito depende de receptores que funcionem.", pqs: { 1: "Mais receptores só ajudam se eles funcionarem.", 2: "O remédio aposta justamente nesses receptores." } } },
 
-{ id: "c507", nv: 5, sentido: "dir", tit: "Dois sinais, um transportador", onde: "Músculo",
+{ id: "c507", nv: 5, bloom: "avaliar", sentido: "dir", tit: "Dois sinais, um transportador", onde: "Músculo",
   boato: { quem: "Colega de treino", fala: "Exercício só ajuda quem usa insulina. Não tem como dar errado." },
   dado: "A insulina aplicada e a contração do músculo levam GLUT4 à membrana, cada uma por um sinal.",
   aposta: { q: "Os dois juntos, no mesmo horário. A glicose do sangue...", ops: ["Sobe", "Cai mais rápido do que com um só", "Não muda"], certa: 1 },
@@ -351,7 +351,7 @@ window.CASOS = [
   laudo: "Insulina e contração somam GLUT4 na membrana. Entra glicose demais no músculo e ela falta no sangue: tremor, suor frio e tontura.",
   virada: { q: "Qual órgão sente primeiro a falta de glicose no sangue?", ops: ["O cérebro", "O músculo", "Os ossos"], certa: 0, pq: "Daí a tontura. O caso para no mecanismo: a conduta é com a equipe de saúde.", pqs: { 1: "O músculo é justamente quem está recebendo glicose de sobra.", 2: "O osso não depende de glicose minuto a minuto." } } },
 
-{ id: "c508", nv: 5, sentido: "inv", tit: "O muco que não escorre", onde: "Pulmão e intestino",
+{ id: "c508", nv: 5, bloom: "avaliar", sentido: "inv", tit: "O muco que não escorre", onde: "Pulmão e intestino",
   boato: { quem: "Colega de turma", fala: "Muco grosso é excesso de muco." },
   dado: "Muco grosso no pulmão e no intestino desde bebê. O teste do pezinho já tinha acusado.",
   aposta: { q: "O que está com defeito?", ops: ["Um canal de cloreto", "A bomba de sódio e potássio", "O receptor de LDL"], certa: 0 },

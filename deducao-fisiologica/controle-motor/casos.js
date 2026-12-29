@@ -16,7 +16,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "n101", nv: 1, tit: "O martelinho no joelho", onde: "Consultório",
+    id: "n101", nv: 1, bloom: "entender", tit: "O martelinho no joelho", onde: "Consultório",
     boato: { quem: "Colega de turma", fala: "A perna chuta porque a pessoa decide chutar." },
     aposta: { q: "No reflexo patelar, de onde sai a ordem de contrair?", ops: ["Do córtex motor, depois de a pessoa pensar no chute", "Da medula espinal", "Do próprio tendão"], certa: 1 },
     cena: { tit: "Reflexo patelar", painel: [["Fuso do quadríceps", "sobe", "estirado"], ["Medula", "ok", "responde"], ["Quadríceps", "sobe", "contrai"]] },
@@ -30,7 +30,7 @@ window.CASOS = [
     virada: { q: "A mão sai da panela quente antes de doer. Onde esse reflexo se resolve?", ops: ["Na medula", "No córtex, depois que a dor é sentida e avaliada", "No músculo"], certa: 0, pq: "É o reflexo de retirada: a medula responde antes da percepção.", pqs: { 1: "Se esperasse a dor, queimaria mais.", 2: "O músculo executa: não decide." } }
   },
   {
-    id: "n102", nv: 1, tit: "Dois sensores", onde: "Músculo e tendão",
+    id: "n102", nv: 1, bloom: "entender", tit: "Dois sensores", onde: "Músculo e tendão",
     boato: { quem: "Colega de treino", fala: "Sensor de músculo é tudo igual: avisa que mexeu." },
     aposta: { q: "Quem mede a tensão que o músculo está fazendo?", ops: ["O fuso muscular", "O órgão tendinoso de Golgi", "A placa motora"], certa: 1 },
     cena: { tit: "Um mede comprimento, o outro mede tensão", painel: [["Fuso muscular", "ok", "no ventre: comprimento"], ["Golgi", "ok", "junto ao tendão: tensão"]] },
@@ -44,7 +44,7 @@ window.CASOS = [
     virada: { q: "Quem avisa com que velocidade o músculo está sendo esticado?", ops: ["O fuso muscular", "O órgão tendinoso de Golgi, que fica em série", "O tendão"], certa: 0, pq: "Comprimento e velocidade de estiramento são com o fuso.", pqs: { 1: "O Golgi mede tensão.", 2: "O tendão transmite força: quem sente é o sensor." } }
   },
   {
-    id: "n103", nv: 1, tit: "Lado trocado", onde: "Do córtex à medula",
+    id: "n103", nv: 1, bloom: "entender", tit: "Lado trocado", onde: "Do córtex à medula",
     boato: { quem: "Primo", fala: "O lado direito do cérebro manda no lado direito do corpo." },
     aposta: { q: "Onde a maior parte do comando motor cruza de lado?", ops: ["Na medula, bem na altura de cada músculo", "No bulbo", "Não cruza"], certa: 1 },
     cena: { tit: "O comando desce e cruza", painel: [["Córtex motor esquerdo", "ok", "envia"], ["Bulbo", "ok", "cruza"], ["Lado direito do corpo", "ok", "executa"]] },
@@ -60,7 +60,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "n201", nv: 2, tit: "Reflexo não é reação", onde: "Bloco de largada",
+    id: "n201", nv: 2, bloom: "aplicar", tit: "Reflexo não é reação", onde: "Bloco de largada",
     boato: { quem: "Colega de atletismo", fala: "Sair no tiro é reflexo, igual ao do martelinho." },
     aposta: { q: "Com treino e atenção, o tempo de reação na largada...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Batida no tendão", painel: [["Decisão", "para", "não há"], ["Circuito", "ok", "na medula"], ["Tempo", "ok", "curto"]] },
@@ -78,7 +78,7 @@ window.CASOS = [
     virada: { q: "E o reflexo da medula, pode mudar com o treino?", ops: ["Pode: as vias que descem do encéfalo modulam o reflexo", "Não pode: reflexo é um circuito fixo, igual a vida toda", "Só no bebê"], certa: 0, pq: "A resposta é automática, mas pode ser modulada pela tarefa e pelo treino.", pqs: { 1: "Automático não quer dizer imutável.", 2: "A modulação existe no adulto." } }
   },
   {
-    id: "n202", nv: 2, tit: "A caixa vazia", onde: "Depósito",
+    id: "n202", nv: 2, bloom: "aplicar", tit: "A caixa vazia", onde: "Depósito",
     boato: { quem: "Colega de turma", fala: "A força a gente só ajusta depois de sentir o peso." },
     aposta: { q: "A caixa parecia cheia de livros e estava vazia. O braço sobe...", ops: ["Rápido demais", "Devagar demais", "No ritmo certo"], certa: 0 },
     cenaAntes: { tit: "Caixa cheia, como previsto", painel: [["Força planejada", "sobe"], ["Peso real", "sobe"], ["Movimento", "ok"]] },
@@ -96,7 +96,7 @@ window.CASOS = [
     virada: { q: "Na escada rolante parada, você 'tropeça' mesmo sabendo. Por quê?", ops: ["O cérebro já tinha ajustado o corpo para o degrau que mexe", "Os músculos da perna ficam fracos quando a escada para", "O degrau é mais alto"], certa: 0, pq: "O ajuste foi feito antes de pisar, pela experiência.", pqs: { 1: "A força é a mesma: o plano é que estava errado.", 2: "O degrau é o de sempre." } }
   },
   {
-    id: "n203", nv: 2, tit: "A panturrilha que sai antes", onde: "De pé",
+    id: "n203", nv: 2, bloom: "aplicar", tit: "A panturrilha que sai antes", onde: "De pé",
     boato: { quem: "Colega do vôlei", fala: "Primeiro o braço mexe. Depois o corpo se equilibra." },
     aposta: { q: "De pé, você levanta o braço rápido à frente. A panturrilha contrai...", ops: ["Um instante antes do braço", "Bem depois do braço", "Não contrai"], certa: 0 },
     cenaAntes: { tit: "Parado", painel: [["Músculos da postura", "igual"], ["Equilíbrio", "ok"]] },
@@ -116,7 +116,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "n301", nv: 3, tit: "O arco do reflexo", onde: "Joelho e medula",
+    id: "n301", nv: 3, bloom: "analisar", tit: "O arco do reflexo", onde: "Joelho e medula",
     boato: { quem: "Colega de turma", fala: "Todo movimento tem que passar pelo cérebro primeiro." },
     aposta: { q: "No reflexo patelar, quantas sinapses há entre o neurônio sensitivo e o motor?", ops: ["Uma", "Dezenas, espalhadas por várias áreas do encéfalo", "Nenhuma"], certa: 0 },
     cena: { tit: "Reflexo patelar", painel: [["Fuso", "sobe", "estirado"], ["Raiz dorsal", "ok", "entrada"], ["Medula", "ok", "uma sinapse"], ["Raiz ventral", "ok", "saída"], ["Quadríceps", "sobe", "contrai"]] },
@@ -132,7 +132,7 @@ window.CASOS = [
     virada: { q: "Pisou num prego: uma perna recolhe. E a outra?", ops: ["Firma, para sustentar o corpo", "Recolhe junto, e a pessoa cai sentada no chão", "Relaxa"], certa: 0, pq: "É o reflexo extensor cruzado: uma recolhe, a outra firma.", pqs: { 1: "Se as duas recolhessem, você cairia.", 2: "Ela precisa segurar o peso." } }
   },
   {
-    id: "n302", nv: 3, tit: "Do querer ao mexer", onde: "Do córtex ao músculo",
+    id: "n302", nv: 3, bloom: "analisar", tit: "Do querer ao mexer", onde: "Do córtex ao músculo",
     boato: { quem: "Colega de turma", fala: "O cérebro fala direto com o músculo." },
     aposta: { q: "No fim da linha, quem fala com o músculo?", ops: ["O córtex motor", "O motoneurônio α", "O cerebelo"], certa: 1 },
     cena: { tit: "O comando desce em etapas", painel: [["Áreas pré-motoras", "ok", "preparam"], ["Córtex motor", "ok", "envia"], ["Bulbo", "ok", "cruza"], ["Motoneurônio α", "ok", "executa"]] },
@@ -148,7 +148,7 @@ window.CASOS = [
     virada: { q: "Escreva seu nome com o pé na areia: a letra sai parecida com a da mão. Isso mostra que...", ops: ["O 'programa' do movimento fica no cérebro, não no músculo", "Os músculos do pé e os da mão são exatamente os mesmos", "O pé treinou escondido"], certa: 0, pq: "O mesmo plano pode ser executado por outros músculos.", pqs: { 1: "São músculos diferentes cumprindo o mesmo plano.", 2: "Ninguém treina a escrita com o pé." } }
   },
   {
-    id: "n303", nv: 3, tit: "Planejar, executar, sentir, corrigir", onde: "O ciclo do movimento",
+    id: "n303", nv: 3, bloom: "analisar", tit: "Planejar, executar, sentir, corrigir", onde: "O ciclo do movimento",
     boato: { quem: "Colega de treino", fala: "Depois que o movimento começou, não dá mais para ajustar." },
     aposta: { q: "Quem compara o movimento planejado com o que está acontecendo?", ops: ["O fuso muscular", "O cerebelo", "O tendão"], certa: 1 },
     cena: { tit: "O ciclo", painel: [["Planejar", "ok", "córtex"], ["Executar", "ok", "motoneurônio"], ["Sentir", "ok", "fusos, Golgi, pele"], ["Corrigir", "ok", "cerebelo"]] },
@@ -166,7 +166,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "n401", nv: 4, tit: "A mão que passa do copo", onde: "Mesa da cozinha",
+    id: "n401", nv: 4, bloom: "avaliar", tit: "A mão que passa do copo", onde: "Mesa da cozinha",
     boato: { quem: "Vizinho", fala: "Tremeu? É Parkinson. Sempre." },
     dado: "Ela tenta pegar o copo: a mão passa do alvo e treme quando chega perto dele. Ao andar, perde a coordenação.",
     aposta: { q: "Que parte do sistema motor falhou?" },
@@ -183,7 +183,7 @@ window.CASOS = [
     virada: { q: "Qual estrutura o álcool atrapalha cedo?", ops: ["O cerebelo", "A placa motora, que deixa de liberar acetilcolina", "O tendão"], certa: 0, pq: "Daí o antigo teste de rua: andar em linha reta, dedo no nariz.", pqs: { 1: "A placa motora continua funcionando.", 2: "Tendão não é alvo do álcool." } }
   },
   {
-    id: "n402", nv: 4, tit: "De olhos fechados", onde: "Sala de avaliação",
+    id: "n402", nv: 4, bloom: "avaliar", tit: "De olhos fechados", onde: "Sala de avaliação",
     boato: { quem: "Colega de turma", fala: "De olho fechado, ninguém sabe onde o próprio braço está." },
     dado: "De olhos fechados, ele diz certinho se o cotovelo foi dobrado ou esticado pelo avaliador, e se foi rápido ou devagar.",
     aposta: { q: "Que sensor deu essa informação?" },
@@ -200,7 +200,7 @@ window.CASOS = [
     virada: { q: "Saber onde o corpo está, sem olhar, tem nome:", ops: ["Propriocepção", "Reflexo de retirada, o mesmo da panela quente", "Plasticidade"], certa: 0, pq: "É a informação que vem de fusos, Golgi, articulações e pele.", pqs: { 1: "Retirada é uma resposta, não uma percepção.", 2: "Plasticidade é mudança do sistema nervoso com a experiência." } }
   },
   {
-    id: "n403", nv: 4, tit: "Sente, mas não mexe", onde: "Raízes da medula",
+    id: "n403", nv: 4, bloom: "avaliar", tit: "Sente, mas não mexe", onde: "Raízes da medula",
     boato: { quem: "Colega de turma", fala: "Nervo é nervo: se a perna sente, a perna mexe." },
     dado: "Depois de uma lesão perto da coluna, ele sente o toque e a posição da perna, mas um músculo dela não contrai.",
     aposta: { q: "Onde está a lesão?" },
@@ -219,7 +219,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "n501", nv: 5, tit: "As pernas que soltaram", onde: "Vida real", sentido: "inv",
+    id: "n501", nv: 5, bloom: "avaliar", tit: "As pernas que soltaram", onde: "Vida real", sentido: "inv",
     boato: { quem: "Acompanhante", fala: "Perna dura depois da lesão é músculo forte demais." },
     dado: "Meses depois de uma lesão na medula, as pernas dele ficaram duras e os reflexos, exagerados. Com baclofeno, a rigidez diminui e a fisioterapia rende mais.",
     aposta: { q: "Onde esse remédio age?", ops: ["No músculo, segurando o cálcio dentro do retículo", "Na medula, reforçando a inibição", "No osso"], certa: 1 },
@@ -236,7 +236,7 @@ window.CASOS = [
     virada: { q: "O dantroleno também relaxa o músculo. Onde ele age?", ops: ["No músculo, fechando o canal de cálcio do retículo", "Na medula, no mesmo receptor em que o baclofeno atua", "No córtex"], certa: 0, pq: "Mesmo efeito na vida real, alvos diferentes.", pqs: { 1: "O alvo do dantroleno é dentro da fibra muscular.", 2: "Ele não age no comando." } }
   },
   {
-    id: "n502", nv: 5, tit: "O braço que caiu", onde: "Vida real", sentido: "inv",
+    id: "n502", nv: 5, bloom: "avaliar", tit: "O braço que caiu", onde: "Vida real", sentido: "inv",
     boato: { quem: "Vizinha", fala: "Braço fraco de repente é nervo pinçado no ombro." },
     dado: "De repente, o braço direito e o lado direito da face dele ficam fracos. A fala enrola.",
     aposta: { q: "Onde procurar a lesão?", ops: ["No córtex motor direito, do mesmo lado do braço fraco", "No córtex motor esquerdo", "No nervo do braço"], certa: 1 },
@@ -253,7 +253,7 @@ window.CASOS = [
     virada: { q: "Por que a fisioterapia começa cedo depois de um AVC?", ops: ["Com treino repetido, áreas vizinhas assumem parte da função", "Porque os neurônios que morreram voltam a nascer no mesmo lugar", "Para o braço não encurtar"], certa: 0, pq: "É a plasticidade trabalhando.", pqs: { 1: "A função volta por reorganização, não por reposição.", 2: "O ganho principal é no sistema nervoso." } }
   },
   {
-    id: "n503", nv: 5, tit: "O lábio dormente", onde: "Vida real", sentido: "inv",
+    id: "n503", nv: 5, bloom: "avaliar", tit: "O lábio dormente", onde: "Vida real", sentido: "inv",
     boato: { quem: "Irmão", fala: "Anestesia de dentista desliga o cérebro naquela parte." },
     dado: "Depois da anestesia do dentista, com lidocaína, o lábio fica dormente e meio caído por algumas horas. Depois volta ao normal.",
     aposta: { q: "Onde esse anestésico age?", ops: ["No cérebro, que para de receber qualquer tipo de sinal", "No nervo, perto de onde foi aplicado", "No dente"], certa: 1 },

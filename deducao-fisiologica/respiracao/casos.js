@@ -15,7 +15,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "r101", nv: 1, tit: "Fundo ou rapidinho?", onde: "Vias aéreas",
+    id: "r101", nv: 1, bloom: "entender", tit: "Fundo ou rapidinho?", onde: "Vias aéreas",
     boato: { quem: "Colega de turma", fala: "Respirar curto e rápido ventila igual a respirar fundo e devagar." },
     aposta: { q: "Dois jeitos movem 6 litros de ar por minuto. Qual leva mais ar novo aos alvéolos?", ops: ["O curto e rápido, porque renova o ar muito mais vezes", "O fundo e devagar", "Os dois levam o mesmo"], certa: 1 },
     cena: { tit: "Mesmos 6 litros por minuto", painel: [["250 mL × 24", "cai", "2,4 L chegam ao alvéolo"], ["500 mL × 12", "sobe", "4,2 L chegam ao alvéolo"]] },
@@ -29,7 +29,7 @@ window.CASOS = [
     virada: { q: "Respirar por um tubo comprido, como um snorkel longo, faz o espaço morto...", ops: ["Diminuir, porque o tubo guia melhor o ar", "Aumentar", "Ficar igual"], certa: 1, pq: "O tubo é mais um trecho que só conduz.", pqs: { 0: "O tubo soma volume que não troca gás.", 2: "Mais via de condução, mais espaço morto." } }
   },
   {
-    id: "r102", nv: 1, tit: "A bolha que não fecha", onde: "Alvéolo",
+    id: "r102", nv: 1, bloom: "entender", tit: "A bolha que não fecha", onde: "Alvéolo",
     boato: { quem: "Colega de turma", fala: "O alvéolo fica aberto porque está cheio de ar, como um balão." },
     aposta: { q: "Sem surfactante, os alvéolos tendem a...", ops: ["Estourar, porque nada mais segura a parede", "Fechar", "Ficar como estão"], certa: 1 },
     cena: { tit: "Na parede do alvéolo", painel: [["Água", "cai", "puxa para fechar"], ["Surfactante", "ok", "reduz essa força"], ["Alvéolo", "ok", "fica aberto"]] },
@@ -43,7 +43,7 @@ window.CASOS = [
     virada: { q: "Na parede do alvéolo, quem forma a superfície fina por onde o gás passa?", ops: ["O macrófago alveolar, que também limpa a região", "O pneumócito tipo I", "A célula caliciforme"], certa: 1, pq: "O tipo I é fino e cobre quase toda a área de troca.", pqs: { 0: "O macrófago é a célula de defesa.", 2: "A célula caliciforme faz muco nas vias aéreas." } }
   },
   {
-    id: "r103", nv: 1, tit: "Quem manda respirar", onde: "Quimiorreceptores",
+    id: "r103", nv: 1, bloom: "entender", tit: "Quem manda respirar", onde: "Quimiorreceptores",
     boato: { quem: "Colega de natação", fala: "A vontade de respirar vem porque o oxigênio acabou." },
     aposta: { q: "Você prende o ar. O que dá primeiro a vontade de respirar?", ops: ["O oxigênio caindo até quase acabar no sangue", "O CO₂ subindo", "O pulmão vazio"], certa: 1 },
     cena: { tit: "Quem sente o quê", painel: [["CO₂ e H⁺", "sobe", "mandam na ventilação"], ["O₂", "igual", "só pesa quando cai muito"]] },
@@ -59,7 +59,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "r201", nv: 2, tit: "O furo que desinfla", onde: "Pleuras",
+    id: "r201", nv: 2, bloom: "aplicar", tit: "O furo que desinfla", onde: "Pleuras",
     boato: { quem: "Colega de turma", fala: "O pulmão enche porque puxa o ar com a força dele." },
     aposta: { q: "Entra ar entre as duas pleuras de um lado. O pulmão desse lado...", ops: ["Murcha", "Enche mais", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Pleuras intactas", painel: [["Pressão entre as pleuras", "cai", "negativa"], ["Pulmão", "ok", "preso à parede"]] },
@@ -77,7 +77,7 @@ window.CASOS = [
     virada: { q: "Na inspiração em repouso, quem aumenta o volume do tórax?", ops: ["O diafragma e os intercostais externos", "O próprio pulmão, que se estica sozinho para os lados", "Os músculos do abdome"], certa: 0, pq: "Eles expandem o tórax e o pulmão acompanha.", pqs: { 1: "O pulmão é passivo: acompanha a parede.", 2: "O abdome entra na expiração forçada." } }
   },
   {
-    id: "r202", nv: 2, tit: "Mole demais", onde: "Pulmão",
+    id: "r202", nv: 2, bloom: "aplicar", tit: "Mole demais", onde: "Pulmão",
     boato: { quem: "Colega de turma", fala: "Pulmão doente é sempre pulmão duro." },
     aposta: { q: "No enfisema, as paredes dos alvéolos são destruídas. A complacência do pulmão...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
     cenaAntes: { tit: "Pulmão saudável", painel: [["Complacência", "ok"], ["Recolhimento elástico", "ok"], ["Ar que sobra", "igual"]] },
@@ -95,7 +95,7 @@ window.CASOS = [
     virada: { q: "Na fibrose pulmonar, a complacência cai. Inspirar exige...", ops: ["Mais trabalho", "Menos trabalho", "O mesmo trabalho"], certa: 0, pq: "Pulmão rígido precisa de mais pressão para o mesmo volume.", pqs: { 1: "Rígido é mais difícil de encher.", 2: "A complacência muda o esforço." } }
   },
   {
-    id: "r203", nv: 2, tit: "Respirar de menos", onde: "Sangue arterial",
+    id: "r203", nv: 2, bloom: "aplicar", tit: "Respirar de menos", onde: "Sangue arterial",
     boato: { quem: "Colega de turma", fala: "Respirar pouco só faz faltar oxigênio. O resto não muda." },
     aposta: { q: "A ventilação alveolar cai pela metade. O CO₂ do sangue arterial...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
     cenaAntes: { tit: "Ventilação normal", painel: [["CO₂ no sangue", "igual"], ["pH", "ok"]] },
@@ -115,7 +115,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "r301", nv: 3, tit: "O caminho do oxigênio", onde: "Do ar ao tecido",
+    id: "r301", nv: 3, bloom: "analisar", tit: "O caminho do oxigênio", onde: "Do ar ao tecido",
     boato: { quem: "Colega de turma", fala: "O pulmão empurra o oxigênio para dentro do sangue." },
     aposta: { q: "O que faz o O₂ passar do alvéolo para o sangue?", ops: ["Uma bomba da membrana, que gasta ATP para puxar o gás", "A diferença de pressão parcial", "A força do diafragma"], certa: 1 },
     cena: { tit: "Pressão parcial de O₂", painel: [["Alvéolo", "sobe", "≈ 100 mmHg"], ["Sangue que chega", "cai", "≈ 40 mmHg"], ["O₂", "ok", "difunde do maior para o menor"]] },
@@ -131,7 +131,7 @@ window.CASOS = [
     virada: { q: "Na altitude, a pressão do O₂ no ar é menor. A passagem para o sangue...", ops: ["Fica mais rápida, porque o ar é mais leve", "Fica mais lenta", "Não muda"], certa: 1, pq: "Diferença de pressão menor, difusão menor. O corpo responde hiperventilando.", pqs: { 0: "O que manda é a diferença de pressão parcial.", 2: "O gradiente diminuiu." } }
   },
   {
-    id: "r302", nv: 3, tit: "A entrega no músculo", onde: "Hemoglobina",
+    id: "r302", nv: 3, bloom: "analisar", tit: "A entrega no músculo", onde: "Hemoglobina",
     boato: { quem: "Colega de treino", fala: "A hemoglobina entrega sempre a mesma quantidade de oxigênio." },
     aposta: { q: "No músculo em exercício, a hemoglobina solta o O₂...", ops: ["Com mais dificuldade, para não faltar no resto do corpo", "Com mais facilidade", "Do mesmo jeito"], certa: 1 },
     cena: { tit: "Músculo ativo", painel: [["CO₂ e H⁺", "sobe"], ["Temperatura", "sobe"], ["Afinidade da hemoglobina", "cai"], ["O₂ entregue", "sobe"]] },
@@ -147,7 +147,7 @@ window.CASOS = [
     virada: { q: "No frio e com o pH alto, a curva vai para a esquerda. No tecido, a hemoglobina...", ops: ["Solta mais O₂ do que o normal", "Solta menos O₂", "Solta o mesmo"], certa: 1, pq: "Afinidade maior: ela segura mais o O₂.", pqs: { 0: "Para a esquerda é segurar mais.", 2: "A curva mudou de lugar." } }
   },
   {
-    id: "r303", nv: 3, tit: "A respiração que compensa", onde: "Bulbo",
+    id: "r303", nv: 3, bloom: "analisar", tit: "A respiração que compensa", onde: "Bulbo",
     boato: { quem: "Acompanhante", fala: "Respiração funda e rápida é sempre problema de pulmão." },
     aposta: { q: "Sobra ácido no sangue por um problema fora do pulmão. A ventilação...", ops: ["Diminui, para guardar CO₂", "Aumenta", "Não muda"], certa: 1 },
     cena: { tit: "Acidose metabólica", painel: [["H⁺ no sangue", "sobe"], ["Quimiorreceptores", "sobe", "disparam"], ["Ventilação", "sobe"], ["CO₂", "cai", "sai mais"]] },
@@ -165,7 +165,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "r401", nv: 4, tit: "Quem tirou o fôlego?", onde: "Pulmão",
+    id: "r401", nv: 4, bloom: "avaliar", tit: "Quem tirou o fôlego?", onde: "Pulmão",
     boato: { quem: "Vizinho", fala: "Falta de ar é pulmão que não enche." },
     dado: "Trinta anos de cigarro. Cansaço aos esforços, tórax em barril, expiração longa e muito ar preso no pulmão.",
     aposta: { q: "O que está por trás desse quadro?" },
@@ -182,7 +182,7 @@ window.CASOS = [
     virada: { q: "Por que, no enfisema, o difícil é soltar o ar?", ops: ["As vias pequenas perdem sustentação e fecham na expiração", "O diafragma fica forte demais", "A traqueia entope"], certa: 0, pq: "Sem a tração das paredes vizinhas, as vias pequenas colabam.", pqs: { 1: "O diafragma fica até em desvantagem, achatado.", 2: "O problema está nas vias pequenas e nos alvéolos." } }
   },
   {
-    id: "r402", nv: 4, tit: "Sem roxo, sem alarme?", onde: "Banheiro fechado",
+    id: "r402", nv: 4, bloom: "avaliar", tit: "Sem roxo, sem alarme?", onde: "Banheiro fechado",
     boato: { quem: "Vizinha", fala: "Se a boca não está roxa, o oxigênio está chegando." },
     dado: "Banho longo com aquecedor a gás e janela fechada. Dor de cabeça, tontura e desmaio. Os lábios não estão arroxeados.",
     aposta: { q: "O que impediu o oxigênio de chegar aos tecidos?" },
@@ -199,7 +199,7 @@ window.CASOS = [
     virada: { q: "Por que o tratamento usa oxigênio em alta concentração?", ops: ["Muito O₂ desloca o CO da hemoglobina mais depressa", "O oxigênio destrói a hemoglobina ocupada", "O oxigênio fabrica hemácias novas"], certa: 0, pq: "Com mais O₂ disputando, o CO sai mais rápido.", pqs: { 1: "A hemoglobina não é destruída: é liberada.", 2: "Fabricar hemácia leva dias." } }
   },
   {
-    id: "r403", nv: 4, tit: "Ar que entra, troca que falha", onde: "Ventilação e perfusão",
+    id: "r403", nv: 4, bloom: "avaliar", tit: "Ar que entra, troca que falha", onde: "Ventilação e perfusão",
     boato: { quem: "Estagiário", fala: "Se o ar está entrando, a troca está acontecendo." },
     dado: "Dias depois de uma cirurgia, falta de ar de repente. O exame mostra um coágulo em uma artéria do pulmão.",
     aposta: { q: "O que está errado na região atingida?" },
@@ -218,7 +218,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "r501", nv: 5, tit: "O chiado que sumiu", onde: "Vida real", sentido: "inv",
+    id: "r501", nv: 5, bloom: "avaliar", tit: "O chiado que sumiu", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de quadra", fala: "A bombinha dá mais oxigênio para o pulmão." },
     dado: "Em crise de asma, com chiado e aperto no peito, ele usa salbutamol inalado. Em minutos o chiado some e o ar passa.",
     aposta: { q: "Onde esse remédio age?", ops: ["Na hemoglobina, que passa a carregar mais oxigênio", "No músculo liso dos bronquíolos", "No diafragma"], certa: 1 },
@@ -235,7 +235,7 @@ window.CASOS = [
     virada: { q: "Depois de várias doses, o coração acelera e a mão treme. Por quê?", ops: ["Parte do remédio estimula também receptores do coração e do músculo", "O oxigênio em excesso irrita o coração", "O pulmão aberto empurra o coração"], certa: 0, pq: "Em dose alta, o estímulo não fica só no bronquíolo.", pqs: { 1: "A bombinha não é oxigênio.", 2: "Não há esse efeito mecânico." } }
   },
   {
-    id: "r502", nv: 5, tit: "O sono que respira pouco", onde: "Vida real", sentido: "inv",
+    id: "r502", nv: 5, bloom: "avaliar", tit: "O sono que respira pouco", onde: "Vida real", sentido: "inv",
     boato: { quem: "Acompanhante", fala: "Remédio forte para dor só mexe com a dor." },
     dado: "No hospital, depois de uma cirurgia, o paciente recebeu morfina para a dor. Horas depois está sonolento, com a respiração lenta e rasa.",
     aposta: { q: "Além da dor, em que centro esse remédio age?", ops: ["No nó sinoatrial, que marca o ritmo do coração", "No centro respiratório do bulbo", "No diafragma"], certa: 1 },
@@ -252,7 +252,7 @@ window.CASOS = [
     virada: { q: "Nesse paciente, o sangue arterial mostra...", ops: ["CO₂ alto e pH baixo", "CO₂ baixo e pH alto", "Tudo normal"], certa: 0, pq: "É hipoventilação: acidose respiratória.", pqs: { 1: "Isso é hiperventilação.", 2: "Com menos ventilação, o CO₂ se acumula." } }
   },
   {
-    id: "r503", nv: 5, tit: "O primeiro fôlego do prematuro", onde: "Vida real", sentido: "inv",
+    id: "r503", nv: 5, bloom: "avaliar", tit: "O primeiro fôlego do prematuro", onde: "Vida real", sentido: "inv",
     boato: { quem: "Parente", fala: "Ele respira com esforço porque o pulmão é pequeno." },
     dado: "Um bebê muito prematuro respira com grande esforço. A equipe aplica surfactante pela traqueia. Em pouco tempo, ele respira com menos trabalho.",
     aposta: { q: "O que faltava nesse pulmão?", ops: ["Espaço, porque o tórax ainda é pequeno demais", "Surfactante", "Hemoglobina"], certa: 1 },

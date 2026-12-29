@@ -15,7 +15,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "o101", nv: 1, tit: "O osso que dobra", onde: "Matriz óssea",
+    id: "o101", nv: 1, bloom: "entender", tit: "O osso que dobra", onde: "Matriz óssea",
     boato: { quem: "Colega de turma", fala: "Osso é duro porque é feito de cálcio. Só isso." },
     aposta: { q: "Você tira todo o mineral de um osso de frango. Ele fica...", ops: ["Um punhado de pó no fundo do pote", "Flexível, mas com a forma de osso", "Igual: o mineral quase não faz diferença"], certa: 1 },
     cena: { tit: "Dois materiais, duas forças", painel: [["Hidroxiapatita", "ok", "aguenta compressão"], ["Colágeno tipo I", "ok", "aguenta tração"]] },
@@ -29,7 +29,7 @@ window.CASOS = [
     virada: { q: "E um osso que perdeu o colágeno e ficou só com o mineral?", ops: ["Fica flexível como borracha de apagar", "Fica duro, mas quebradiço", "Fica mais resistente a pancadas"], certa: 1, pq: "Sem colágeno falta resistência à tração: ele esfarela.", pqs: { 0: "Flexível é o osso sem mineral.", 2: "Sem colágeno, qualquer pancada trinca." } }
   },
   {
-    id: "o102", nv: 1, tit: "Crescer depois dos vinte", onde: "Osso longo",
+    id: "o102", nv: 1, bloom: "entender", tit: "Crescer depois dos vinte", onde: "Osso longo",
     boato: { quem: "Vendedor de suplemento", fala: "Com o treino certo, adulto ainda cresce uns centímetros." },
     aposta: { q: "Um adulto pode crescer em comprimento com treino?", ops: ["Sim, se treinar alongamento todo dia", "Não: a placa de crescimento já fechou", "Sim, se tomar bastante cálcio"], certa: 1 },
     cena: { tit: "Osso longo no adulto", painel: [["Placa epifisária", "para", "fundida"], ["Comprimento", "igual"], ["Espessura", "sobe", "com carga"]] },
@@ -43,7 +43,7 @@ window.CASOS = [
     virada: { q: "No adulto que treina força, o osso...", ops: ["Fica mais comprido aos poucos, ano após ano", "Ganha espessura e densidade", "Não muda em nada"], certa: 1, pq: "Carga estimula a formação de osso: mais denso, não mais comprido.", pqs: { 0: "Comprimento depende da placa, que já fechou.", 2: "O osso responde à carga a vida toda." } }
   },
   {
-    id: "o103", nv: 1, tit: "O joelho sem sangue", onde: "Articulação sinovial",
+    id: "o103", nv: 1, bloom: "entender", tit: "O joelho sem sangue", onde: "Articulação sinovial",
     boato: { quem: "Colega do futebol", fala: "Cartilagem machucada sara rápido, igual à pele." },
     aposta: { q: "A cartilagem articular lesada costuma reparar...", ops: ["Rápido, como um corte na pele do braço", "Devagar e mal", "Sozinha, em poucos dias"], certa: 1 },
     cena: { tit: "Dentro da articulação", painel: [["Cartilagem articular", "para", "sem vasos"], ["Líquido sinovial", "ok", "nutre e lubrifica"]] },
@@ -59,7 +59,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "o201", nv: 2, tit: "O osso do astronauta", onde: "Remodelação óssea",
+    id: "o201", nv: 2, bloom: "aplicar", tit: "O osso do astronauta", onde: "Remodelação óssea",
     boato: { quem: "Colega de turma", fala: "Osso é como pedra: depois de pronto, não muda mais." },
     aposta: { q: "Meses sem peso sobre o esqueleto. A massa óssea...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Com carga", painel: [["Formação", "ok"], ["Reabsorção", "ok"], ["Massa óssea", "igual", "em equilíbrio"]] },
@@ -77,7 +77,7 @@ window.CASOS = [
     virada: { q: "No tenista, o osso do braço que segura a raquete é...", ops: ["Mais denso que o do outro braço", "Mais fino, de tanto apanhar da bola e do chão", "Igual ao do outro braço"], certa: 0, pq: "Mais impacto e força, mais formação de osso naquele lado.", pqs: { 1: "Carga dentro do limite fortalece, não afina.", 2: "O osso responde ao uso de cada lado." } }
   },
   {
-    id: "o202", nv: 2, tit: "Leite sem sol", onde: "Intestino",
+    id: "o202", nv: 2, bloom: "aplicar", tit: "Leite sem sol", onde: "Intestino",
     boato: { quem: "Avó", fala: "Para ter osso forte, basta tomar leite." },
     aposta: { q: "Falta vitamina D ativa. A absorção de cálcio no intestino...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Com vitamina D ativa", painel: [["Calcitriol", "ok"], ["Absorção de cálcio", "ok"]] },
@@ -95,7 +95,7 @@ window.CASOS = [
     virada: { q: "Na criança, a falta prolongada de vitamina D ou de cálcio causa...", ops: ["Raquitismo", "Ossos mais densos que o normal", "Crescimento acelerado"], certa: 0, pq: "O osso em crescimento mineraliza mal e entorta.", pqs: { 1: "Falta mineral: o osso fica mais mole.", 2: "O crescimento fica prejudicado, não acelerado." } }
   },
   {
-    id: "o203", nv: 2, tit: "O banco de cálcio", onde: "Paratireoides",
+    id: "o203", nv: 2, bloom: "aplicar", tit: "O banco de cálcio", onde: "Paratireoides",
     boato: { quem: "Colega de turma", fala: "Se o cálcio do sangue baixar, o corpo espera a próxima refeição." },
     aposta: { q: "O cálcio do sangue caiu um pouco. O PTH...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
     cenaAntes: { tit: "Cálcio normal", painel: [["PTH", "igual"], ["Cálcio no sangue", "ok"]] },
@@ -115,7 +115,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "o301", nv: 3, tit: "A vitamina que vem do sol", onde: "Pele, fígado e rim",
+    id: "o301", nv: 3, bloom: "analisar", tit: "A vitamina que vem do sol", onde: "Pele, fígado e rim",
     boato: { quem: "Colega de turma", fala: "Vitamina D a gente só consegue comendo." },
     aposta: { q: "Onde a vitamina D fica pronta para agir?", ops: ["Na pele, assim que o sol bate nela", "No rim", "No estômago"], certa: 1 },
     cena: { tit: "Três paradas", painel: [["Pele", "ok", "forma a vitamina D₃"], ["Fígado", "ok", "primeira mudança"], ["Rim", "ok", "forma ativa: calcitriol"], ["Intestino", "sobe", "absorve mais cálcio"]] },
@@ -131,7 +131,7 @@ window.CASOS = [
     virada: { q: "Na doença renal crônica, o que acontece com a absorção de cálcio?", ops: ["Sobe, porque o rim elimina menos cálcio", "Cai, porque falta calcitriol", "Não muda"], certa: 1, pq: "Sem rim funcionando, a vitamina D não fica ativa.", pqs: { 0: "A absorção no intestino depende do calcitriol.", 2: "A última etapa da ativação é no rim." } }
   },
   {
-    id: "o302", nv: 3, tit: "A cola do osso", onde: "Fratura",
+    id: "o302", nv: 3, bloom: "analisar", tit: "A cola do osso", onde: "Fratura",
     boato: { quem: "Colega do futebol", fala: "Osso quebrado cola como madeira: seca e pronto." },
     aposta: { q: "O primeiro tecido que une as duas pontas da fratura é...", ops: ["Osso duro, já pronto para aguentar carga", "Um calo mole, de fibra e cartilagem", "Músculo"], certa: 1 },
     cena: { tit: "Reparo da fratura", painel: [["1. Hematoma", "ok"], ["2. Calo mole", "ok"], ["3. Calo ósseo", "ok"], ["4. Remodelação", "ok"]] },
@@ -147,7 +147,7 @@ window.CASOS = [
     virada: { q: "Na reabilitação, por que a carga volta aos poucos?", ops: ["Porque carga nenhuma deixaria o osso mais forte ainda", "Porque a carga orienta a remodelação do calo", "Porque o calo ósseo é feito de músculo"], certa: 1, pq: "O osso se organiza conforme a força que recebe.", pqs: { 0: "Sem carga o osso perde massa.", 2: "O calo é tecido ósseo." } }
   },
   {
-    id: "o303", nv: 3, tit: "Formigamento depois da cirurgia", onde: "Pescoço",
+    id: "o303", nv: 3, bloom: "analisar", tit: "Formigamento depois da cirurgia", onde: "Pescoço",
     boato: { quem: "Acompanhante", fala: "Cálcio baixo deixa o músculo fraco e mole." },
     aposta: { q: "Com pouco cálcio no sangue, nervo e músculo ficam...", ops: ["Menos excitáveis: tudo amolece e relaxa", "Mais excitáveis", "Iguais"], certa: 1 },
     cena: { tit: "Sem PTH", painel: [["PTH", "cai"], ["Cálcio no sangue", "cai"], ["Fosfato no sangue", "sobe"], ["Excitabilidade", "sobe", "espasmos"]] },
@@ -165,7 +165,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "o401", nv: 4, tit: "Quem roeu o osso?", onde: "Lâmina de osso",
+    id: "o401", nv: 4, bloom: "avaliar", tit: "Quem roeu o osso?", onde: "Lâmina de osso",
     boato: { quem: "Colega de turma", fala: "Célula de osso só serve para construir." },
     dado: "Na lâmina, uma célula grande está sobre o osso, soltando ácido e enzimas. Embaixo dela, uma cova.",
     aposta: { q: "Que célula é essa?" },
@@ -182,7 +182,7 @@ window.CASOS = [
     virada: { q: "A calcitonina age principalmente sobre qual célula?", ops: ["Osteoclasto, que ela inibe", "Osteócito, que ela destrói", "Condrócito, que ela ativa"], certa: 0, pq: "Menos osteoclasto ativo, menos cálcio saindo do osso.", pqs: { 1: "A calcitonina não destrói osteócitos.", 2: "O alvo dela está no osso, não na cartilagem." } }
   },
   {
-    id: "o402", nv: 4, tit: "O cálcio que não chegou", onde: "Intestino",
+    id: "o402", nv: 4, bloom: "avaliar", tit: "O cálcio que não chegou", onde: "Intestino",
     boato: { quem: "Vizinha", fala: "Tomou o comprimido de cálcio, o osso recebeu." },
     dado: "Ela toma cálcio todo dia e, mesmo assim, absorve pouco. Trabalha em lugar fechado: sai antes do sol e volta à noite.",
     aposta: { q: "O que está segurando o cálcio do lado de fora?" },
@@ -199,7 +199,7 @@ window.CASOS = [
     virada: { q: "Espinafre tem cálcio, mas pouco dele é aproveitado. Por quê?", ops: ["O oxalato do espinafre prende o cálcio", "O espinafre destrói a vitamina D", "O cálcio do espinafre é de outro tipo"], certa: 0, pq: "Cálcio preso ao oxalato não é absorvido.", pqs: { 1: "Ele não age na vitamina D.", 2: "O cálcio é o mesmo: o problema é quem o segura." } }
   },
   {
-    id: "o403", nv: 4, tit: "O joelho que range", onde: "Joelho",
+    id: "o403", nv: 4, bloom: "avaliar", tit: "O joelho que range", onde: "Joelho",
     boato: { quem: "Tio", fala: "Joelho que range é falta de óleo. Só isso." },
     dado: "Joelho que dói e range ao subir escada. O exame foi olhar peça por peça da articulação.",
     aposta: { q: "Que peça falhou?" },
@@ -218,7 +218,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "o501", nv: 5, tit: "O comprimido da osteoporose", onde: "Vida real", sentido: "inv",
+    id: "o501", nv: 5, bloom: "avaliar", tit: "O comprimido da osteoporose", onde: "Vida real", sentido: "inv",
     boato: { quem: "Vizinha", fala: "Remédio de osteoporose é cálcio concentrado." },
     dado: "Uma senhora com osteoporose toma alendronato uma vez por semana, em jejum e com um copo cheio de água. Dois anos depois, o exame mostra que o osso parou de perder massa, e ela não teve fratura.",
     aposta: { q: "Onde esse remédio age?", ops: ["No intestino, absorvendo mais cálcio da comida", "No osteoclasto", "No músculo"], certa: 1 },
@@ -235,7 +235,7 @@ window.CASOS = [
     virada: { q: "Depois da menopausa o estrogênio cai e o osteoclasto trabalha mais. A massa óssea...", ops: ["Cai mais rápido", "Sobe mais rápido", "Fica igual à de antes"], certa: 0, pq: "Mais reabsorção com a mesma formação: saldo negativo.", pqs: { 1: "Mais osteoclasto é mais osso desfeito.", 2: "O saldo muda quando um dos lados acelera." } }
   },
   {
-    id: "o502", nv: 5, tit: "A queda boba", onde: "Vida real", sentido: "dir",
+    id: "o502", nv: 5, bloom: "avaliar", tit: "A queda boba", onde: "Vida real", sentido: "dir",
     boato: { quem: "Filha", fala: "Quebrou porque caiu de mau jeito. Azar." },
     dado: "Depois da menopausa, o estrogênio dela caiu. Dez anos depois, aos 62, ela tropeça no tapete e apoia a mão no chão.",
     aposta: { q: "O que a queda do estrogênio faz com o osso, ao longo dos anos?", ops: ["Falta de força no músculo do antebraço", "Mais reabsorção do que formação, por anos", "Pouca água no corpo"], certa: 1 },
@@ -252,7 +252,7 @@ window.CASOS = [
     virada: { q: "O que ajuda a puxar o saldo para o lado da formação?", ops: ["Exercício com impacto e força, com orientação", "Repouso na cama pelo maior tempo possível", "Cortar o sol"], certa: 0, pq: "Carga mecânica estimula o osteoblasto.", pqs: { 1: "Sem carga o osso perde massa.", 2: "Sem sol falta vitamina D para absorver cálcio." } }
   },
   {
-    id: "o503", nv: 5, tit: "As mãos em garra", onde: "Vida real", sentido: "inv",
+    id: "o503", nv: 5, bloom: "avaliar", tit: "As mãos em garra", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de trabalho", fala: "Formigou a boca? É falta de comer cálcio." },
     dado: "Numa crise de ansiedade, ela respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.",
     aposta: { q: "Se o cálcio total está normal, o que mudou?", ops: ["A quantidade de cálcio guardada no osso", "A parte do cálcio que fica livre, iônica", "A vitamina D"], certa: 1 },

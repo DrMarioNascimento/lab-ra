@@ -15,7 +15,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "v101", nv: 1, tit: "Onde a pressão despenca", onde: "Vasos",
+    id: "v101", nv: 1, bloom: "entender", tit: "Onde a pressão despenca", onde: "Vasos",
     boato: { quem: "Colega de turma", fala: "A pressão vai caindo aos poucos, igual, da aorta até a veia." },
     aposta: { q: "Em que trecho a pressão do sangue cai mais?", ops: ["Nos capilares, porque são os vasos mais finos de todos", "Nas arteríolas", "Nas veias"], certa: 1 },
     cena: { tit: "Cada vaso, um papel", painel: [["Artéria", "ok", "conduz sob pressão"], ["Arteríola", "cai", "resistência: a pressão despenca"], ["Capilar", "ok", "troca"], ["Veia", "ok", "reservatório"]] },
@@ -29,7 +29,7 @@ window.CASOS = [
     virada: { q: "Por que o capilar é o vaso de troca?", ops: ["Porque tem a parede mais grossa e forte de todos os vasos", "Porque tem parede de uma camada só e fluxo lento", "Porque tem válvulas"], certa: 1, pq: "Parede fina e sangue devagar dão tempo para a troca.", pqs: { 0: "Parede grossa atrapalharia a troca.", 2: "Válvulas ficam nas veias, principalmente das pernas." } }
   },
   {
-    id: "v102", nv: 1, tit: "O coração sem nervos", onde: "Nó sinoatrial",
+    id: "v102", nv: 1, bloom: "entender", tit: "O coração sem nervos", onde: "Nó sinoatrial",
     boato: { quem: "Colega de treino", fala: "Em repouso, o coração bate no ritmo natural dele." },
     aposta: { q: "Em repouso o coração bate perto de 60 a 70 vezes por minuto porque...", ops: ["Esse é o ritmo próprio do nó sinoatrial quando nada interfere", "O freio vagal segura o ritmo", "O simpático está desligado"], certa: 1 },
     cena: { tit: "Quem ajusta o ritmo", painel: [["Nó sinoatrial sozinho", "ok", "perto de 100"], ["Vago", "cai", "freia"], ["Simpático", "sobe", "acelera"]] },
@@ -43,7 +43,7 @@ window.CASOS = [
     virada: { q: "A atropina tira o efeito do vago. A frequência cardíaca em repouso...", ops: ["Sobe", "Cai", "Não muda"], certa: 0, pq: "Sem freio, o ritmo vai em direção ao do nó sinoatrial.", pqs: { 1: "Tirar o freio não desacelera.", 2: "Em repouso o vago está agindo o tempo todo." } }
   },
   {
-    id: "v103", nv: 1, tit: "Sangue grosso", onde: "Sangue",
+    id: "v103", nv: 1, bloom: "entender", tit: "Sangue grosso", onde: "Sangue",
     boato: { quem: "Colega de pedal", fala: "Quanto mais hemácia, melhor. Não tem lado ruim." },
     aposta: { q: "Com o hematócrito muito alto, o coração trabalha...", ops: ["Menos, porque cada gota de sangue leva mais oxigênio", "Mais", "Igual"], certa: 1 },
     cena: { tit: "Hematócrito subindo", painel: [["Células no sangue", "sobe"], ["Viscosidade", "sobe"], ["Resistência ao fluxo", "sobe"], ["Trabalho do coração", "sobe"]] },
@@ -59,7 +59,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "v201", nv: 2, tit: "Um aperto de nada", onde: "Arteríola",
+    id: "v201", nv: 2, bloom: "aplicar", tit: "Um aperto de nada", onde: "Arteríola",
     boato: { quem: "Colega de turma", fala: "Vaso um pouco mais fechado, fluxo um pouco menor." },
     aposta: { q: "O raio de um vaso cai pela metade. A resistência fica...", ops: ["16 vezes maior", "2 vezes maior", "4 vezes maior"], certa: 0 },
     cenaAntes: { tit: "Raio inteiro", painel: [["Resistência", "igual"], ["Fluxo", "ok"]] },
@@ -77,7 +77,7 @@ window.CASOS = [
     virada: { q: "No músculo que começa a trabalhar, as arteríolas dilatam um pouco. O fluxo local...", ops: ["Sobe muito", "Sobe só um pouco", "Não muda"], certa: 0, pq: "Raio na quarta potência: pouco raio a mais, muito fluxo a mais.", pqs: { 1: "O efeito do raio é multiplicado.", 2: "Dilatar baixa a resistência." } }
   },
   {
-    id: "v202", nv: 2, tit: "A linha de chegada", onde: "Pernas",
+    id: "v202", nv: 2, bloom: "aplicar", tit: "A linha de chegada", onde: "Pernas",
     boato: { quem: "Colega de corrida", fala: "Cruzou a linha? Para e fica em pé quietinho que passa." },
     aposta: { q: "Você para de repente depois da corrida. O retorno de sangue ao coração...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
     cenaAntes: { tit: "Correndo", painel: [["Bomba da panturrilha", "ok"], ["Retorno venoso", "ok"], ["Pressão", "ok"]] },
@@ -95,7 +95,7 @@ window.CASOS = [
     virada: { q: "Seguir caminhando alguns minutos depois da prova ajuda porque...", ops: ["Mantém a panturrilha bombeando o sangue de volta", "Faz o coração bater mais forte ainda do que na própria corrida", "Fecha as válvulas das veias de vez"], certa: 0, pq: "A bomba muscular segue ligada enquanto os vasos voltam ao normal.", pqs: { 1: "A ideia é desacelerar com retorno de sangue garantido.", 2: "As válvulas abrem e fecham a cada passo: é isso que empurra." } }
   },
   {
-    id: "v203", nv: 2, tit: "Levantou, escureceu", onde: "Barorreflexo",
+    id: "v203", nv: 2, bloom: "aplicar", tit: "Levantou, escureceu", onde: "Barorreflexo",
     boato: { quem: "Mãe", fala: "Tontura ao levantar é falta de açúcar no sangue." },
     aposta: { q: "Você levanta rápido da cama. Nos segundos seguintes, a frequência cardíaca...", ops: ["Sobe", "Cai", "Não muda"], certa: 0 },
     cenaAntes: { tit: "Deitado", painel: [["Pressão", "ok"], ["Barorreceptores", "ok"], ["Frequência cardíaca", "igual"]] },
@@ -115,7 +115,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "v301", nv: 3, tit: "A pressão que subiu", onde: "Barorreflexo",
+    id: "v301", nv: 3, bloom: "analisar", tit: "A pressão que subiu", onde: "Barorreflexo",
     boato: { quem: "Colega de turma", fala: "Pressão subiu? O coração acelera para dar conta." },
     aposta: { q: "A pressão arterial sobe de repente. O reflexo faz a frequência cardíaca...", ops: ["Subir, para o sangue circular mais depressa", "Cair", "Ficar igual"], certa: 1 },
     cena: { tit: "Pressão sobe: o reflexo freia", painel: [["Barorreceptores", "sobe", "disparam mais"], ["Vago", "sobe"], ["Simpático", "cai"], ["Pressão", "ok", "volta"]] },
@@ -131,7 +131,7 @@ window.CASOS = [
     virada: { q: "Por que o pulso do pescoço se mede de leve e de um lado só?", ops: ["Apertar forte estica o seio carotídeo e o reflexo pode frear o coração", "A artéria do pescoço é fraca e rasga com facilidade", "Dos dois lados o pulso some"], certa: 0, pq: "O bulbo entende o aperto como pressão alta.", pqs: { 1: "A carótida é uma artéria grande e forte.", 2: "O motivo é o reflexo, não o pulso sumir." } }
   },
   {
-    id: "v302", nv: 3, tit: "O primeiro segundo da corrida", onde: "Coração",
+    id: "v302", nv: 3, bloom: "analisar", tit: "O primeiro segundo da corrida", onde: "Coração",
     boato: { quem: "Colega de treino", fala: "Saiu correndo, o simpático acelera o coração na hora." },
     aposta: { q: "Quem acelera o coração já no primeiro segundo do exercício?", ops: ["O simpático, que entra em ação antes de tudo", "A retirada do freio vagal", "A adrenalina do sangue"], certa: 1 },
     cena: { tit: "Início do exercício", painel: [["1º: freio vagal", "cai", "é solto"], ["2º: simpático", "sobe", "segundos depois"], ["Débito cardíaco", "sobe"]] },
@@ -147,7 +147,7 @@ window.CASOS = [
     virada: { q: "Um coração transplantado, sem nervos, no começo da corrida...", ops: ["Demora a acelerar", "Acelera mais rápido que o normal", "Não acelera nunca"], certa: 0, pq: "Sem nervos, ele depende da adrenalina que chega pelo sangue.", pqs: { 1: "Falta o caminho rápido, que é o nervo.", 2: "A adrenalina do sangue ainda chega e acelera." } }
   },
   {
-    id: "v303", nv: 3, tit: "O corte que parou de sangrar", onde: "Hemostasia",
+    id: "v303", nv: 3, bloom: "analisar", tit: "O corte que parou de sangrar", onde: "Hemostasia",
     boato: { quem: "Irmão mais novo", fala: "O corte para de sangrar porque o sangue seca." },
     aposta: { q: "O que firma o tampão no lugar do corte?", ops: ["O ar, que seca o sangue na superfície da pele", "Uma rede de fibrina", "As hemácias grudadas"], certa: 1 },
     cena: { tit: "Hemostasia, na ordem", painel: [["1. Vaso contrai", "ok"], ["2. Tampão de plaquetas", "ok"], ["3. Trombina", "ok"], ["4. Rede de fibrina", "ok"]] },
@@ -165,7 +165,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "v401", nv: 4, tit: "A perna que inchou", onde: "Capilar",
+    id: "v401", nv: 4, bloom: "avaliar", tit: "A perna que inchou", onde: "Capilar",
     boato: { quem: "Tia", fala: "Inchou? É sal demais na comida." },
     dado: "Depois de um voo de doze horas, uma perna só ficou inchada.",
     aposta: { q: "O que empurrou líquido para fora do capilar?" },
@@ -182,7 +182,7 @@ window.CASOS = [
     virada: { q: "Na desnutrição grave, com pouca albumina, o inchaço aparece porque...", ops: ["Falta proteína no plasma para segurar o líquido", "A pressão dentro do capilar dobra", "Os linfáticos somem"], certa: 0, pq: "Menos proteína, menos força puxando o líquido de volta.", pqs: { 1: "Aqui o que mudou foi a proteína, não a pressão.", 2: "Os linfáticos continuam lá." } }
   },
   {
-    id: "v402", nv: 4, tit: "O pulso que subiu sozinho", onde: "Corrida no calor",
+    id: "v402", nv: 4, bloom: "avaliar", tit: "O pulso que subiu sozinho", onde: "Corrida no calor",
     boato: { quem: "Colega de corrida", fala: "Pulso subindo no fim do treino é sinal de que você apertou o ritmo." },
     dado: "Corrida de uma hora no calor, sempre na mesma velocidade. O pulso sobe aos poucos, do começo ao fim.",
     aposta: { q: "Por que o pulso subiu?" },
@@ -199,7 +199,7 @@ window.CASOS = [
     virada: { q: "O que atenua essa subida do pulso na próxima corrida?", ops: ["Repor líquido durante o treino", "Correr de agasalho", "Prender a respiração"], certa: 0, pq: "Com mais plasma, o volume sistólico cai menos.", pqs: { 1: "Mais calor, mais suor, mais deriva.", 2: "Prender o ar não repõe o plasma perdido." } }
   },
   {
-    id: "v403", nv: 4, tit: "O desmaio na fila", onde: "Fila da vacina",
+    id: "v403", nv: 4, bloom: "avaliar", tit: "O desmaio na fila", onde: "Fila da vacina",
     boato: { quem: "Amiga", fala: "Ela desmaiou porque o coração disparou de nervoso." },
     dado: "Na fila da vacina, ao ver a agulha, ela fica pálida, o pulso fica lento e ela desmaia. Deitada, acorda em um minuto.",
     aposta: { q: "O que derrubou a pressão?" },
@@ -218,7 +218,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "v501", nv: 5, tit: "O pré-treino e a palpitação", onde: "Vida real", sentido: "inv",
+    id: "v501", nv: 5, bloom: "avaliar", tit: "O pré-treino e a palpitação", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega da academia", fala: "Pré-treino só dá energia para o músculo." },
     dado: "Ele tomou pré-treino, café e energético. No aquecimento: coração disparado, tremor nas mãos e, à noite, insônia.",
     aposta: { q: "Esses estimulantes agem como qual sistema?", ops: ["O parassimpático, o do nervo vago", "O simpático", "Nenhum: agem só no músculo"], certa: 1 },
@@ -235,7 +235,7 @@ window.CASOS = [
     virada: { q: "Com o simpático alto todo dia, a variabilidade da frequência cardíaca tende a...", ops: ["Cair", "Subir", "Não mudar"], certa: 0, pq: "Mais acelerador e menos freio: o intervalo entre batimentos varia menos.", pqs: { 1: "Variabilidade alta combina com freio vagal forte.", 2: "O balanço entre os dois sistemas muda a variabilidade." } }
   },
   {
-    id: "v502", nv: 5, tit: "O ronco e a pressão", onde: "Vida real", sentido: "inv",
+    id: "v502", nv: 5, bloom: "avaliar", tit: "O ronco e a pressão", onde: "Vida real", sentido: "inv",
     boato: { quem: "Esposa", fala: "Ronco só atrapalha quem dorme do lado." },
     dado: "Ele ronca e para de respirar muitas vezes por noite. De dia, a pressão anda alta. Passou a dormir com CPAP e, com o tempo, a pressão melhorou.",
     aposta: { q: "O que as pausas na respiração faziam com o simpático?", ops: ["Desligavam o simpático durante a noite toda", "Disparavam o simpático a cada pausa", "Nada: sono e pressão não conversam"], certa: 1 },
@@ -252,7 +252,7 @@ window.CASOS = [
     virada: { q: "No mergulho com o rosto na água fria e o ar preso, a frequência cardíaca...", ops: ["Cai: o vago freia e poupa O₂", "Dispara, como na apneia do sono", "Não muda"], certa: 0, pq: "É o reflexo do mergulho: sensores do rosto ativam o vago.", pqs: { 1: "Aqui quem responde primeiro é o vago.", 2: "O reflexo muda a frequência em segundos." } }
   },
   {
-    id: "v503", nv: 5, tit: "O pulso que não sobe", onde: "Vida real", sentido: "dir",
+    id: "v503", nv: 5, bloom: "avaliar", tit: "O pulso que não sobe", onde: "Vida real", sentido: "dir",
     boato: { quem: "Aluno da academia", fala: "Meu pulso não sobe no treino: estou em ótima forma." },
     dado: "Ele começou a tomar um betabloqueador (atenolol) para a pressão.",
     aposta: { q: "Onde esse remédio age?", ops: ["No nervo vago, aumentando a força do freio", "No receptor β1 do coração", "Na parede das veias"], certa: 1 },

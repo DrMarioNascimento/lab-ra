@@ -18,7 +18,7 @@ window.SABOTAGEM = {
   },
   variantes: [
     {
-      id: "v1", pool: "baixo", tit: "O formigamento depois da cirurgia", sangue: ["Cálcio: baixo", "baixo"],
+      id: "v1", bloom: "analisar", pool: "baixo", tit: "O formigamento depois da cirurgia", sangue: ["Cálcio: baixo", "baixo"],
       cena: "Dias depois de uma cirurgia no pescoço, a boca formiga e as mãos travam. O cálcio do sangue caiu e não volta.",
       boato: { quem: "Acompanhante", fala: "Cálcio baixo é falta de leite. Dá um copo que passa." },
       leituras: { parat: ["PTH: baixo, mesmo com o cálcio baixo", "baixo"], osso: ["Reabsorção: baixa", "baixo"], rimca: ["Reabsorve pouco cálcio", "baixo"], rimd: ["Vitamina D ativa: baixa", "baixo"], intestino: ["Absorção de cálcio: baixa", "baixo"] },
@@ -27,7 +27,7 @@ window.SABOTAGEM = {
       virada: { q: "Repondo o PTH na cópia, o que acontece primeiro?", ops: ["O osso libera cálcio e o rim segura mais", "A pele forma mais vitamina D", "O intestino passa a absorver menos"], certa: 0, pq: "São os dois alvos diretos do PTH." }
     },
     {
-      id: "v2", pool: "limite", tit: "Leite sem sol", sangue: ["Cálcio: no limite de baixo", "baixo"],
+      id: "v2", bloom: "analisar", pool: "limite", tit: "Leite sem sol", sangue: ["Cálcio: no limite de baixo", "baixo"],
       cena: "Ela toma leite e cálcio todo dia. Trabalha em lugar fechado: sai antes do sol e volta à noite. O cálcio do sangue vive no limite de baixo.",
       cena_lic: "Aluno do 8º ano. Toma leite todo dia, mas passa o recreio dentro da sala e a tarde no videogame. A aula de Educação Física é na quadra coberta. O cálcio do sangue vive no limite de baixo.",
       boato: { quem: "Avó", fala: "Quem toma leite tem cálcio de sobra." },
@@ -37,7 +37,7 @@ window.SABOTAGEM = {
       virada: { q: "Com o PTH alto por anos para compensar, quem paga a conta?", ops: ["O osso, que perde massa", "O músculo, que fica mais forte", "A pele, que forma mais vitamina D"], certa: 0, pq: "O sangue é protegido à custa do banco de cálcio." }
     },
     {
-      id: "v3", pool: "baixo", tit: "O rim cansado", sangue: ["Cálcio: baixo", "baixo"],
+      id: "v3", bloom: "avaliar", pool: "baixo", tit: "O rim cansado", sangue: ["Cálcio: baixo", "baixo"],
       cena: "Doença renal de muitos anos. Toma sol, come bem, e ainda assim o cálcio do sangue está baixo.",
       boato: { quem: "Vizinho", fala: "Rim só serve para fazer xixi. Cálcio é com o osso." },
       leituras: { rimd: ["Vitamina D ativa: baixa", "baixo"], intestino: ["Absorção de cálcio: baixa", "baixo"], parat: ["PTH: alto, tentando compensar", "alto"], osso: ["Reabsorção: alta", "alto"], rimca: ["Reabsorve pouco cálcio", "baixo"] },
@@ -46,7 +46,7 @@ window.SABOTAGEM = {
       virada: { q: "Nesse caso, tomar mais sol resolveria?", ops: ["Não: a falha está depois da pele e do fígado", "Sim: mais sol, mais vitamina D ativa", "Sim, mas só no verão"], certa: 0, pq: "Sem a etapa do rim, a vitamina D não fica ativa." }
     },
     {
-      id: "v4", pool: "limite", tit: "O suplemento que não entra", sangue: ["Cálcio: no limite de baixo", "baixo"],
+      id: "v4", bloom: "avaliar", pool: "limite", tit: "O suplemento que não entra", sangue: ["Cálcio: no limite de baixo", "baixo"],
       cena: "Toma o comprimido de cálcio todo dia, junto do suco verde de espinafre e do farelo. Toma sol. O cálcio do sangue não sobe.",
       cena_lic: "Aluna do ensino médio. Toma o comprimido de cálcio todo dia, junto da vitamina verde de espinafre com farelo. Toma sol no recreio. O cálcio do sangue não sobe.",
       boato: { quem: "Colega da academia", fala: "Tomou o comprimido, o osso recebeu." },
@@ -56,7 +56,7 @@ window.SABOTAGEM = {
       virada: { q: "O que resolve sem mudar a dose de cálcio?", ops: ["Tomar o cálcio longe do espinafre e do farelo", "Tomar mais sol", "Tomar o cálcio com mais farelo"], certa: 0, pq: "Sem oxalato e fitato por perto, o cálcio fica livre para ser absorvido." }
     },
     {
-      id: "v5", pool: "baixo", tit: "O osso que não responde", sangue: ["Cálcio: baixo", "baixo"],
+      id: "v5", bloom: "avaliar", pool: "baixo", tit: "O osso que não responde", sangue: ["Cálcio: baixo", "baixo"],
       cena: "Ela trata a osteoporose com alendronato. Numa semana em que comeu mal, o cálcio do sangue caiu e demorou a voltar.",
       boato: { quem: "Filha", fala: "O remédio é de cálcio. Não tem como o cálcio dela cair." },
       leituras: { parat: ["PTH: alto, pedindo cálcio", "alto"], osso: ["Reabsorção: baixa, mesmo com o PTH alto", "baixo"], rimca: ["Reabsorve mais cálcio", "alto"], rimd: ["Vitamina D ativa: alta", "alto"], comida: ["Pouco cálcio na semana", "baixo"] },
@@ -65,7 +65,7 @@ window.SABOTAGEM = {
       virada: { q: "Por que quem usa esse remédio precisa de cálcio e vitamina D em dia?", ops: ["Porque o osso não socorre o sangue tão depressa", "Porque o remédio destrói a vitamina D", "Porque o rim para de funcionar"], certa: 0, pq: "Com o saque freado, o sangue depende mais do intestino e do rim." }
     },
     {
-      id: "v6", pool: "alto", tit: "Cálcio de sobra", sangue: ["Cálcio: alto", "alto"],
+      id: "v6", bloom: "analisar", pool: "alto", tit: "Cálcio de sobra", sangue: ["Cálcio: alto", "alto"],
       cena: "Sede o tempo todo, muito xixi, pedra no rim. O cálcio do sangue está alto e não baixa.",
       boato: { quem: "Cunhado", fala: "Cálcio alto é de tanto tomar leite." },
       leituras: { parat: ["PTH: alto, mesmo com o cálcio alto", "alto"], osso: ["Reabsorção: alta", "alto"], rimca: ["Reabsorve mais cálcio", "alto"], rimd: ["Vitamina D ativa: alta", "alto"], intestino: ["Absorção de cálcio: alta", "alto"] },
@@ -74,7 +74,7 @@ window.SABOTAGEM = {
       virada: { q: "E o osso dessa pessoa, com os meses?", ops: ["Perde massa", "Ganha massa", "Não muda"], certa: 0, pq: "PTH alto por muito tempo tira cálcio do osso." }
     },
     {
-      id: "v7", pool: "alto", tit: "A megadose", sangue: ["Cálcio: alto", "alto"],
+      id: "v7", bloom: "avaliar", pool: "alto", tit: "A megadose", sangue: ["Cálcio: alto", "alto"],
       cena: "Náusea, muita sede, muito xixi e fraqueza. Começou há algumas semanas. O cálcio do sangue está alto.",
       cena_lic: "Um aluno do ensino médio começou por conta própria um suplemento que viu na internet. Semanas depois: náusea, muita sede, muito xixi e fraqueza na aula. O cálcio do sangue está alto.",
       cena_bach: "Um aluno da academia começou por conta própria um suplemento que viu na internet. Semanas depois: náusea, muita sede, muito xixi e fraqueza no treino. O cálcio do sangue está alto.",
@@ -85,7 +85,7 @@ window.SABOTAGEM = {
       virada: { q: "O que separa este caso do de uma paratireoide que não obedece ao freio?", ops: ["Aqui o PTH está baixo; lá estaria alto", "Aqui o cálcio está baixo; lá estaria alto", "Nada: são o mesmo caso"], certa: 0, pq: "O mesmo cálcio alto, duas histórias. O PTH conta qual é." }
     },
     {
-      id: "v8", pool: "total", tit: "As mãos em garra", sangue: ["Cálcio total: normal", "ok"],
+      id: "v8", bloom: "analisar", pool: "total", tit: "As mãos em garra", sangue: ["Cálcio total: normal", "ok"],
       cena: "Numa crise de ansiedade, ela respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.",
       cena_lic: "No teste de corrida da escola, uma aluna entra em crise de ansiedade e respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.",
       cena_bach: "Antes da largada, uma atleta entra em crise de ansiedade e respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.",
@@ -96,7 +96,7 @@ window.SABOTAGEM = {
       virada: { q: "O que devolve o cálcio livre mais depressa?", ops: ["Respirar devagar, para o CO₂ voltar", "Tomar um copo de leite", "Tomar sol"], certa: 0, pq: "Com o CO₂ de volta, o pH baixa e o cálcio solta da albumina." }
     },
     {
-      id: "v9", pool: "baixo", tit: "O fígado que não entrega", sangue: ["Cálcio: baixo", "baixo"],
+      id: "v9", bloom: "avaliar", pool: "baixo", tit: "O fígado que não entrega", sangue: ["Cálcio: baixo", "baixo"],
       cena: "Doença no fígado há anos. Toma sol todo dia e come bem. Mesmo assim, cãibra, formigamento e cálcio baixo no sangue.",
       boato: { quem: "Cunhado", fala: "Fígado é para bebida e gordura. Com cálcio ele não tem nada a ver." },
       leituras: { figado: ["Primeira mudança da vitamina D: baixa", "baixo"], rimd: ["Vitamina D ativa: baixa, falta matéria-prima", "baixo"], intestino: ["Absorção de cálcio: baixa", "baixo"], parat: ["PTH: alto, tentando compensar", "alto"], osso: ["Reabsorção: alta", "alto"], rimca: ["Reabsorve mais cálcio", "alto"] },
@@ -105,7 +105,7 @@ window.SABOTAGEM = {
       virada: { q: "Qual leitura separa este caso do de quem não toma sol?", ops: ["A da pele: aqui ela está normal", "A do intestino: aqui ele absorve bem", "A do sangue: aqui o cálcio está alto"], certa: 0, pq: "Nos dois falta vitamina D ativa. O que muda é onde a fila parou." }
     },
     {
-      id: "v10", pool: "limite", tit: "O intestino mais curto", sangue: ["Cálcio: no limite de baixo", "baixo"],
+      id: "v10", bloom: "avaliar", pool: "limite", tit: "O intestino mais curto", sangue: ["Cálcio: no limite de baixo", "baixo"],
       cena: "Depois de uma cirurgia que retirou parte do intestino, toma sol, come bem e toma o cálcio longe do espinafre. O cálcio do sangue vive no limite de baixo.",
       boato: { quem: "Irmã", fala: "Se come cálcio e toma sol, o cálcio entra. Não tem erro." },
       leituras: { intestino: ["Absorção de cálcio: baixa, falta superfície", "baixo"], rimd: ["Vitamina D ativa: alta", "alto"], parat: ["PTH: alto, tentando compensar", "alto"], osso: ["Reabsorção: alta", "alto"], rimca: ["Reabsorve mais cálcio", "alto"] },
@@ -114,7 +114,7 @@ window.SABOTAGEM = {
       virada: { q: "Por que a vitamina D ativa está alta neste caso?", ops: ["Porque o PTH alto manda o rim ativar mais", "Porque o intestino fabrica vitamina D", "Porque sobrou cálcio no sangue"], certa: 0, pq: "Cálcio baixo, PTH alto, e o PTH estimula a última etapa no rim." }
     },
     {
-      id: "v11", pool: "total", tit: "O exame que assusta", sangue: ["Cálcio total: baixo", "baixo"],
+      id: "v11", bloom: "avaliar", pool: "total", tit: "O exame que assusta", sangue: ["Cálcio total: baixo", "baixo"],
       cena: "O exame veio com cálcio total baixo. A pessoa não sente nada: sem formigamento, sem cãibra, sem mão travada.",
       boato: { quem: "Vizinha", fala: "Cálcio baixo no exame? Corre tomar cálcio que o osso está indo embora." },
       leituras: { alb: ["Albumina baixa: menos cálcio preso, cálcio livre normal", "baixo"] },

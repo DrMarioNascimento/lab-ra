@@ -15,7 +15,7 @@ window.FATOS = [
 window.CASOS = [
   /* ───── Patente 1 · Olho Vivo ───── */
   {
-    id: "m101", nv: 1, tit: "O arrepio que não obedece", onde: "Pele",
+    id: "m101", nv: 1, bloom: "entender", tit: "O arrepio que não obedece", onde: "Pele",
     boato: { quem: "Colega de turma", fala: "Músculo é tudo igual: a gente manda e ele contrai." },
     aposta: { q: "Você consegue arrepiar o braço só por querer?", ops: ["Sim, com um pouco de treino", "Não: quem arrepia é músculo liso", "Sim: é o mesmo músculo do bíceps"], certa: 1 },
     cena: { tit: "Quem manda em cada músculo", painel: [["Esquelético", "ok", "obedece à vontade"], ["Liso", "para", "não obedece"]] },
@@ -29,7 +29,7 @@ window.CASOS = [
     virada: { q: "E a cólica, quando o intestino aperta sozinho?", ops: ["É músculo esquelético muito cansado", "É músculo liso, de novo", "É o osso da bacia comprimindo"], certa: 1, pq: "Vísceras e vasos têm músculo liso: contrai sem você mandar.", pqs: { 0: "Esquelético obedece à vontade. O intestino, não.", 2: "Osso não contrai." } }
   },
   {
-    id: "m102", nv: 1, tit: "Peito branco, coxa escura", onde: "Fibra muscular",
+    id: "m102", nv: 1, bloom: "entender", tit: "Peito branco, coxa escura", onde: "Fibra muscular",
     boato: { quem: "Tio no churrasco", fala: "Carne escura é escura porque tem mais sangue dentro." },
     aposta: { q: "No frango, por que a coxa é mais escura que o peito?", ops: ["A coxa guarda mais sangue", "A coxa tem mais fibra lenta, cheia de mioglobina", "O peito perde a cor ao congelar"], certa: 1 },
     cena: { tit: "Dois perfis de fibra", painel: [["Fibra lenta (tipo I)", "ok", "escura, resiste à fadiga"], ["Fibra rápida (tipo IIx)", "sobe", "clara, potente, cansa cedo"]] },
@@ -43,7 +43,7 @@ window.CASOS = [
     virada: { q: "Um maratonista de elite tem, na panturrilha, mais fibras...", ops: ["Rápidas, as de explosão e de arrancada curta", "Lentas, as que resistem à fadiga", "Lisas, as involuntárias"], certa: 1, pq: "Esforço longo combina com fibra lenta: 70% a 80% em maratonistas de elite.", pqs: { 0: "Fibra rápida cansa cedo: é o perfil do velocista.", 2: "Panturrilha é músculo esquelético, não liso." } }
   },
   {
-    id: "m103", nv: 1, tit: "O bíceps que cresce", onde: "Sarcômero",
+    id: "m103", nv: 1, bloom: "entender", tit: "O bíceps que cresce", onde: "Sarcômero",
     boato: { quem: "Colega da academia", fala: "Quando o músculo contrai, os filamentos encolhem." },
     aposta: { q: "Na contração, o que acontece com cada filamento?", ops: ["Encolhe, como elástico", "Desliza sobre o outro, sem mudar de tamanho", "Estica até arrebentar"], certa: 1 },
     cena: { tit: "Na contração", painel: [["Filamentos", "igual", "mesmo tamanho"], ["Sarcômero", "cai", "encurta"], ["Banda I e zona H", "cai", "estreitam"], ["Banda A", "igual", "não muda"]] },
@@ -59,7 +59,7 @@ window.CASOS = [
 
   /* ───── Patente 2 · Faro Fino ───── */
   {
-    id: "m201", nv: 2, tit: "O músculo que não recebe o recado", onde: "Placa motora",
+    id: "m201", nv: 2, bloom: "aplicar", tit: "O músculo que não recebe o recado", onde: "Placa motora",
     boato: { quem: "Vizinha", fala: "Botox paralisa porque estraga o músculo." },
     aposta: { q: "A acetilcolina (ACh) parou de sair do nervo. Se você estimular o músculo direto, ele...", ops: ["Contrai normalmente", "Não contrai mais", "Contrai e não relaxa"], certa: 0 },
     cenaAntes: { tit: "Placa motora normal", painel: [["Disparo do nervo", "ok"], ["ACh na fenda", "ok"], ["Fibra", "ok", "contrai"]] },
@@ -77,7 +77,7 @@ window.CASOS = [
     virada: { q: "O curare age em outro ponto: ocupa o receptor sem abrir. Com curare, a ACh...", ops: ["Sai normal, mas não acha receptor livre", "Deixa de sair do nervo", "Sai e faz o músculo contrair com o dobro da força"], certa: 0, pq: "O bloqueio é depois da fenda: o recado sai, mas não é lido.", pqs: { 1: "Quem impede a saída é a toxina botulínica.", 2: "Receptor ocupado não abre: o músculo relaxa." } }
   },
   {
-    id: "m202", nv: 2, tit: "Duro feito pedra", onde: "Ponte cruzada",
+    id: "m202", nv: 2, bloom: "aplicar", tit: "Duro feito pedra", onde: "Ponte cruzada",
     boato: { quem: "Colega de turma", fala: "Sem energia, o músculo amolece. É lógico." },
     aposta: { q: "Acabou o ATP da fibra. Ela fica...", ops: ["Rígida", "Mole", "Tremendo"], certa: 0 },
     cenaAntes: { tit: "Com ATP", painel: [["Miosina", "ok", "prende, puxa e solta"], ["Ca²⁺", "ok", "volta ao retículo"]] },
@@ -95,7 +95,7 @@ window.CASOS = [
     virada: { q: "No músculo vivo, relaxar depende de ATP para...", ops: ["Soltar a ponte e bombear o Ca²⁺ de volta", "Fabricar filamentos novos de actina a cada contração", "Nada: relaxar é de graça"], certa: 0, pq: "Sem ATP não há soltura nem bomba de cálcio.", pqs: { 1: "A actina não é refeita a cada contração.", 2: "O caso mostrou o contrário: sem ATP a fibra trava." } }
   },
   {
-    id: "m203", nv: 2, tit: "A mão que gruda no fio", onde: "Fibra muscular",
+    id: "m203", nv: 2, bloom: "aplicar", tit: "A mão que gruda no fio", onde: "Fibra muscular",
     boato: { quem: "Eletricista do bairro", fala: "No choque a mão gruda porque o fio puxa a pessoa." },
     aposta: { q: "Estímulos chegam muito rápido, um atrás do outro. Os abalos do músculo...", ops: ["Somam até virar contração contínua", "Ficam separados, um por estímulo", "Somem: o músculo desliga"], certa: 0 },
     cenaAntes: { tit: "1 estímulo por segundo", painel: [["Abalos", "ok", "separados"], ["Relaxa entre eles", "ok"]] },
@@ -115,7 +115,7 @@ window.CASOS = [
 
   /* ───── Patente 3 · Fio da Meada ───── */
   {
-    id: "m301", nv: 3, tit: "Do nervo ao puxão", onde: "Junção neuromuscular",
+    id: "m301", nv: 3, bloom: "analisar", tit: "Do nervo ao puxão", onde: "Junção neuromuscular",
     boato: { quem: "Colega de turma", fala: "O nervo encosta no músculo e passa o choque direto." },
     aposta: { q: "Entre o nervo e a fibra muscular existe...", ops: ["Um contato direto, fio com fio", "Uma fenda, cruzada por um mensageiro químico", "Um vaso que leva o sinal pelo sangue"], certa: 1 },
     cena: { tit: "O caminho do sinal", painel: [["Nervo", "ok", "solta ACh"], ["Fenda", "ok", "ACh atravessa"], ["Retículo", "ok", "solta Ca²⁺"], ["Filamentos", "ok", "deslizam"]] },
@@ -131,7 +131,7 @@ window.CASOS = [
     virada: { q: "Na miastenia grave sobram poucos receptores funcionando. O que ajuda?", ops: ["Fazer o nervo soltar menos ACh", "Deixar a ACh mais tempo na fenda", "Tirar o Ca²⁺ da terminação do nervo"], certa: 1, pq: "Com mais tempo na fenda, a ACh acha os receptores que restam.", pqs: { 0: "Menos ACh pioraria: já faltam receptores.", 2: "Sem Ca²⁺ na terminação, a ACh nem sai." } }
   },
   {
-    id: "m302", nv: 3, tit: "O ovo e a sacola", onde: "Unidades motoras",
+    id: "m302", nv: 3, bloom: "analisar", tit: "O ovo e a sacola", onde: "Unidades motoras",
     boato: { quem: "Colega da academia", fala: "Para fazer mais força, cada fibra puxa mais forte. Só isso." },
     aposta: { q: "Como o músculo passa de segurar um ovo a carregar uma sacola pesada?", ops: ["Cada fibra decide puxar mais", "Entram mais unidades motoras e elas disparam mais", "As mesmas fibras ficam mais grossas na hora"], certa: 1 },
     cena: { tit: "Força crescendo", painel: [["Unidades ativas", "sobe"], ["Disparos por segundo", "sobe"], ["Força total", "sobe"]] },
@@ -147,7 +147,7 @@ window.CASOS = [
     virada: { q: "Na ELA morrem neurônios motores e os que sobram adotam as fibras órfãs. O movimento fino...", ops: ["Melhora: agora há mais fibras para cada neurônio", "Piora: cada unidade ficou grande demais", "Não muda: a fibra é a mesma"], certa: 1, pq: "Unidade gigante dá força em bloco e pouca precisão.", pqs: { 0: "Mais fibras por neurônio é menos ajuste fino.", 2: "Mudou quem comanda cada fibra." } }
   },
   {
-    id: "m303", nv: 3, tit: "O goleiro que sai antes", onde: "Do olho ao músculo",
+    id: "m303", nv: 3, bloom: "analisar", tit: "O goleiro que sai antes", onde: "Do olho ao músculo",
     boato: { quem: "Narrador de futebol", fala: "Goleiro bom espera a bola sair e reage na hora." },
     aposta: { q: "Entre o nervo disparar e a força aparecer no músculo...", ops: ["Não passa tempo nenhum", "Passa um tempo curto, que não dá para zerar", "Passa mais de um segundo"], certa: 1 },
     cena: { tit: "Período latente", painel: [["Disparo", "ok", "primeiro"], ["Ca²⁺ sai do retículo", "ok", "depois"], ["Parte elástica estica", "ok", "depois"], ["Força", "sobe", "por último"]] },
@@ -165,7 +165,7 @@ window.CASOS = [
 
   /* ───── Patente 4 · Detetive ───── */
   {
-    id: "m401", nv: 4, tit: "Quem cortou o recado?", onde: "Placa motora",
+    id: "m401", nv: 4, bloom: "avaliar", tit: "Quem cortou o recado?", onde: "Placa motora",
     boato: { quem: "Parente no hospital", fala: "Se o músculo ficou mole, o problema é o músculo." },
     dado: "Depois de uma conserva caseira, a pessoa ficou com os músculos moles. O nervo dispara normal.",
     aposta: { q: "Quem cortou o recado entre o nervo e o músculo?" },
@@ -182,7 +182,7 @@ window.CASOS = [
     virada: { q: "Em dose mínima, essa toxina trata músculo travado depois de um AVC. Por quê?", ops: ["Sem ACh, o músculo travado relaxa", "Ela destrói a fibra que está travada", "Ela aumenta a ACh na fenda"], certa: 0, pq: "Menos recado, menos contração: o músculo solta.", pqs: { 1: "A fibra fica inteira: o efeito passa em meses.", 2: "Ela faz o contrário: impede a saída de ACh." } }
   },
   {
-    id: "m402", nv: 4, tit: "A força que foi embora", onde: "Fibra muscular",
+    id: "m402", nv: 4, bloom: "avaliar", tit: "A força que foi embora", onde: "Fibra muscular",
     boato: { quem: "Colega de treino", fala: "Cansou porque o ATP do músculo acabou." },
     dado: "Depois de séries intensas, a força cai. Com alguns minutos de descanso, ela volta.",
     aposta: { q: "O que derrubou a força?" },
@@ -199,7 +199,7 @@ window.CASOS = [
     virada: { q: "A força volta em minutos de descanso. Isso combina com...", ops: ["Fibras novas sendo fabricadas", "Os metabólitos sendo removidos", "ATP chegando pronto pelo sangue"], certa: 1, pq: "Tirar o que atrapalha é rápido; fabricar fibra, não.", pqs: { 0: "Fabricar fibra leva dias, não minutos.", 2: "O ATP é refeito dentro da própria fibra." } }
   },
   {
-    id: "m403", nv: 4, tit: "Quem freia a descida?", onde: "Quadríceps",
+    id: "m403", nv: 4, bloom: "avaliar", tit: "Quem freia a descida?", onde: "Quadríceps",
     boato: { quem: "Colega de trilha", fala: "Descer é descanso: quem trabalha é a gravidade." },
     dado: "Depois de uma descida longa de escada, a coxa dói no dia seguinte.",
     aposta: { q: "Que tipo de contração o quadríceps faz na descida?" },
@@ -218,7 +218,7 @@ window.CASOS = [
 
   /* ───── Patente 5 · Lenda da Dedução ───── */
   {
-    id: "m501", nv: 5, tit: "A pálpebra que levantou", onde: "Vida real", sentido: "inv",
+    id: "m501", nv: 5, bloom: "avaliar", tit: "A pálpebra que levantou", onde: "Vida real", sentido: "inv",
     boato: { quem: "Acompanhante", fala: "Esse remédio fortalece o músculo." },
     dado: "Uma pessoa com miastenia grave toma piridostigmina. Em uma hora, a pálpebra caída levanta e a força melhora.",
     aposta: { q: "Onde esse remédio age?", ops: ["Dentro da fibra, no retículo", "Na enzima que desmancha a ACh", "No cérebro, no comando do movimento"], certa: 1 },
@@ -235,7 +235,7 @@ window.CASOS = [
     virada: { q: "No botulismo, esse mesmo remédio ajuda pouco. Por quê?", ops: ["Quase não sai ACh para ser poupada", "No botulismo faltam receptores na fibra muscular", "A enzima some no botulismo"], certa: 0, pq: "Poupar ACh só adianta se a ACh sair do nervo.", pqs: { 1: "Quem perde receptor é a miastenia.", 2: "A enzima continua lá: o que falta é a ACh." } }
   },
   {
-    id: "m502", nv: 5, tit: "A febre da sala de cirurgia", onde: "Vida real", sentido: "inv",
+    id: "m502", nv: 5, bloom: "avaliar", tit: "A febre da sala de cirurgia", onde: "Vida real", sentido: "inv",
     boato: { quem: "Estagiário", fala: "Febre alta no meio da cirurgia só pode ser infecção." },
     dado: "Durante a anestesia, o corpo do paciente endurece e a temperatura dispara. A equipe aplica dantroleno. Em minutos, o músculo relaxa e a temperatura cai.",
     aposta: { q: "De onde vinha tanto calor?", ops: ["De uma infecção escondida", "Do músculo gastando ATP sem parar", "Do aparelho de anestesia"], certa: 1 },
@@ -252,7 +252,7 @@ window.CASOS = [
     virada: { q: "Um antitérmico comum resolveria essa febre?", ops: ["Sim: febre é febre, venha de onde vier, e cede igual", "Não: o calor vem do músculo contraído", "Sim, em dose dobrada"], certa: 1, pq: "É preciso fechar a fonte do calor: o Ca²⁺ vazando.", pqs: { 0: "Essa não é febre de infecção.", 2: "Dose maior não fecha o canal do retículo." } }
   },
   {
-    id: "m503", nv: 5, tit: "O botão da camisa", onde: "Vida real", sentido: "inv",
+    id: "m503", nv: 5, bloom: "avaliar", tit: "O botão da camisa", onde: "Vida real", sentido: "inv",
     boato: { quem: "Neto", fala: "O vovô está lento porque o músculo dele enfraqueceu." },
     dado: "Um senhor com movimento lento e pequeno, tremor em repouso e rigidez toma levodopa. Algum tempo depois, volta a abotoar a camisa sozinho.",
     aposta: { q: "Onde estava o problema?", ops: ["No músculo, que perdeu fibras", "Nos núcleos da base, sem dopamina", "Na placa motora, sem ACh"], certa: 1 },
