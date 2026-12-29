@@ -297,7 +297,7 @@ window.CASOS = [
     boato: { quem: "Colega de turma", fala: "O coração inteiro contrai de uma vez, feito um soco." },
     aposta: { q: "Quem contrai primeiro?", ops: ["Os ventrículos", "Os átrios", "Todos juntos"], certa: 1 },
     cena: { tit: "Do marca-passo à ponta", painel: [["Nó sinoatrial", "ok", "dispara"], ["Átrios", "ok", "contraem"], ["Nó atrioventricular", "ok", "atrasa"], ["Ventrículos", "ok", "contraem depois"]] },
-    inv: { tipo: "cadeia", elos: ["O nó sinoatrial dispara sozinho", "O sinal se espalha pelos átrios, que contraem", "O nó atrioventricular atrasa o sinal por um instante", "O sinal desce pelo feixe e pelos ramos até a ponta", "Os ventrículos contraem da ponta para cima"],
+    inv: { tipo: "cadeia", elos: ["O nó sinoatrial dispara sozinho", "O sinal se espalha pelos átrios, que contraem", "O nó atrioventricular atrasa o sinal por um instante", "O sinal desce pelo feixe de His, pelos ramos e pelas fibras de Purkinje", "Os ventrículos contraem, já cheios"],
       falsos: ["O cérebro manda cada batida", "Os ventrículos contraem antes dos átrios"], pqf: ["O coração bate sozinho; o sistema nervoso só ajusta o ritmo.", "Primeiro os átrios terminam de encher os ventrículos."], lab: "Onde nasce o sinal? E por que ele faz uma pausa no meio?" },
     selo: { ops: ["O atraso no nó atrioventricular dá tempo de o ventrículo encher", "O coração tem quatro cavidades", "As artérias coronárias irrigam o próprio coração"], certa: 0 },
     laudo: "O sinal nasce no nó sinoatrial, passa pelos átrios, faz uma pausa no nó atrioventricular e só então desce aos ventrículos. A pausa dá tempo de os átrios terminarem de encher os ventrículos antes da ejeção.",
@@ -316,16 +316,16 @@ window.CASOS = [
     virada: { q: "Ficar muito tempo em pé, parado, faz o sangue...", ops: ["Acumular nas veias das pernas", "Subir todo para a cabeça, por causa da pressão das artérias", "Sair dos capilares"], certa: 0, pq: "Sem a bomba dos músculos, o retorno venoso cai.", pqs: { 1: "A gravidade puxa para baixo.", 2: "O sangue segue dentro dos vasos." } }
   },
   {
-    id: "v504", nv: 5, bloom: "avaliar", tit: "O remédio do banheiro", onde: "Do rim à pressão", sentido: "dir",
+    id: "v504", nv: 5, bloom: "avaliar", tit: "O remédio do banheiro", onde: "Da pressão ao rim", sentido: "inv",
     boato: { quem: "Vizinha", fala: "Remédio de pressão que faz urinar não presta: só tira água e não mexe na pressão." },
-    dado: "O médico receitou um diurético para a pressão alta. Esse remédio faz o rim reabsorver menos sódio.",
-    dado_bach: "Um aluno do grupo de exercício toma um diurético para a pressão alta, com receita. Esse remédio faz o rim reabsorver menos sódio.",
-    aposta: { q: "O que a pessoa nota primeiro?", ops: ["Mais idas ao banheiro", "Mais fome e mais vontade de comer doce durante o dia", "Mais sono"], certa: 0 },
+    dado: "Desde que começou um comprimido receitado para a pressão alta, ele vai mais vezes ao banheiro e a pressão medida baixou. Em dia de muito calor, sente tontura ao levantar depressa.",
+    dado_bach: "Um aluno do grupo de exercício começou um comprimido receitado para a pressão alta. Vai mais vezes ao banheiro e a pressão medida baixou. Em dia de muito calor, sente tontura ao levantar depressa do aparelho.",
+    aposta: { q: "Onde esse remédio age?", ops: ["No coração, deixando cada batida mais lenta e mais fraca", "No rim, que passa a reabsorver menos sódio", "Na parede das veias"], certa: 1 },
     cena: { tit: "Com o diurético", painel: [["Sódio reabsorvido no rim", "cai"], ["Sódio e água na urina", "sobe"], ["Volume de sangue", "cai"], ["Pressão arterial", "cai"]] },
-    inv: { tipo: "cadeia", andares: ["Alvo", "Rim", "Sangue", "Coração e vasos", "Vida real"], elos: ["O rim reabsorve menos sódio", "Mais sódio vai para a urina, e a água vai junto", "O volume de sangue diminui", "Com menos volume, o coração ejeta menos e a pressão cai", "Mais idas ao banheiro, e a pressão medida fica mais baixa"],
-      falsos: ["O remédio relaxa o músculo do coração", "O remédio destrói o sódio do sangue"], pqf: ["Ele age no rim, não no coração.", "O sódio sai pela urina; não é destruído."], lab: "Para onde a água vai quando o sódio fica na urina?" },
-    selo: { ops: ["A água acompanha o sódio que fica na urina", "A pressão é maior nas artérias do que nas veias", "O ventrículo esquerdo tem a parede mais grossa"], certa: 0 },
-    laudo: "Com menos sódio reabsorvido, mais sódio e mais água saem na urina. O volume de sangue cai, o coração ejeta menos e a pressão baixa. Urinar mais é o caminho do efeito. Alguns diuréticos também fazem perder potássio, o que pode dar cãibra e fraqueza.",
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Coração e vasos", "Sangue", "Rim", "Alvo"], elos: ["Mais idas ao banheiro", "A pressão medida fica mais baixa", "Com menos volume, o coração enche menos e ejeta menos", "O volume de sangue diminui", "Mais sódio vai para a urina, e a água vai junto", "O diurético faz o rim reabsorver menos sódio"],
+      falsos: ["O remédio relaxa o músculo do coração", "O remédio destrói o sódio do sangue"], pqf: ["Ele age no rim, não no coração.", "O sódio sai pela urina; não é destruído."], lab: "Por que urinar mais baixa a pressão? Pense no volume de sangue." },
+    selo: { ops: ["No longo prazo, o rim acerta a pressão pelo volume de sangue", "A pressão é maior nas artérias do que nas veias", "O ventrículo esquerdo tem a parede mais grossa"], certa: 0 },
+    laudo: "Com menos sódio reabsorvido, mais sódio e mais água saem na urina. O volume de sangue cai, o coração enche e ejeta menos e a pressão baixa. Urinar mais é o caminho do efeito, não um defeito do remédio. No calor, o suor soma perda de água: daí a tontura ao levantar.",
     virada: { q: "Num dia de muito calor e treino longo, o que exige mais atenção em quem toma esse remédio?", ops: ["A desidratação e a queda de pressão", "O ganho de peso por água retida no corpo durante o treino", "O excesso de sódio no sangue"], certa: 0, pq: "Suor e diurético somam perda de água e de sais.", pqs: { 1: "O remédio reduz a água retida.", 2: "O sódio está sendo perdido, não acumulado." } }
   }
 ];
