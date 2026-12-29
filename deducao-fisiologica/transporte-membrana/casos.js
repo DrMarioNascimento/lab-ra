@@ -311,7 +311,7 @@ window.CASOS = [
 
 { id: "c505", nv: 5, bloom: "avaliar", sentido: "inv", tit: "O soro que ganha da água", onde: "Intestino",
   boato: { quem: "Vizinha", fala: "Para hidratar, água pura é sempre o melhor." },
-  dado: "Com diarreia, a pessoa se reidrata melhor com soro caseiro (água, sal e açúcar) do que com água pura.",
+  dado: "Com diarreia, a pessoa se reidrata melhor com soro caseiro (água, sal e açúcar) do que com água pura.", dado_lic: "Numa viagem da escola, um aluno teve diarreia. Ele se reidrata melhor com soro caseiro (água, sal e açúcar) do que com água pura.",
   aposta: { q: "Quem faz a água entrar mais rápido?", ops: ["O sabor do soro", "O sódio e a glicose entrando juntos", "A temperatura do soro"], certa: 1 },
   cena: { fora: "Dentro do intestino", dentro: "Célula do intestino", prot: { t: "simporte", r: "cotransportador" }, pf: { Na: 5, Gli: 4, H2O: 3 }, pd: { Na: 1, Gli: 1 }, fl: [{ e: "Na", d: "in", v: "prot" }, { e: "Gli", d: "in", v: "prot2" }, { e: "H2O", d: "in", v: "bi" }] },
   inv: { tipo: "cadeia", andares: ["Vida real", "Órgão", "Órgão", "Molécula"],

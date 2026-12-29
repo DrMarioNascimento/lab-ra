@@ -254,7 +254,7 @@ window.CASOS = [
   {
     id: "o503", nv: 5, bloom: "avaliar", tit: "As mãos em garra", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de trabalho", fala: "Formigou a boca? É falta de comer cálcio." },
-    dado: "Numa crise de ansiedade, ela respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.",
+    dado: "Numa crise de ansiedade, ela respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.", dado_lic: "Antes de uma prova, numa crise de ansiedade, uma aluna respira rápido e fundo por minutos. A boca formiga e as mãos travam em garra. O cálcio total do sangue está normal.",
     aposta: { q: "Se o cálcio total está normal, o que mudou?", ops: ["A quantidade de cálcio guardada no osso", "A parte do cálcio que fica livre, iônica", "A vitamina D"], certa: 1 },
     cena: { tit: "Respirando demais", painel: [["CO₂ no sangue", "cai"], ["pH", "sobe"], ["Cálcio preso à albumina", "sobe"], ["Cálcio iônico", "cai"]] },
     inv: {
@@ -327,5 +327,65 @@ window.CASOS = [
     selo: { ops: ["A massa óssea depende do saldo entre formar e reabsorver", "A epífise é a ponta do osso longo", "O periósteo cobre o osso por fora"], certa: 0 },
     laudo: "O glicocorticoide usado por muito tempo freia o osteoblasto e reduz a absorção de cálcio. A formação perde da reabsorção e a massa óssea cai, sobretudo no osso esponjoso das vértebras. É um fator de risco conhecido de fratura por fragilidade. Quem decide sobre o remédio é a equipe médica.",
     virada: { q: "Que outro fator, da mesma lista de risco, age pelo mesmo saldo negativo?", ops: ["A menopausa, com a queda do estrogênio", "Tomar sol todos os dias de manhã", "Treino de força com orientação"], certa: 0, pq: "Sem estrogênio, a reabsorção passa a ganhar da formação.", pqs: { 1: "O sol ajuda a formar vitamina D.", 2: "A carga estimula a formação de osso." } }
+  },
+  {
+    id: "o105", nv: 1, bloom: "entender", tit: "Leve por dentro, forte por fora", onde: "Osso longo",
+    boato: { quem: "Primo", fala: "Osso bom é osso maciço. Se tiver buraco por dentro, é osso fraco." },
+    aposta: { q: "Por dentro, a ponta de um osso longo sadio é...", ops: ["Maciça, sem nenhum espaço, de uma ponta à outra", "Uma rede de traves, o osso esponjoso", "Oca e vazia"], certa: 1 },
+    cena: { tit: "Compacto e esponjoso", painel: [["Osso compacto", "ok", "por fora, denso"], ["Osso esponjoso", "ok", "por dentro, em traves"], ["Peso", "cai", "mais leve"], ["Resistência", "ok", "mantida"]] },
+    inv: { tipo: "pares", regra: "O osso longo é compacto por fora e esponjoso por dentro. As traves do esponjoso se orientam no sentido das forças e distribuem o esforço.",
+      pistas: ["As traves da cabeça do fêmur seguem as linhas por onde o peso passa", "O fêmur é o osso mais comprido do corpo humano", "O osso recém-tirado é mais rosado do que branco"], certa: 0,
+      alibis: { 1: "O comprimento não explica a arquitetura de dentro.", 2: "A cor não fala de como o osso aguenta carga." }, lab: "A regra liga as traves às forças. Qual pista liga as duas coisas?" },
+    laudo: "O osso esponjoso não é osso fraco: é osso organizado. As traves seguem as linhas de força e distribuem o esforço, e o osso fica leve e resistente ao mesmo tempo. O compacto, por fora, dá a casca firme.",
+    virada: { q: "Na osteoporose, as traves ficam mais finas e perdem ligações. Onde a fratura por fragilidade é mais comum?", ops: ["Em ossos ricos em osso esponjoso, como as vértebras", "No meio da diáfise do fêmur, onde o osso compacto é mais grosso", "Nos dentes"], certa: 0, pq: "Com menos traves, o esponjoso perde resistência primeiro.", pqs: { 1: "Ali predomina o compacto.", 2: "Dente não é osso." } }
+  },
+  {
+    id: "o205", nv: 2, bloom: "aplicar", tit: "O freio do osso", onde: "Tireoide e osso",
+    boato: { quem: "Colega de turma", fala: "Só existe hormônio para subir o cálcio do sangue. Para baixar, o corpo não tem nada." },
+    aposta: { q: "Quando o cálcio do sangue sobe, a calcitonina...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Cálcio normal", painel: [["Calcitonina", "igual"], ["Osteoclasto", "igual"], ["Cálcio no sangue", "igual"]] },
+    cena: { tit: "Cálcio subiu", painel: [["Calcitonina", "sobe"], ["Osteoclasto", "cai", "freado"], ["Cálcio no sangue", "cai", "volta"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Subir o cálcio do sangue e medir a calcitonina e a atividade do osteoclasto", "Medir o PTH de uma pessoa com o cálcio baixo, de manhã e à noite", "Pesar o osso"], certa: 0, pqs: { 1: "Isso testa o hormônio que sobe o cálcio, não o que baixa.", 2: "O peso do osso não muda em horas." } },
+      mudanca: "Subir o cálcio do sangue", resultado: "Com o cálcio alto, a tireoide libera calcitonina. Ela freia o osteoclasto: sai menos cálcio do osso para o sangue, e o cálcio volta a baixar.",
+      leituras: [["Calcitonina", "sobe"], ["Atividade do osteoclasto", "cai"], ["Cálcio no sangue", "cai"]], lab: "PTH sobe o cálcio tirando do osso. Qual seria o caminho contrário?" },
+    selo: { ops: ["A calcitonina freia o osteoclasto", "O PTH é feito nas paratireoides", "A vitamina D ativa é formada no rim"], certa: 0 },
+    laudo: "PTH e calcitonina puxam em sentidos opostos. Com o cálcio baixo, o PTH manda o osteoclasto retirar. Com o cálcio alto, a calcitonina freia o osteoclasto. No adulto, o PTH pesa bem mais no dia a dia.",
+    virada: { q: "E quando o cálcio do sangue cai, qual hormônio sobe?", ops: ["O PTH", "A calcitonina, ainda mais do que antes da queda", "Nenhum"], certa: 0, pq: "O PTH tira cálcio do osso, segura no rim e ativa a vitamina D.", pqs: { 1: "A calcitonina baixa o cálcio; ela cai.", 2: "O cálcio do sangue é vigiado o tempo todo." } }
+  },
+  {
+    id: "o305", nv: 3, bloom: "analisar", tit: "Como o osso fica comprido", onde: "Placa de crescimento",
+    boato: { quem: "Tio", fala: "O osso cresce esticando inteiro, feito elástico." },
+    aposta: { q: "O osso longo cresce em comprimento...", ops: ["No meio da diáfise, que estica aos poucos a cada ano", "Na placa de crescimento, perto das pontas", "Na cartilagem da articulação"], certa: 1 },
+    cena: { tit: "Na placa", painel: [["GH e hormônios da tireoide", "ok", "mandam trabalhar"], ["Cartilagem da placa", "sobe", "multiplica"], ["Cartilagem calcificada", "ok", "vira osso"], ["Comprimento", "sobe"]] },
+    inv: { tipo: "cadeia", elos: ["O hormônio do crescimento e os da tireoide fazem a placa trabalhar", "As células da cartilagem da placa se multiplicam", "A cartilagem mais antiga calcifica", "O osso substitui a cartilagem calcificada", "O osso fica mais comprido"],
+      falsos: ["O osso compacto da diáfise estica", "O cálcio do leite empurra as pontas do osso"], pqf: ["Osso pronto não estica: cresce pela placa.", "O cálcio mineraliza a matriz; não empurra o osso."], lab: "Primeiro cartilagem, depois osso. Quem dá a ordem?" },
+    selo: { ops: ["O osso cresce em comprimento pela placa de crescimento", "O periósteo reveste o osso por fora", "A medula amarela guarda gordura"], certa: 0 },
+    laudo: "O osso longo cresce pela placa de crescimento, que fica na metáfise. A cartilagem se multiplica, calcifica e é substituída por osso: é a ossificação endocondral. GH e hormônios da tireoide mantêm a placa trabalhando.",
+    virada: { q: "No fim da puberdade, o que faz o crescimento em altura parar?", ops: ["Os hormônios sexuais fecham a placa", "Acaba o cálcio disponível no sangue para formar osso novo", "O GH some do corpo"], certa: 0, pq: "Eles aceleram o estirão e depois fecham a placa.", pqs: { 1: "O cálcio do sangue segue normal.", 2: "O adulto continua produzindo GH." } }
+  },
+  {
+    id: "o405", nv: 4, bloom: "avaliar", tit: "Quem fechou a placa?", onde: "Hormônios e osso",
+    boato: { quem: "Avó", fala: "Menino cresce até quando quiser comer bem. Altura é só comida." },
+    dado: "Aos 13 anos, ele deu um estirão: cresceu muito em pouco tempo. Aos 17, a radiografia mostra as placas de crescimento fechadas. A altura não muda mais.",
+    aposta: { q: "Qual hormônio acelera o estirão e depois fecha a placa?" },
+    cena: { tit: "Quem age na placa", painel: [["GH", "ok", "faz a placa trabalhar"], ["Hormônios da tireoide", "ok", "ajudam a placa"], ["Hormônios sexuais", "ok", "estirão, depois fecham"], ["PTH", "ok", "cuida do cálcio do sangue"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["GH: mantém a placa trabalhando", "Hormônios da tireoide: ajudam a placa a trabalhar", "Hormônios sexuais: aceleram o estirão e fecham a placa", "PTH: regula o cálcio do sangue"], culpado: 2,
+      pistas: ["O crescimento parou, embora o GH continue presente no adulto", "A tireoide dele sempre funcionou normalmente", "O cálcio do sangue dele sempre esteve normal", "Ele joga basquete"], ruido: 3, alibi: { 0: 0, 1: 1, 3: 2 },
+      porque: { 0: "Se dependesse só do GH, a placa seguiria aberta.", 1: "Com a tireoide normal do começo ao fim, ela não explica a parada.", 3: "O PTH cuida do cálcio, não do fechamento da placa." }, lab: "Quem aparece na puberdade, acelera e depois encerra?" },
+    laudo: "Os hormônios sexuais fazem as duas coisas: aceleram o crescimento na puberdade e, depois, fecham a placa. Placa fechada, a altura está definida. Por isso hormônio sexual em excesso, antes da hora, pode deixar a altura final menor.",
+    virada: { q: "Depois que a placa fecha, o osso ainda consegue...", ops: ["Engrossar e se remodelar com a carga", "Crescer em comprimento, se a pessoa treinar bastante", "Nada: fica igual para sempre"], certa: 0, pq: "A remodelação e o ganho de espessura continuam a vida inteira.", pqs: { 1: "Sem placa não há crescimento em comprimento.", 2: "O osso se remodela sempre." } }
+  },
+  {
+    id: "o505", nv: 5, bloom: "avaliar", tit: "A vitamina em dobro, em triplo", onde: "Da sede ao intestino", sentido: "inv",
+    boato: { quem: "Colega de trabalho", fala: "Vitamina não faz mal. Se um pouco é bom, muito é melhor ainda." },
+    dado: "Há algumas semanas ela sente náusea, muita sede, urina muito e anda fraca. O exame mostra o cálcio do sangue alto. Ela conta que começou cápsulas e injeção por conta própria.",
+    dado_lic: "Um aluno do ensino médio anda com náusea, muita sede, vai ao banheiro várias vezes durante a aula e se sente fraco. O exame mostra o cálcio do sangue alto. Ele conta que toma várias cápsulas por conta própria, para ficar forte.",
+    aposta: { q: "O que ela tomou em excesso?", ops: ["Vitamina C, em comprimidos que fazem espuma na água", "Vitamina D", "Ferro"], certa: 1 },
+    cena: { tit: "Vitamina D em megadose", painel: [["Vitamina D", "sobe", "demais"], ["Absorção de cálcio no intestino", "sobe"], ["Cálcio no sangue", "sobe"], ["PTH", "cai", "freado"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Rim", "Sangue", "Intestino", "Alvo"], elos: ["Náusea, muita sede, muito xixi e fraqueza", "O rim perde água tentando eliminar o cálcio que sobra", "O cálcio do sangue fica alto", "O intestino absorve cálcio demais", "A vitamina D em megadose aumenta a absorção de cálcio"],
+      falsos: ["As paratireoides passaram a fabricar PTH demais", "O osso soltou todo o cálcio de uma vez"], pqf: ["Com o cálcio alto, o PTH está freado.", "A origem é a absorção no intestino."], lab: "De onde veio tanto cálcio? Quem abre o intestino para o cálcio?" },
+    selo: { ops: ["A vitamina D ativa aumenta a absorção de cálcio no intestino", "O osso guarda quase todo o cálcio do corpo", "O PTH é feito nas paratireoides"], certa: 0 },
+    laudo: "A vitamina D abre o intestino para o cálcio. Em megadose, a absorção passa da conta e o cálcio do sangue sobe demais: é a hipercalcemia, com náusea, sede, muito xixi e fraqueza. Suplemento, só com exame e orientação.",
+    virada: { q: "Nesse quadro, como fica o PTH?", ops: ["Baixo: o cálcio alto freia as paratireoides", "Alto, porque acompanha o cálcio do sangue para cima", "Igual"], certa: 0, pq: "O PTH responde ao cálcio: se o cálcio sobe, ele cai.", pqs: { 1: "PTH e cálcio andam em sentidos opostos.", 2: "As paratireoides reagem ao cálcio alto." } }
   }
 ];

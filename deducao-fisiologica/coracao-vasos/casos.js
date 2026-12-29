@@ -220,7 +220,7 @@ window.CASOS = [
   {
     id: "v501", nv: 5, bloom: "avaliar", tit: "O pré-treino e a palpitação", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega da academia", fala: "Pré-treino só dá energia para o músculo." },
-    dado: "Ele tomou pré-treino, café e energético. No aquecimento: coração disparado, tremor nas mãos e, à noite, insônia.",
+    dado: "Ele tomou pré-treino, café e energético. No aquecimento: coração disparado, tremor nas mãos e, à noite, insônia.", dado_lic: "Antes da aula de Educação Física, um aluno do ensino médio tomou pré-treino, café e energético. No aquecimento: coração disparado, tremor nas mãos e, à noite, insônia.",
     aposta: { q: "Esses estimulantes agem como qual sistema?", ops: ["O parassimpático, o do nervo vago", "O simpático", "Nenhum: agem só no músculo"], certa: 1 },
     cena: { tit: "Estimulante em dose alta", painel: [["Ação simpática", "sobe"], ["Frequência cardíaca", "sobe"], ["Pressão", "sobe"], ["Freio vagal", "cai"]] },
     inv: {
@@ -327,5 +327,64 @@ window.CASOS = [
     selo: { ops: ["No longo prazo, o rim acerta a pressão pelo volume de sangue", "A pressão é maior nas artérias do que nas veias", "O ventrículo esquerdo tem a parede mais grossa"], certa: 0 },
     laudo: "Com menos sódio reabsorvido, mais sódio e mais água saem na urina. O volume de sangue cai, o coração enche e ejeta menos e a pressão baixa. Urinar mais é o caminho do efeito, não um defeito do remédio. No calor, o suor soma perda de água: daí a tontura ao levantar.",
     virada: { q: "Num dia de muito calor e treino longo, o que exige mais atenção em quem toma esse remédio?", ops: ["A desidratação e a queda de pressão", "O ganho de peso por água retida no corpo durante o treino", "O excesso de sódio no sangue"], certa: 0, pq: "Suor e diurético somam perda de água e de sais.", pqs: { 1: "O remédio reduz a água retida.", 2: "O sódio está sendo perdido, não acumulado." } }
+  },
+  {
+    id: "v105", nv: 1, bloom: "entender", tit: "Artéria azul?", onde: "Coração e pulmões",
+    boato: { quem: "Colega de turma", fala: "Artéria leva sangue rico em oxigênio e veia leva sangue pobre. Sempre." },
+    aposta: { q: "A artéria pulmonar leva sangue...", ops: ["Rico em oxigênio, como toda artéria do corpo", "Pobre em oxigênio, do coração para os pulmões", "Dos pulmões para o coração"], certa: 1 },
+    cena: { tit: "Circulação pulmonar", painel: [["Ventrículo direito", "ok", "manda pela artéria pulmonar"], ["Pulmões", "ok", "pega O₂, solta CO₂"], ["Átrio esquerdo", "ok", "recebe pelas veias pulmonares"]] },
+    inv: { tipo: "pares", regra: "Artéria é o vaso que sai do coração; veia é o vaso que chega ao coração. O nome não depende de quanto oxigênio o sangue leva.",
+      pistas: ["O ventrículo direito manda sangue pobre em oxigênio pela artéria pulmonar", "A aorta é a maior artéria do corpo e sai do ventrículo esquerdo", "O coração fica no meio do peito, um pouco à esquerda"], certa: 0,
+      alibis: { 1: "A aorta segue a ideia do boato: não o desmente.", 2: "A posição do coração não fala de artéria ou veia." }, lab: "Procure o caso em que artéria e oxigênio não andam juntos." },
+    laudo: "O que define artéria é o sentido: sai do coração. A artéria pulmonar leva sangue pobre em oxigênio aos pulmões, e as veias pulmonares trazem sangue rico em oxigênio de volta ao átrio esquerdo.",
+    virada: { q: "As veias pulmonares levam sangue...", ops: ["Rico em oxigênio, dos pulmões ao átrio esquerdo", "Pobre em oxigênio, como todas as outras veias do corpo", "Do átrio para os pulmões"], certa: 0, pq: "São veias porque chegam ao coração.", pqs: { 1: "Elas acabaram de passar pelos pulmões.", 2: "Veia chega ao coração; não sai dele." } }
+  },
+  {
+    id: "v205", nv: 2, bloom: "aplicar", tit: "O freio que ninguém vê", onde: "Nó sinoatrial",
+    boato: { quem: "Colega de treino", fala: "Em repouso o coração bate no ritmo natural dele. O nervo só entra para acelerar." },
+    aposta: { q: "Se o vago for bloqueado em repouso, a frequência cardíaca...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Repouso normal", painel: [["Vago", "ok", "freando"], ["Simpático", "ok", "pouco ativo"], ["Frequência", "igual", "de repouso"]] },
+    cena: { tit: "Vago bloqueado", painel: [["Vago", "cai", "sem efeito"], ["Simpático", "ok", "pouco ativo"], ["Frequência", "sobe"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Bloquear o vago com atropina e ver o que acontece com a frequência", "Medir a frequência durante uma corrida bem forte, do início ao fim", "Medir a pressão no braço"], certa: 0, pqs: { 1: "Na corrida várias coisas mudam ao mesmo tempo.", 2: "A pressão não mostra quem comanda o ritmo." } },
+      mudanca: "Tirar o vago", resultado: "A frequência sobe. Isso mostra que, em repouso, o vago está freando o nó sinoatrial o tempo todo. Tirando o vago e o simpático, aparece a frequência própria do coração.",
+      leituras: [["Efeito do vago", "cai"], ["Frequência cardíaca", "sobe"], ["Simpático", "igual"]], lab: "Se tirar o freio muda a velocidade, o freio estava apertado?" },
+    selo: { ops: ["Em repouso, o vago freia o nó sinoatrial", "O ventrículo esquerdo manda o sangue pela aorta", "As veias guardam a maior parte do sangue"], certa: 0 },
+    laudo: "O nó sinoatrial dispara sozinho, mas em repouso o vago o mantém freado. O bloqueio com atropina tira o vago e o propranolol tira o simpático: sem os dois, aparece a frequência intrínseca do coração.",
+    virada: { q: "No primeiro segundo de uma corrida, a frequência sobe porque...", ops: ["O freio do vago é solto", "O coração cresce de tamanho nos primeiros passos da corrida", "O sangue fica mais fino"], certa: 0, pq: "Soltar o vago é a resposta mais rápida; o simpático entra depois.", pqs: { 1: "O tamanho do coração não muda em um segundo.", 2: "A viscosidade não muda em um segundo." } }
+  },
+  {
+    id: "v305", nv: 3, bloom: "analisar", tit: "O rim que segura a pressão", onde: "Rim, vasos e suprarrenal",
+    boato: { quem: "Colega de turma", fala: "Pressão é assunto do coração. O rim não entra nessa história." },
+    aposta: { q: "Quando a pressão cai, o rim libera...", ops: ["Renina", "Insulina, em resposta à queda de pressão", "Bile"], certa: 0 },
+    cena: { tit: "Renina, angiotensina, aldosterona", painel: [["Pressão ou sódio", "cai"], ["Renina", "sobe"], ["Angiotensina II", "sobe", "contrai os vasos"], ["Aldosterona", "sobe", "segura sódio e água"]] },
+    inv: { tipo: "cadeia", elos: ["A pressão ou o sódio caem", "O rim libera renina", "Forma-se a angiotensina I, que a ECA transforma em angiotensina II", "A angiotensina II contrai os vasos e faz liberar aldosterona", "O rim segura sódio e água, e a pressão sobe"],
+      falsos: ["O coração libera renina", "A angiotensina II relaxa os vasos"], pqf: ["Quem libera renina é o rim.", "Ela é um dos vasoconstritores mais fortes."], lab: "Quem sente a queda, qual enzima faz a troca e o que a angiotensina II faz?" },
+    selo: { ops: ["A ECA forma a angiotensina II", "O nó sinoatrial é o marca-passo do coração", "A veia é um vaso de capacitância"], certa: 0 },
+    laudo: "O rim sente a queda de pressão ou de sódio e libera renina. Daí nasce a angiotensina II, que contrai os vasos e faz liberar aldosterona. Com mais sódio e água retidos, o volume e a pressão sobem. No longo prazo, quem acerta a pressão é o rim.",
+    virada: { q: "Um remédio que bloqueia a ECA faz a pressão...", ops: ["Cair: forma-se menos angiotensina II", "Subir, porque sobra mais renina circulando no sangue", "Ficar igual"], certa: 0, pq: "Menos angiotensina II, menos vasoconstrição e menos aldosterona.", pqs: { 1: "A renina sozinha não contrai os vasos.", 2: "O sistema inteiro depende da angiotensina II." } }
+  },
+  {
+    id: "v405", nv: 4, bloom: "avaliar", tit: "O que mexeu no volume da batida?", onde: "Ventrículo esquerdo",
+    boato: { quem: "Colega de treino", fala: "O volume que o coração manda por batida só depende de quanto sangue chega." },
+    dado: "Chega a mesma quantidade de sangue ao ventrículo e a frequência é a mesma. Mesmo assim, o volume ejetado caiu. A pressão na aorta está bem mais alta do que antes.",
+    aposta: { q: "O que fez o volume por batida cair?" },
+    cena: { tit: "O que muda o volume sistólico", painel: [["Pré-carga", "ok", "quanto enche"], ["Contratilidade", "ok", "força a um mesmo enchimento"], ["Pós-carga", "ok", "pressão a vencer"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Pré-carga: quanto o ventrículo enche antes de contrair", "Contratilidade: a força para um mesmo enchimento", "Pós-carga: a pressão que o ventrículo precisa vencer"], culpado: 2,
+      pistas: ["O enchimento do ventrículo não mudou", "Não houve mudança no simpático nem na adrenalina", "O exame foi feito à tarde"], ruido: 2, alibi: { 0: 0, 1: 1 },
+      porque: { 0: "Com o mesmo enchimento, a pré-carga é a mesma.", 1: "Sem mudança no simpático, a contratilidade é a mesma." }, lab: "Enchimento igual, força igual. O que sobrou?" },
+    laudo: "Foi a pós-carga. Com a pressão na aorta mais alta, o ventrículo gasta mais para abrir a valva aórtica e ejeta menos. O volume por batida depende de três coisas: quanto enche, com que força contrai e contra que pressão ejeta.",
+    virada: { q: "No treino aeróbio de meses, o volume por batida sobe principalmente porque...", ops: ["O ventrículo fica maior e mais complacente, e enche mais", "A pressão na aorta fica cada vez mais alta em repouso", "O coração perde músculo"], certa: 0, pq: "Mais enchimento, mais volume ejetado.", pqs: { 1: "Pós-carga alta reduz o volume ejetado.", 2: "O coração treinado não perde músculo." } }
+  },
+  {
+    id: "v505", nv: 5, bloom: "avaliar", tit: "O remédio que veio da jararaca", onde: "Da pressão à enzima", sentido: "inv",
+    boato: { quem: "Vizinho", fala: "Se baixou a pressão sem mexer no pulso nem no xixi, é calmante." },
+    dado: "Ele começou um comprimido para a pressão alta. A pressão baixou. O pulso de repouso não mudou e ele não passou a urinar muito mais. No exame, há menos angiotensina II no sangue.",
+    aposta: { q: "Onde esse remédio age?", ops: ["No nó sinoatrial, deixando o coração mais lento", "Na ECA, a enzima que forma a angiotensina II", "No cérebro"], certa: 1 },
+    cena: { tit: "Com o inibidor da ECA", painel: [["ECA", "cai", "bloqueada"], ["Angiotensina II", "cai"], ["Vasos", "ok", "relaxam"], ["Pressão arterial", "cai"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Vasos", "Sangue", "Alvo"], elos: ["A pressão medida baixou", "O pulso de repouso não mudou", "Os vasos ficam menos contraídos", "Forma-se menos angiotensina II", "O remédio bloqueia a ECA"],
+      falsos: ["O remédio freou o nó sinoatrial", "O remédio aumentou a renina e por isso a pressão caiu"], pqf: ["O pulso não mudou.", "Renina sem angiotensina II não contrai os vasos."], lab: "O pulso é o mesmo. Então a pressão caiu por outro caminho. Quem contrai os vasos nessa história?" },
+    selo: { ops: ["A angiotensina II contrai os vasos e faz liberar aldosterona", "A pressão cai mais nas arteríolas", "O barorreceptor avisa o bulbo quando a pressão muda"], certa: 0 },
+    laudo: "O remédio bloqueia a ECA, a enzima que forma a angiotensina II. Com menos angiotensina II, os vasos relaxam e sai menos aldosterona: a pressão cai sem frear o coração. O primeiro remédio dessa família, o captopril, nasceu do estudo do veneno da jararaca.",
+    virada: { q: "Com menos aldosterona, o rim passa a...", ops: ["Segurar menos sódio e água", "Segurar mais sódio e mais água do que segurava antes", "Parar de filtrar"], certa: 0, pq: "A aldosterona é quem manda o rim segurar sódio.", pqs: { 1: "Isso aconteceria com mais aldosterona.", 2: "A filtração continua." } }
   }
 ];

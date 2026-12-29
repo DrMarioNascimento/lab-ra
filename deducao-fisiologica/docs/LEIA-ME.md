@@ -64,3 +64,11 @@ Decisões:
 - Todo caso tem o verbo de Bloom marcado no campo `bloom` (só nos dados, nunca na tela): pares = entender, "e se?" = aplicar, cadeia = analisar, suspeitos e patente 5 = avaliar.
 - Pergunta de curso na entrada (`motor/curso.js`, chave `fisiologia-curso-v1`, comum a todos os jogos solo). O campo `dado` aceita `dado_lic` e `dado_bach`, a mesma cena contada para outro curso.
 - Ressalvas de conteúdo dos casos novos: os cinco de Coração e vasos (v104 a v504) foram conferidos em 28/12 contra as Partes 2, 3 e 4 da unidade 4 (B1 e B2 pelo fechamento valvar, Frank-Starling, atraso no nó atrioventricular, veia como vaso de capacitância, diuréticos citados no slide do rim; por isso o v504 foi escrito no sentido inverso); o mecanismo do glicocorticoide no osteoblasto (o504) vai além do slide, que só o cita como fator de risco; a creatina (m504) aparece na aula, mas o ganho de peso por água na fibra é acréscimo.
+
+## Atualização de 28/12/2026 (madrugada)
+
+- Os sete jogos passaram de 20 para 25 casos: 5 por patente (entraram m105 a m505, n105 a n505, o105 a o505, a105 a a505, s105 a s505, v105 a v505 e r105 a r505). O de Transporte de membrana segue com 26.
+- O n504 foi trocado: o caso da levodopa repetia o m503. No lugar entrou "A linha reta que entorta" (álcool e cerebelo, no sentido inverso).
+- Patente 5 dos novos, no sentido inverso por estarem na aula: anabolizante, toxina botulínica na espasticidade, megadose de vitamina D, fratura por estresse, heparina, inibidor da ECA (captopril) e monóxido de carbono.
+- Cenas de Licenciatura (`dado_lic`) também em c505, n503, o503, a501, a502, v501, r501, r505, o505 e a505.
+- Conferência: todos os assuntos novos foram localizados nos textos das aulas (unidades 2 a 5) antes de entrar.

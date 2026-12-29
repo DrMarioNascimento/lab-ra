@@ -328,5 +328,65 @@ window.CASOS = [
     selo: { ops: ["A fosfocreatina refaz o ATP nos primeiros segundos de esforço", "As fibras do tipo I resistem mais à fadiga", "O retículo sarcoplasmático guarda o cálcio da fibra"], certa: 0 },
     laudo: "A creatina aumenta a reserva de fosfocreatina. Ela refaz ATP muito depressa, mas só por alguns segundos: por isso ajuda no tiro curto e não na corrida longa. O peso sobe porque a creatina puxa água para dentro da fibra. Suplemento, só com orientação.",
     virada: { q: "Por que esse suplemento não muda uma corrida de dez quilômetros?", ops: ["Nela, o ATP vem quase todo da via que usa oxigênio", "Porque a creatina acaba no primeiro minuto de vida", "Porque o músculo da perna não guarda creatina"], certa: 0, pq: "A fosfocreatina dura segundos. Esforço longo depende do oxigênio.", pqs: { 1: "A reserva se refaz no descanso.", 2: "Todo músculo esquelético guarda creatina." } }
+  },
+  {
+    id: "m105", nv: 1, bloom: "entender", tit: "Dedo fino, coxa forte", onde: "Unidade motora",
+    boato: { quem: "Colega de turma", fala: "Todo neurônio motor comanda o mesmo tanto de fibras, em qualquer músculo." },
+    aposta: { q: "Nos músculos que movem o olho, cada neurônio motor comanda...", ops: ["Milhares de fibras, como nos músculos grandes da coxa", "Poucas fibras", "Uma fibra só, sempre"], certa: 1 },
+    cena: { tit: "Duas unidades motoras", painel: [["Músculo do olho", "ok", "poucas fibras por neurônio"], ["Músculo da coxa", "ok", "muitas fibras por neurônio"], ["Precisão", "ok", "maior com poucas"]] },
+    inv: { tipo: "pares", regra: "Unidade motora é um neurônio motor e as fibras que ele comanda. Com poucas fibras por neurônio, o ajuste é fino; com muitas, cada disparo dá muita força.",
+      pistas: ["O olho ajusta a mira em passos mínimos, e a coxa não consegue isso", "A coxa tem muito mais massa muscular do que o olho inteiro", "Os dois músculos são estriados e voluntários"], certa: 0,
+      alibis: { 1: "A massa não diz quantas fibras cada neurônio comanda.", 2: "Ser estriado e voluntário vale para os dois." }, lab: "A regra liga número de fibras a precisão. Qual pista fala de precisão?" },
+    laudo: "Cada neurônio motor comanda um grupo de fibras. Onde o grupo é pequeno, o sistema nervoso dosa a força em passos mínimos: é o caso dos olhos e dos dedos. Onde o grupo é grande, cada disparo gera muita força, com menos ajuste.",
+    virada: { q: "Para aumentar a força de um músculo, o sistema nervoso...", ops: ["Chama mais unidades motoras e aumenta os disparos", "Faz cada potencial de ação ficar maior do que o anterior", "Troca o tipo de fibra na hora"], certa: 0, pq: "É recrutamento e frequência: o potencial de ação é tudo ou nada.", pqs: { 1: "O potencial de ação tem sempre o mesmo tamanho.", 2: "O tipo de fibra não muda em segundos." } }
+  },
+  {
+    id: "m205", nv: 2, bloom: "aplicar", tit: "A enzima que desliga", onde: "Placa motora",
+    boato: { quem: "Colega de turma", fala: "Quem desliga a contração é o nervo, quando para de mandar. Na placa não acontece mais nada." },
+    aposta: { q: "Se a enzima que quebra a acetilcolina for inibida, a acetilcolina na fenda...", ops: ["Fica mais tempo e age mais", "Some mais depressa", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Enzima ativa", painel: [["Acetilcolina na fenda", "cai", "é quebrada"], ["Receptor da fibra", "igual"], ["Sinal", "ok", "acaba logo"]] },
+    cena: { tit: "Enzima inibida", painel: [["Acetilcolina na fenda", "sobe", "fica mais tempo"], ["Receptor da fibra", "sobe", "mais ativado"], ["Sinal", "sobe", "dura mais"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Inibir a acetilcolinesterase e ver quanto tempo o sinal dura na placa", "Cortar o nervo e medir o tamanho do músculo depois de alguns meses", "Medir o cálcio guardado no osso"], certa: 0, pqs: { 1: "Cortar o nervo não testa o que acontece na fenda.", 2: "O cálcio do osso não participa da placa motora." } },
+      mudanca: "Inibir a acetilcolinesterase", resultado: "Sem a enzima, a acetilcolina fica mais tempo na fenda e ativa mais os receptores. O sinal na placa dura mais.",
+      leituras: [["Acetilcolina na fenda", "sobe"], ["Ativação dos receptores", "sobe"], ["Duração do sinal", "sobe"]], lab: "Para o sinal acabar, a acetilcolina precisa sair da fenda. Quem tira?" },
+    selo: { ops: ["A acetilcolinesterase quebra a acetilcolina e o sinal acaba", "O túbulo T leva o sinal ao meio da fibra", "O retículo sarcoplasmático guarda o cálcio"], certa: 0 },
+    laudo: "O sinal na placa motora acaba porque a acetilcolinesterase quebra a acetilcolina. Inibindo a enzima, a acetilcolina fica mais disponível. É assim que a piridostigmina alivia a fraqueza na miastenia grave, em que há menos receptores funcionando.",
+    virada: { q: "Na miastenia grave há poucos receptores funcionando. Por que inibir a enzima ajuda?", ops: ["Mais acetilcolina na fenda aproveita melhor os receptores que restam", "Porque o remédio fabrica receptores novos em poucos minutos", "Porque o músculo cresce"], certa: 0, pq: "Com mais acetilcolina por mais tempo, os receptores que restam são mais ativados.", pqs: { 1: "O remédio não cria receptores.", 2: "O efeito é na fenda, não no tamanho do músculo." } }
+  },
+  {
+    id: "m305", nv: 3, bloom: "analisar", tit: "Como o músculo solta", onde: "Da placa ao sarcômero",
+    boato: { quem: "Colega de treino", fala: "O nervo parou de mandar, o músculo solta na mesma hora, sem fazer nada." },
+    aposta: { q: "O que precisa acontecer com o cálcio para o músculo relaxar?", ops: ["Sair da fibra pela urina, a cada contração feita", "Voltar para o retículo", "Ficar onde está"], certa: 1 },
+    cena: { tit: "Desligando a contração", painel: [["Acetilcolina na fenda", "cai", "é quebrada"], ["Potencial de ação da fibra", "cai", "acaba"], ["Cálcio no citosol", "cai", "volta ao retículo"], ["Sítios da actina", "ok", "cobertos de novo"]] },
+    inv: { tipo: "cadeia", elos: ["O nervo para de liberar acetilcolina", "A acetilcolinesterase quebra a acetilcolina que sobrou", "A fibra para de gerar potenciais de ação", "A bomba do retículo recolhe o cálcio, gastando ATP", "A tropomiosina volta a cobrir os sítios e o músculo relaxa"],
+      falsos: ["A miosina se desfaz e é refeita depois", "O cálcio é destruído dentro da fibra"], pqf: ["Os filamentos continuam inteiros.", "O cálcio é guardado de novo, não destruído."], lab: "Desligue na mesma ordem em que ligou: fenda, membrana, cálcio, sítio." },
+    selo: { ops: ["Relaxar exige recolher o cálcio para o retículo", "A banda A corresponde ao filamento grosso", "A fibra do tipo I resiste mais à fadiga"], certa: 0 },
+    laudo: "Relaxar é um processo ativo. A acetilcolina é quebrada, a fibra deixa de disparar, a bomba recolhe o cálcio com gasto de ATP e a tropomiosina volta a cobrir os sítios da actina. Só então as pontes cruzadas param.",
+    virada: { q: "Qual dessas etapas gasta ATP?", ops: ["Recolher o cálcio para o retículo", "A acetilcolinesterase quebrar a acetilcolina na fenda", "A tropomiosina cobrir os sítios"], certa: 0, pq: "A bomba de cálcio do retículo é transporte ativo.", pqs: { 1: "A enzima age sem gastar ATP.", 2: "A tropomiosina volta quando o cálcio sai da troponina." } }
+  },
+  {
+    id: "m405", nv: 4, bloom: "avaliar", tit: "Quem aguenta o dia inteiro?", onde: "Tipos de fibra",
+    boato: { quem: "Colega de academia", fala: "Fibra é fibra. O que muda de um músculo para outro é só o tamanho." },
+    dado: "Uma fibra vermelha, com muita mioglobina e muita mitocôndria. Contrai devagar e quase não cansa. É maioria nos músculos que seguram a postura o dia todo.",
+    aposta: { q: "Que tipo de fibra é essa?" },
+    cena: { tit: "Três tipos de fibra", painel: [["Tipo I", "ok", "lenta, resiste"], ["Tipo IIa", "ok", "rápida, cansa aos poucos"], ["Tipo IIx", "ok", "muito rápida, cansa logo"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Tipo I: lenta, oxidativa, resiste à fadiga", "Tipo IIa: rápida, cansa aos poucos", "Tipo IIx: muito rápida, cansa logo"], culpado: 0,
+      pistas: ["A fibra contrai devagar", "A fibra quase não cansa, mesmo depois de horas", "A fibra foi retirada de um músculo da perna"], ruido: 2, alibi: { 1: 0, 2: 1 },
+      porque: { 1: "A IIa é rápida.", 2: "A IIx cansa logo." }, lab: "Velocidade e resistência: uma pista para cada suspeito." },
+    laudo: "É a fibra do tipo I: lenta, com muita mioglobina e mitocôndria, feita para trabalhar por muito tempo. As do tipo II são mais rápidas e mais fortes, mas cansam antes. Cada músculo mistura os tipos conforme a tarefa.",
+    virada: { q: "Num tiro de cem metros, que fibras fazem a maior parte da força?", ops: ["As do tipo II", "As do tipo I, sozinhas, do começo ao fim da corrida", "Nenhuma: é o tendão"], certa: 0, pq: "Esforço máximo e curto pede fibras rápidas.", pqs: { 1: "As lentas ajudam, mas não dão a potência do tiro.", 2: "O tendão transmite a força; não a produz." } }
+  },
+  {
+    id: "m505", nv: 5, bloom: "avaliar", tit: "Forte por fora, cobrança por dentro", onde: "Da academia à fibra", sentido: "inv",
+    boato: { quem: "Colega de academia", fala: "Ganhou muito músculo em pouco tempo? Então achou o treino certo. Não tem efeito ruim." },
+    dado: "Em poucos meses, ele ganhou muita massa e muita força. Junto vieram acne, mudança de humor e exames com alteração no fígado. O corpo dele passou a produzir menos do próprio hormônio.",
+    dado_lic: "Um aluno do ensino médio ganhou muita massa e muita força em poucos meses. Junto vieram acne e mudança de humor, e ele parou de crescer em altura antes dos colegas.",
+    aposta: { q: "O que explica o ganho rápido junto com esses efeitos?", ops: ["Creatina, tomada todos os dias depois do treino", "Esteroide anabolizante", "Treino de força bem orientado"], certa: 1 },
+    cena: { tit: "Com o anabolizante", painel: [["Síntese de proteína na fibra", "sobe"], ["Espessura da fibra", "sobe"], ["Produção do próprio hormônio", "cai"], ["Efeitos no resto do corpo", "sobe", "acne, fígado, coração"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Músculo", "Fibra", "Alvo"], elos: ["Massa e força sobem muito depressa", "Aparecem acne, mudança de humor e alteração no fígado", "As fibras ficam mais grossas", "A fibra fabrica mais proteína contrátil", "O esteroide anabolizante age como hormônio sexual em excesso"],
+      falsos: ["O músculo ganhou fibras de outro tipo", "O efeito ficou só no músculo treinado"], pqf: ["O que muda é a espessura da fibra.", "Hormônio circula: age no corpo todo."], lab: "O ganho veio com efeitos longe do músculo. O que chega ao corpo inteiro pelo sangue?" },
+    selo: { ops: ["O anabolizante engrossa a fibra e cobra do resto do corpo", "A fibra do tipo IIx cansa mais depressa que a do tipo I", "O sarcômero é a unidade que encurta"], certa: 0 },
+    laudo: "O esteroide anabolizante é hormônio sexual em excesso. Ele aumenta a síntese de proteína e engrossa a fibra, mas age no corpo todo: acne, mudança de humor, lesão no fígado, problema no coração e queda na produção do próprio hormônio. Em quem ainda cresce, a altura final pode ficar menor. Sem indicação médica, o risco não compensa.",
+    virada: { q: "Por que a produção do próprio hormônio cai?", ops: ["Com hormônio sobrando, o corpo freia a própria produção", "Porque o músculo gasta todo o hormônio que o corpo fabrica", "Porque o fígado para de funcionar"], certa: 0, pq: "É retroalimentação negativa.", pqs: { 1: "O músculo não consome o hormônio assim.", 2: "O fígado sofre, mas não é ele que fabrica o hormônio." } }
   }
 ];

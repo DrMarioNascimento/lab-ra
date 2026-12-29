@@ -220,7 +220,7 @@ window.CASOS = [
   {
     id: "r501", nv: 5, bloom: "avaliar", tit: "O chiado que sumiu", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de quadra", fala: "A bombinha dá mais oxigênio para o pulmão." },
-    dado: "Em crise de asma, com chiado e aperto no peito, ele usa salbutamol inalado. Em minutos o chiado some e o ar passa.",
+    dado: "Em crise de asma, com chiado e aperto no peito, ele usa salbutamol inalado. Em minutos o chiado some e o ar passa.", dado_lic: "Na aula de Educação Física, um aluno entra em crise de asma, com chiado e aperto no peito. Ele usa a bombinha de salbutamol. Em minutos o chiado some e o ar passa.",
     aposta: { q: "Onde esse remédio age?", ops: ["Na hemoglobina, que passa a carregar mais oxigênio", "No músculo liso dos bronquíolos", "No diafragma"], certa: 1 },
     cena: { tit: "Depois da bombinha", painel: [["Músculo liso do bronquíolo", "cai", "relaxa"], ["Raio da via aérea", "sobe"], ["Resistência ao ar", "cai"], ["Chiado", "para"]] },
     inv: {
@@ -327,5 +327,64 @@ window.CASOS = [
     selo: { ops: ["A expiração calma depende do recolhimento elástico do pulmão", "O surfactante reduz a tensão dentro do alvéolo", "O centro respiratório fica no tronco encefálico"], certa: 0 },
     laudo: "No enfisema, a fumaça mantém o pulmão inflamado por anos e as paredes dos alvéolos são destruídas. Sobra menos área para a troca e menos elástico para empurrar o ar. O ar fica preso e a falta de ar aparece no esforço. O dano não volta, e parar de fumar freia a perda.",
     virada: { q: "Por que soltar o ar com os lábios quase fechados ajuda?", ops: ["Mantém pressão nas vias pequenas, que demoram mais a fechar", "Porque aumenta a porcentagem de oxigênio do ar que ele inspira em seguida", "Porque fortalece os lábios"], certa: 0, pq: "A resistência na boca segura as vias abertas por mais tempo.", pqs: { 1: "O ar inspirado é o mesmo.", 2: "O efeito é na via aérea, não no lábio." } }
+  },
+  {
+    id: "r105", nv: 1, bloom: "entender", tit: "A esteira que limpa o ar", onde: "Traqueia e brônquios",
+    boato: { quem: "Tio", fala: "O que a gente respira vai direto para o fundo do pulmão. Não tem filtro nenhum no caminho." },
+    aposta: { q: "O que segura a poeira antes de ela chegar aos alvéolos?", ops: ["Nada: tudo o que entra vai até o fundo do pulmão", "O muco e os cílios das vias aéreas", "O diafragma"], certa: 1 },
+    cena: { tit: "Via aérea", painel: [["Muco", "ok", "gruda a sujeira"], ["Cílios", "ok", "empurram para cima"], ["Alvéolo", "ok", "recebe ar limpo"]] },
+    inv: { tipo: "pares", regra: "A traqueia e os brônquios têm epitélio com cílios e muco. O muco prende as partículas e os cílios empurram tudo em direção à garganta.",
+      pistas: ["O catarro sobe até a garganta mesmo sem a pessoa tossir", "A traqueia tem anéis de cartilagem que a mantêm aberta o tempo todo", "O pulmão direito é um pouco maior que o esquerdo"], certa: 0,
+      alibis: { 1: "Os anéis mantêm a via aberta; não limpam o ar.", 2: "O tamanho do pulmão não fala de limpeza." }, lab: "A regra fala de empurrar para cima. Qual pista mostra algo subindo?" },
+    laudo: "As vias aéreas limpam o ar antes de ele chegar aos alvéolos. O muco prende poeira e micróbios e os cílios batem sem parar, levando o muco até a garganta. É por isso que o catarro sobe sozinho.",
+    virada: { q: "A fumaça do cigarro paralisa os cílios. O que acontece com o muco?", ops: ["Acumula, e a pessoa passa a depender da tosse", "Passa a subir mais depressa do que subia antes do cigarro", "Some"], certa: 0, pq: "Sem os cílios, sobra a tosse para limpar.", pqs: { 1: "Sem cílios o muco fica parado.", 2: "A produção de muco costuma aumentar." } }
+  },
+  {
+    id: "r205", nv: 2, bloom: "aplicar", tit: "Respirar demais", onde: "Sangue e CO₂",
+    boato: { quem: "Colega de natação", fala: "Respirar bem fundo e bem rápido antes do esforço enche o sangue de oxigênio." },
+    aposta: { q: "Respirando rápido e fundo por um minuto, em repouso, o CO₂ do sangue...", ops: ["Cai", "Sobe", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Respiração calma", painel: [["CO₂ no sangue", "igual"], ["pH", "igual"], ["Oxigênio na hemoglobina", "ok", "já quase cheia"]] },
+    cena: { tit: "Hiperventilando", painel: [["CO₂ no sangue", "cai"], ["pH", "sobe"], ["Oxigênio na hemoglobina", "igual", "quase não muda"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Medir oxigênio e CO₂ do sangue antes e depois de hiperventilar", "Perguntar se a pessoa se sente mais disposta depois de respirar fundo", "Contar as respirações"], certa: 0, pqs: { 1: "Sentir disposição não mede o gás do sangue.", 2: "Contar não mostra o que mudou no sangue." } },
+      mudanca: "Hiperventilar em repouso", resultado: "A hemoglobina já sai do pulmão quase cheia de oxigênio: respirar mais acrescenta muito pouco. O que muda de verdade é o CO₂, que cai. Com menos CO₂, o pH sobe.",
+      leituras: [["Oxigênio na hemoglobina", "igual"], ["CO₂ no sangue", "cai"], ["pH do sangue", "sobe"]], lab: "O que o pulmão joga fora a cada expiração?" },
+    selo: { ops: ["Hiperventilar baixa o CO₂ e sobe o pH", "O alvéolo é envolvido por capilares", "O diafragma é o principal músculo da inspiração"], certa: 0 },
+    laudo: "Hiperventilar quase não aumenta o oxigênio do sangue, porque a hemoglobina já está quase cheia. O efeito real é lavar o CO₂: o pH sobe, é a alcalose respiratória. Daí a tontura e o formigamento. Ao sentir isso, o certo é pausar e respirar naturalmente.",
+    virada: { q: "Por que aparecem tontura e formigamento?", ops: ["O CO₂ caiu e o pH do sangue subiu", "Porque o sangue ficou com oxigênio demais para o cérebro", "Porque o diafragma cansou"], certa: 0, pq: "São sinais da alcalose respiratória.", pqs: { 1: "O oxigênio quase não mudou.", 2: "O sinal vem do pH, não do músculo." } }
+  },
+  {
+    id: "r305", nv: 3, bloom: "analisar", tit: "O chiado", onde: "Bronquíolos",
+    boato: { quem: "Tia", fala: "Asma é pulmão fraco: não tem força para puxar o ar." },
+    aposta: { q: "Na crise de asma, o que estreita a passagem do ar?", ops: ["O diafragma, que perde a força durante a crise", "O músculo liso em volta dos bronquíolos", "As costelas"], certa: 1 },
+    cena: { tit: "Crise de asma", painel: [["Músculo liso do bronquíolo", "sobe", "contrai"], ["Calibre da via", "cai"], ["Resistência ao ar", "sobe"], ["Saída do ar", "cai", "lenta"]] },
+    inv: { tipo: "cadeia", elos: ["Um gatilho irrita as vias aéreas", "O músculo liso em volta dos bronquíolos contrai", "A passagem fica estreita e a resistência sobe", "O ar sai devagar e com chiado", "Parte do ar fica presa e vem a falta de ar"],
+      falsos: ["As paredes dos alvéolos são destruídas", "O diafragma fica paralisado"], pqf: ["Isso é enfisema, que não volta ao normal.", "O diafragma funciona: o problema é a via estreita."], lab: "Quem regula a passagem do ar nos bronquíolos?" },
+    selo: { ops: ["O músculo liso dos bronquíolos regula a passagem do ar", "A parede do alvéolo é muito fina", "A traqueia tem cílios e muco"], certa: 0 },
+    laudo: "Na asma, o músculo liso dos bronquíolos contrai e a via estreita. O ar sai devagar e com chiado: é um padrão obstrutivo. Diferente do enfisema, a crise pode reverter quando o músculo relaxa.",
+    virada: { q: "Um remédio que relaxa o músculo liso dos bronquíolos faz...", ops: ["A via abrir e o ar sair com mais facilidade", "As paredes dos alvéolos destruídas se refazerem em minutos", "O diafragma parar"], certa: 0, pq: "É o efeito do broncodilatador.", pqs: { 1: "Na asma o problema não é parede destruída.", 2: "O alvo é o bronquíolo." } }
+  },
+  {
+    id: "r405", nv: 4, bloom: "avaliar", tit: "Quem sopra a vela?", onde: "Músculos da respiração",
+    boato: { quem: "Colega de turma", fala: "Para soltar o ar, nenhum músculo trabalha. É sempre passivo." },
+    dado: "Ao soprar com força para apagar várias velas, um grupo de músculos aumenta a pressão dentro do abdome e empurra o diafragma para cima.",
+    aposta: { q: "Que músculos fizeram isso?" },
+    cena: { tit: "Quem faz o quê", painel: [["Diafragma", "ok", "desce: inspira"], ["Intercostais externos", "ok", "sobem as costelas"], ["Abdominais", "ok", "expiração forçada"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Diafragma: contrai e desce na inspiração", "Intercostais externos: levantam as costelas na inspiração", "Abdominais: aumentam a pressão no abdome"], culpado: 2,
+      pistas: ["O movimento empurrou o diafragma para cima, e não para baixo", "As costelas não foram levantadas", "As velas eram de aniversário"], ruido: 2, alibi: { 0: 0, 1: 1 },
+      porque: { 0: "O diafragma, quando contrai, desce.", 1: "Os intercostais externos levantam as costelas." }, lab: "Para que lado foi o diafragma? E as costelas?" },
+    laudo: "Em repouso, soltar o ar é passivo: o diafragma relaxa e o pulmão recolhe. Na expiração forçada, os abdominais contraem, aumentam a pressão no abdome e empurram o diafragma para cima. Soprar, tossir e cantar forte usam esse reforço.",
+    virada: { q: "Em repouso, qual fase da respiração gasta energia do músculo?", ops: ["A inspiração", "A expiração, que é sempre a fase mais trabalhosa", "Nenhuma das duas"], certa: 0, pq: "Na inspiração o diafragma contrai; na expiração calma ele só relaxa.", pqs: { 1: "Em repouso a expiração é passiva.", 2: "A inspiração exige contração." } }
+  },
+  {
+    id: "r505", nv: 5, bloom: "avaliar", tit: "O banho que deu sono", onde: "Do banheiro à hemoglobina", sentido: "inv",
+    boato: { quem: "Vizinho", fala: "Passou mal no banho quente? Foi o vapor: faltou ar no banheiro." },
+    dado: "Banheiro fechado, aquecedor a gás antigo. Depois de um banho longo, ela sai com dor de cabeça forte, tontura e muito sono. Respira sem esforço, e o pulmão está normal.", dado_lic: "Casa de um aluno: banheiro fechado, aquecedor a gás antigo. Depois de um banho longo, ele sai com dor de cabeça forte, tontura e muito sono. Respira sem esforço, e o pulmão está normal.",
+    aposta: { q: "O que impediu o oxigênio de chegar aos tecidos?", ops: ["O vapor, que ocupou o lugar do ar dentro do pulmão", "O monóxido de carbono, que ocupou a hemoglobina", "O CO₂"], certa: 1 },
+    cena: { tit: "Monóxido de carbono", painel: [["Ventilação", "ok", "normal"], ["Hemoglobina livre para o O₂", "cai"], ["Oxigênio entregue aos tecidos", "cai"], ["Cérebro", "cai", "sente primeiro"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Tecidos", "Sangue", "Sangue", "Alvo"], elos: ["Dor de cabeça, tontura e muito sono", "Chega pouco oxigênio ao cérebro", "O sangue carrega menos oxigênio, mesmo com o pulmão normal", "O monóxido de carbono ocupa o ferro da hemoglobina no lugar do oxigênio", "O aquecedor a gás, em lugar fechado, liberou monóxido de carbono"],
+      falsos: ["O CO₂ do ar ocupou a hemoglobina", "O vapor encheu os alvéolos de água"], pqf: ["Quem ocupa o ferro é o CO, e não o CO₂.", "Ela respira sem esforço: o ar entra bem."], lab: "O ar entra bem. Então o problema é no transporte. Quem carrega o oxigênio?" },
+    selo: { ops: ["O CO se liga à hemoglobina com muito mais força que o O₂", "A maior parte do CO₂ viaja como bicarbonato", "O alvéolo faz a troca com o capilar"], certa: 0 },
+    laudo: "O monóxido de carbono ocupa o ferro da hemoglobina no lugar do oxigênio, com ligação cerca de duzentas vezes mais forte. O ar entra, o pulmão funciona, mas o sangue não consegue carregar o oxigênio. É o CO, e não o CO₂. Aquecedor a gás exige ventilação.",
+    virada: { q: "Por que tirar a pessoa do ambiente e dar oxigênio ajuda?", ops: ["Com muito O₂ e sem CO no ar, o oxigênio volta a ocupar a hemoglobina", "Porque o oxigênio destrói a hemoglobina que estava ocupada", "Porque o CO vira CO₂"], certa: 0, pq: "A ligação é forte, mas reversível: a disputa passa a favorecer o O₂.", pqs: { 1: "A hemoglobina é recuperada, não destruída.", 2: "O CO é eliminado pela respiração." } }
   }
 ];

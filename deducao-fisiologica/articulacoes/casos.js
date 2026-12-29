@@ -221,7 +221,7 @@ window.CASOS = [
   {
     id: "a501", nv: 5, bloom: "avaliar", tit: "O caroço abaixo da patela", onde: "Vida real", sentido: "inv",
     boato: { quem: "Treinador", fala: "Dor no joelho de menino é manha. Treina que passa." },
-    dado: "Um menino de 12 anos, em pleno estirão, treina salto e chute quase todo dia. Dói logo abaixo da patela, onde apareceu um carocinho.",
+    dado: "Um menino de 12 anos, em pleno estirão, treina salto e chute quase todo dia. Dói logo abaixo da patela, onde apareceu um carocinho.", dado_lic: "Um aluno de 12 anos, em pleno estirão, faz a aula de Educação Física e ainda treina salto e chute quase todo dia. Dói logo abaixo da patela, onde apareceu um carocinho.",
     aposta: { q: "Onde está o problema?", ops: ["Dentro da articulação, na cartilagem que cobre o fêmur", "Onde o tendão se prende ao osso que cresce", "Na panturrilha"], certa: 1 },
     cena: { tit: "No estirão", painel: [["Tração do tendão patelar", "sobe", "repetida"], ["Tuberosidade da tíbia", "cai", "região de crescimento"], ["Dor", "sobe"]] },
     inv: {
@@ -238,7 +238,7 @@ window.CASOS = [
   {
     id: "a502", nv: 5, bloom: "avaliar", tit: "O mais baixo dos irmãos", onde: "Vida real", sentido: "inv",
     boato: { quem: "Colega de academia", fala: "Anabolizante cedo faz crescer mais. Olha o tamanho dele." },
-    dado: "Aos 14 anos ele usa anabolizante por conta própria e cresce depressa por um tempo. Aos 20, é o mais baixo dos irmãos.",
+    dado: "Aos 14 anos ele usa anabolizante por conta própria e cresce depressa por um tempo. Aos 20, é o mais baixo dos irmãos.", dado_lic: "Um aluno de 14 anos usa anabolizante por conta própria e cresce depressa por um tempo. Aos 20, é o mais baixo dos irmãos.",
     aposta: { q: "O que encurtou a altura final?", ops: ["O peso do músculo comprimiu os ossos da perna", "A placa de crescimento fechou antes da hora", "Faltou proteína"], certa: 1 },
     cena: { tit: "Hormônio sexual em excesso", painel: [["Hormônio sexual", "sobe"], ["Placa de crescimento", "para", "fecha cedo"], ["Comprimento do osso", "para"], ["Altura final", "cai"]] },
     inv: {
@@ -327,5 +327,65 @@ window.CASOS = [
     selo: { ops: ["Na artrite a inflamação começa na membrana sinovial", "O disco entre as vértebras perde água ao longo do dia e a recupera à noite", "O tendão transmite a força do músculo ao osso"], certa: 0 },
     laudo: "Na artrite reumatoide, o sistema imune ataca a membrana sinovial. Ela inflama, engrossa e passa a corroer cartilagem e osso. Por isso pega os dois lados por igual e deixa rigidez longa de manhã. Na artrose, o começo é o desgaste da cartilagem, e a rigidez passa em poucos minutos.",
     virada: { q: "Qual sinal aponta mais para artrose do que para artrite?", ops: ["Dor que piora com o uso e rigidez de poucos minutos", "As duas mãos inchadas por igual, com cansaço no corpo todo", "Rigidez de mais de uma hora ao acordar"], certa: 0, pq: "Na artrose o problema é mecânico: piora com a carga.", pqs: { 1: "Simetria aponta para a artrite.", 2: "Rigidez longa aponta para inflamação." } }
+  },
+  {
+    id: "a105", nv: 1, bloom: "entender", tit: "O óleo da junta", onde: "Articulação sinovial",
+    boato: { quem: "Avô", fala: "Junta é osso raspando em osso. Por isso gasta." },
+    aposta: { q: "Numa articulação sadia, o que impede osso de raspar em osso?", ops: ["Nada: os ossos se tocam e vão gastando com os anos", "A cartilagem lisa e o líquido sinovial", "O músculo"], certa: 1 },
+    cena: { tit: "Por dentro da junta", painel: [["Cartilagem articular", "ok", "lisa"], ["Líquido sinovial", "ok", "lubrifica e nutre"], ["Atrito", "cai"]] },
+    inv: { tipo: "pares", regra: "Na articulação sinovial, a cartilagem cobre as pontas dos ossos e o líquido sinovial lubrifica: o atrito fica muito baixo.",
+      pistas: ["As superfícies deslizam uma na outra com muito pouco atrito", "O joelho é a maior articulação do corpo humano", "A articulação fica entre dois ossos"], certa: 0,
+      alibis: { 1: "O tamanho não explica por que desliza.", 2: "Ficar entre dois ossos vale para toda articulação." }, lab: "A regra fala de atrito. Qual pista fala de deslizar?" },
+    laudo: "Os ossos não se tocam direto. A cartilagem articular é lisa e o líquido sinovial lubrifica e ainda alimenta a cartilagem. O resultado é um deslizamento com muito pouco atrito.",
+    virada: { q: "Além de lubrificar, o líquido sinovial...", ops: ["Nutre a cartilagem, que não tem vasos", "Fabrica osso novo dentro da articulação o tempo todo", "Contrai a articulação"], certa: 0, pq: "A cartilagem articular depende dele para se alimentar.", pqs: { 1: "Quem fabrica osso é o osteoblasto.", 2: "Quem contrai é o músculo." } }
+  },
+  {
+    id: "a205", nv: 2, bloom: "aplicar", tit: "A altura que volta de manhã", onde: "Disco entre as vértebras",
+    boato: { quem: "Colega de trabalho", fala: "Altura de adulto não muda. De manhã ou de noite, é a mesma medida." },
+    aposta: { q: "Depois de uma noite deitado, a altura da pessoa...", ops: ["Fica um pouco maior", "Fica um pouco menor", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Fim do dia, em pé", painel: [["Carga sobre os discos", "sobe"], ["Água nos discos", "cai"], ["Altura", "cai", "um pouco"]] },
+    cena: { tit: "Manhã, depois de deitar", painel: [["Carga sobre os discos", "cai"], ["Água nos discos", "sobe", "recuperada"], ["Altura", "sobe", "volta"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Medir a mesma pessoa à noite e na manhã seguinte, do mesmo jeito", "Comparar a altura de duas pessoas diferentes, uma de manhã e outra à noite", "Medir o peso de manhã"], certa: 0, pqs: { 1: "Duas pessoas não servem de comparação.", 2: "O peso não mede o disco." } },
+      mudanca: "Tirar a carga da coluna por uma noite", resultado: "Em pé, a carga espreme água para fora dos discos ao longo do dia. Deitado, a carga some e os discos recuperam água. A coluna volta a ficar um pouco mais alta.",
+      leituras: [["Carga sobre os discos", "cai"], ["Água nos discos", "sobe"], ["Altura", "sobe"]], lab: "O disco funciona como esponja. O que acontece quando a carga sai?" },
+    selo: { ops: ["O disco perde água com a carga e a recupera sem ela", "A sutura do crânio é uma articulação fibrosa", "O ligamento liga um osso a outro osso"], certa: 0 },
+    laudo: "O disco entre as vértebras tem muita água. A carga do dia espreme parte dela e a pessoa termina o dia um pouco mais baixa. À noite, sem carga, o disco se reidrata. É a mesma lógica de esponja da cartilagem.",
+    virada: { q: "Com a idade, o disco segura menos água. O que isso muda?", ops: ["O disco amortece menos e a pessoa perde um pouco de altura", "O disco passa a amortecer melhor do que amortecia antes", "A vértebra vira cartilagem"], certa: 0, pq: "Menos água, menos altura e menos amortecimento.", pqs: { 1: "Com menos água ele amortece pior.", 2: "A vértebra continua sendo osso." } }
+  },
+  {
+    id: "a305", nv: 3, bloom: "analisar", tit: "O cristal no dedão", onde: "Base do hálux",
+    boato: { quem: "Cunhado", fala: "Dor forte no dedão de madrugada é pancada que a pessoa não lembra." },
+    aposta: { q: "Na gota, o que desencadeia a dor?", ops: ["Uma pancada antiga, que só aparece na madrugada", "Cristais de urato na articulação", "Falta de cálcio"], certa: 1 },
+    cena: { tit: "Crise de gota", painel: [["Urato no sangue", "sobe"], ["Cristais na articulação", "sobe"], ["Inflamação", "sobe"], ["Dor", "sobe", "súbita e intensa"]] },
+    inv: { tipo: "cadeia", elos: ["O urato do sangue fica alto", "Cristais de urato se formam dentro da articulação", "As células de defesa atacam os cristais", "A articulação inflama: fica quente, vermelha e muito inchada", "Vem a dor intensa e súbita, muitas vezes na base do dedão"],
+      falsos: ["A cartilagem gastou pelo uso de muitos anos", "O sistema imune ataca a membrana sinovial dos dois lados"], pqf: ["Isso é artrose, que piora aos poucos.", "Isso é artrite reumatoide, que é simétrica."], lab: "Do sangue para a junta: o que se forma lá dentro e quem reage?" },
+    selo: { ops: ["Cristais de urato podem desencadear dor intensa e súbita", "A cartilagem articular não tem vasos", "A cápsula fecha a articulação sinovial"], certa: 0 },
+    laudo: "Na gota, o urato em excesso forma cristais dentro da articulação. As células de defesa reagem e a inflamação aparece de repente, com dor intensa, muitas vezes na base do dedão. Articulação quente e muito inchada pede avaliação rápida.",
+    virada: { q: "O que separa a gota da artrite reumatoide logo de cara?", ops: ["Na gota a crise é súbita e costuma pegar uma articulação", "Na gota as duas mãos incham por igual e ficam duras de manhã", "Na gota não há inflamação"], certa: 0, pq: "A artrite reumatoide é simétrica e arrastada.", pqs: { 1: "Isso descreve a artrite reumatoide.", 2: "A gota inflama muito." } }
+  },
+  {
+    id: "a405", nv: 4, bloom: "avaliar", tit: "A dor de quem ainda cresce", onde: "Aula de Educação Física",
+    boato: { quem: "Pai", fala: "Dor em criança que joga bola é manha. Passa correndo mais." },
+    dado: "Menino de 10 anos, joga futsal quase todo dia. Dor no calcanhar que piora ao correr e saltar e melhora com descanso. Não houve pancada nem torção.",
+    aposta: { q: "O que explica essa dor?" },
+    cena: { tit: "Dores do osso que cresce", painel: [["Osgood-Schlatter", "ok", "abaixo da patela"], ["Doença de Sever", "ok", "no calcanhar"], ["Fratura por estresse", "ok", "canela e pé"], ["Entorse", "ok", "depois de torcer"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Osgood-Schlatter: dor na tuberosidade da tíbia, abaixo da patela", "Doença de Sever: dor na apófise do calcâneo", "Entorse: ligamento esticado depois de uma torção", "Artrose: desgaste da cartilagem"], culpado: 1,
+      pistas: ["A dor é no calcanhar, e não abaixo do joelho", "Não houve torção nem queda antes de a dor começar", "Ele tem 10 anos e está em fase de crescimento", "Ele usa chuteira azul"], ruido: 3, alibi: { 0: 0, 2: 1, 3: 2 },
+      porque: { 0: "No Osgood-Schlatter a dor é abaixo da patela.", 2: "Entorse aparece depois de torcer.", 3: "Artrose é de quem já usou a articulação por décadas." }, lab: "Onde dói, se houve torção e que idade ele tem." },
+    laudo: "É a doença de Sever: dor na apófise do calcâneo, perto de onde o tendão de Aquiles se prende. No osso que cresce, essa região é mais frágil que o tendão, e a tração repetida da corrida e do salto irrita o local. Dor que persiste pede avaliação e ajuste da carga.",
+    virada: { q: "Na mesma lógica, a dor abaixo da patela no adolescente que salta muito é...", ops: ["Osgood-Schlatter: tração do tendão patelar na tíbia", "Doença de Sever, que também aparece abaixo do joelho", "Gota"], certa: 0, pq: "Mesma ideia: tendão forte puxando uma apófise em crescimento.", pqs: { 1: "Sever é no calcanhar.", 2: "Gota é cristal, e em adulto." } }
+  },
+  {
+    id: "a505", nv: 5, bloom: "avaliar", tit: "A canela que reclama", onde: "Do treino ao osso", sentido: "inv",
+    boato: { quem: "Colega de corrida", fala: "Dor na canela é falta de costume. Corre mais que o osso acostuma." },
+    dado: "Em um mês, ela dobrou o volume de corrida. Apareceu uma dor na canela, em um ponto só, que piora correndo e melhora parada. Não houve pancada.",
+    dado_lic: "Uma aluna entrou na equipe de atletismo da escola e, em um mês, passou a treinar todos os dias. Apareceu uma dor na canela, em um ponto só, que piora correndo e melhora parada. Não houve pancada.",
+    aposta: { q: "O que aconteceu com o osso?", ops: ["Quebrou de uma vez, numa pancada que ela não percebeu", "Rachou aos poucos, por sobrecarga repetida", "Perdeu todo o cálcio"], certa: 1 },
+    cena: { tit: "Carga demais, descanso de menos", painel: [["Carga repetida", "sobe", "depressa"], ["Microdano no osso", "sobe"], ["Tempo para remodelar", "cai"], ["Dor em um ponto", "sobe"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Osso", "Osso", "Alvo"], elos: ["Dor em um ponto da canela, que piora correndo", "Não houve pancada, e a dor veio aos poucos", "Forma-se uma pequena rachadura no osso", "O microdano se acumula mais depressa do que a remodelação repara", "A carga de treino subiu rápido demais, sem descanso"],
+      falsos: ["Um ligamento do tornozelo se rompeu", "O osso é fraco por falta de leite"], pqf: ["Não houve torção, e a dor é no osso.", "O gatilho foi a mudança brusca de carga."], lab: "O osso se adapta à carga, mas precisa de tempo. O que faltou?" },
+    selo: { ops: ["Na fratura por estresse o osso racha por sobrecarga, sem pancada", "O osso esponjoso fica nas pontas dos ossos longos", "O periósteo prende tendões e ligamentos"], certa: 0 },
+    laudo: "O osso se adapta à carga, mas a remodelação leva tempo. Quando o volume sobe depressa, o microdano se acumula antes de ser reparado e o osso racha sem pancada: é a fratura por estresse, comum na canela e no pé. Dor que persiste pede avaliação.",
+    virada: { q: "O que protege contra esse tipo de lesão?", ops: ["Aumentar a carga aos poucos, com dias de descanso", "Treinar todos os dias, sem pausa, para o osso se acostumar logo", "Correr só em subida"], certa: 0, pq: "A progressão dá tempo para o osso se remodelar.", pqs: { 1: "Sem descanso o dano se acumula.", 2: "O terreno não substitui a progressão." } }
   }
 ];

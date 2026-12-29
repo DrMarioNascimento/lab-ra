@@ -328,5 +328,64 @@ window.CASOS = [
     selo: { ops: ["O ferro fica no centro do grupo heme da hemoglobina", "A hemácia tem a forma de um disco de duas faces côncavas", "A medula vermelha fica dentro dos ossos"], certa: 0 },
     laudo: "Sem ferro, a medula monta hemácias com pouca hemoglobina, e o sangue leva menos oxigênio. Com o ferro reposto, as hemácias novas saem completas. Leva semanas porque depende de fabricar células. O ferro que sobra no intestino escurece as fezes. Só com exame e receita.",
     virada: { q: "Por que a melhora não aparece no dia seguinte?", ops: ["Porque depende de a medula fabricar hemácias novas", "Porque o ferro só é absorvido uma vez por mês, e em jejum", "Porque o fôlego não depende do sangue"], certa: 0, pq: "Hemácia nova leva dias para ficar pronta, e são muitas.", pqs: { 1: "A absorção acontece todos os dias.", 2: "O sangue leva o oxigênio do fôlego." } }
+  },
+  {
+    id: "s105", nv: 1, bloom: "entender", tit: "A célula que não se conserta", onde: "Hemácia",
+    boato: { quem: "Colega de turma", fala: "A hemácia é uma célula como outra qualquer: quando estraga, ela mesma se conserta e se divide." },
+    aposta: { q: "A hemácia madura consegue se dividir?", ops: ["Sim, a cada poucos dias, dentro dos vasos do corpo", "Não: ela não tem núcleo", "Só no baço"], certa: 1 },
+    cena: { tit: "Vida de hemácia", painel: [["Núcleo", "cai", "não tem"], ["Tempo de vida", "ok", "cerca de 120 dias"], ["Retirada", "ok", "no baço"], ["Reposição", "ok", "pela medula"]] },
+    inv: { tipo: "pares", regra: "A hemácia madura não tem núcleo. Por isso não se divide nem se conserta: vive cerca de 120 dias e é retirada pelo baço.",
+      pistas: ["Ao microscópio, a hemácia madura aparece sem núcleo", "A hemácia tem a forma de um disco, mais fino no centro do que na borda", "O sangue tem milhões de hemácias em cada gota"], certa: 0,
+      alibis: { 1: "A forma ajuda na troca de gases; não fala de divisão.", 2: "A quantidade não diz como ela é reposta." }, lab: "Para se dividir, a célula precisa de quê?" },
+    laudo: "Sem núcleo, a hemácia não fabrica proteína nova nem se divide. Ela dura cerca de 120 dias. As velhas são retiradas pelo baço e a medula óssea vermelha repõe, o tempo todo.",
+    virada: { q: "Então, de onde vêm as hemácias novas?", ops: ["Da medula óssea vermelha", "Da divisão das hemácias que já circulam no sangue", "Do fígado do adulto"], certa: 0, pq: "É na medula que a célula-tronco dá origem às hemácias.", pqs: { 1: "Sem núcleo, a hemácia não se divide.", 2: "No adulto a produção é na medula." } }
+  },
+  {
+    id: "s205", nv: 2, bloom: "aplicar", tit: "Hematócrito de quem suou", onde: "Depois do treino no calor",
+    boato: { quem: "Colega de treino", fala: "Hematócrito subiu depois do treino? Fabricou hemácia. Está mais forte." },
+    aposta: { q: "A pessoa desidrata e perde plasma. As hemácias são as mesmas. O hematócrito...", ops: ["Sobe", "Cai", "Fica igual"], certa: 0 },
+    cenaAntes: { tit: "Hidratado", painel: [["Volume de plasma", "igual"], ["Total de hemácias", "igual"], ["Hematócrito", "igual"]] },
+    cena: { tit: "Desidratado", painel: [["Volume de plasma", "cai"], ["Total de hemácias", "igual", "as mesmas"], ["Hematócrito", "sobe", "mais concentrado"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Hidratar a pessoa e medir o hematócrito de novo", "Medir o hematócrito mais uma vez, na mesma hora e do mesmo jeito", "Contar os batimentos"], certa: 0, pqs: { 1: "Repetir a medida não separa concentração de produção.", 2: "O pulso não mede hemácia." } },
+      mudanca: "Perder plasma pelo suor", resultado: "O hematócrito é a parte do sangue ocupada pelas hemácias. Com menos plasma em volta, as mesmas hemácias ocupam uma fração maior. Hidratando, o valor volta.",
+      leituras: [["Volume de plasma", "cai"], ["Total de hemácias", "igual"], ["Hematócrito", "sobe"]], lab: "Hematócrito é uma proporção. O que muda quando o líquido diminui?" },
+    selo: { ops: ["O hematócrito é quanto do sangue é hemácia", "A EPO é feita nos rins quando falta oxigênio", "O ferro faz parte do heme"], certa: 0 },
+    laudo: "Fabricar hemácias leva dias. Num treino, o que muda depressa é o plasma. Menos plasma, hematócrito mais alto, com as mesmas hemácias. É o contrário de quando o plasma aumenta e dilui o sangue.",
+    virada: { q: "E na anemia, sem desidratação, o hematócrito fica...", ops: ["Baixo", "Alto, porque as hemácias ficam bem mais concentradas", "Igual"], certa: 0, pq: "Há menos hemácias para o mesmo volume.", pqs: { 1: "Na anemia faltam hemácias.", 2: "A proporção muda." } }
+  },
+  {
+    id: "s305", nv: 3, bloom: "analisar", tit: "A encomenda de hemácias", onde: "Do rim à medula",
+    boato: { quem: "Colega de turma", fala: "Quem percebe que falta hemácia é a própria medula, sozinha." },
+    aposta: { q: "Quem percebe a falta de oxigênio e manda fabricar hemácias?", ops: ["O pulmão, que mede o ar que entra a cada respiração", "O rim", "O coração"], certa: 1 },
+    cena: { tit: "Fabricando hemácias", painel: [["Oxigênio que chega ao rim", "cai"], ["EPO", "sobe"], ["Medula vermelha", "sobe", "trabalha mais"], ["Hemácias", "sobe", "em dias"]] },
+    inv: { tipo: "cadeia", elos: ["Chega menos oxigênio ao rim", "O rim libera mais eritropoetina", "A eritropoetina estimula a medula óssea vermelha", "Os eritroblastos amadurecem e viram reticulócitos", "Os reticulócitos viram hemácias maduras no sangue"],
+      falsos: ["O baço fabrica as hemácias novas", "A hemácia velha se divide em duas"], pqf: ["O baço retira as velhas; não fabrica as novas.", "Sem núcleo, a hemácia não se divide."], lab: "Quem sente a falta, qual hormônio leva o recado e onde fica a fábrica?" },
+    selo: { ops: ["A eritropoetina é o estímulo principal para fabricar hemácias", "A hemoglobina tem quatro cadeias de globina", "O plasma leva proteínas e sais"], certa: 0 },
+    laudo: "O rim percebe a falta de oxigênio e libera eritropoetina. Ela faz a medula vermelha acelerar: célula-tronco, eritroblasto, reticulócito e hemácia madura. A fábrica precisa de ferro, vitamina B12 e ácido fólico para entregar a encomenda.",
+    virada: { q: "Com os rins muito doentes, o que tende a acontecer com as hemácias?", ops: ["Caem: falta eritropoetina", "Sobem, porque o rim doente deixa de eliminar as hemácias velhas", "Não mudam"], certa: 0, pq: "Sem o hormônio, a medula recebe menos estímulo.", pqs: { 1: "Quem retira as velhas é o baço.", 2: "A produção depende da EPO." } }
+  },
+  {
+    id: "s405", nv: 4, bloom: "avaliar", tit: "Que anemia é essa?", onde: "Hemograma",
+    boato: { quem: "Vizinha", fala: "Anemia é sempre falta de ferro. É só comer feijão e fígado." },
+    dado: "Ela não come nada de origem animal há anos e não toma suplemento. No exame, poucas hemácias, e elas são grandes e imaturas. Os rins funcionam bem.",
+    aposta: { q: "O que está faltando para a medula?" },
+    cena: { tit: "O que a fábrica precisa", painel: [["Ferro", "ok", "faz parte do heme"], ["B12 e ácido fólico", "ok", "para a célula se dividir"], ["Eritropoetina", "ok", "dá a ordem"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Falta de ferro: hemácias pequenas e pálidas", "Falta de vitamina B12 ou de ácido fólico: hemácias grandes e imaturas", "Falta de eritropoetina, por doença dos rins"], culpado: 1,
+      pistas: ["As hemácias são grandes, e não pequenas e pálidas", "Os rins funcionam bem", "O exame foi colhido de manhã"], ruido: 2, alibi: { 0: 0, 2: 1 },
+      porque: { 0: "Na falta de ferro as hemácias são pequenas e pálidas.", 2: "Com rins bons, a eritropoetina não é o problema." }, lab: "O tamanho da hemácia e o estado do rim: uma pista para cada suspeito." },
+    laudo: "É a anemia megaloblástica. A vitamina B12 e o ácido fólico são necessários para fazer DNA e a célula se dividir. Sem eles, saem hemácias grandes, imaturas e que funcionam mal. Nem toda anemia é falta de ferro: o tamanho da hemácia dá a pista.",
+    virada: { q: "Na anemia por falta de ferro, as hemácias são...", ops: ["Pequenas e pálidas", "Grandes e imaturas, como na falta de vitamina B12", "Normais"], certa: 0, pq: "Sem ferro falta hemoglobina para encher a célula.", pqs: { 1: "Isso é da falta de B12 ou de ácido fólico.", 2: "A falta de ferro muda o tamanho e a cor." } }
+  },
+  {
+    id: "s505", nv: 5, bloom: "avaliar", tit: "A injeção que age na hora", onde: "Da picada à trombina", sentido: "inv",
+    boato: { quem: "Acompanhante", fala: "Remédio para afinar o sangue é tudo igual: demora dias e é sempre comprimido." },
+    dado: "No hospital, ele recebe uma injeção para evitar trombose. O efeito começa quase na hora. Os lugares de picada sangram um pouco mais e demoram a parar.",
+    aposta: { q: "Que anticoagulante age assim?", ops: ["Varfarina, tomada em comprimido todos os dias à noite", "Heparina", "Ferro"], certa: 1 },
+    cena: { tit: "Com heparina", painel: [["Antitrombina", "sobe", "mais ativa"], ["Trombina e fator Xa", "cai", "bloqueados"], ["Fibrina", "cai"], ["Tempo para parar de sangrar", "sobe"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Sangue", "Sangue", "Alvo"], elos: ["As picadas demoram mais a parar de sangrar", "O efeito começou quase na hora da injeção", "A rede de fibrina se forma menos", "A trombina e o fator Xa ficam bloqueados", "A heparina se liga à antitrombina e aumenta a ação dela"],
+      falsos: ["O remédio destruiu as plaquetas", "O fígado parou de fabricar os fatores"], pqf: ["As plaquetas continuam lá.", "Isso levaria dias: aqui o efeito foi imediato."], lab: "Efeito na hora: o alvo já estava pronto no sangue. Quem transforma fibrinogênio em fibrina?" },
+    selo: { ops: ["A trombina transforma o fibrinogênio em fibrina", "As plaquetas formam o primeiro tampão", "O fígado fabrica os fatores da coagulação"], certa: 0 },
+    laudo: "A heparina se liga à antitrombina e bloqueia a trombina e o fator Xa: o fibrinogênio não vira fibrina. Como age sobre o que já está no sangue, o efeito é quase imediato. A varfarina age no fígado, na fabricação dos fatores, e por isso demora horas a dias.",
+    virada: { q: "Por que a varfarina demora mais que a heparina?", ops: ["Ela reduz a fabricação dos fatores, e os que já circulam ainda duram", "Porque ela precisa atravessar a pele antes de chegar ao sangue", "Porque ela age nas hemácias"], certa: 0, pq: "Os fatores prontos continuam no sangue por um tempo.", pqs: { 1: "Ela é tomada por boca.", 2: "O alvo são os fatores feitos no fígado." } }
   }
 ];

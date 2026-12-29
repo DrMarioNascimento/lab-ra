@@ -255,7 +255,7 @@ window.CASOS = [
   {
     id: "n503", nv: 5, bloom: "avaliar", tit: "O lábio dormente", onde: "Vida real", sentido: "inv",
     boato: { quem: "Irmão", fala: "Anestesia de dentista desliga o cérebro naquela parte." },
-    dado: "Depois da anestesia do dentista, com lidocaína, o lábio fica dormente e meio caído por algumas horas. Depois volta ao normal.",
+    dado: "Depois da anestesia do dentista, com lidocaína, o lábio fica dormente e meio caído por algumas horas. Depois volta ao normal.", dado_lic: "Um aluno volta do dentista para a aula. Depois da anestesia, com lidocaína, o lábio fica dormente e meio caído por algumas horas. Depois volta ao normal.",
     aposta: { q: "Onde esse anestésico age?", ops: ["No cérebro, que para de receber qualquer tipo de sinal", "No nervo, perto de onde foi aplicado", "No dente"], certa: 1 },
     cena: { tit: "Com o anestésico", painel: [["Canais de sódio do nervo", "para", "bloqueados"], ["Potencial de ação", "para", "não passa"], ["Dor", "cai"], ["Movimento do lábio", "cai", "por um tempo"]] },
     inv: {
@@ -317,16 +317,75 @@ window.CASOS = [
     virada: { q: "Por que a força dele continua normal?", ops: ["O caminho do córtex ao músculo está inteiro", "Porque o cerebelo compensa a falta de força", "Porque o tremor fortalece o músculo"], certa: 0, pq: "Os núcleos da base regulam o movimento; não são a via que leva a ordem ao músculo.", pqs: { 1: "O cerebelo ajusta a coordenação, não a força.", 2: "Tremor não é treino." } }
   },
   {
-    id: "n504", nv: 5, bloom: "avaliar", tit: "O passo que destravou", onde: "Do passo à sinapse", sentido: "inv",
-    boato: { quem: "Neto", fala: "Se melhorou o passo, o remédio deve ter fortalecido as pernas do vô." },
-    dado: "Um senhor com doença de Parkinson começa um remédio. Em semanas, levanta da cadeira mais depressa, o passo alonga e o tremor parado diminui. A força das pernas, medida no aparelho, não mudou.",
-    dado_bach: "No grupo de exercício, um senhor com doença de Parkinson começa um remédio. Em semanas, levanta da cadeira mais depressa, o passo alonga e o tremor parado diminui. A força das pernas, medida no aparelho, não mudou.",
-    aposta: { q: "O que esse remédio repõe?", ops: ["Cálcio no músculo", "Dopamina nos núcleos da base", "Acetilcolina na junção"], certa: 1 },
-    cena: { tit: "Com o remédio", painel: [["Dopamina nos núcleos da base", "sobe"], ["Início do movimento", "sobe", "mais fácil"], ["Tremor de repouso", "cai"], ["Força muscular", "igual"]] },
-    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Sistema motor", "Núcleos da base", "Alvo"], elos: ["Levanta e anda com mais facilidade", "O tremor parado diminui, e a força fica igual", "Iniciar e dosar o movimento ficou mais fácil", "Os núcleos da base voltam a receber dopamina", "A levodopa vira dopamina no cérebro"],
-      falsos: ["O remédio aumentou as fibras do músculo", "O remédio agiu na junção neuromuscular"], pqf: ["A força medida não mudou.", "A falha não estava entre o nervo e o músculo."], lab: "A força não mudou. O que mudou foi começar e dosar o movimento. Quem cuida disso?" },
-    selo: { ops: ["Na doença de Parkinson falta dopamina nos núcleos da base", "O cerebelo compara o movimento planejado com o executado", "O reflexo de retirada é resolvido na medula"], certa: 0 },
-    laudo: "Na doença de Parkinson, morrem neurônios que liberam dopamina nos núcleos da base. A levodopa atravessa para o cérebro e vira dopamina. O movimento fica mais fácil de iniciar e o tremor de repouso diminui. O músculo sempre esteve forte.",
-    virada: { q: "Se o efeito do remédio passa antes da próxima dose, o que volta primeiro?", ops: ["A lentidão e o tremor de repouso", "A fraqueza nas duas pernas", "A perda de sensibilidade nos pés"], certa: 0, pq: "Volta o que a falta de dopamina causa.", pqs: { 1: "A força nunca foi o problema.", 2: "A via da sensibilidade não depende dessa dopamina." } }
+    id: "n504", nv: 5, bloom: "avaliar", tit: "A linha reta que entorta", onde: "Da calçada ao cerebelo", sentido: "inv",
+    boato: { quem: "Amigo da festa", fala: "Ele está andando torto porque a bebida enfraqueceu as pernas." },
+    dado: "Depois de beber, ele anda com as pernas afastadas, não consegue seguir uma linha reta e erra o nariz quando tenta tocar nele com o dedo. A força das pernas e dos braços está normal.",
+    aposta: { q: "Que parte do sistema motor a bebida atrapalhou primeiro?", ops: ["Os músculos das pernas, que perderam a força aos poucos", "O cerebelo", "A medula"], certa: 1 },
+    cena: { tit: "Álcool e coordenação", painel: [["Força muscular", "igual"], ["Ajuste do movimento", "cai"], ["Equilíbrio ao andar", "cai"], ["Pontaria do dedo", "cai"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Sistema motor", "Cerebelo", "Alvo"], elos: ["Não anda em linha reta", "Erra o nariz com o dedo, com a força normal", "O movimento sai, mas sem o ajuste fino", "O cerebelo deixa de comparar o movimento planejado com o executado", "O álcool atrapalha cedo o cerebelo"],
+      falsos: ["O álcool cortou a ordem do córtex para o músculo", "O álcool bloqueou a junção neuromuscular"], pqf: ["A força está normal: a ordem chega.", "Com a junção bloqueada haveria fraqueza."], lab: "A força está inteira. O que falhou foi a pontaria e o equilíbrio. Quem cuida disso?" },
+    selo: { ops: ["O cerebelo corrige o movimento enquanto ele acontece", "O neurônio motor leva a ordem da medula ao músculo", "O reflexo patelar tem uma sinapse só"], certa: 0 },
+    laudo: "Andar em linha reta e levar o dedo ao nariz são tarefas do cerebelo, que compara o plano com o que o corpo está fazendo e corrige. O álcool atrapalha o cerebelo cedo: a força continua, mas o ajuste some. Daí o antigo teste de rua.",
+    virada: { q: "Por que dirigir fica perigoso mesmo com a força e a visão aparentemente normais?", ops: ["Os ajustes rápidos e finos do movimento ficam lentos e imprecisos", "Porque os músculos do braço perdem metade da força na hora", "Porque o reflexo patelar some"], certa: 0, pq: "Dirigir exige correção contínua, que é trabalho do cerebelo.", pqs: { 1: "A força se mantém.", 2: "O reflexo da medula continua." } }
+  },
+  {
+    id: "n105", nv: 1, bloom: "entender", tit: "Entrada e saída", onde: "Medula",
+    boato: { quem: "Colega de turma", fala: "O nervo é um fio só: o que sente e o que manda passam misturados, pelo mesmo lugar." },
+    aposta: { q: "Na medula, a informação que vem do corpo entra...", ops: ["Pela raiz de trás, a dorsal", "Pela raiz da frente, a ventral, junto com a ordem motora", "Pelo centro, direto"], certa: 0 },
+    cena: { tit: "Duas raízes", painel: [["Raiz dorsal", "ok", "entra o que sente"], ["Raiz ventral", "ok", "sai o que manda"], ["Medula", "ok", "liga as duas"]] },
+    inv: { tipo: "pares", regra: "A informação sensorial chega à medula pela raiz dorsal. A ordem para o músculo sai pela raiz ventral.",
+      pistas: ["Com a raiz dorsal lesada, a pessoa não sente a região, mas o músculo ainda contrai", "A medula fica protegida dentro da coluna vertebral, do pescoço à região lombar", "Os nervos saem dos dois lados da medula"], certa: 0,
+      alibis: { 1: "Estar protegida não diz por onde a informação entra.", 2: "Sair dos dois lados não separa entrada de saída." }, lab: "A regra separa sentir de mandar. Qual pista separa os dois?" },
+    laudo: "A medula tem entrada e saída separadas. O que o corpo sente entra pela raiz dorsal e pode seguir em paralelo para o córtex, para o cerebelo e para os circuitos da própria medula. A ordem motora sai pela raiz ventral.",
+    virada: { q: "Com a raiz ventral lesada e a dorsal inteira, a pessoa...", ops: ["Sente a região, mas não consegue contrair o músculo", "Contrai o músculo normalmente, mas não sente nada na região", "Não sente nem contrai"], certa: 0, pq: "A entrada está inteira; a saída, não.", pqs: { 1: "Isso seria lesão da raiz dorsal.", 2: "Só uma das duas raízes foi lesada." } }
+  },
+  {
+    id: "n205", nv: 2, bloom: "aplicar", tit: "Num pé só, de olhos fechados", onde: "Equilíbrio",
+    boato: { quem: "Colega de treino", fala: "Equilíbrio é força na perna. Quem tem perna forte não balança." },
+    aposta: { q: "Em um pé só, ao fechar os olhos, a oscilação do corpo...", ops: ["Aumenta", "Diminui", "Não muda"], certa: 0 },
+    cenaAntes: { tit: "Olhos abertos", painel: [["Visão", "ok"], ["Sistema vestibular", "ok"], ["Sensores de músculo e articulação", "ok"], ["Oscilação", "igual"]] },
+    cena: { tit: "Olhos fechados", painel: [["Visão", "cai", "sem informação"], ["Sistema vestibular", "ok"], ["Sensores de músculo e articulação", "ok"], ["Oscilação", "sobe"]] },
+    inv: { tipo: "ese", teste: { q: "Qual teste pode desmentir o boato?", ops: ["Manter a mesma perna e a mesma força, e tirar só a visão", "Comparar uma pessoa forte com uma pessoa fraca, de olhos abertos", "Medir a força da coxa"], certa: 0, pqs: { 1: "Duas pessoas diferem em muitas coisas ao mesmo tempo.", 2: "A força sozinha não mostra o papel dos sentidos." } },
+      mudanca: "Fechar os olhos", resultado: "A força é a mesma. Sem a visão, sobram o sistema vestibular e os sensores de músculos e articulações. Com menos informação, a correção piora e o corpo oscila mais.",
+      leituras: [["Força da perna", "igual"], ["Informação sensorial", "cai"], ["Oscilação do corpo", "sobe"]], lab: "A perna é a mesma. O que você tirou do sistema?" },
+    selo: { ops: ["As informações sensoriais ajustam o movimento", "O neurônio motor sai pela raiz ventral", "O córtex motor fica no lobo frontal, à frente do sulco central"], certa: 0 },
+    laudo: "Equilíbrio é controle, e controle depende de informação. Visão, sistema vestibular e sensores de músculos e articulações avisam o sistema nervoso, que corrige a postura o tempo todo. Tirando uma fonte, a correção piora, mesmo com a força intacta.",
+    virada: { q: "Por que treinar equilíbrio de olhos fechados é mais difícil e mais específico?", ops: ["Obriga o corpo a usar melhor os outros sentidos", "Porque deixa a perna mais fraca durante o exercício inteiro", "Porque desliga o cerebelo"], certa: 0, pq: "Sem a visão, vestibular e propriocepção trabalham mais.", pqs: { 1: "A força não muda ao fechar os olhos.", 2: "O cerebelo continua ativo." } }
+  },
+  {
+    id: "n305", nv: 3, bloom: "analisar", tit: "Antes de doer", onde: "Mão na panela quente",
+    boato: { quem: "Tia", fala: "A gente tira a mão porque sente a dor e resolve tirar." },
+    aposta: { q: "A mão sai da panela quente...", ops: ["Depois de o cérebro sentir a dor e decidir o que fazer", "Antes de a dor ser percebida", "Só se a pessoa estiver olhando"], certa: 1 },
+    cena: { tit: "Reflexo de retirada", painel: [["Receptor de dor na pele", "sobe", "dispara"], ["Medula", "ok", "resolve"], ["Músculos flexores", "sobe"], ["Cérebro", "ok", "avisado depois"]] },
+    inv: { tipo: "cadeia", elos: ["O calor ativa receptores de dor na pele", "O sinal entra na medula pela raiz dorsal", "Interneurônios da medula ativam os neurônios motores dos flexores", "O braço dobra e a mão sai", "Só depois o aviso chega ao cérebro e a dor é sentida"],
+      falsos: ["O córtex planeja o movimento antes de a mão sair", "O músculo contrai sozinho, sem passar pela medula"], pqf: ["Não dá tempo: é reflexo, resolvido na medula.", "Sem medula não há reflexo."], lab: "Quem resolve mais depressa: a medula, que está perto, ou o cérebro?" },
+    selo: { ops: ["O reflexo é resolvido na medula, antes de chegar ao cérebro", "O cerebelo ajusta o movimento planejado", "Os núcleos da base ajudam a iniciar e a dosar o movimento voluntário"], certa: 0 },
+    laudo: "O reflexo de retirada é resolvido na medula: receptor, raiz dorsal, interneurônios, neurônio motor, músculo. A informação também sobe ao cérebro, mas chega depois. Por isso a mão sai antes de doer.",
+    virada: { q: "Dá para segurar a mão na água muito quente de propósito por um instante. Isso mostra que...", ops: ["O cérebro pode frear o reflexo da medula", "O reflexo não existe de verdade em pessoas adultas", "A dor não tem receptor"], certa: 0, pq: "As vias que descem do cérebro modulam os circuitos da medula.", pqs: { 1: "O reflexo existe; ele pode ser modulado.", 2: "A pele tem receptores de dor." } }
+  },
+  {
+    id: "n405", nv: 4, bloom: "avaliar", tit: "Quem avisou que a cabeça virou?", onde: "Sensores do movimento",
+    boato: { quem: "Colega de turma", fala: "Sem olhar, ninguém sabe em que posição o corpo está." },
+    dado: "De olhos fechados, numa cadeira que gira devagar, a pessoa percebe que a cabeça virou e para que lado. Nenhum músculo dela foi esticado, e nada doeu.",
+    aposta: { q: "Que sensor deu o aviso?" },
+    cena: { tit: "Quatro sensores", painel: [["Fuso muscular", "ok", "estiramento do músculo"], ["Órgão tendinoso", "ok", "tensão no tendão"], ["Sistema vestibular", "ok", "movimento da cabeça"], ["Receptor de dor", "ok", "ameaça ao tecido"]] },
+    inv: { tipo: "suspeitos", suspeitos: ["Fuso muscular: mede o estiramento do músculo", "Órgão tendinoso de Golgi: mede a tensão no tendão", "Sistema vestibular: mede o movimento da cabeça", "Receptor de dor: avisa de ameaça ao tecido"], culpado: 2,
+      pistas: ["Nenhum músculo foi esticado", "Não houve aumento de tensão em nenhum tendão", "Nada doeu durante o giro", "A cadeira era azul"], ruido: 3, alibi: { 0: 0, 1: 1, 3: 2 },
+      porque: { 0: "Sem estiramento, o fuso não tem o que avisar.", 1: "Sem tensão no tendão, o órgão tendinoso fica quieto.", 3: "Sem ameaça ao tecido, o receptor de dor não dispara." }, lab: "O que cada sensor mede? E o que aconteceu de fato na cadeira?" },
+    laudo: "Foi o sistema vestibular, no ouvido interno, que mede o movimento e a posição da cabeça. Ele trabalha junto com a visão e com os sensores de músculos e articulações para o sistema nervoso manter a postura.",
+    virada: { q: "Depois de girar muito e parar de repente, a pessoa fica tonta porque...", ops: ["O sistema vestibular ainda avisa movimento, e os olhos dizem que parou", "Porque os músculos das pernas ficaram sem força de repente", "Porque o fuso muscular esticou"], certa: 0, pq: "As informações dos sentidos não combinam.", pqs: { 1: "A força das pernas não mudou.", 2: "O fuso não mede giro da cabeça." } }
+  },
+  {
+    id: "n505", nv: 5, bloom: "avaliar", tit: "O punho que abriu", onde: "Da mão à placa motora", sentido: "inv",
+    boato: { quem: "Filho", fala: "A mão do pai abriu depois da injeção porque o músculo ficou mais forte." },
+    dado: "Depois de um AVC, o punho e os dedos dele ficaram fechados e duros. Com uma injeção aplicada no músculo, a mão abre com mais facilidade. Três ou quatro meses depois, o efeito passa.",
+    dado_bach: "No grupo de reabilitação, um senhor que teve AVC chega com o punho e os dedos fechados e duros. Depois de uma injeção aplicada no músculo, a mão abre com mais facilidade para o exercício. Três ou quatro meses depois, o efeito passa.",
+    aposta: { q: "O que a injeção fez no músculo que estava duro?", ops: ["Aumentou a força das fibras desse músculo em poucos dias", "Fez o músculo relaxar", "Cortou o tendão"], certa: 1 },
+    cena: { tit: "Depois da injeção", painel: [["Acetilcolina liberada", "cai"], ["Contração do músculo injetado", "cai"], ["Abertura da mão", "sobe"], ["Duração", "ok", "3 a 4 meses"]] },
+    inv: { tipo: "cadeia", andares: ["Vida real", "Vida real", "Músculo", "Placa motora", "Alvo"], elos: ["A mão abre com mais facilidade", "O efeito passa em três a quatro meses", "O músculo que puxava demais relaxa", "O nervo deixa de liberar acetilcolina naquele músculo", "A toxina botulínica impede a saída da acetilcolina"],
+      falsos: ["A injeção consertou a lesão do cérebro", "A injeção fortaleceu os músculos que abrem a mão"], pqf: ["O efeito é local e passa em meses.", "Ela relaxa o músculo injetado; não fortalece outro."], lab: "O efeito é só no músculo injetado e some em meses. Onde o nervo fala com o músculo?" },
+    selo: { ops: ["Sem acetilcolina na placa motora, a fibra não contrai", "O cerebelo compara o plano com o movimento", "O órgão tendinoso de Golgi mede a tensão no tendão do músculo"], certa: 0 },
+    laudo: "A toxina botulínica impede o nervo de liberar acetilcolina. O músculo injetado relaxa, e a mão, que estava fechada pela espasticidade, abre. O efeito passa em três a quatro meses, quando o nervo forma terminações novas. A indicação e a aplicação são da equipe médica.",
+    virada: { q: "Por que o efeito não dura para sempre?", ops: ["O nervo forma terminações novas e volta a liberar acetilcolina", "Porque o músculo cria receptores para a toxina e a destrói", "Porque o AVC cura"], certa: 0, pq: "Com terminações novas, a placa volta a funcionar.", pqs: { 1: "Não é assim que o efeito acaba.", 2: "A lesão do cérebro continua lá." } }
   }
 ];
