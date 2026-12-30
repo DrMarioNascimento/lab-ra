@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mosaico Alostase · Escola: a semana de quem está na escola, entre a aula de Educação Física, o treino e o sono.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../jogo/estilo.css?v=14">
+<link rel="stylesheet" href="escola.css?v=1">
+<title>Mosaico Alostase · Escola</title>
+</head>
+<body>
+<div class="ceu" aria-hidden="true"><span class="f-alvorada"></span><span class="f-manha" style="opacity:1"></span><span class="f-tarde"></span><span class="f-poente"></span><span class="f-noite"></span></div>
+<header class="topo">
+  <div class="marca"><span class="selo">ME</span><div><strong>Mosaico Alostase · Escola</strong><small id="sub">A semana de quem está na escola</small></div></div>
+  <div class="topo-dir"><button class="btn sec sm redondo" id="abre-manual" aria-label="Como funciona">i</button></div>
+</header>
+<div id="faixa" hidden></div>
+<main id="tela" aria-live="polite"></main>
+
+<dialog id="manual" aria-labelledby="manual-t">
+  <h2 id="manual-t">O sinal toca às 7h30. O sono só chega às 23h.</h2>
+  <p><b>Nesta atividade você vive o papel de quem dá aula de Educação Física na escola.</b></p>
+  <p>Escolha quem é (13 ou 16 anos) e como é a semana: só a aula, aula e escolinha, ou aula e treino para competição.</p>
+  <p>Depois mexa no que está ao seu alcance: os dias, o horário e o jeito da aula, o sono, a tela na cama e o tempo livre.</p>
+  <p>Dá para fechar a semana com as cinco metas? Atividade suficiente, dias fortes, sono em dia, treino sem passar do ponto e um dia de folga.</p>
+  <p class="aviso">O organismo é um modelo médio para a idade e o sexo. Não é uma pessoa real e não serve de diagnóstico.</p>
+  <button class="btn ok block" id="fecha-manual">Entendi</button>
+  <button class="link" id="abre-refs">Autoria e referências</button>
+</dialog>
+
+<dialog id="refs" aria-labelledby="refs-t">
+  <h2 id="refs-t">Autoria e referências</h2>
+  <p>© Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD · Fisiologia Interativa.</p>
+  <details class="acordeao" open>
+    <summary>Referências</summary>
+    <ul class="refs">
+    <li>Paruthi S e colegas. Recommended amount of sleep for pediatric populations. J Clin Sleep Med, 2016.</li>
+    <li>Crowley SJ, Acebo C, Carskadon MA. Sleep, circadian rhythms, and delayed phase in adolescence. Sleep Med, 2007.</li>
+    <li>Hagenauer MH e colegas. Adolescent changes in the homeostatic and circadian regulation of sleep. Dev Neurosci, 2009.</li>
+    <li>Bowers JM, Moyer A. Effects of school start time on students' sleep duration, daytime sleepiness, and attendance: a meta-analysis. Sleep Health, 2017.</li>
+    <li>Hale L, Guan S. Screen time and sleep among school-aged children and adolescents: a systematic literature review. Sleep Med Rev, 2015.</li>
+    <li>Carter B e colegas. Association between portable screen-based media device access or use and sleep outcomes. JAMA Pediatr, 2016.</li>
+    <li>Van Dongen HPA e colegas. The cumulative cost of additional wakefulness. Sleep, 2003.</li>
+    <li>Bull FC e colegas. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med, 2020.</li>
+    <li>Hollis JL e colegas. A systematic review and meta-analysis of moderate-to-vigorous physical activity levels in secondary school physical education lessons. Int J Behav Nutr Phys Act, 2017.</li>
+    <li>Jayanthi NA e colegas. Sports-specialized intensive training and the risk of injury in young athletes. Am J Sports Med, 2015.</li>
+    <li>Brenner JS, Watson A. Overuse injuries, overtraining, and burnout in young athletes. Pediatrics, 2024.</li>
+    <li>Gao B e colegas. Lack of sleep and sports injuries in adolescents: a systematic review and meta-analysis. J Pediatr Orthop, 2019.</li>
+    <li>Milewski MD e colegas. Chronic lack of sleep is associated with increased sports injuries in adolescent athletes. J Pediatr Orthop, 2014.</li>
+    <li>von Rosen P e colegas. Multiple factors explain injury risk in adolescent elite athletes. Scand J Med Sci Sports, 2017.</li>
+    <li>Moran A e colegas. Insulin resistance during puberty: results from clamp studies in 357 children. Diabetes, 1999.</li>
+    <li>Amiel SA e colegas. Impaired insulin action in puberty. N Engl J Med, 1986.</li>
+    <li>Wang LL e colegas. Chinese pediatric reference intervals for serum cortisol on IMMULITE 2000. Ann Lab Med, 2018.</li>
+    <li>Debono M e colegas. Modified-release hydrocortisone to provide circadian cortisol profiles. J Clin Endocrinol Metab, 2009.</li>
+    <li>Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. J Am Coll Cardiol, 2001.</li>
+    <li>Mahon AD e colegas. Evaluating the prediction of maximal heart rate in children and adolescents. Res Q Exerc Sport, 2010.</li>
+    <li>Arnaoutis G e colegas. Fluid balance during training in elite young athletes of different sports. J Strength Cond Res, 2015.</li>
+  </ul>
+  </details>
+  <button class="btn sec block" id="fecha-refs">Fechar</button>
+</dialog>
+<script type="module" src="app.js?v=1"></script>
+<footer data-assinatura-autoral="2026-12" style="position:static;display:block;box-sizing:border-box;max-width:100%;padding:.3rem .55rem;font:500 .72rem/1.4 system-ui,sans-serif;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;color:inherit;opacity:.85;flex:0 0 auto">© Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento · Prof. Mário César Nascimento, PhD · Fisiologia Interativa</footer></body>
+</html>

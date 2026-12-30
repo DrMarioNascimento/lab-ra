@@ -121,3 +121,9 @@ Mario corrigiu o sentido do efeito (o exercício **eleva** o cortisol a partir d
 - **Recuperação da FC em duas fases** (ficha 10): τ 0,75 e 18 min, fração rápida 0,36; HRR1 ≈ 32 bpm e queda ≈ 55 bpm aos 5 min. Substitui τ = 2,8 min. A bancada cardiovascular passou a usar a mesma curva.
 - **FC de repouso única**: 54,5 (dia) e 50,5 (noite), sem literais de 55 e 62.
 - A frase "treino de maratona baixa o cortisol de repouso" não existe no código; o texto diz que o repouso não cai e que a resposta à mesma carga absoluta é menor.
+
+## 30/12/2026: Mosaico Alostase · Escola (fechamento da Licenciatura)
+
+- Página nova em `escola/` com `motor/adolescente.js` (14 testes). Quatro personagens (menina e menino, 13 e 16 anos), três rotinas, cinco metas. O jogo do adulto não mudou; o parâmetro de sono do adulto é trocado só durante a conta e volta ao lugar (testado).
+- Números, origens e valores de cenário: `docs/ESCOLA-adolescente.md`.
+- Testado em celular simulado (390 e 320 px), nos 12 perfis. Falta testar em iPhone de verdade. Ícones provisórios (emoji), prompts no mesmo documento.
