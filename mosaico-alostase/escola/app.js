@@ -1,4 +1,4 @@
-// Mosaico Alostase · Escola: o adolescente, a aula de Educação Física e o treino (tela).
+// Mosaico Alostase na Escola: o adolescente, a aula de Educação Física e o treino (tela).
 import { PA, PERSONAGENS, ROTINAS, TIPOS_AULA, HORARIOS_AULA, DIAS, planoPadrao, avaliar, inicioDoSono, treinosDaSemana } from '../motor/adolescente.js?v=1';
 
 const $ = (s) => document.querySelector(s);
@@ -18,7 +18,7 @@ const tela = $('#tela');
 window.__escola = { estado: () => ({ ...S, a: S.p && S.r ? avaliar(pers(), rot(), S.plano) : null }) };
 
 function escolha() {
-  $('#faixa').hidden = true; $('#sub').textContent = 'A semana de quem está na escola';
+  $('#faixa').hidden = true; $('#sub').textContent = 'Uma história na escola';
   tela.innerHTML = `
     <section class="card"><div class="rotulo">1 · Quem é</div>
       <div class="grade g2">${PERSONAGENS.map((p) => `<button class="btn sec perfil ${S.p === p.id ? 'on' : ''}" data-p="${p.id}" aria-pressed="${S.p === p.id}"><span class="emoji">${ICO[p.id]}</span><b>${p.nome}</b></button>`).join('')}</div>

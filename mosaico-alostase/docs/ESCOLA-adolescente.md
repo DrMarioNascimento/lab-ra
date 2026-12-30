@@ -1,4 +1,4 @@
-# Mosaico Alostase · Escola (fechamento da Licenciatura)
+# Mosaico Alostase na Escola (fechamento da Licenciatura)
 
 Endereço: `/mosaico-alostase/escola/`. Usa o motor do Mosaico Alostase (`motor/semana.js`) com um módulo próprio, `motor/adolescente.js`. O jogo do adulto não foi alterado.
 

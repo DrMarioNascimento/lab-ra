@@ -122,7 +122,7 @@ Mario corrigiu o sentido do efeito (o exercício **eleva** o cortisol a partir d
 - **FC de repouso única**: 54,5 (dia) e 50,5 (noite), sem literais de 55 e 62.
 - A frase "treino de maratona baixa o cortisol de repouso" não existe no código; o texto diz que o repouso não cai e que a resposta à mesma carga absoluta é menor.
 
-## 30/12/2026: Mosaico Alostase · Escola (fechamento da Licenciatura)
+## 30/12/2026: Mosaico Alostase na Escola (fechamento da Licenciatura)
 
 - Página nova em `escola/` com `motor/adolescente.js` (14 testes). Quatro personagens (menina e menino, 13 e 16 anos), três rotinas, cinco metas. O jogo do adulto não mudou; o parâmetro de sono do adulto é trocado só durante a conta e volta ao lugar (testado).
 - Números, origens e valores de cenário: `docs/ESCOLA-adolescente.md`.
