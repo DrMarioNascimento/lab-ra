@@ -20,6 +20,10 @@ Jogo solo, para fora de sala, da unidade de membrana e potenciais. A pergunta ap
 | 2 · A régua de milivolts | B: +62, +30, 0, −55, −70, −90, −95 mV | 12 | 7 | 24 s |
 | 3 · O potencial de ação | C: curva com sete trechos (A a G) | 13 | 8 | 22 s |
 | 4 · Dedução na figura | as três | 14 | 8 | 22 s |
+| 5 · A sinapse | D, sinapse química (7 peças) | 12 | 8 | 24 s |
+| 6 · Água e tonicidade | E, a mesma hemácia em três soluções de NaCl | 9 | 7 | 24 s |
+
+As fases 5 e 6 entraram em 30/12/2026 para o jogo cobrir a unidade inteira (sinapse, osmose e tonicidade). Ficam depois da fase 4 para não mexer no progresso já guardado no aparelho de quem jogou.
 
 As figuras são desenhadas em código (`motor/figuras.js`, SVG), com os valores da aula: Na⁺ 142 fora e 14 dentro, K⁺ 4 fora e 140 dentro, repouso −70 mV, limiar −55 mV, pico +30 mV, EK −95 mV, ENa +62 mV, repouso do músculo −90 mV. Na figura da membrana as peças não têm nome: a leitura é pelo desenho e pela legenda.
 

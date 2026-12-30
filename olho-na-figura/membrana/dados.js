@@ -1,10 +1,10 @@
 /* Olho na Figura · Membrana e potenciais · banco de perguntas
-   fig: A membrana · B régua de milivolts · C potencial de ação. ok: zonas aceitas. r: resposta em palavras.
+   fig: A membrana · B régua de milivolts · C potencial de ação · D sinapse química · E hemácia em três soluções. ok: zonas aceitas. r: resposta em palavras.
    bloom: verbo da taxonomia revisada (só nos dados, nunca na tela). mot: pergunta de motivo depois do toque certo (+1, sem perda).
    q_lic, q_bach: a mesma pergunta contada para outro curso. */
 window.ONF = {
-  chave: "olho-na-figura-membrana-v1", titulo: "Membrana e potenciais", icone: "membrana",
-  cores: [["#5fe0c8", "#1ea58d"], ["#6fb6ff", "#2f78d0"], ["#ffd16b", "#e39a1c"], ["#ff9a8a", "#e0574a"]],
+  chave: "olho-na-figura-membrana-v1", titulo: "Membrana, potenciais e sinapse", icone: "membrana",
+  cores: [["#5fe0c8", "#1ea58d"], ["#6fb6ff", "#2f78d0"], ["#ffd16b", "#e39a1c"], ["#ff9a8a", "#e0574a"], ["#c9a6ff", "#8a5fd6"], ["#8fe3ff", "#2f9ec9"]],
   perg: [
     /* ───── Fase 1 · A membrana ───── */
     { id: "a01", bloom: "lembrar", f: 1, fig: "A", q: "De que lado da membrana há mais sódio (Na⁺)?", ok: ["fora"], r: "Fora da célula", pq: "Fora, cerca de 142; dentro, cerca de 14 (mEq/L)." },
@@ -65,6 +65,30 @@ window.ONF = {
     { id: "d11", bloom: "analisar", f: 4, fig: "C", q: "A lidocaína do dentista trava o canal de Na⁺ do nervo. Que trecho da curva deixa de acontecer?", ok: ["subida"], r: "Trecho C: a subida", pq: "Sem Na⁺ entrar, o potencial de ação não nasce e a dor não chega ao cérebro.", mot: { q: "Por que a dor some?", ops: ["Sem a subida, o potencial de ação não nasce nem viaja pelo nervo", "O nervo perde o potencial de repouso"], certa: 0 } },
     { id: "d12", bloom: "analisar", f: 4, fig: "C", q: "Uma droga impede os canais de K⁺ dependentes de voltagem de abrir. Que trecho fica mais lento?", ok: ["descida"], r: "Trecho E: a descida", pq: "É a saída de K⁺ que traz o potencial de volta.", mot: { q: "Por que a descida depende do K⁺?", ops: ["É a saída de K⁺ que leva carga positiva para fora", "É a entrada de Na⁺ que faz a descida"], certa: 0 } },
     { id: "d13", bloom: "analisar", f: 4, fig: "C", q: "Com o K⁺ alto fora da célula por muito tempo, muitos canais de Na⁺ ficam travados. Que trecho fica prejudicado?", ok: ["subida"], r: "Trecho C: a subida", pq: "Com poucos canais de Na⁺ disponíveis, a célula gera menos potenciais de ação: fraqueza e arritmia.", mot: { q: "Por que os canais de Na⁺ ficam travados?", ops: ["O repouso fica menos negativo e a comporta de inativação não destrava", "O K⁺ entope o canal de Na⁺ por fora"], certa: 0 } },
-    { id: "d14", bloom: "analisar", f: 4, fig: "C", q: "O impulso anda para a frente e não volta. Qual trecho, logo atrás da onda, impede a volta?", ok: ["descida", "hiper"], r: "Trechos E e F", pq: "O trecho de trás está refratário: canais de Na⁺ travados e K⁺ saindo." }
+    { id: "d14", bloom: "analisar", f: 4, fig: "C", q: "O impulso anda para a frente e não volta. Qual trecho, logo atrás da onda, impede a volta?", ok: ["descida", "hiper"], r: "Trechos E e F", pq: "O trecho de trás está refratário: canais de Na⁺ travados e K⁺ saindo." },
+    /* ───── Fase 5 · A sinapse ───── */
+    { id: "s01", bloom: "lembrar", f: 5, fig: "D", q: "Onde o neurotransmissor fica guardado antes de ser liberado?", ok: ["vesicula"], r: "Peça C: as vesículas", pq: "Cada vesícula guarda milhares de moléculas de neurotransmissor." },
+    { id: "s02", bloom: "lembrar", f: 5, fig: "D", q: "Qual é o espaço que separa uma célula da outra?", ok: ["fenda"], r: "Peça D: a fenda sináptica", pq: "As duas células não se tocam: o sinal atravessa a fenda." },
+    { id: "s03", bloom: "entender", f: 5, fig: "D", q: "O impulso chegou ao terminal. Qual peça se abre primeiro?", ok: ["canalca"], r: "Peça B: o canal de Ca²⁺", pq: "A despolarização abre os canais de Ca²⁺ dependentes de voltagem.", mot: { q: "Por que o Ca²⁺ entra?", ops: ["Há muito mais Ca²⁺ fora da célula do que dentro", "Uma bomba empurra o Ca²⁺ para dentro"], certa: 0 } },
+    { id: "s04", bloom: "entender", f: 5, fig: "D", q: "O Ca²⁺ entrou. O que se funde com a membrana e solta o conteúdo?", ok: ["vesicula"], r: "Peça C: a vesícula", pq: "O Ca²⁺ dispara a fusão da vesícula: é a exocitose." },
+    { id: "s05", bloom: "entender", f: 5, fig: "D", q: "Onde o neurotransmissor se liga para passar o sinal adiante?", ok: ["receptor"], r: "Peça E: o receptor", pq: "O receptor fica na membrana da célula seguinte." },
+    { id: "s06", bloom: "entender", f: 5, fig: "D", q: "O sinal acabou. Que peça leva o neurotransmissor de volta para o terminal?", ok: ["limpeza"], r: "Peça F: a recaptação", pq: "Tirar o neurotransmissor da fenda é o que encerra o sinal." },
+    { id: "s07", bloom: "entender", f: 5, fig: "D", q: "A sinapse química passa o sinal em um só sentido. De que lado o impulso chega?", ok: ["pre"], r: "Peça A: o terminal que chega", pq: "Só o terminal tem vesículas; só a célula seguinte tem os receptores." },
+    { id: "s08", bloom: "entender", f: 5, fig: "D", q: "O receptor abriu, entrou Na⁺ e o interior ficou menos negativo. Onde isso é medido?", ok: ["pos"], r: "Peça G: a célula seguinte", pq: "É o potencial excitatório: ele aproxima a célula do limiar.", mot: { q: "E se o receptor abrisse canal de Cl⁻?", ops: ["O interior ficaria mais negativo: a célula ficaria mais longe do limiar", "A célula dispararia mais fácil"], certa: 0 } },
+    { id: "s09", bloom: "analisar", f: 5, fig: "D", q: "A toxina botulínica impede a fusão com a membrana. Qual peça deixa de funcionar?", ok: ["vesicula"], r: "Peça C: a vesícula", pq: "Sem fusão, a acetilcolina não sai e o músculo não recebe o comando." },
+    { id: "s10", bloom: "analisar", f: 5, fig: "D", q: "O curare ocupa o lugar da acetilcolina na placa motora e não abre o canal. Em que peça ele pega?", ok: ["receptor"], r: "Peça E: o receptor", pq: "Com o receptor ocupado, o neurotransmissor não tem onde se ligar." },
+    { id: "s11", bloom: "analisar", f: 5, fig: "D", q: "Um inseticida organofosforado bloqueia a enzima que quebra a acetilcolina. Onde ela se acumula?", ok: ["fenda"], r: "Peça D: a fenda", pq: "Sem a acetilcolinesterase, o neurotransmissor fica na fenda e o sinal não para." },
+    { id: "s12", bloom: "analisar", f: 5, fig: "D", q: "A fluoxetina impede a serotonina de voltar para o terminal. Que peça ela bloqueia?", ok: ["limpeza"], r: "Peça F: a recaptação", pq: "Com a recaptação bloqueada, a serotonina fica mais tempo na fenda." },
+
+    /* ───── Fase 6 · Água e tonicidade ───── */
+    { id: "t01", bloom: "lembrar", f: 6, fig: "E", q: "Em qual solução a hemácia mantém o volume?", ok: ["iso"], r: "Frasco B: NaCl 0,9%", pq: "É a solução isotônica: entra e sai a mesma quantidade de água." },
+    { id: "t02", bloom: "entender", f: 6, fig: "E", q: "Em qual solução a água entra na hemácia e ela incha?", ok: ["hipo"], r: "Frasco A: NaCl 0,45%", pq: "Há menos sal fora do que dentro: a água vai para onde há mais soluto.", mot: { q: "Por que a água entra?", ops: ["A água vai para o lado com mais soluto que não atravessa", "O sal empurra a água para dentro"], certa: 0 } },
+    { id: "t03", bloom: "entender", f: 6, fig: "E", q: "Em qual solução a hemácia murcha?", ok: ["hiper"], r: "Frasco C: NaCl 3%", pq: "Há mais sal fora: a água sai da célula." },
+    { id: "t04", bloom: "aplicar", f: 6, fig: "E", q: "O soro fisiológico usado na veia é qual destas?", ok: ["iso"], r: "Frasco B: NaCl 0,9%", pq: "Por ser isotônico, ele não muda o volume das células." },
+    { id: "t05", bloom: "analisar", f: 6, fig: "E", q: "Numa prova longa, a pessoa bebe muita água pura e não repõe sal. O líquido em volta das células fica parecido com qual?", ok: ["hipo"], r: "Frasco A: a solução hipotônica", pq: "O sódio do sangue dilui, a água entra nas células e elas incham." },
+    { id: "t06", bloom: "analisar", f: 6, fig: "E", q: "Suor intenso por horas, sem beber água. O líquido em volta das células fica parecido com qual?", ok: ["hiper"], r: "Frasco C: a solução hipertônica", pq: "O suor leva mais água do que sal: o que fica no corpo concentra." },
+    { id: "t07", bloom: "aplicar", f: 6, fig: "E", q: "Para puxar água de dentro de células inchadas, qual solução se usa na veia?", ok: ["hiper"], r: "Frasco C: NaCl 3%", pq: "A solução hipertônica puxa a água das células para o sangue." },
+    { id: "t08", bloom: "analisar", f: 6, fig: "E", q: "A ureia atravessa a membrana. Uma solução só de ureia, com a mesma concentração do plasma, age na hemácia como qual frasco?", ok: ["hipo"], r: "Frasco A: age como hipotônica", pq: "A ureia entra na célula, a água vai atrás e a hemácia incha. Tem a mesma osmolaridade, mas não a mesma tonicidade." },
+    { id: "t09", bloom: "analisar", f: 6, fig: "E", q: "O soro glicosado a 5% tem a concentração do plasma. Depois que as células consomem a glicose, ele passa a agir como qual frasco?", ok: ["hipo"], r: "Frasco A: age como hipotônica", pq: "Some o soluto e sobra a água, que entra nas células." }
   ]
 };

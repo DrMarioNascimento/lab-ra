@@ -13,8 +13,10 @@
     { n: 1, nome: "A membrana", como: "Quem está fora, quem está dentro e por onde cada um passa.", tempo: 26, sorteia: 8 },
     { n: 2, nome: "A régua de milivolts", como: "Onde fica o repouso, o limiar e cada íon.", tempo: 24, sorteia: 7 },
     { n: 3, nome: "O potencial de ação", como: "Cada trecho da curva é um canal abrindo ou fechando.", tempo: 22, sorteia: 8 },
-    { n: 4, nome: "Dedução na figura", como: "Remédio, veneno e doença: onde cada um pega?", tempo: 22, sorteia: 8 }
-  ];
+    { n: 4, nome: "Dedução na figura", como: "Remédio, veneno e doença: onde cada um pega?", tempo: 22, sorteia: 8 },
+    { n: 5, nome: "A sinapse", como: "Do impulso que chega ao sinal que passa adiante.", tempo: 24, sorteia: 8 },
+    { n: 6, nome: "Água e tonicidade", como: "Três soluções, a mesma hemácia: para onde a água vai?", tempo: 24, sorteia: 7 }
+  ].filter(function (f) { return window.ONF.perg.some(function (p) { return p.f === f.n; }); });
   var BONUS = 3, VIDAS = 3, CORTE = 0.7;
 
   /* ---------- progresso no aparelho ---------- */

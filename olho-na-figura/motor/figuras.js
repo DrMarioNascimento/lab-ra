@@ -89,5 +89,49 @@
     return s + '</svg>';
   }
 
-  window.FIGURAS = { A: figA, B: figB, C: figC };
+  /* ───── D · a sinapse química ───── */
+  var NT = "#c9a6ff", CEL = "#1d3a7a";
+  function figD() {
+    var s = '<svg viewBox="0 0 360 330" class="fig" role="img" aria-label="Sinapse química com sete peças"><rect x="0" y="0" width="360" height="330" rx="16" fill="#14204a"/>';
+    /* terminal que chega e célula seguinte */
+    s += '<path d="M120 0 h120 v44 q52 6 52 56 v26 q0 24 -24 24 h-176 q-24 0 -24 -24 v-26 q0 -50 52 -56z" fill="' + CEL + '" stroke="' + LIP + '" stroke-width="5"/>';
+    s += '<path d="M34 206 h292 q10 0 10 10 v74 q0 10 -10 10 h-292 q-10 0 -10 -10 v-74 q0 -10 10 -10z" fill="' + CEL + '" stroke="' + LIP + '" stroke-width="5"/>';
+    s += z("pre", hit(124, 6, 112, 46, 12), letra(140, 28, "A") + '<path d="M196 14 v22 m-7 -8 l7 9 7 -9" fill="none" stroke="#5fe0c8" stroke-width="3" stroke-linecap="round"/>');
+    /* B canal de cálcio na lateral do terminal */
+    s += z("canalca", hit(22, 68, 78, 62, 12), letra(38, 84, "B") + '<rect x="58" y="88" width="30" height="10" rx="5" fill="#39c9b0" stroke="#0a1024" stroke-width="1.5"/><rect x="58" y="106" width="30" height="10" rx="5" fill="#39c9b0" stroke="#0a1024" stroke-width="1.5"/>' +
+      '<circle cx="36" cy="102" r="4.6" fill="' + CA + '" stroke="#0a1024"/><circle cx="48" cy="112" r="4.6" fill="' + CA + '" stroke="#0a1024"/><circle cx="72" cy="102" r="4.6" fill="' + CA + '" stroke="#0a1024"/>');
+    /* C vesículas */
+    var ves = function (x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="#0d1634" stroke="' + LIP + '" stroke-width="4"/><circle cx="' + (x - 4) + '" cy="' + (y - 3) + '" r="3" fill="' + NT + '"/><circle cx="' + (x + 4) + '" cy="' + (y - 2) + '" r="3" fill="' + NT + '"/><circle cx="' + x + '" cy="' + (y + 5) + '" r="3" fill="' + NT + '"/>'; };
+    s += z("vesicula", hit(112, 70, 120, 66, 12), letra(128, 86, "C") + ves(150, 112) + ves(186, 96) + ves(212, 118));
+    /* F recaptação: a peça que leva o neurotransmissor de volta */
+    s += z("limpeza", hit(244, 92, 78, 76, 12), letra(304, 108, "F") + '<path d="M258 128 h30 v30 h-30z" fill="#ffd16b" stroke="#0a1024" stroke-width="1.5"/><path d="M266 158 v-12 q7 -7 14 0 v12z" fill="#0d1634"/><circle cx="273" cy="150" r="3.4" fill="' + NT + '"/>' +
+      '<path d="M273 124 v-16 m-6 7 l6 -8 6 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>');
+    /* D fenda */
+    s += z("fenda", hit(96, 151, 144, 46, 12), letra(112, 175, "D") + '<circle cx="146" cy="168" r="3.6" fill="' + NT + '"/><circle cx="166" cy="182" r="3.6" fill="' + NT + '"/><circle cx="188" cy="166" r="3.6" fill="' + NT + '"/><circle cx="210" cy="180" r="3.6" fill="' + NT + '"/><circle cx="226" cy="168" r="3.6" fill="' + NT + '"/>');
+    /* E receptores na célula seguinte */
+    var rec = function (x) { return '<rect x="' + (x - 13) + '" y="198" width="9" height="34" rx="4.5" fill="#ff9a5c" stroke="#0a1024" stroke-width="1.5"/><rect x="' + (x + 4) + '" y="198" width="9" height="34" rx="4.5" fill="#ff9a5c" stroke="#0a1024" stroke-width="1.5"/><circle cx="' + x + '" cy="197" r="3.6" fill="' + NT + '" stroke="#0a1024" stroke-width="1"/>'; };
+    s += z("receptor", hit(124, 198, 112, 44, 12), letra(222, 228, "E") + rec(150) + rec(186));
+    /* G a célula seguinte */
+    s += z("pos", hit(40, 250, 280, 46, 12), letra(58, 273, "G") + '<text class="lado2" x="190" y="278">célula seguinte</text>');
+    s += '<g class="leg"><circle cx="20" cy="314" r="5" fill="' + CA + '"/><text x="30" y="318">Ca²⁺</text><circle cx="78" cy="314" r="5" fill="' + NT + '"/><text x="88" y="318">neurotransmissor</text><path d="M206 308 v12 m-5 -6 l5 7 5 -7" fill="none" stroke="#5fe0c8" stroke-width="2.4"/><text x="218" y="318">impulso chegando</text></g>';
+    return s + '</svg>';
+  }
+
+  /* ───── E · a mesma hemácia em três soluções ───── */
+  function figE() {
+    var s = '<svg viewBox="0 0 360 330" class="fig" role="img" aria-label="A mesma hemácia em três soluções de sal"><rect x="0" y="0" width="360" height="330" rx="16" fill="#14204a"/>';
+    s += '<text class="lado2" x="180" y="24">a mesma hemácia, antes de a água se mover</text>';
+    [["hipo", 62, "NaCl 0,45%", 5], ["iso", 180, "NaCl 0,9%", 10], ["hiper", 298, "NaCl 3%", 26]].forEach(function (b, i) {
+      var x = b[1], d = "";
+      for (var k = 0; k < b[3]; k++) { var px = x - 38 + (k * 37) % 77, py = 104 + (k * 53) % 128; if (Math.hypot(px - x, py - 170) > 31) d += '<circle cx="' + px + '" cy="' + py + '" r="2.6" fill="#ffe9a8"/>'; }
+      s += z(b[0], hit(x - 56, 36, 112, 258, 14), letra(x, 54, "ABC"[i]) +
+        '<path d="M' + (x - 44) + ' 78 v150 q0 14 14 14 h60 q14 0 14 -14 v-150" fill="#0f2a5c" stroke="#cfe0ff" stroke-width="3"/><path d="M' + (x - 44) + ' 96 h88" stroke="#8fe3ff" stroke-width="2"/>' + d +
+        '<circle cx="' + x + '" cy="170" r="25" fill="#e0574a" stroke="#0a1024" stroke-width="2"/><circle cx="' + x + '" cy="170" r="10" fill="#b83a30"/>' +
+        '<rect class="pil" x="' + (x - 50) + '" y="254" width="100" height="30" rx="11"/><text class="val" x="' + x + '" y="275" style="font-size:14px">' + b[2] + '</text>');
+    });
+    s += '<g class="leg"><circle cx="20" cy="314" r="4" fill="#ffe9a8"/><text x="30" y="318">sal, que não atravessa a membrana</text><circle cx="262" cy="314" r="7" fill="#e0574a"/><text x="274" y="318">hemácia</text></g>';
+    return s + '</svg>';
+  }
+
+  window.FIGURAS = { A: figA, B: figB, C: figC, D: figD, E: figE };
 })();
