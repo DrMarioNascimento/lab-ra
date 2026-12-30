@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="muscular">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091528">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Caça-Palavras · Músculo | Jogos de Aprendizagem em Fisiologia</title>
+<meta name="description" content="Caça-Palavras · Músculo. Leia as definições do glossário e marque os termos escondidos na grade.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../motor/icone.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../motor/estilo.css?v=20261229">
+</head>
+<body>
+<div id="app">
+<header class="top">
+ <h1><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="m24 24 11 11" stroke="#41b495" stroke-width="8" stroke-linecap="round"/><circle cx="16" cy="16" r="12.5" stroke="#65f5cf" stroke-width="5" fill="#154057"/><path d="M10 16h12m-6-6v12" stroke="#eaffff" stroke-linecap="round" stroke-width="3.5"/><path d="m28 28 7 7" stroke="#ffcd73" stroke-width="7" stroke-linecap="round"/></svg>Fisio<span>Busca</span></h1>
+ <span id="tagline">Jogos de Aprendizagem em Fisiologia</span>
+ <nav>
+  <button id="newgame">Nova partida</button>
+  <button class="icon" id="help" aria-label="Como jogar" title="Como jogar" data-icon="help"></button>
+  <button class="icon" id="full" aria-label="Tela cheia" title="Tela cheia" data-icon="full"></button>
+ </nav>
+</header>
+<main id="game" hidden>
+ <section id="summary">
+  <div class="unittext"><span id="unitTitle"></span><h2 id="theme"></h2></div>
+  <div class="counter"><div class="ring" aria-hidden="true"><span data-icon="check"></span></div><b id="answered"></b></div>
+  <button class="icon" id="zoom" aria-label="Ampliar letras" title="Ampliar letras" data-icon="zoom"></button>
+ </section>
+ <section id="boardWrap" aria-label="Caça-palavras">
+  <div id="board" aria-label="Marque a primeira e a última letra">
+   <div id="plate"><svg id="paint" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg><div id="letters"></div></div>
+  </div>
+  <div id="floating" role="status" hidden></div>
+ </section>
+ <section id="keyPanel" hidden><h2>Grade resolvida</h2><div id="solutions"></div><button class="primary" id="keyReturn">Voltar ao resultado</button></section>
+ <section id="panel" aria-label="Definições do glossário">
+   <div class="cluehead"><button id="allClues" class="icon" title="Ler todas as pistas" aria-label="Ler todas as pistas"><span data-icon="list"></span></button><div id="numbers" role="group" aria-label="Ir direto à pista"></div></div>
+   <div id="clues"></div>
+   <div id="actions">
+    <button id="hint"><span data-icon="bulb"></span><span id="hinttext">Dica</span><span id="remaining"></span></button>
+    <button id="finish"><span data-icon="flag"></span><span id="finishtext">Finalizar</span></button>
+   </div>
+ </section>
+</main>
+<div id="splash">
+ <img src="../motor/icone.webp" alt="" width="96" height="96">
+ <span class="series">Jogos de Aprendizagem em Fisiologia</span>
+ <h2>Caça-Palavras · Músculo</h2><p>Leia as definições do glossário e marque os termos escondidos na grade.</p>
+ <div id="pick" class="pick" hidden>
+  <h3>Qual é o seu curso?</h3>
+  <button data-c="bach">Educação Física Bacharelado</button>
+  <button data-c="lic">Educação Física Licenciatura</button>
+  <button data-c="fisio">Fisioterapia</button>
+ </div>
+ <button class="primary" id="launch" hidden>Escolher partida</button>
+ <small>© Prof. Mário César Nascimento, PhD · Lab-RA</small>
+ <noscript>Ative o JavaScript para iniciar a partida.</noscript>
+</div>
+</div>
+<dialog id="modal" aria-labelledby="mtitle"><div id="inside"></div></dialog><div id="live" class="sr" aria-live="polite"></div>
+<script src="../motor/jogo.js?v=20261229"></script>
+</body></html>
