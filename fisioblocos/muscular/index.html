@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="muscular"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a1830"><meta name="referrer" content="no-referrer">
+<title>FisioBlocos · Músculo | Jogos de Aprendizagem em Fisiologia</title>
+<link rel="icon" type="image/webp" sizes="192x192" href="../motor/icone.webp">
+<link rel="apple-touch-icon" href="../motor/icone.webp">
+<link rel="stylesheet" href="../motor/estilo.css?v=20261230">
+</head>
+<body>
+<div id="shell">
+<header><div class="brand"><i class="glyph"><i></i><i></i><i></i></i><b>Fisio<span>Blocos</span></b></div>
+ <div class="actions">
+ <button class="icon" id="about" aria-label="Como jogar" data-ico="help"></button>
+ <button class="icon" id="fullscreen" aria-label="Tela cheia" data-ico="full"></button>
+ <button class="icon" id="pause" aria-label="Pausar partida" data-ico="pause" hidden></button>
+ </div></header>
+<main id="lobby">
+ <div class="cover">
+  <div id="emblem" aria-hidden="true">
+   <div class="fall"><i class="t c2">A</i><i class="t c4">R</i><i class="t c1">N</i></div>
+   <div class="base"><i class="t c0">A</i><i class="t c4">C</i><i class="t c1">T</i><i class="t c3">I</i><i class="space"></i><i class="space"></i></div>
+  </div>
+  <h1>Fisio<span>Blocos</span></h1>
+  <p class="series">Jogos de Aprendizagem em Fisiologia</p>
+  <p class="slogan">Leia a pista. Gire a peça.<br>Forme a palavra.</p>
+ </div>
+ <section id="choices">
+  <div id="student">
+   <div class="studentHead">
+    <p id="courseName" hidden></p>
+    <select id="course" aria-label="Curso" hidden></select>
+    <h2 id="entryName" tabindex="-1"></h2>
+   </div>
+   <div id="modes" role="group" aria-label="Modalidade"><button id="single" aria-pressed="true">Unidade Atual</button><button id="cumul" aria-pressed="false">Desafio Cumulativo</button></div>
+   <div id="coverage" aria-hidden="true"></div>
+   <p class="small" id="scope" role="status"></p>
+   <div class="levelChoice">
+    <div id="levels" role="group" aria-label="Escolha como jogar">
+     <button id="training" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 6c3-2 6-2 9 0 3-2 6-2 9 0v14c-3-2-6-2-9 0-3-2-6-2-9 0zM12 6v14"/></svg>Treino</button>
+     <button id="slow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4v16M11 4v16M17 4v15m-4-4 4 4 4-4"/></svg>Muito Fácil</button>
+     <button id="easy" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 5l7 6 7-6M5 13l7 6 7-6"/></svg>Fácil</button>
+    </div>
+    <p id="explain" aria-live="polite"></p>
+   </div>
+   <button id="resume" class="soft" hidden></button>
+   <button class="primary" id="play">Jogar com flashcards</button>
+  </div>
+ </section>
+</main>
+<main id="playfield" hidden>
+ <section id="stats"><span id="stage"></span><strong id="points"></strong><span id="total"></span></section>
+ <button id="prompt" aria-label="Ler definição completa e pausar"><span class="promptTop"><b id="topic"></b><b id="size"></b></span><span id="definition"></span><span id="letters"></span></button>
+ <section id="arena" aria-label="Tabuleiro de oito colunas por quatorze linhas">
+  <div id="field" role="img"><div id="lane"></div><div id="stack"></div><div id="shadows"></div><div id="moving"></div><div id="burst"></div></div>
+  <div id="reward" role="status" hidden></div>
+ </section>
+ <section id="guide"><div id="ready" hidden><button class="primary" id="go">Iniciar queda</button></div><div id="msg" role="status" aria-live="polite"></div><button id="hint"></button></section>
+ <nav id="controls" aria-label="Mover a peça">
+  <button data-act="left">Esquerda</button><button data-act="turn">Girar</button><button data-act="right">Direita</button><button data-act="down">Acelerar</button><button data-act="drop">Encaixar</button>
+ </nav>
+ <p id="keyboard">← → Mover &nbsp; ↑ Girar &nbsp; ↓ Acelerar &nbsp; Espaço Encaixar &nbsp; P Pausar</p>
+</main>
+<footer>© Prof. Mário César Nascimento, PhD</footer>
+</div>
+<dialog id="modal" aria-labelledby="dlgtitle"><div id="inside"></div></dialog>
+<noscript>Ative o JavaScript para jogar FisioBlocos.</noscript>
+<script src="../motor/motor.js?v=20261230"></script>
+<script src="../motor/acesso.js?v=20261230"></script>
+<script src="../motor/jogo.js?v=20261230"></script>
+</body></html>
