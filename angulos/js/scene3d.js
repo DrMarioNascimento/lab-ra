@@ -1,3 +1,4 @@
+// Fonte de produção 3D. O ensaio e o visor usam os registros compartilhados em angulos/360/cenas.js.
 // Cena 3D da academia (three.js local). Personagens e equipamentos são modelos GLB (assets/modelos);
 // paredes, piso e textos legíveis (cartaz, maquininha, celular, papéis) são primitivas e texturas em canvas.
 import * as THREE from "../vendor/three.module.min.js";
@@ -256,7 +257,7 @@ export function construirCena(pers) {
   cena.add(modelo("mesa1", MESA1.x, MESA1.z, MESA1.ry));
   cena.add(placa(0.3, 0.42, tex(["Dr. M. A. Ferreira — CRM", "", "▬▬▬▬▬▬▬▬", "▬▬▬▬▬▬", "▬▬▬▬▬▬▬▬▬"], { w: 300, h: 420, bg: "#f8fafc", fg: "#64748b", font: 26, extra: (g) => { g.strokeStyle = "#1d4ed8"; g.lineWidth = 6; g.beginPath(); g.arc(200, 330, 55, 0, Math.PI * 2); g.stroke(); g.font = "700 20px Arial"; g.fillStyle = "#1d4ed8"; g.fillText("CARIMBO", 200, 330); } }), 8.6, 0.795, -6.3, 0.2, -Math.PI / 2));
   cena.add(caixa(0.13, 0.012, 0.24, "#020617", 8.8, 0.795, -6.85, -0.4));
-  cena.add(placa(0.115, 0.22, tex([{ t: "chegou", s: 40, c: "#e2e8f0", b: true }, { t: "o seu ✓", s: 40, c: "#e2e8f0", b: true }], { w: 200, h: 400, bg: "#065f46", extra: (g) => { g.fillStyle = "#94a3b8"; g.font = "600 22px Arial"; g.fillText("19:02", 100, 40); } }), 8.8, 0.803, -6.85, -0.4, -Math.PI / 2));
+  cena.add(placa(0.115, 0.22, tex([{ t: "chegou", s: 40, c: "#e2e8f0", b: true }, { t: "o seu", s: 40, c: "#e2e8f0", b: true }], { w: 200, h: 400, bg: "#065f46", extra: (g) => { g.fillStyle = "#94a3b8"; g.font = "600 22px Arial"; g.fillText("18:58", 100, 40); } }), 8.8, 0.803, -6.85, -0.4, -Math.PI / 2));
   const planilha = ["DESAFIO 90 DIAS — % gordura", `${pers.n.bia}  31% → 24%`, `${pers.n.kaua}  18% → 9%`, "Marcela  28% → 26%", "Joel  25% → 23%", `${pers.n.colega}  21% → 19%`];
   cena.add(placa(1.4, 1.0, tex(planilha.map((t, i) => ({ t, b: i === 0, s: i === 0 ? 30 : 28 })), { w: 560, h: 400, align: "left", bg: "#ffffff", font: 28 }), 11.88, 1.6, -5.0, -Math.PI / 2));
 

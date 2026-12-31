@@ -1,0 +1,33 @@
+:root { color-scheme:dark; --highlight:#91d6ff; --rule:#304864 }
+body { min-height:100dvh; display:grid; place-items:center; background:radial-gradient(90% 90% at 40% 0%,#183453,transparent 85%),#07111f; }
+main { width:min(100%,940px); padding:max(env(safe-area-inset-top),20px) clamp(16px,4vw,36px) max(env(safe-area-inset-bottom),20px); }
+a { color:var(--highlight); text-decoration:none; }
+a:focus-visible { outline:3px solid #ffd972; outline-offset:4px }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header a { padding:10px 0; font-size:.9rem; }
+h1 { font-size:clamp(2rem,6vw,3rem);letter-spacing:-.06em }
+header span { color:var(--highlight);font-weight:500 }
+.intro { color:#ccdef2; margin:6px 0 22px; max-width:55ch; }
+section { display:grid; gap:20px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+article { min-width:0;border:1px solid var(--rule); border-radius:22px; background:#10233d; overflow:hidden; box-shadow:0 8px 24px #02060e33 }
+article img { display:block;width:100%;height:auto;aspect-ratio:2.35;object-fit:cover;object-position:50% 45% }
+article>div {padding:17px 20px 23px}
+small { color:#adc8e3; font-size:.85rem }
+h2 { font-size:1.45rem; margin:4px 0 }
+nav { display:flex; gap:12px; margin-top:20px; flex-wrap:wrap }
+nav a.btn { min-height:46px; display:flex; align-items:center; justify-content:center; padding:10px; font-size:.9rem; flex:1; white-space:nowrap }
+footer { margin-top:22px; color:#acc2db;font-size:.85rem; line-height:1.5 }
+footer p { color:#d1dfef;margin:0 0 8px }
+.solo { max-width:510px }
+.solo section { grid-template-columns:1fr }
+@media(max-width:740px) {
+  main {max-width:500px}
+  section {grid-template-columns:1fr;gap:12px}
+  article img {aspect-ratio:3.4}
+  article>div {padding:11px 14px 18px}
+  h2 {font-size:1.26rem}
+  .intro {margin-bottom:14px;font-size:.93rem}
+  nav {margin-top:12px}
+  footer {margin-top:17px;font-size:.81rem}
+}
+@media(max-width:360px) { nav a.btn {font-size:.8rem} article img {aspect-ratio:4.5} }

@@ -1,14 +1,16 @@
-import { papelById, fotosDoGrupo, destinoRelato, desfecho, placarClassificacao } from "../engine.js";
+import { papelById, fotosDoGrupo, destinoRelato, desfecho, placarClassificacao,
+  podeReunir, relatosPara, consensos, opcoesDaParada, frasesDaFoto, respostaCompleta, acoesCompativeis, revisao } from "../engine.js";
 import { PARADAS } from "../content/roteiro.js";
 import { PESSOAS, FORA, FOTOS, CARTAS, ALTERNATIVAS, PAPEL_NA_SITUACAO, LENTES, DIMENSOES, ABERTURA, CONCLUSAO, txt } from "../content/cena.js";
-import { fotosDaCena } from "../scene3d.js";
+import { fotosDaCena } from "../../../angulos/js/registros.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TAGS = { fato: "Fato", interp: "Interpretação", incerto: "Incerteza" };
+const REVISOES = { mantem: "Manter a escolha do posto", ajusta: "Acrescentar uma medida", abandona: "Trocar a escolha do posto", nova: "Registrar a primeira escolha" };
 const PREV = [["kaua", "o jovem de camiseta laranja"], ["bia", "a mulher de legging rosa"], ["lara", "a estagiária de boné"]];
 
 export function novoLocal() {
-  return { nome: "", parada: 0, ind: { classif: {}, vejo: [], fora: [], vulner: [], vulnerFora: [], deveres: [], prev: {}, cartas: [] }, gf: null, lab: { acoes: [] }, h2: {}, saida: "", verFoto: 0 };
+  return { nome: "", parada: 0, ind: { observacao: "", classif: {}, vejo: [], fora: [], vulner: [], vulnerFora: [], deveres: [], prev: {}, cartas: [] }, gf: null, lab: { acoes: [] }, h2: {}, saida: "", verFoto: 0 };
 }
 
 function hd(st, me) {
@@ -21,31 +23,28 @@ function hd(st, me) {
 const opt = (path, value, cur, label) => `<button class="opt ${cur === value ? "sel" : ""}" data-a="set" data-path="${path}" data-val="${esc(value)}">${label}</button>`;
 const chip = (path, value, arr, label) => `<button class="btn sm ${arr?.includes(value) ? "warn on" : "sec"}" data-a="toggle" data-path="${path}" data-val="${esc(value)}">${label}</button>`;
 
-let falhaGrafica = false;
 function foto(st, fid, { pontos = true, sel = [], path } = {}) {
-  let f;
-  try { if (!falhaGrafica) f = fotosDaCena(st.pers)[fid]; }
-  catch (erro) { falhaGrafica = true; console.error("Não foi possível gerar as imagens 3D", erro); }
-  if (!f) return `<div class="card pill-bad" role="alert">Não foi possível gerar esta imagem 3D neste dispositivo. Atualize a página ou tente outro navegador com aceleração gráfica. A observação depende da imagem.</div>`;
-  const pts = pontos ? Object.entries(f.pontos).map(([pid, c]) => `<button class="hot ${sel.includes(pid) ? "on" : ""}" style="left:${c.x * 100}%;top:${c.y * 100}%" ${path ? `data-a="toggle" data-path="${path}" data-val="${pid}"` : ""} title="${esc(PESSOAS[pid].desc)}">${sel.includes(pid) ? "✓" : ""}</button>`).join("") : "";
-  return `<div class="foto-box"><label class="foto-zoom-controle"><input class="foto-zoom-input" type="checkbox" data-preserve-checked data-key="zoom-${esc(fid)}"><span class="foto-zoom-abrir">⌕ Ampliar imagem</span><span class="foto-zoom-fechar">✕ Fechar imagem</span></label><div class="foto"><img src="${f.url}" alt="${esc(FOTOS[fid].titulo)}">${pts}</div></div><div class="faint" style="font-size:12px;margin-top:-6px">${esc(FOTOS[fid].titulo)}</div>`;
+  const f = fotosDaCena()?.[fid];
+  if (!f) return '<div class="pill-bad" role="alert">Foto indisponível. Reabra o ensaio.</div>';
+  const pts = pontos ? Object.entries(f.pontos).map(([pid, c]) => `<button class="hot ${sel.includes(pid) ? "on" : ""}" style="left:${c.x * 100}%;top:${c.y * 100}%" ${path ? `data-a="toggle" data-path="${path}" data-val="${pid}"` : ""} aria-pressed="${sel.includes(pid)}" aria-label="${esc(PESSOAS[pid].desc)}" title="${esc(PESSOAS[pid].desc)}">${sel.includes(pid) ? "✓" : ""}</button>`).join("") : "";
+  return `<div class="foto-box"><label class="foto-zoom-controle"><input class="foto-zoom-input" type="checkbox" data-preserve-checked data-key="zoom-${esc(fid)}"><span class="foto-zoom-abrir">⌕ Ampliar imagem</span><span class="foto-zoom-fechar">✕ Fechar imagem</span></label><div class="foto"><img src="${f.url}" alt="Fotografia ${esc(fid)} do seu posto">${pts}</div></div><div class="faint" style="font-size:12px;margin-top:-6px">Foto ${esc(fid)}</div>`;
 }
 
 function ancora(st, p) {
   return `<div class="anchor" style="flex-direction:column;align-items:stretch;gap:4px"><span class="faint" style="font-size:12px">DOCUMENTO</span><b style="font:700 15px var(--font);color:var(--o2)">${esc(p.ancora.titulo)}</b><span>${esc(txt(p.ancora.texto, st.pers))}</span></div>`;
 }
 
-function classifForm(path, fids, classif) {
-  return fids.map((fid) => FOTOS[fid].frases.map((fr, i) => {
-    const k = `${fid}:${i}`;
+function classifForm(st, base, fids, classif) {
+  const path = base.path + ".classif";
+  return fids.map((fid) => '<h4 class="muted">Foto ' + fid + '</h4>' + frasesDaFoto(st, base.id, fid).map(({ k, fr }) => {
     return `<div class="card" style="padding:10px 12px"><div style="margin-bottom:6px">${esc(fr.t)}</div><div class="row" style="gap:6px">${Object.entries(TAGS).map(([t, n]) => `<button class="btn sm ${classif[k] === t ? "on" : "sec"}" data-a="setk" data-path="${path}" data-k="${k}" data-val="${t}">${n}</button>`).join("")}</div></div>`;
   }).join("")).join("");
 }
 
 // Usar os marcadores realmente visíveis em cada foto, não apenas os personagens associados ao ângulo.
 function pessoasDas(fids, st) {
-  if (falhaGrafica) return [];
-  const fotos = fotosDaCena(st.pers);
+
+  const fotos = fotosDaCena() || {};
   return [...new Set(fids.flatMap((fid) => Object.keys(fotos[fid]?.pontos || {})))];
 }
 
@@ -54,8 +53,9 @@ function blocoRoteiro(st, base, d, fids, mochila, { grupo = false } = {}) {
   const p = papelById(st.grupos[st.alunos[base.id].grupo].papel);
   const alts = ALTERNATIVAS[p.id];
   return `
-    <h3 class="passo">1 · Fatos e incertezas</h3><p class="faint" style="margin:0">Cada frase é fato (está na imagem), interpretação (é o sentido que você dá) ou incerteza (não dá para saber)?</p>
-    ${classifForm(`${base.path}.classif`, fids, d.classif)}
+    <h3 class="passo">1 · Fatos e incertezas</h3><p class="faint" style="margin:0">Considere apenas a foto indicada. Fato descreve algo visível. Interpretação atribui um sentido. Incerteza reconhece o que fica em aberto.</p>
+    ${grupo ? '<p class="muted">As classificações unânimes já estão marcadas e podem ser revistas. Resolvam as divergências e os itens que ficaram em branco.</p>' : ""}
+    ${classifForm(st, base, fids, d.classif)}
     <h3 class="passo">2 · Envolvidos e afetados</h3><p class="muted" style="margin:0">Quem você vê na cena? Toque nas pessoas da foto ou escolha abaixo.</p>
     <div class="row">${pes.map((pid) => chip(`${base.path}.vejo`, pid, d.vejo, esc(PESSOAS[pid].desc))).join("")}</div>
     <p class="muted" style="margin:6px 0 0">Para você, quem mais é afetado e não aparece?</p><div class="row">${FORA.map((f) => chip(`${base.path}.fora`, f.id, d.fora, esc(f.t))).join("")}</div>
@@ -70,13 +70,8 @@ function blocoRoteiro(st, base, d, fids, mochila, { grupo = false } = {}) {
     ${PREV.map(([k, t]) => `<div class="card" style="padding:10px 12px"><b>${t}</b><div class="dirs" style="margin-top:6px">${[["piora", "piora"], ["igual", "igual"], ["melhora", "melhora"]].map(([v, n]) => `<button class="btn sm ${d.prev?.[k] === v ? "on" : "sec"}" data-a="setk" data-path="${base.path}.prev" data-k="${k}" data-val="${v}">${n}</button>`).join("")}</div></div>`).join("")}
     <h3 class="passo">${grupo ? "O que o grupo faria agora?" : "O que você faria agora?"}</h3>${alts.map((al) => opt(`${base.path}.acao`, al.id, d.acao, esc(txt(al.t, st.pers)))).join("")}
     <h3 class="passo">Por quê?</h3><p class="faint" style="margin:0">${grupo ? "Use pelo menos 2 cartas das mochilas do grupo." : "Escolha até 2 cartas da sua mochila que sustentam a decisão."}</p>
-    <div class="row">${mochila.map((k) => chip(`${base.path}.cartas`, k, d.cartas, "🎒 " + esc(CARTAS[k].nome))).join("") || `<span class="faint">Sua mochila está vazia.</span>`}</div>
-    <textarea data-in="${base.path}.porque" data-key="${base.path}-porque" placeholder="Justifique com suas palavras">${esc(d.porque || "")}</textarea>`;
-}
-
-function completo(d, fids, minCartas = 0) {
-  const nFr = fids.reduce((n, f) => n + FOTOS[f].frases.length, 0);
-  return d && Object.keys(d.classif || {}).length >= nFr && d.papel && d.acao && PREV.every(([k]) => d.prev?.[k]) && (d.cartas || []).length >= minCartas && (d.porque || "").trim().length > 3;
+    <div class="row">${mochila.map((k) => grupo ? chip("gf.cartas", k, d.cartas, "🎒 " + esc(CARTAS[k].nome)) : `<button class="btn sm ${d.cartas.includes(k) ? "warn on" : "sec"}" data-a="toggleMax" data-path="ind.cartas" data-max="2" data-val="${k}">🎒 ${esc(CARTAS[k].nome)}</button>`).join("") || `<span class="faint">Sua mochila está vazia.</span>`}</div>
+    <textarea data-in="${base.path}.porque" data-key="${base.path}-porque" placeholder="Indique a fonte, o limite da informação e o motivo da escolha.">${esc(d.porque || "")}</textarea>`;
 }
 
 export function renderAluno(st, id, loc) {
@@ -113,7 +108,7 @@ export function renderAluno(st, id, loc) {
         <h2>${pa.titulo}</h2><p>${pa.texto}</p>
         <div class="card"><b>Cartas desta parada</b><p class="faint" style="margin:2px 0 8px">Você só leva 3 cartas para o posto. Escolha com cuidado.</p>
         <div class="row">${pa.cartas.map((k) => `<button class="btn sm ${mochila.includes(k) ? "warn on" : "sec"}" data-a="mochila" data-val="${k}" ${!mochila.includes(k) && mochila.length >= 3 ? "disabled" : ""}>🎒 ${esc(CARTAS[k].nome)}</button>`).join("")}</div></div>
-        <div class="card"><b>${pa.pergunta.q}</b>${pa.pergunta.op.map((o, k) => `<button class="opt ${resp == null ? "" : k === pa.pergunta.certa ? "right" : resp === k ? "wrong" : ""}" data-a="viagemResp" data-val="${k}" ${resp != null ? "disabled" : ""}>${o}</button>`).join("")}
+        <div class="card"><b>${pa.pergunta.q}</b>${opcoesDaParada(st, id, pa).map((k) => `<button class="opt ${resp == null ? "" : k === pa.pergunta.certa ? "right" : resp === k ? "wrong" : ""}" data-a="viagemResp" data-val="${k}" ${resp != null ? "disabled" : ""}>${esc(pa.pergunta.op[k])}</button>`).join("")}
         ${resp != null ? `<p class="${resp === pa.pergunta.certa ? "pill-ok" : "pill-bad"}">${resp === pa.pergunta.certa ? "Isso." : "Não foi dessa vez."}</p><p class="muted">${pa.pergunta.fb}</p>` : ""}</div>
         <div class="row"><button class="btn sec grow" data-a="parada" data-val="-1" ${i === 0 ? "disabled" : ""}>Anterior</button>${i < PARADAS.length - 1 ? `<button class="btn grow" data-a="parada" data-val="1">Próxima</button>` : `<button class="btn ok grow" data-a="concluirViagem" ${!PARADAS.every((p) => r[p.id] != null) || mochila.length < 2 || st.resp[id].viagem.concluida ? "disabled" : ""}>${st.resp[id].viagem.concluida ? "Viagem concluída ✓" : "Concluir viagem"}</button>`}</div>
         ${i === PARADAS.length - 1 ? `<p class="faint">${st.resp[id].viagem.concluida ? "Pronto! Aguarde o professor. Você ainda pode voltar para revisar suas cartas." : "Responda às sete paradas e leve pelo menos duas cartas para concluir."}</p>` : ""}`;
@@ -128,34 +123,50 @@ export function renderAluno(st, id, loc) {
       const ind = st.resp[id].posto;
       const todas = fotosDoGrupo(g);
       const topo = `<h2>${esc(p.nome)}</h2><p class="muted">${esc(p.abertura)}</p>`;
-      if (!ind) {
-        const imagem = foto(st, minha, { sel: loc.ind.vejo, path: "ind.vejo" });
-        if (falhaGrafica) { b = topo + imagem; break; }
-        b = topo + imagem + ancora(st, p) + `<div class="sep"></div><h3 style="color:var(--o2)">Sua resposta individual</h3>` +
+      if (g.dispensados?.includes(id)) {
+        b = topo + '<p class="muted">O professor liberou a síntese sem a sua resposta. A etapa individual foi encerrada.</p>';
+      } else if (!ind) {
+        const imagem = foto(st, minha, { pontos: !!loc.observou, sel: loc.ind.vejo, path: "ind.vejo" });
+        if (!fotosDaCena()?.[minha]) { b = topo + imagem; break; }
+        if (!loc.observou) {
+          b = topo + imagem +
+            `<h3 class="passo">Antes das alternativas</h3>
+             <label for="obs-${id}">O que você vê? Localize um detalhe da foto e diga o que não consegue concluir.</label>
+             <textarea id="obs-${id}" data-in="ind.observacao" data-key="observacao" maxlength="240" placeholder="Vejo… Não consigo saber…">${esc(loc.ind.observacao)}</textarea>
+             <button class="btn block" data-a="observar" ${loc.ind.observacao.trim().length > 3 ? "" : "disabled"}>Registrar e classificar</button>`;
+          break;
+        }
+        b = topo + imagem + `<div class="card"><b>Seu registro inicial</b><p>${esc(loc.ind.observacao)}</p></div>` + ancora(st, p) + `<div class="sep"></div><h3 style="color:var(--o2)">Sua resposta individual</h3>` +
           blocoRoteiro(st, { id, path: "ind" }, loc.ind, [minha], mochila) +
-          `<button class="btn ok block" data-a="postoInd" ${completo(loc.ind, [minha]) ? "" : "disabled"}>Enviar minha resposta</button>`;
+          `<button class="btn ok block" data-a="postoInd" ${respostaCompleta(loc.ind, [minha], 0, mochila) ? "" : "disabled"}>Enviar minha resposta</button>`;
+      } else if (!podeReunir(st, g)) {
+        const n = g.membros.filter((m) => st.resp[m].posto).length;
+        b = topo + foto(st, minha, { pontos: false }) + `<p class="pill-ok">Resposta individual enviada · ${n} de ${g.membros.length}</p>
+          <p>As demais imagens aparecerão aqui quando o grupo terminar. Até lá, guarde sua observação.</p>`;
       } else if (souLider && !g.h1) {
-        if (!loc.gf) loc.gf = { ...structuredClone(ind), cartas: [], relato: { vimos: [], naoSabemos: "", preocupa: "" } };
+        if (!loc.gf) loc.gf = { ...structuredClone(ind), classif: consensos(st, g), porque: "", cartas: [], relato: { vimos: [], naoSabemos: "", preocupa: "" } };
         const membros = g.membros.map((m) => st.resp[m].posto).filter(Boolean);
         const cont = (f) => { const c = {}; membros.forEach((o) => [].concat(f(o)).forEach((x) => x && (c[x] = (c[x] || 0) + 1))); return Object.entries(c).sort((a, b2) => b2[1] - a[1]); };
         const cartasGrupo = [...new Set(g.membros.flatMap((m) => st.resp[m].viagem.mochila))];
-        const frasesGrupo = todas.flatMap((fid) => FOTOS[fid].frases.map((fr, i) => ({ k: `${fid}:${i}`, fr })));
+        const frasesGrupo = todas.flatMap((fid) => frasesDaFoto(st, id, fid));
         const rel = loc.gf.relato;
         const imagens = todas.map((fid) => foto(st, fid, { sel: loc.gf.vejo, path: "gf.vejo" })).join("");
-        if (falhaGrafica) { b = topo + imagens; break; }
+        if (!todas.every(fid => fotosDaCena()?.[fid])) { b = topo + imagens; break; }
         b = topo + `<div class="galeria">${imagens}</div>` + ancora(st, p) +
           `<div class="card"><b>Respostas individuais (${membros.length}/${g.membros.length})</b>
+          ${g.membros.filter((m) => st.resp[m].posto).map((m) => `<p style="margin:5px 0"><b>${g.fotoDe[m]}</b> · ${esc(st.resp[m].posto.observacao)}</p>`).join("")}
+          <div class="sep"></div>
           ${cont((o) => o.acao).map(([k, n]) => `<div class="row" style="justify-content:space-between"><span>${esc(txt(ALTERNATIVAS[p.id].find((a) => a.id === k)?.t, st.pers))}</span><b>${n}</b></div>`).join("")}<div class="sep"></div>
           ${cont((o) => o.papel).map(([k, n]) => `<div class="row" style="justify-content:space-between"><span class="muted">${PAPEL_NA_SITUACAO[k]}</span><b>${n}</b></div>`).join("")}<div class="sep"></div>
           <span class="faint">Vulneráveis apontados:</span> ${cont((o) => [...(o.vulner || []), ...(o.vulnerFora || [])]).map(([k, n]) => `<span class="chip">${esc(PESSOAS[k]?.desc || FORA.find((f) => f.id === k)?.t)} · ${n}</span>`).join(" ") || "—"}</div>
           <h3 style="color:var(--o2)">Resposta do grupo (só você envia)</h3>` +
           blocoRoteiro(st, { id, path: "gf" }, loc.gf, todas, cartasGrupo, { grupo: true }) +
-          `<h3 class="passo">Relato para outro papel</h3><p class="faint" style="margin:0">Seu relato vai para: <b>${esc(papelById(st.grupos[destinoRelato(st, g)]?.papel)?.nome || "—")}</b>. Ele não vê as suas fotos, só o relato.</p>
-          <p class="muted" style="margin:6px 0 0">O que vimos (até 3 frases):</p>
-          ${frasesGrupo.map(({ k, fr }) => `<button class="opt ${rel.vimos.includes(k) ? "sel" : ""}" data-a="toggleMax" data-path="gf.relato.vimos" data-val="${k}" data-max="3">${esc(fr.t)}</button>`).join("")}
-          <textarea data-in="gf.relato.naoSabemos" data-key="rel-ns" maxlength="140" placeholder="O que não sabemos">${esc(rel.naoSabemos)}</textarea>
+          `<h3 class="passo">Relato para outro papel</h3><p class="faint" style="margin:0">${destinoRelato(st, g) ? `Quem recebe o texto sem as fotos é <b>${esc(papelById(st.grupos[destinoRelato(st, g)].papel).nome)}</b>.` : "Há só um grupo. Guardem a síntese para o debate."} Evitem identificar pessoas ou divulgar dados privados.</p>
+          <p class="muted" style="margin:6px 0 0">O que vimos (até 3 frases). Registrem também uma dúvida.</p>
+          ${frasesGrupo.map(({ k, fr }) => `<button class="opt ${rel.vimos.includes(k) ? "sel" : ""}" data-a="toggleMax" data-path="gf.relato.vimos" data-val="${k}" data-max="3">${esc(k.split(":")[0])} · ${esc(fr.t)}</button>`).join("")}
+          <textarea data-in="gf.relato.naoSabemos" data-key="rel-ns" maxlength="140" placeholder="O que não sabemos? (obrigatório)">${esc(rel.naoSabemos)}</textarea>
           <textarea data-in="gf.relato.preocupa" data-key="rel-pr" maxlength="140" placeholder="Quem nos preocupa e por quê">${esc(rel.preocupa)}</textarea>
-          <button class="btn ok block" data-a="h1" ${completo(loc.gf, todas, 2) && rel.vimos.length ? "" : "disabled"}>Enviar pelo grupo</button>`;
+          <button class="btn ok block" data-a="h1" ${respostaCompleta(loc.gf, todas, 2, cartasGrupo) && rel.vimos.length && rel.naoSabemos.trim().length > 3 ? "" : "disabled"}>Enviar pelo grupo</button>`;
       } else {
         b = topo + `<p class="pill-ok">Sua resposta foi enviada. Agora o grupo vê todas as fotos do papel:</p><div class="galeria">${todas.map((fid) => foto(st, fid, { pontos: false })).join("")}</div>` + ancora(st, p) +
           (g.h1 ? `<div class="card"><b>O grupo enviou</b><p>${esc(txt(ALTERNATIVAS[p.id].find((a) => a.id === g.h1.acao)?.t, st.pers))}</p></div>` : `<p class="muted">Discutam. ${souLider ? "" : `Quem envia é ${esc(st.alunos[g.lider].nome)}.`}</p>`);
@@ -163,43 +174,44 @@ export function renderAluno(st, id, loc) {
       break;
     }
     case "canais": {
-      const recebidos = Object.values(st.grupos).filter((x) => x.relato && destinoRelato(st, x) === g.id);
+      const recebidos = relatosPara(st, g);
       const para = st.grupos[destinoRelato(st, g)];
-      b = `<h2>Canais</h2><p class="muted">Vocês não viram estas fotos. Só receberam o que outro papel contou.</p>
+      b = `<h2>Canais</h2><p class="muted">${recebidos.length ? "O outro grupo enviou um relato sem as fotos. O que você pediria para confirmar?" : "Sem relato externo. O que vocês perguntariam e a quem?"}</p>
         ${recebidos.map((x) => `<div class="card"><b>✉ De: ${esc(papelById(x.papel).nome)}</b><div class="faint" style="font-size:12px;margin-top:6px">O que viram</div><ul style="margin:4px 0 0 18px;padding:0">${x.relato.vimos.map((k) => { const [f, i] = k.split(":"); return `<li>${esc(FOTOS[f].frases[+i].t)}</li>`; }).join("")}</ul>
-          ${x.relato.naoSabemos ? `<div class="faint" style="font-size:12px;margin-top:6px">O que não sabem</div><p style="margin:2px 0">${esc(x.relato.naoSabemos)}</p>` : ""}${x.relato.preocupa ? `<div class="faint" style="font-size:12px;margin-top:6px">Quem os preocupa</div><p style="margin:2px 0">${esc(x.relato.preocupa)}</p>` : ""}</div>`).join("") || `<p class="faint">Nenhum relato chegou para o seu papel.</p>`}
+          ${x.relato.naoSabemos ? `<div class="faint" style="font-size:12px;margin-top:6px">O que não sabem</div><p style="margin:2px 0">${esc(x.relato.naoSabemos)}</p>` : ""}${x.relato.preocupa ? `<div class="faint" style="font-size:12px;margin-top:6px">Quem os preocupa</div><p style="margin:2px 0">${esc(x.relato.preocupa)}</p>` : ""}</div>`).join("") || (g.lacuna ? `<p class="pill-ok">${esc(g.lacuna)}</p>` : souLider ? `<textarea data-in="lacuna" data-key="lacuna" maxlength="180" placeholder="Pediríamos…">${esc(loc.lacuna)}</textarea>` : "Conversem com o líder para registrar uma pergunta.")}
         ${g.relato && para ? `<p class="faint">O relato do seu grupo foi para: ${esc(papelById(para.papel).nome)}.</p>` : ""}
-        ${souLider && !g.ciente ? `<button class="btn block" data-a="ciente">Lemos os relatos</button>` : g.ciente ? `<p class="pill-ok">Relatos lidos.</p>` : ""}`;
+        ${souLider && !g.ciente ? `<button class="btn block" data-a="ciente" ${recebidos.length || loc.lacuna?.trim().length > 3 ? "" : "disabled"}>${recebidos.length ? "Lemos o relato" : "Enviar pergunta"}</button>` : g.ciente && !g.lacuna ? `<p class="pill-ok">Relato lido.</p>` : ""}`;
       break;
     }
     case "laboratorio": {
       const lente = LENTES[g.i % LENTES.length];
       const alts = ALTERNATIVAS[p.id];
       if (!loc.lab.init) { loc.lab = { init: true, acoes: g.h1?.acao ? [g.h1.acao] : [] }; }
+      const mudanca = revisao(g, loc.lab.acoes);
       const sim = desfecho(st, { papel: p.id, h2: { acoes: loc.lab.acoes } });
       const ruins = Object.entries(sim).filter(([, v]) => v.estado === "mal");
       b = `<h2>Laboratório de decisões</h2><div class="card"><span class="chip law">Lente do grupo: ${lente.nome}</span><p style="margin:8px 0 0">${lente.q}</p></div>
-        <h3 class="passo">Teste até 2 ações do seu papel</h3>${alts.map((al) => `<button class="opt ${loc.lab.acoes.includes(al.id) ? "sel" : ""}" data-a="labToggle" data-val="${al.id}">${esc(txt(al.t, st.pers))}</button>`).join("")}
+        <h3 class="passo">Teste até duas ações compatíveis</h3><p class="faint">Desmarque uma ação para testar outras opções.</p>${alts.map((al) => `<button class="opt ${loc.lab.acoes.includes(al.id) ? "sel" : ""}" data-a="labToggle" data-val="${al.id}" ${loc.lab.acoes.includes(al.id) || acoesCompativeis(p.id, [...loc.lab.acoes, al.id]) ? "" : "disabled"}>${esc(txt(al.t, st.pers))}</button>`).join("")}
         <div class="card"><b>Se só o seu papel agir assim, em duas semanas…</b>
-          ${Object.entries(DIMENSOES).map(([k, d]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(d.curto)}</span><b class="${sim[k].estado === "bem" ? "pill-ok" : sim[k].estado === "mal" ? "pill-bad" : "muted"}">${sim[k].estado === "bem" ? "melhora" : sim[k].estado === "mal" ? "segue em risco" : "fica no ar"}</b></div>`).join("")}
-          ${ruins.length ? `<p class="faint" style="margin-top:8px">O que segue em risco não se resolve só pelo seu papel. Outro papel vai precisar agir.</p>` : ""}</div>
-        ${souLider && !g.h2 ? `<h3 style="color:var(--o2)">Decisão do grupo</h3>${[["mantem", "Manter o que decidimos no posto"], ["ajusta", "Ajustar"], ["abandona", "Abandonar e trocar"]].map(([k, t]) => opt("h2.decisao", k, loc.h2.decisao, t)).join("")}
-          <p class="faint" style="margin:0">As ações enviadas são as que estão marcadas acima.</p>
+          ${Object.entries(DIMENSOES).map(([k, d]) => `<div class="row" style="justify-content:space-between;margin-top:6px"><span>${esc(d.curto)}</span><b class="${sim[k].estado === "bem" ? "pill-ok" : sim[k].estado === "mal" ? "pill-bad" : "muted"}">${sim[k].estado === "bem" ? "proteção" : sim[k].estado === "neutro" ? "em aberto" : sim[k].v < d.inicio && k !== "processo" ? "risco menor" : "em risco"}</b></div>`).join("")}
+          ${ruins.length ? `<p class="faint" style="margin-top:8px">Qual risco ainda precisaria da participação de outro papel?</p>` : ""}</div>
+        ${souLider && !g.h2 ? `<h3 style="color:var(--o2)">Decisão do grupo</h3><p>${loc.lab.acoes.length ? REVISOES[mudanca] : "Escolha uma ação para comparar."}</p>
+          <p class="faint" style="margin:0">O sistema compara as ações marcadas com a escolha inicial. Selecione pelo menos duas cartas para justificar.</p>
           <div class="row">${[...new Set(g.membros.flatMap((m) => st.resp[m].viagem.mochila))].map((k) => chip("h2.cartas", k, loc.h2.cartas, "🎒 " + esc(CARTAS[k].nome))).join("")}</div>
           <textarea data-in="h2.porque" data-key="h2p" placeholder="O que fez vocês manterem ou mudarem?">${esc(loc.h2.porque || "")}</textarea>
-          <button class="btn ok block" data-a="h2" ${loc.h2.decisao && loc.lab.acoes.length && (loc.h2.cartas || []).length >= 2 && (loc.h2.porque || "").trim().length > 3 ? "" : "disabled"}>Enviar decisão do grupo</button>`
-          : g.h2 ? `<p class="pill-ok">O grupo decidiu: ${{ mantem: "manter", ajusta: "ajustar", abandona: "abandonar e trocar" }[g.h2.decisao]}.</p>` : `<p class="muted">Explorem juntos. Quem envia é ${esc(st.alunos[g.lider].nome)}.</p>`}`;
+          <button class="btn ok block" data-a="h2" ${acoesCompativeis(p.id, loc.lab.acoes) && (loc.h2.cartas || []).length >= 2 && (loc.h2.porque || "").trim().length > 3 ? "" : "disabled"}>Enviar decisão do grupo</button>`
+          : g.h2 ? `<p class="pill-ok">O grupo decidiu: ${{ mantem: "manter", ajusta: "ajustar", abandona: "abandonar e trocar", nova: "registrar a primeira decisão" }[g.h2.decisao]}.</p>` : `<p class="muted">Explorem juntos. Quem envia é ${esc(st.alunos[g.lider].nome)}.</p>`}`;
       break;
     }
     case "confronto": case "linhas": {
       const pl = placarClassificacao(st.resp[id].posto?.classif);
       b = `<span class="chip">Olhe o telão</span><h2>${st.fase === "confronto" ? "A cena inteira" : "Duas semanas depois"}</h2>
-        <div class="card"><b>Você, na sua foto</b><p>Acertou ${pl.ok} de ${pl.tot} na separação entre fato, interpretação e incerteza.</p>${!pl.tot ? `<p class="faint">Nenhuma classificação foi enviada.</p>` : pl.interpComoFato ? `<p class="pill-bad">Marcou ${pl.interpComoFato} interpretação(ões) como fato.</p>` : `<p class="pill-ok">Não tratou interpretação como fato.</p>`}</div>`;
+        <div class="card"><b>Você, na sua foto</b><p>Acertou ${pl.ok} de ${pl.tot} na separação entre fato, interpretação e incerteza.</p>${!pl.tot ? `<p class="faint">Nenhuma classificação foi enviada.</p>` : pl.interpComoFato || pl.incertoComoFato ? `<p class="pill-bad">Marcadas como fato · interpretações ${pl.interpComoFato} · incertezas ${pl.incertoComoFato}</p>` : `<p class="pill-ok">Você distinguiu fatos de hipóteses e dúvidas.</p>`}</div>`;
       break;
     }
     case "integracao": {
       const env = st.resp[id].saida;
-      b = `<p class="big">${esc(CONCLUSAO)}</p><h2>Bilhete de saída</h2>${env ? `<p class="pill-ok">Enviado.</p><p class="muted">${esc(env)}</p>` : `<p>O que você tratou como fato e era interpretação? Isso mudou a sua decisão?</p><textarea data-in="saida" data-key="saida">${esc(loc.saida)}</textarea><button class="btn ok block" data-a="saida" ${loc.saida.trim().length > 3 ? "" : "disabled"}>Enviar</button>`}`;
+      b = `<p class="big">${esc(CONCLUSAO)}</p><h2>Bilhete de saída</h2>${env ? `<p class="pill-ok">Enviado.</p><p class="muted">${esc(env)}</p>` : `<p>Que observação você manteria ou mudaria? Qual é o limite dela e como isso afeta sua decisão?</p><textarea data-in="saida" data-key="saida">${esc(loc.saida)}</textarea><button class="btn ok block" data-a="saida" ${loc.saida.trim().length > 3 ? "" : "disabled"}>Enviar</button>`}`;
       break;
     }
     default: b = "";
@@ -226,9 +238,10 @@ export function acaoAluno(a, el, ctx) {
     case "concluirViagem": dispatch({ t: "concluirViagem", id }); return true;
     case "viagemResp": dispatch({ t: "viagemResp", id, parada: PARADAS[loc.parada].id, op: +el.dataset.val }); return true;
     case "mochila": dispatch({ t: "mochila", id, carta: el.dataset.val }); return true;
+    case "observar": if (loc.ind.observacao.trim().length > 3) loc.observou = true; return true;
     case "postoInd": dispatch({ t: "postoInd", id, dados: structuredClone(loc.ind) }); return true;
     case "h1": { const { relato, ...dados } = structuredClone(loc.gf); dispatch({ t: "h1", id, dados, relato }); return true; }
-    case "ciente": dispatch({ t: "ciente", id }); return true;
+    case "ciente": dispatch({ t: "ciente", id, lacuna: loc.lacuna }); return true;
     case "h2": dispatch({ t: "h2", id, dados: { ...structuredClone(loc.h2), acoes: [...loc.lab.acoes] } }); return true;
     case "saida": dispatch({ t: "saida", id, texto: loc.saida }); return true;
     default: return false;

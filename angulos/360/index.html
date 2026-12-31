@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a111e">
 <meta name="description" content="Explore a academia e a escola em 360° e compare o que cada pessoa consegue ver.">
 <title>Ângulos · 360° | Lab-RA</title>
-<link rel="preload" as="script" href="cenas.js?v=1">
+<link rel="preload" as="script" href="cenas.js?v=2">
 <style>
 :root{color-scheme:dark;--font-size-base:16px;--bg:#0a111e;--ink:#f2f6ff;--dim:#b7c4d6;--accent:#63baff;--edge:#32435a;--panel:#182639}
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ button[aria-label]{padding:0;width:44px}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 label{display:grid;gap:5px;font-weight:550;font-size:14px;color:var(--dim)}
 select{width:100%;min-width:0;font-size:16px;font-weight:500;padding:0 28px 0 13px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23b7c4d6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 9px center/18px}
-#angulos-corrigido .at-choice:has([data-view]){display:grid;grid-template-columns:1fr 1.1fr 1.15fr}
+#angulos-corrigido #at-modes{display:grid;grid-template-columns:1fr 1.1fr 1.15fr}
 [data-view]{padding:0 6px;white-space:nowrap;flex:1}
 #at-status{font-weight:550;font-size:15px;line-height:1.3;text-wrap:balance}
 #at-alt{justify-content:center}
@@ -37,8 +37,8 @@ canvas,img{border-radius:12px}
 canvas{background:var(--panel);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 footer{font-size:13px;line-height:1.5;color:var(--dim);text-align:center;margin-top:5px}
 #at-hint{font-size:13px;text-align:center;color:var(--dim);margin:0}
-@media(max-width:380px){button{font-size:14px;padding:0 11px}#at-variants button{padding:0 8px}#at-status{font-size:14px}}
-@media(max-width:355px){select{padding-left:9px;background-position:right 5px center;padding-right:22px}#angulos-corrigido #at-actions{gap:4px;justify-content:space-around}#angulos-corrigido #at-actions .at-choice{gap:4px}#at-variants button{padding:0 7px}#at-hint{font-size:12px}h1{font-size:22px}}
+@media(max-width:380px){button{font-size:14px;padding:0 11px}button.at-wide{padding:0 8px}#at-status{font-size:14px}}
+@media(max-width:355px){select{padding-left:9px;background-position:right 5px center;padding-right:22px}#angulos-corrigido #at-actions{gap:4px;justify-content:space-around}#angulos-corrigido #at-actions .at-choice{gap:4px}button.at-wide{padding:0 7px}#at-hint{font-size:12px}h1{font-size:22px}}
 @media(min-width:600px){main{width:min(100%,860px,max(570px,calc((100svh - 432px)*1.5)))}}
 @media(max-height:680px){body #angulos-corrigido{gap:7px}footer{margin-top:0}body{padding-block:5px}}
 @media(orientation:landscape) and (min-width:550px) and (max-height:540px){
@@ -49,7 +49,7 @@ footer{font-size:13px;line-height:1.5;color:var(--dim);text-align:center;margin-
  #angulos-corrigido #at-actions{grid-row:6;grid-column:2;justify-self:center;width:min(100%,calc(150svh - 112px))}
  #angulos-corrigido #at-pair[data-perfil=true]{width:min(100%,calc(175svh - 100px))}
  #angulos-corrigido #at-pair:has(#at-new:not([hidden])){grid-template-columns:1fr 1fr}
- #angulos-corrigido #at-variants button,#angulos-corrigido button[data-view]{font-size:14px;padding:0 6px}
+ #angulos-corrigido button[data-view]{font-size:14px;padding:0 6px}
  #angulos-corrigido #at-actions .at-choice{gap:4px}
  #angulos-corrigido .at-select{grid-template-columns:41fr 59fr}
  #angulos-corrigido select{padding-left:9px;padding-right:20px;background-position:right 5px center}
@@ -73,6 +73,47 @@ footer{font-size:13px;line-height:1.5;color:var(--dim);text-align:center;margin-
 #angulos-corrigido .at-choice{display:flex;gap:calc(var(--font-size-base)*.4);flex-wrap:wrap;align-items:center}
 #angulos-corrigido .at-pager{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--font-size-base)*.5)}
 #angulos-corrigido #at-status{text-align:center}
+#angulos-corrigido .at-zoom{width:100%;display:block;position:relative;padding:0;border:0;cursor:zoom-in;background:transparent;box-shadow:none;border-radius:12px}
+.at-zoom span{position:absolute;bottom:6px;right:6px;padding:4px;border-radius:50%;background:#071622bf;display:grid}
+.at-zoom svg{width:18px;height:18px}
+#angulos-corrigido #at-actions{flex-wrap:nowrap}
+#at-actions .at-choice{flex-wrap:nowrap}
+#at-wide{padding-inline:11px}
+canvas:focus-visible,#at-zoom-box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#at-hint{min-height:1.35em}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+dialog{color:var(--ink);background:var(--bg);border-radius:18px;border:1px solid var(--edge);padding:18px;max-width:min(90vw,380px);margin:auto}
+dialog::backdrop{background:#020612d6}
+#at-route h2{font-size:19px;margin:0 0 8px}
+#at-route p{color:var(--dim);margin:0 0 14px}
+#at-route #at-cancel{margin-top:14px;width:100%;color:var(--accent)}
+#at-zoom{padding:max(env(safe-area-inset-top),8px) max(env(safe-area-inset-right),8px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),8px);width:100vw;height:100vh;height:100dvh;max-height:none;max-width:none;border:0;border-radius:0}
+#at-zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+#at-zoom-bar{display:flex;align-items:center;gap:6px}
+#at-zoom-bar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#at-zoom-bar button{font-size:22px}
+#at-zoom-bar button:disabled{opacity:.4}
+#at-close{background:var(--accent);color:var(--bg)}
+#at-zoom-box{display:flex;overflow:auto;overscroll-behavior:contain;border-radius:10px}
+#angulos-corrigido #at-zoom-img{flex:none;margin:auto;max-width:none;aspect-ratio:auto;border-radius:0}
+@media (max-width:599px) and (orientation:portrait){
+  #angulos-corrigido .at-photos:not([data-perfil=true]):has(#at-new:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #angulos-corrigido .at-photos:has(#at-new:not([hidden])) .at-zoom span{right:4px;bottom:4px}
+}
+body.at-room{display:block;min-height:0;padding:4px}
+.at-room main{width:100%;height:calc(100vh - 8px);height:calc(100dvh - 8px)}
+body.at-room #angulos-corrigido{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;align-items:center}
+.at-room #angulos-corrigido .at-select{grid-template-columns:1fr;grid-column:1;grid-row:1}
+.at-room #angulos-corrigido #at-modes{display:flex;flex-wrap:nowrap;grid-column:2;grid-row:1}
+.at-room #angulos-corrigido #at-image,.at-room #angulos-corrigido #at-pair{grid-column:1/-1;grid-row:2;width:auto;min-height:0;height:100%;max-width:100%;justify-self:center;aspect-ratio:3/2;object-fit:contain;max-height:100%}
+.at-room #angulos-corrigido #at-pair{display:block;width:100%}
+.at-room #angulos-corrigido #at-pair :is(figure,button,img){display:block;height:100%;width:100%;min-height:0;object-fit:contain}
+.at-room #angulos-corrigido #at-actions{grid-column:1/-1;grid-row:3;width:100%;max-width:500px;justify-self:center}
+.at-room #angulos-corrigido button,.at-room #angulos-corrigido select{font-size:14px;min-height:36px}
+.at-room #angulos-corrigido button[aria-label]{width:36px;min-width:36px}
+.at-room #angulos-corrigido select{padding:0 20px 0 9px;background-position:right 4px center}
+.at-room #angulos-corrigido .at-zoom[aria-label]{width:100%}
+
 
 </style>
 </head>
@@ -81,42 +122,57 @@ footer{font-size:13px;line-height:1.5;color:var(--dim);text-align:center;margin-
 <noscript>Ative o JavaScript para girar a câmera e comparar as fotos.</noscript>
 <div id="angulos-corrigido">
 
-<header><h1>Ângulos <span>· 360°</span></h1><a href="../../bancadas.html#angulos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg>Lab-RA</a></header>
+<header id="at-header"><h1>Ângulos <span>· 360°</span></h1><a href="../../bancadas.html#angulos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg>Lab-RA</a></header>
 <div class="at-select">
-<label class="form-label">Cenário<select class="form-select" id="at-place"><option value="acad">Academia</option><option value="esc">Escola</option></select></label>
-<label class="form-label">Ponto de vista<select class="form-select" id="at-station"></select></label>
+<label class="form-label" id="at-scene">Cenário<select class="form-select" id="at-place"><option value="acad">Academia</option><option value="esc">Escola</option></select></label>
+<label class="form-label"><span id="at-select-label">Ponto de vista</span><select class="form-select" aria-label="Ponto de vista" id="at-station"></select></label>
 </div>
-<div class="at-choice" role="group" aria-label="Modo de visualização">
+<div class="at-choice" id="at-modes" role="group" aria-label="Modo de visualização">
 <button class="btn" type="button" data-view="f" aria-pressed="false">16 fotos</button>
 <button class="btn" type="button" data-view="t" aria-pressed="false">Comparar</button>
 <button class="btn" type="button" data-view="p" aria-pressed="true">Girar 360°</button>
 </div>
-<div class="at-pager">
-<button class="btn" type="button" id="at-prev" aria-label="Vista anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
+<div class="at-pager" id="at-pager">
+<button class="btn" type="button" id="at-prev" aria-label="Posto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
 <div id="at-status" class="text-small" aria-live="polite"></div>
-<button class="btn" type="button" id="at-next" aria-label="Próxima vista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
+<button class="btn" type="button" id="at-next" aria-label="Próximo posto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
 </div>
 <div id="at-alt" class="at-choice" role="group" aria-label="Ângulo da comparação" hidden>
 <button class="btn" type="button" id="at-main" aria-pressed="true">Balcão</button>
 <button class="btn" type="button" id="at-profile" aria-pressed="false">Perfil</button>
 <button class="btn" type="button" id="at-flip" aria-pressed="false">Frente</button>
 </div>
-<canvas hidden width="720" height="480" id="at-image" role="img" aria-label="Panorama da academia"></canvas>
+<canvas hidden width="720" height="480" id="at-image" tabindex="0" role="img" aria-label="Panorama da academia"></canvas>
 <div id="at-pair" class="at-photos">
-<figure><figcaption id="at-left" class="text-small" hidden>Antes</figcaption><img id="at-a" alt="Pegada nos halteres"></figure>
-<figure id="at-new" hidden><figcaption id="at-right" class="text-small">Depois</figcaption><img id="at-b" alt="Vista corrigida"></figure>
+<figure><figcaption id="at-left" class="text-small" hidden>Antes</figcaption><button type="button" class="at-zoom" id="at-zoom-a" aria-label="Ampliar foto"><img id="at-a" alt="Pegada nos halteres"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/></svg></span></button></figure>
+<figure id="at-new" hidden><figcaption id="at-right" class="text-small">Depois</figcaption><button type="button" class="at-zoom" id="at-zoom-b" aria-label="Ampliar foto"><img id="at-b" alt="Vista corrigida"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/></svg></span></button></figure>
 </div>
 <div class="at-selection" id="at-actions" hidden>
-<div class="at-choice" role="group" aria-label="Direção da câmera">
-<button type="button" class="btn" id="at-l" aria-label="Olhar para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
-<button type="button" class="btn" id="at-home" aria-label="Voltar à direção inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4V8M16 4H20V8M4 16V20H8M20 16V20H16M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12"/></svg></button>
-<button type="button" class="btn" id="at-r" aria-label="Olhar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
-</div>
-<div class="at-choice" id="at-variants" role="group" aria-label="Enquadramento"><button type="button" class="btn" id="at-old" aria-pressed="false">Antes</button><button type="button" class="btn" id="at-change" aria-pressed="true">Depois</button></div>
+  <div class="at-choice" role="group" aria-label="Direção da câmera">
+    <button type="button" id="at-l" aria-label="Girar para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7 2 11l4 4M2 11c0-6 20-6 20 0 0 3-5 5-11 5"/></svg></button>
+    <button type="button" id="at-home" aria-label="Centralizar a câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+    <button type="button" id="at-r" aria-label="Girar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 7 4 4-4 4M22 11c0-6-20-6-20 0 0 3 5 5 11 5"/></svg></button>
+  </div>
+  <button type="button" class="at-wide" id="at-wide" aria-pressed="false">Visão ampla</button>
 </div>
 <p id="at-hint">Arraste a imagem para girar a câmera.</p>
-<footer>© Prof. Mário César Nascimento, PhD</footer>
-<script src="cenas.js?v=1"></script>
+<dialog id="at-route" aria-labelledby="at-question">
+  <h2 id="at-question"></h2>
+  <p id="at-explain"></p>
+  <div class="at-choice" id="at-destinations"></div>
+  <button type="button" id="at-cancel">Continuar aqui</button>
+</dialog>
+<dialog id="at-zoom" aria-labelledby="at-zoom-title">
+  <div id="at-zoom-bar">
+    <b id="at-zoom-title"></b>
+    <button type="button" id="at-minus" aria-label="Reduzir imagem">−</button>
+    <button type="button" id="at-plus" aria-label="Ampliar imagem">+</button>
+    <button type="button" id="at-close" aria-label="Fechar ampliação" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  </div>
+  <div id="at-zoom-box" tabindex="0"><img id="at-zoom-img" alt=""></div>
+</dialog>
+<footer id="at-footer">© Prof. Mário César Nascimento, PhD</footer>
+<script src="cenas.js?v=2"></script>
 <script>
 (()=>{
 const root=document.getElementById('angulos-corrigido'),get=k=>root.querySelector('#at-'+k);
@@ -126,140 +182,298 @@ const cv=get('image'),ct=cv.getContext('2d',{alpha:false}),sel=get('station'),pl
 const labels={H:'Halteres',M:'Envelope',T2:'Planilha',R2:'Bilhete',V1:'Lixeira',V2:'Vestiário',A3:'Aparelho',R1:'Balcão',E2:'Treino',T1:'Mesa',T3:'Celular',A1:'Pesos',A2:'Banco',E1:'Aula',G1:'Mezanino',G2:'Escritório',F1:'Carro',F2:'Entrada',C:'Centro'};
 const escola={...labels,T2:'Avaliação',R2:'Secretaria',G1:'Janela',G2:'Direção',A1:'Treino',F1:'Rua',F2:'Portão'};
 const desc={H:'O aluno de camiseta roxa segura ambos os halteres pelos cabos.',M:'A mulher segura a borda do envelope, com o polegar no verso e os quatro dedos na frente.',T2:'Gordura corporal inicial e atual. Bia, de 31% para 24%. Kauã, de 18% para 9%. Marcela, de 28% para 26%. Joel, de 25% para 23%. Gui, de 21% para 19%.',R2:'Desafio 90 dias. Prêmio de 1 ano de plano e kit Farmácia Vitta, parceira oficial.',V1:'Caixa rasgada sobre os papéis da lixeira. Só se lê o trecho final, terona.',V2:'Um senhor com uma sacola de farmácia em frente à porta do vestiário. Há uma lixeira ao lado.',A3:'O aparelho encobre as mãos da mulher e do homem junto ao balcão.'};
-let keys=[],lockedPhoto=null,patch=null,startH=0,startV=0,mode='p',pos='H',proposed=true,pixels=null,seq=0,pitch=0,yaw=0,angle=0,drag=null,schedule=0;
-let detail=false,sidePatch=null;
-function paint(quick){
- if(!pixels||mode!=='p')return;
- const w=quick?336:Math.min(900,3*Math.ceil((cv.clientWidth||360)*Math.min(devicePixelRatio||1,2)/3)),h=w*2/3;
- if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- if(!quick&&lockedPhoto&&yaw===startH&&pitch===startV){ct.drawImage(lockedPhoto,0,0,w,h);return}
- const out=ct.createImageData(w,h),a=out.data,s=pixels.data,tw=pixels.width,th=pixels.height;
- const cs=Math.cos(pitch),sn=Math.sin(pitch),step=2*Math.tan(angle/2)/h,m=tw/(Math.PI*2),center=tw/2+yaw*m;
- const extra=sidePatch&&Math.cos(yaw-sidePatch.y)>Math.cos(yaw-startH);
- const texture=extra?sidePatch.buf:patch,h0=extra?sidePatch.y:startH,v0=extra?sidePatch.p:startV;
- const ca=Math.cos(yaw-h0),sa=Math.sin(yaw-h0),cv0=Math.cos(v0),sv0=Math.sin(v0),f=texture?texture.height/(extra?sidePatch.k:step*h):0;
- let i=0;
- for(let y=0;y<h;y++){
-  let v=(h/2-.5-y)*step,Y=sn+v*cs,Z=cs-v*sn;
-  for(let x=0;x<w;x++){
-   const u=(x+.5-w/2)*step;
-   let src=s,nw=tw,nxt=1,ix=0,iy=0,hit=false;
-   if(texture){
-    const forward=ca*Z-sa*u,depth=sv0*Y+cv0*forward;
-    if(depth>.04){
-     ix=texture.width*.5-.5+(ca*u+sa*Z)*f/depth;iy=texture.height*.5-.5-(cv0*Y-sv0*forward)*f/depth;
-     if(ix>=0&&iy>=0&&ix<texture.width-1&&iy<texture.height-1){hit=true;src=texture.data;nw=texture.width}
-    }
-   }
-   if(!hit){
-    ix=(center+Math.atan2(u,Z)*m-.5)%tw;if(ix<0)ix+=tw;
-    iy=Math.max(0,Math.min(th-1.00001,th/2-.5-Math.atan2(Y,Math.sqrt(u*u+Z*Z))*m));
-    if(ix>=tw-1)nxt=1-tw
-   }
-   const col=ix|0,row=iy|0,index=(row*nw+col)*4,other=index+4*nxt;
-   if(quick){a[i++]=src[index];a[i++]=src[index+1];a[i++]=src[index+2];a[i++]=255;continue}
-   const dx=ix-col,dy=iy-row,down=4*nw;
-   const fade=hit?Math.min(1,Math.min(ix,iy,nw-1-ix,texture.height-1-iy)/(nw*.072)):1;
-   let lo=0,lo2=0,fx=0,fy=0;
-   if(fade<1){
-    let sx=(center+Math.atan2(u,Z)*m-.5)%tw;if(sx<0)sx+=tw;
-    const sy=Math.max(0,Math.min(th-1.00001,th/2-.5-Math.atan2(Y,Math.sqrt(u*u+Z*Z))*m));
-    lo=4*((sy|0)*tw+(sx|0));lo2=lo+4*(sx>=tw-1?1-tw:1);fx=sx-(sx|0);fy=sy-(sy|0)
-   }
-   for(let ch=0;ch<3;ch++){
-    let val=(1-dy)*((1-dx)*src[index+ch]+dx*src[other+ch])+dy*((1-dx)*src[index+down+ch]+dx*src[other+down+ch]);
-    if(fade<1){
-     const low=(1-fy)*((1-fx)*s[lo+ch]+fx*s[lo2+ch])+fy*((1-fx)*s[lo+4*tw+ch]+fx*s[lo2+4*tw+ch]);
-     val=low+(val-low)*fade*fade*(3-2*fade)
-    }
-    a[i++]=val
-   }
-   a[i++]=255
-  }
- }
- ct.putImageData(out,0,0)
+const schoolDesc={...desc,
+ T2:'Time da escola. Gordura corporal inicial e atual. Kauã, de 18% para 9%. Gui, de 21% para 19%. Marcela, de 28% para 26%. Joel, de 25% para 23%. Ana Clara, de 24% para 23%.',
+ R2:'Jogos Escolares 2026. Uniformes e premiação. Vitta Suplementos, patrocínio oficial. Há uma prateleira com produtos ao lado do cartaz.'
+};
+const params=new URLSearchParams(location.search),room=params.get('sala')==='1';
+let keys=[],mode=room?'f':'p',pos=room?'R1':'H',seq=0;
+let pixels=null,patches=[],pitch=0,yaw=0,angle=0,startH=0,startV=0,startF=0,drag=null,schedule=0;
+let backTo=null,zoom=1;
+const saved=new Map();
+const isDetail=k=>k==='H'||k==='M';
+const scene=()=>data[place.value];
+const current=k=>isDetail(k)?k+'b':scene().a[k]||k;
+const title=k=>room?(k==='C'?'Centro':'Posto '+k):(isDetail(k)?labels[k]:k==='C'?'Centro':k+' · '+(place.value==='esc'?escola[k]:labels[k]));
+function options(view){
+ const g=scene(),photos=Object.keys(g.t);
+ if(view==='f')return photos;
+ const extra=room?[]:['H','M'].filter(k=>g.f[k+'b']&&g.p[k]);
+ const order=[...new Set([...extra,'R1','E2','A3','T2','R2','V1','V2',...photos])];
+ if(view==='t')return order.filter(k=>current(k)!==k&&g.f[k]&&g.f[current(k)]);
+ return [...order.filter(k=>g.f[current(k)]&&(isDetail(k)?g.p[current('R1')] : g.p[current(k)])?.[3]),'C'];
 }
 function unpack(im){
  const buf=document.createElement('canvas');buf.width=im.naturalWidth;buf.height=im.naturalHeight;
- const bc=buf.getContext('2d');bc.drawImage(im,0,0);const raw=bc.getImageData(0,0,buf.width,buf.height);buf.width=1;buf.height=1;return raw
+ const bc=buf.getContext('2d');bc.drawImage(im,0,0);const raw=bc.getImageData(0,0,buf.width,buf.height);buf.width=1;buf.height=1;
+ return {width:raw.width,height:raw.height,data:raw.data}
+}
+function load(url){
+ return new Promise((resolve,reject)=>{
+  const im=new Image();im.onerror=reject;
+  im.onload=()=>{try{resolve(unpack(im))}catch(e){reject(e)}};
+  im.src=url
+ })
+}
+// Amostra bilinear. A panorâmica é contínua na longitude de ±180°.
+function sample(src,x,y,dest,i,opacity){
+ const {data:b,width:w}=src,ix=x|0,iy=y|0,u=x-ix,v=y-iy;
+ const n=4*w,j=n*iy+4*ix,k=ix===w-1?j+4-n:j+4;
+ for(let c=0;c<3;c++){
+  const value=(1-v)*((1-u)*b[j+c]+u*b[k+c])+v*((1-u)*b[j+n+c]+u*b[k+n+c]);
+  dest[i+c]=opacity===1?value:dest[i+c]+(value-dest[i+c])*opacity;
+ }
+ dest[i+3]=255;
+}
+function paint(quick=false){
+ if(!pixels||mode!=='p')return;
+ const size=Math.min(cv.clientWidth||360,(cv.clientHeight||240)*1.5);
+ const w=quick?Math.min(420,3*Math.ceil(size/3)):Math.min(960,3*Math.ceil(size*Math.min(devicePixelRatio||1,2)/3)),h=w*2/3;
+ if(!w||!h)return;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const image=ct.createImageData(w,h),out=image.data,tw=pixels.width,th=pixels.height;
+ const cs=Math.cos(pitch),sn=Math.sin(pitch),step=2*Math.tan(angle/2)/h;
+ const m=tw/(Math.PI*2),center=tw/2+yaw*m;
+ // Cada câmera pode ter vários registros, em resoluções diferentes.
+ // Aplique só os detalhes da mesma versão, do plano geral para o mais próximo.
+ const layers=patches.map(({heading,tilt,field,buf})=>({
+  buf,ca:Math.cos(yaw-heading),sa:Math.sin(yaw-heading),cp:Math.cos(tilt),sp:Math.sin(tilt),
+  f:buf.height/(2*Math.tan(field*Math.PI/360))
+ })).sort((a,b)=>a.f-b.f);
+ let i=0;
+ for(let y=0;y<h;y++){
+  const v=(h/2-.5-y)*step,Y=sn+v*cs,Z=cs-v*sn;
+  for(let x=0;x<w;x++){
+   const u=(x+.5-w/2)*step;
+   let ix=(center+Math.atan2(u,Z)*m-.5)%tw;if(ix<0)ix+=tw;
+   const iy=Math.max(0,Math.min(th-1.00001,th/2-.5-Math.atan2(Y,Math.sqrt(u*u+Z*Z))*m));
+   sample(pixels,ix,iy,out,i,1);
+   for(let j=0;j<layers.length;j++){
+    const p=layers[j],forward=p.ca*Z-p.sa*u,depth=p.sp*Y+p.cp*forward;
+    if(depth<.04)continue;
+    const buf=p.buf,s=p.f/depth,bx=(buf.width-1)*.5+(p.ca*u+p.sa*Z)*s;
+    if(bx<0||bx>=buf.width-1)continue;
+    const by=(buf.height-1)*.5-(p.cp*Y-p.sp*forward)*s;
+    if(by<0||by>=buf.height-1)continue;
+    const edge=Math.min(1,Math.min(bx,by,buf.width-1-bx,buf.height-1-by)/(buf.width*.045));
+    sample(buf,bx,by,out,i,edge*edge*(3-2*edge));
+   }
+   i+=4;
+  }
+ }
+ ct.putImageData(image,0,0)
+}
+function reset(){
+ yaw=startH;pitch=startV;angle=startF;
+ get('wide').setAttribute('aria-pressed','false');
+ paint()
+}
+async function panorama(n,caption,baseName){
+ const g=scene(),station=isDetail(pos)?'R1':pos;
+ const pano=g.p[current(station)],camera=isDetail(pos)?g.p[pos]:pano;
+ [startH,startV]=camera;startF=camera[2]*Math.PI/180;
+ [yaw,pitch,angle]=saved.get(place.value+pos)||[startH,startV,startF];
+ get('wide').setAttribute('aria-pressed',String(angle!==startF));
+ get('wide').textContent=startF>Math.PI/3?'Aproximar':'Visão ampla';
+ cv.setAttribute('aria-label',baseName+'. Panorama de 360 graus. Arraste ou use as setas para girar.');
+ ct?.clearRect(0,0,cv.width,cv.height);
+ const details=station==='R1'?['R1','H','M']:station==='C'?[]:[station];
+ try{
+  if(!ct)throw Error();
+  const [base,texture]=await Promise.all([load(pano[3]),Promise.all(details.map(async k=>{
+   const view=isDetail(k)?g.p[k]:pano;
+   if(!view||!g.f[current(k)])return null;
+   const [heading,tilt,field]=view;
+   const buf=await load(g.f[current(k)]).catch(()=>null);
+   return buf?{heading,tilt,field,buf}:null
+  }))]);
+  if(n!==seq)return;
+  pixels=base;patches=texture.filter(Boolean);paint();
+  get('status').textContent=caption
+ }catch(e){
+  if(n!==seq)return;
+  pixels=null;get('actions').hidden=true;cv.hidden=true;
+  if(pos!=='C'){
+   get('pair').hidden=false;
+   photo('a',g.f[current(pos)],baseName);
+  }
+  notice('Giro indisponível. '+(pos==='C'?'Selecione uma foto.':'Exibindo a foto de '+baseName+'.'))
+ }
+}
+function notice(msg){
+ const target=get('hint');target.hidden=false;target.textContent=msg;
+ get('status').textContent=msg
+}
+function photo(id,url,alt){
+ const im=get(id),n=seq;
+ im.alt=alt;im.onerror=()=>{if(n===seq)notice('A imagem de '+title(pos)+' não carregou. Tente novamente.')};
+ get('zoom-'+id).setAttribute('aria-label','Ampliar · '+alt);
+ im.src=url
+}
+function remember(){
+ if(pixels&&mode==='p')saved.set(place.value+pos,[yaw,pitch,angle])
 }
 function show(other=false){
- const n=++seq,g=data[place.value],acad=place.value==='acad',isP=mode==='p',pair=mode==='t',names=acad?labels:escola;
- drag=null;lockedPhoto=null;patch=null;sidePatch=null;pixels=null;cancelAnimationFrame(schedule);schedule=0;
- const compared=acad?['H','M','R1','E2','A3','T2','R2','V1','V2']:Object.keys(g.a);
- keys=isP?[...compared,'C']:pair?compared:[...new Set([...Object.keys(g.a),...Object.keys(g.t)])];
- if(mode==='f'&&['H','M'].includes(pos))pos='R1';
- if(!keys.includes(pos))pos=keys[0];
- const closeup=acad&&['H','M'].includes(pos);
- detail=other===true&&closeup&&pair;
- const perfil=other==='perfil'&&closeup&&pos==='H'&&pair;
+ const n=++seq,g=scene(),acad=place.value==='acad',isP=mode==='p',pair=mode==='t';
+ drag=null;patches=[];pixels=null;cancelAnimationFrame(schedule);schedule=0;
+ keys=options(mode);
+ if(!keys.includes(pos))throw new Error('Ponto não disponível neste modo');
+ const closeup=isDetail(pos),detail=other===true&&closeup&&pair,perfil=other==='perfil'&&pos==='H'&&pair;
  get('alt').hidden=!closeup||!pair;
- get('profile').hidden=!(closeup&&pos==='H'&&pair);
+ get('profile').hidden=pos!=='H'||!pair;
  get('profile').setAttribute('aria-pressed',String(perfil));
  get('pair').setAttribute('data-perfil',String(perfil));
  get('main').setAttribute('aria-pressed',String(!detail&&!perfil));
  get('flip').setAttribute('aria-pressed',String(detail));
  get('flip').textContent=pos==='H'?'Frente':'Verso';
- sel.replaceChildren(...keys.map(k=>{const o=document.createElement('option');o.textContent=(['H','M','C'].includes(k)?'':k+' · ')+names[k];o.value=k;return o}));sel.value=pos;
+ sel.replaceChildren(...keys.map(k=>{const o=document.createElement('option');o.textContent=title(k);o.value=k;return o}));sel.value=pos;
  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
- const source=perfil?'HL':detail?pos+'F':pos,target=closeup?source+'b':g.a[pos]||pos,baseName=closeup?(pos==='H'?'Braços e halteres':'Mão no envelope'):g.t[pos]||'Centro',label=acad&&desc[pos]?desc[pos]:baseName;
- const canToggle=closeup||['R1','E2','A3'].includes(pos);
- if(!canToggle)proposed=true;
- get('hint').hidden=!isP;cv.hidden=!isP;get('pair').hidden=isP;get('actions').hidden=!isP;get('variants').hidden=!canToggle;
- get('old').setAttribute('aria-pressed',String(!proposed));get('change').setAttribute('aria-pressed',String(proposed));
+ const source=perfil?'HL':detail?pos+'F':pos,target=closeup?source+'b':current(pos);
+ const baseName=room?title(pos):closeup?(pos==='H'?'Braços e halteres':'Mão no envelope'):g.t[pos]||'Centro';
+ const label=room?baseName:((acad?desc:schoolDesc)[pos]||baseName);
  const status=get('status'),caption=(keys.indexOf(pos)+1)+' de '+keys.length+' · '+baseName;
+ get('hint').hidden=room;
+ get('hint').textContent=isP?(closeup?'Detalhe de R1. Arraste a imagem para girar.':'Arraste para girar. A mira volta à direção inicial.'):pair?'Toque em uma das fotos para ampliar.':'Toque na foto para ampliar.';
+ cv.hidden=!isP;get('pair').hidden=isP;get('actions').hidden=!isP;
  get('left').hidden=!pair;get('new').hidden=!pair;
+ const origin=backTo&&backTo.mode==='f'?backTo.pos:null;
+ modes[0].textContent=mode!=='f'&&origin?'Foto '+origin:room?'Foto':'16 fotos';
  if(!isP){
-  get('a').src=g.f[pair?source:target];get('a').alt=pair?'Antes · '+(acad&&pos==='R2'?'Cartaz da recepção':baseName):label;
-  if(pair){get('b').src=g.f[target];get('b').alt='Depois · '+label;
-   if(perfil){get('a').alt='Antes, de perfil, com o cotovelo baixo e o antebraço curto.';get('b').alt='Depois, de perfil, com o cotovelo mais alto e o antebraço alongado, mantendo o halter na mão.'}
+  photo('a',g.f[pair?source:target],pair?'Antes · '+(acad&&pos==='R2'?'Cartaz da recepção':baseName):label);
+  if(pair){
+   photo('b',g.f[target],'Depois · '+label);
+   if(perfil){
+    get('a').alt='Antes, de perfil, com o cotovelo baixo e o antebraço curto.';
+    get('b').alt='Depois, de perfil, com o cotovelo mais alto e o antebraço alongado.'
+   }
   }
   status.textContent=caption;return
  }
- const key=proposed?target:pos;
- const [direction,tilt,field]=g.p[key]||g.p[pos];
- const url=closeup?g.p[proposed?'R1b':'R1'][3]:(g.p[key]||g.p[pos])[3];
- yaw=direction;pitch=tilt;angle=field*Math.PI/180;
- if(!acad&&pos==='R1'&&proposed){yaw=Math.atan2(-.43,2.9);pitch=Math.atan2(-.43,Math.hypot(.43,2.9));angle=Math.PI/6}
- startH=yaw;startV=pitch;
- if(pos!=='C'){
-  const high=new Image();
-  high.onload=()=>{if(n===seq){lockedPhoto=high;try{patch=unpack(high)}catch(e){patch=null}if(pixels&&!drag)paint(false)}};
-  high.src=g.f[key]
- }
- if(acad&&(closeup||pos==='R1')){
-  const side=new Image(),id=pos==='R1'?'H':'R1',use=proposed?id+'b':id;
-  const [y,p,lens]=g.p[use]||g.p[id];
-  side.onload=()=>{if(n!==seq)return;try{sidePatch={y,p,k:2*Math.tan(lens*Math.PI/360),buf:unpack(side)};if(pixels&&!drag&&yaw!==startH)paint(false)}catch(e){sidePatch=null}};
-  side.src=g.f[use]
- }
  status.textContent='Carregando a panorâmica…';
- cv.setAttribute('aria-label',baseName+'. Panorama de 360 graus. Arraste para girar.');
- const im=new Image();
- function fallback(){if(n!==seq)return;get('hint').hidden=true;cv.hidden=true;get('actions').hidden=true;get('pair').hidden=false;get('a').src=g.f[pos==='C'?'G1':key];get('a').alt=baseName;status.textContent='Vista fixa · '+baseName}
- im.onerror=fallback;
- im.onload=()=>{if(n!==seq)return;try{pixels=unpack(im);paint(false);status.textContent=caption}catch(e){fallback()}};
- im.src=url
+ panorama(n,caption,baseName)
 }
-place.onchange=()=>{pos=place.value==='acad'?(mode==='f'?'T2':'H'):'R1';proposed=true;show()};
-get('flip').onclick=()=>show(true);get('main').onclick=()=>show();
-get('profile').onclick=()=>show('perfil');
-sel.onchange=()=>{pos=sel.value;proposed=true;show()};
-function move(i){pos=keys[(keys.indexOf(pos)+keys.length+i)%keys.length];proposed=true;show()}
+function post(tipo){
+ if(room&&window.parent!==window&&location.origin!=='null')window.parent.postMessage({tipo,posto:pos},location.origin)
+}
+function go(view,k,back=null,local=true){
+ if(!options(view).includes(k))return;
+ const changed=pos!==k;
+ remember();mode=view;pos=k;backTo=back;
+ show(mode==='t'&&pos==='H'?'perfil':false);
+ if(changed&&local)post('angulos:foco')
+}
+function changeView(view){
+ if(view===mode||room&&view==='t')return;
+ if(backTo&&view===backTo.mode)return go(view,backTo.pos);
+ if(view==='f'&&isDetail(pos))return go(view,'R1');
+ const destinations=options(view);
+ if(destinations.includes(pos))return go(view,pos,backTo);
+ // Nunca substituir a foto do aluno por uma vista de outro posto sem avisar.
+ const from=title(pos),message={t:'comparação',p:'panorâmica',f:'foto individual'}[view];
+ get('question').textContent=from+' não tem '+message+'.';
+ get('explain').textContent='Quer mudar de posição? Escolha um ponto de vista.';
+ const buttons=destinations.filter(k=>!isDetail(k)).map(k=>{
+  const b=document.createElement('button');
+  b.type='button';b.textContent=title(k);
+  b.onclick=()=>{get('route').close();go(view,k,{mode,pos})};
+  return b
+ });
+ get('destinations').replaceChildren(...buttons);
+ get('route').showModal()
+}
+get('cancel').onclick=()=>get('route').close();
+modes.forEach(b=>b.onclick=()=>changeView(b.dataset.view));
+place.onchange=()=>{
+ saved.clear();pixels=null;
+ const choices=options(mode);
+ go(mode,choices.includes(pos)?pos:'R1')
+};
+get('flip').onclick=()=>show(true);get('main').onclick=()=>show();get('profile').onclick=()=>show('perfil');
+sel.onchange=()=>go(mode,sel.value);
+function move(i){go(mode,keys[(keys.indexOf(pos)+keys.length+i)%keys.length])}
 get('prev').onclick=()=>move(-1);get('next').onclick=()=>move(1);
-modes.forEach(b=>b.onclick=()=>{if(mode===b.dataset.view)return;mode=b.dataset.view;proposed=true;show(mode==='t'&&pos==='H'?'perfil':false)});
-get('old').onclick=()=>{proposed=false;show()};get('change').onclick=()=>{proposed=true;show()};
-get('l').onclick=()=>{yaw-=angle*.78;paint(false)};get('r').onclick=()=>{yaw+=angle*.78;paint(false)};
-get('home').onclick=()=>{yaw=startH;pitch=startV;paint(false)};
-cv.onpointerdown=e=>{if(!pixels||drag)return;drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag||e.pointerId!==drag.pointer)return;
- yaw=drag.yaw-(e.clientX-drag.x)*angle/cv.clientHeight;
- pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*angle/cv.clientHeight));
+function turn(sign){
+ yaw+=sign*Math.max(Math.PI/9,Math.min(Math.PI/4,angle*.78));
+ paint()
+}
+get('l').onclick=()=>turn(-1);get('r').onclick=()=>turn(1);
+get('home').onclick=reset;
+get('wide').onclick=()=>{
+ angle=angle===startF?(startF>Math.PI/3?Math.PI/5:Math.PI*.36):startF;
+ get('wide').setAttribute('aria-pressed',String(angle!==startF));paint()
+};
+cv.onkeydown=e=>{
+ const key=e.key;
+ if(key==='ArrowLeft'||key==='ArrowRight')turn(key==='ArrowLeft'?-1:1);
+ else if(key==='ArrowUp'||key==='ArrowDown'){pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+angle*.4*(key==='ArrowUp'?1:-1)));paint()}
+ else if(key==='Home')reset();
+ else return;
+ e.preventDefault()
+};
+cv.onpointerdown=e=>{
+ if(!pixels||drag||e.isPrimary===false)return;
+ drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)
+};
+cv.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const step=angle/Math.min(cv.clientHeight,cv.clientWidth*2/3);
+ yaw=drag.yaw-(e.clientX-drag.x)*step;
+ pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*step));
  if(!schedule)schedule=requestAnimationFrame(()=>{schedule=0;paint(true)})
 };
-cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=e=>{if(!drag||drag.pointer!==e.pointerId)return;drag=null;cancelAnimationFrame(schedule);schedule=0;paint(false)};
-window.addEventListener('resize',()=>{if(pixels&&!drag)paint(false)});
-show()
+cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=e=>{
+ if(!drag||drag.pointer!==e.pointerId)return;
+ drag=null;cancelAnimationFrame(schedule);schedule=0;paint()
+};
+
+// Inspeção da foto original. O zoom preserva o ponto central e permite rolar
+// em qualquer direção, sem movimentar a câmera ou desabilitar a pinça nativa.
+const viewer=get('zoom'),box=get('zoom-box'),full=get('zoom-img');
+function resizePhoto(scale,initial=false){
+ if(!viewer.open||!full.naturalWidth||!box.clientWidth||!box.clientHeight)return;
+ const x=initial ? .5 : (box.scrollLeft+.5*box.clientWidth)/box.scrollWidth;
+ const y=initial ? .5 : (box.scrollTop+.5*box.clientHeight)/box.scrollHeight;
+ zoom=Math.max(1,Math.min(4,scale));
+ const fit=Math.min(box.clientWidth/full.naturalWidth,box.clientHeight/full.naturalHeight)*zoom;
+ full.style.width=(full.naturalWidth*fit)+'px';full.style.height=(full.naturalHeight*fit)+'px';
+ box.scrollLeft=x*box.scrollWidth-box.clientWidth/2;box.scrollTop=y*box.scrollHeight-box.clientHeight/2;
+ get('minus').disabled=zoom<=1;get('plus').disabled=zoom>=4;
+ get('zoom-title').textContent=viewer.dataset.title+' · '+Math.round(zoom*100)+'%'
+}
+for(const id of ['a','b'])get('zoom-'+id).onclick=()=>{
+ const src=get(id);
+ if(!src.complete||!src.naturalWidth)return;
+ viewer.dataset.title=mode==='t'?(id==='a'?'Antes':'Depois'):title(pos);
+ full.alt=src.alt;full.onload=()=>resizePhoto(zoom,true);
+ viewer.showModal();
+ full.src=src.src;zoom=mode==='t'?1:1.5;
+ resizePhoto(zoom,true)
+};
+get('minus').onclick=()=>resizePhoto(zoom-.5);get('plus').onclick=()=>resizePhoto(zoom+.5);
+get('close').onclick=()=>viewer.close();
+window.addEventListener('resize',()=>{if(pixels&&!drag)paint();if(viewer.open)resizePhoto(zoom)});
+place.value=params.get('cenario')==='esc'?'esc':'acad';
+const requested=params.get('posto');
+if(room){
+ document.body.classList.add('at-room');
+ for(const id of ['scene','header','footer','select-label','pager'])get(id).hidden=true;
+ modes[1].hidden=true;
+ get('a').alt='';get('b').alt='';get('station').setAttribute('aria-label','Posto');
+ window.addEventListener('message',e=>{
+  if(e.source!==window.parent||e.origin!==location.origin||e.data?.tipo!=='angulos:posto')return;
+  const k=e.data.posto;
+  if(k!=='C'&&!options('f').includes(k))return;
+  if(viewer.open)viewer.close();
+  if(get('route').open)get('route').close();
+  go(k==='C'?'p':'f',k,null,false)
+ })
+}
+if(options('f').includes(requested)){mode='f';pos=requested}
+else if(requested==='C'){mode='p';pos='C'}
+else if(!options(mode).includes(pos))pos='R1';
+show();
+post('angulos:pronto')
+
 })();
 </script>
 </div>

@@ -1,10 +1,33 @@
-# Ângulos · Plano de retomada da cena em 360°
+# Ângulos · Registros do posto e confronto em 360°
 
-**Academia e Escola · Revisão de 28 de dezembro de 2026 · Proposta para validação**
+**Academia e Escola · Revisão de 31 de dezembro de 2026**
+
+O participante e a turma devem poder conferir um relato olhando exatamente o mesmo registro. A cena permite explorar os arredores depois da decisão. A sala com celulares continua desativada.
+
+## O que está em uso
+
+O [visor](../360/) e os dois simuladores usam [um único pacote](../360/cenas.js). Cada cenário tem 16 fotos na proporção de 3 por 2. O mapa `a` seleciona a revisão aprovada para cada código. Os demais postos usam o próprio código. As imagens antigas disponíveis em Comparar servem à revisão docente e ficam fora do confronto.
+
+O [carregador](../js/registros.js) verifica cada foto e sua proporção antes de liberar a turma e o piloto automático. As marcações usam a posição relativa no arquivo. Na observação inicial, os marcadores ficam ocultos. Depois do registro escrito, aparecem as opções de classificação e os pontos de seleção. O foco inicial do confronto é A3 quando disponível ou R1 em grupos menores.
+
+O [ensaio local](../js/sala-local.js) abre o visor no telão com o cenário e o posto selecionados. A foto inteira vem primeiro. O professor pode mudar de posição, ampliar e explorar a cena. Os controles do quadro só se comunicam com a janela que o contém e na mesma origem. Se o quadro não inicializar, permanece disponível a fotografia. Os recursos 3D de produção não são necessários para o ensaio.
+
+A Academia tem 10 opções de giro e a Escola tem 8. Em cada cenário, Halteres e Envelope são detalhes de R1 e Centro é uma vista geral. Para postos sem panorama, a mudança depende da escolha do usuário. A projeção usa as regiões nítidas que coincidem com o campo visível. A resolução da esfera limita o detalhe longe dessas regiões.
+
+## Conferência antes da aula
+
+1. Abra os dois cenários. Verifique as mãos no balcão e nos halteres, os números em T2, o patrocínio em R2 e a passagem de V1 para V2.
+2. No simulador, confira o total de 16 fotos e 35 participantes. Desative o piloto de uma pessoa. Veja se a equipe aguarda sua contribuição ou a liberação docente.
+3. No confronto, abra A3, E2 e R1. Compare o enquadramento com as fotos individuais antes de girar. Teste na horizontal e na vertical, com WebGL indisponível.
+4. Para os testes automatizados, a partir da raiz, execute `node --test tests/angulos*.mjs tests/angulos*.cjs` com Node 22 ou posterior.
+
+## Histórico do plano de 28 de dezembro
+
+As notas abaixo descrevem o diagnóstico e os critérios originais. A implementação em uso está descrita acima.
 
 > A cena precisa explicar por que duas pessoas honestas relataram coisas diferentes. Ao rever o posto de uma delas, a turma deve conseguir reconstruir exatamente o que estava ao seu alcance.
 
-## O que existe
+### Situação anterior
 
 O [Lab RA](../../bancadas.html) mantém o projeto congelado para revisão da qualidade visual. Há dois simuladores para computador. Cada um monta uma cena estática em Three.js com modelos GLB. A sala real com celulares continua desativada.
 
@@ -18,7 +41,7 @@ A imagem original tem proporção 3:2. O visor adapta a câmera ao espaço do te
 
 Consulte as câmeras e o visor de cada versão em [Academia · roteiro](../js/content/cena.js), [Academia · cena](../js/scene3d.js), [Escola · roteiro](../../angulos-licenciatura/js/content/cena.js) e [Escola · cena](../../angulos-licenciatura/js/scene3d.js).
 
-## Primeiro piloto proposto
+### Primeiro piloto proposto
 
 Começar pelo balcão da Academia. Fixar um único instante e gerar as três imagens a partir da mesma cena. Preservar postura, personagens, objetos e iluminação. Mudar apenas a câmera. Repetir a verificação na secretaria da Escola com os personagens e materiais próprios daquele caso.
 
@@ -30,7 +53,7 @@ Começar pelo balcão da Academia. Fixar um único instante e gerar as três ima
 
 Sem mostrar frases, marcadores ou gabarito, peça a observadores independentes que descrevam cada vista e assinalem onde viram cada detalhe. Depois, compare as respostas com as frases programadas para a câmera. Se o objeto que deveria estar visível for irreconhecível, ajuste a cena antes de avaliar o aluno. Preserve os bloqueios intencionais.
 
-## Arquitetura proposta para a retomada
+### Arquitetura proposta para a retomada
 
 1. **Preparação.** Depois de validar as três vistas, gerar previamente as 16 fotos de cada cenário a partir de uma única cena por caso. Guardar junto de cada conjunto a versão da cena, as câmeras, a identificação dos personagens e as coordenadas dos marcadores.
 2. **Coerência da partida.** O simulador sorteia nomes e idades. Há nomes nos quadros e nas planilhas. Para o piloto, usar um elenco fixo em fotos, documentos e telão. Para recuperar o sorteio, selecionar um conjunto compatível ou compor as inscrições variáveis antes da distribuição. Evitar que a ficha e a imagem identifiquem pessoas diferentes.
@@ -38,7 +61,7 @@ Sem mostrar frases, marcadores ou gabarito, peça a observadores independentes q
 4. **Confronto.** Projetar primeiro o arquivo recebido pelo aluno, inteiro, com margens quando necessário. Em seguida, comparar R1, E2 e A3 lado a lado. Só então abrir a exploração em 360° e as visitas às câmeras. Identificar claramente quando a turma passa da foto original à visão ampliada.
 5. **Alternativa sem WebGL.** Permitir que o professor conclua a discussão no telão com as mesmas fotografias e um esquema dos postos, mesmo se o visor 3D falhar. Para navegação panorâmica a partir de vários lugares sem uma cena 3D ao vivo, produzir uma panorâmica por posição necessária.
 
-## Como verificar antes de retomar
+### Como verificar antes de retomar
 
 - [ ] Conferir as três vistas do piloto sem legendas e documentar eventuais divergências por câmera.
 - [ ] Comparar cada uma das 16 vistas de cada cenário com as respectivas frases, incluindo legibilidade, obstáculos, nomes, objetos e marcadores.

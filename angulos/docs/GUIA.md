@@ -18,11 +18,19 @@ Com 35 participantes, o motor distribui sete papéis entre sete grupos de cinco.
 | --- | --- | --- |
 | 1–3 · Entrada, grupos e líder | O grupo se organiza e escolhe como definir a liderança. O líder envia a síntese. | Como uma discordância vai aparecer no relato do grupo? |
 | 4–5 · Viagem pelo roteiro e cena | Cada pessoa percorre sete paradas, guarda duas ou três cartas e conhece seu papel. | Que dever pesa na sua decisão? Quem pode ser afetado sem aparecer na foto? |
-| 6 · Posto | Primeiro, cada aluno classifica frases e justifica uma ação. Depois, o grupo compara as vistas do papel e formula sua decisão inicial. | O que veio da imagem? O que veio da ficha, da escala ou da mensagem que acompanha o papel? |
+| 6 · Posto | Cada aluno descreve uma evidência e um limite antes de ver as frases. Depois classifica e justifica uma ação. Depois, o grupo compara as vistas do papel e formula sua decisão inicial. | O que veio da imagem? O que veio da ficha, da escala ou da mensagem que acompanha o papel? |
 | 7 · Canais | O relato enviado inclui até três frases em “O que vimos” e campos para dúvidas e preocupações. O destinatário recebe o relato sem as fotos de origem. | Que detalhe se perdeu na síntese? O destinatário percebeu a incerteza? |
 | 8 · Laboratório de decisões | Cada grupo pode testar até duas ações e justificar se mantém, ajusta ou troca sua escolha. | Que informação mudou o plano? Que cuidado ainda se justifica se a hipótese estiver errada? |
 | 9 · Confronto 360° | O professor compara as posições das câmeras e retoma os relatos no telão. | De onde era possível ver isso? O que segue impossível de concluir pela imagem? |
 | 10–11 · Duas semanas depois e integração | A turma examina as consequências simuladas. Cada estudante escreve seu bilhete de saída. | Que parte da sua justificativa você manteria mesmo se o resultado fosse outro? |
+
+## Como observar uma rodada
+
+O simulador começa com 35 participantes virtuais. Para responder no lugar de uma pessoa, desligue o piloto dela antes de avançar. O líder só vê as outras fotos depois das respostas do grupo. Se houver ausência, o professor pode dispensar quem falta. A dispensa fica identificada e não equivale a uma resposta.
+
+Cada grupo envia um relato e recebe outro quando há pelo menos dois grupos e todos enviam. Na falta de um relato, o líder registra uma pergunta para outra fonte. O painel distingue a pergunta da leitura. No laboratório, a comparação das ações indica se houve manutenção, ajuste ou troca da decisão. Uma hipótese de venda continua em aberto, inclusive depois de um afastamento.
+
+Para um debate breve, reserve três minutos para descrever uma foto, quatro para o relato, três para a decisão e cinco para o confronto. Mostre A3 e E2 antes de R1. Peça que identifiquem uma afirmação que revisariam e outra que ainda sustentam. Guarde as versões de Comparar para a preparação docente.
 
 ## Do relato ao parecer
 
@@ -65,4 +73,4 @@ A pergunta sobre o que era possível saber também ajuda a comparar decisões em
 
 ## Material de preparação
 
-As notas de [Academia](PROJETO.md) e [Escola](../../angulos-licenciatura/docs/PROJETO.md) contêm os desfechos dos casos. Reserve-as para a preparação docente. O [plano da cena em 360°](CENA-360.md) descreve a proposta técnica e o que ainda precisa ser validado.
+As notas de [Academia](PROJETO.md) e [Escola](../../angulos-licenciatura/docs/PROJETO.md) contêm os desfechos dos casos. Reserve-as para a preparação docente. O [guia da cena em 360°](CENA-360.md) descreve os registros e os testes.
