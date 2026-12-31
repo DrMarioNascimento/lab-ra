@@ -5,9 +5,11 @@ const $ = (s) => document.querySelector(s);
 const f = (v, c = 1) => v.toFixed(c).replace('.', ',');
 const hhmm = (h) => { const t = Math.round((((h % 24) + 24) % 24) * 60); return `${Math.floor(t / 60)}h${t % 60 ? String(t % 60).padStart(2, '0') : ''}`; };
 const CHAVE = 'mosaico-alostase-escola-v1';
-const ICO = { f13: '👧', m13: '👦', f16: '👩', m16: '🧑', aula: '🏫', escolinha: '⚽', competicao: '🏆' };
+const ic = (n, t = 30) => `<img class="ic" src="icones/${n}.webp?v=1" width="${t}" height="${t}" alt="" decoding="async">`;
+const ICO = Object.fromEntries(['f13', 'm13', 'f16', 'm16', 'aula', 'escolinha', 'competicao'].map((k) => [k, ic(k, 60)]));
+const ICOP = (k) => ic(k, 22);
 const COR = { sono: '#a78bfa', atividade: '#34d399', fortes: '#22d3ee', carga: '#fb923c', descanso: '#facc15', insulina: '#f472b6', cortisol: '#f59e0b', fc: '#fb7185' };
-const ICOMETA = { atividade: '🏃', fortes: '💪', sono: '😴', carga: '⏱️', descanso: '🛋️' };
+const ICOMETA = Object.fromEntries(['atividade', 'fortes', 'sono', 'carga', 'descanso'].map((k) => [k, ic(k, 26)]));
 
 let S = { p: null, r: null, plano: planoPadrao(), aba: 'semana', inicio: null, manualVisto: false };
 try { const g = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (g && g.plano) S = { ...S, ...g, plano: { ...planoPadrao(), ...g.plano } }; } catch (e) { /* sem armazenamento: segue na memória */ }
@@ -41,7 +43,7 @@ function faixa(a) {
   const el = $('#faixa'); el.hidden = false;
   el.style.top = `${document.querySelector('.topo').offsetHeight}px`;
   el.innerHTML = `<div class="chips">${a.metas.map((m) => `<span class="chip ${m.ok ? 'ok' : ''}" style="--v:${COR[m.id]}" title="${m.nome}"><i>${ICOMETA[m.id]}</i>${m.ok ? '✓' : '✗'}</span>`).join('')}</div>
-    <div class="abas3" role="tablist">${[['semana', '📅', 'Semana'], ['escolhas', '🎛️', 'Escolhas'], ['corpo', '🫀', 'Corpo']].map(([id, i, n]) => `<button class="aba ${S.aba === id ? 'on' : ''}" role="tab" aria-selected="${S.aba === id}" data-aba="${id}"><span class="emoji">${i}</span>${n}</button>`).join('')}</div>`;
+    <div class="abas3" role="tablist">${[['semana', ic('semana', 24), 'Semana'], ['escolhas', ic('escolhas', 24), 'Escolhas'], ['corpo', ic('corpo', 24), 'Corpo']].map(([id, i, n]) => `<button class="aba ${S.aba === id ? 'on' : ''}" role="tab" aria-selected="${S.aba === id}" data-aba="${id}"><span class="emoji">${i}</span>${n}</button>`).join('')}</div>`;
   el.querySelectorAll('[data-aba]').forEach((b) => { b.onclick = () => { S.aba = b.dataset.aba; guarda(); semana(); scrollTo(0, 0); }; });
 }
 
@@ -58,13 +60,13 @@ function abaSemana(a) {
   const treinos = treinosDaSemana(rot(), S.plano), tipo = TIPOS_AULA.find((x) => x.id === S.plano.aulaTipo);
   const dia = (d) => {
     const t = treinos.filter((x) => x.dia === d), aula = d < 5 && S.plano.aulaDias.includes(d);
-    return `<div class="dia-l"><b>${DIAS[d]}</b><span class="marcas">${d < 5 ? '<i title="Escola">🏫</i>' : ''}${aula ? '<i class="m-aula" title="Aula de Educação Física">🤸</i>' : ''}${t.map((x) => `<i class="m-tre" title="${x.nome}">${x.nome === 'Jogo' ? '🏆' : '⚽'}</i>`).join('')}${S.plano.livreMin ? '<i title="Tempo livre ativo">🚲</i>' : ''}</span><span class="mono h-sono" style="color:${a.sonoPorDia[d] >= 8 ? COR.sono : '#fda4af'}">${f(a.sonoPorDia[d], 1)} h</span></div>`;
+    return `<div class="dia-l"><b>${DIAS[d]}</b><span class="marcas">${d < 5 ? `<i title="Escola">${ic('aula', 26)}</i>` : ''}${aula ? `<i class="m-aula" title="Aula de Educação Física">${ic('aulaef', 26)}</i>` : ''}${t.map((x) => `<i class="m-tre" title="${x.nome}">${ic(x.nome === 'Jogo' ? 'competicao' : 'escolinha', 26)}</i>`).join('')}${S.plano.livreMin ? `<i title="Tempo livre ativo">${ic('livre', 26)}</i>` : ''}</span><span class="mono h-sono" style="color:${a.sonoPorDia[d] >= 8 ? COR.sono : '#fda4af'}">${f(a.sonoPorDia[d], 1)} h</span></div>`;
   };
   const pc = Math.min(100, (a.minTotal / PA.atividade.metaMinSemana.valor) * 100);
   return `
-    <section class="card"><div class="rotulo">${ICO[S.p]} ${pers().nome} · ${rot().nome}</div>
+    <section class="card"><div class="rotulo comic">${ICOP(S.p)} ${pers().nome} · ${rot().nome}</div>
       <div class="sem-l">${DIAS.map((_, d) => dia(d)).join('')}</div>
-      <p class="muted pq">🏫 escola · 🤸 aula de Educação Física · ⚽ treino · 🏆 jogo · 🚲 tempo livre ativo · à direita, o sono da noite anterior</p></section>
+      <p class="muted pq leg">${ic('aula', 18)} escola · ${ic('aulaef', 18)} aula de Educação Física · ${ic('escolinha', 18)} treino · ${ic('competicao', 18)} jogo · ${ic('livre', 18)} tempo livre ativo · à direita, o sono da noite anterior</p></section>
     <section class="card"><div class="rotulo">Metas da semana</div><div class="metas5">${a.metas.map((m) => `<div class="m5 ${m.ok ? 'ok' : ''}" style="--v:${COR[m.id]}"><span class="emoji">${ICOMETA[m.id]}</span><span class="n">${m.nome}</span><b class="mono">${m.valor}</b><span class="st">${m.ok ? '✓' : '✗'}</span></div>`).join('')}</div>
       <div class="barra-at" aria-hidden="true"><i style="width:${pc}%"></i></div>
       <p class="muted pq">Atividade moderada a forte: aula ${Math.round(a.minAula)} min (${tipo.nome.toLowerCase()}) · treino ${Math.round(a.minTreino)} min · tempo livre ${Math.round(a.minLivre)} min.</p></section>
@@ -76,21 +78,21 @@ function abaSemana(a) {
 function abaEscolhas(a) {
   const ini = inicioDoSono(S.plano.deitarSemana, S.plano.telaNaCama), comp = S.r === 'competicao';
   return `
-    <section class="card" style="--v:${COR.atividade}"><div class="rotulo">🤸 Aula de Educação Física · você decide</div>
+    <section class="card" style="--v:${COR.atividade}"><div class="rotulo comic">${ic('aulaef', 22)} Aula de Educação Física · você decide</div>
       <div class="lin col"><span>Dias (duas aulas)</span><div class="seg" role="group" aria-label="Dias da aula">${[0, 1, 2, 3, 4].map((d) => `<button class="btn sec sm ${S.plano.aulaDias.includes(d) ? 'on' : ''}" data-dia="${d}" aria-pressed="${S.plano.aulaDias.includes(d)}">${DIAS[d]}</button>`).join('')}</div></div>
       <div class="lin col"><span>Horário</span>${seg('aulaHora', HORARIOS_AULA, 'Horário da aula')}</div>
       <div class="lin col"><span>Como é a aula</span>${seg('aulaTipo', TIPOS_AULA, 'Tipo de aula')}</div>
       <div class="lin"><span>Pausa para água</span>${chave('pausaAgua')}</div></section>
-    <section class="card" style="--v:${COR.sono}"><div class="rotulo">😴 Sono · combinado com a família</div>
+    <section class="card" style="--v:${COR.sono}"><div class="rotulo comic">${ic('sono', 22)} Sono · combinado com a família</div>
       ${passo('deitarSemana', 'Deitar em dia de aula')}
       <div class="lin"><span>Tela na cama</span>${chave('telaNaCama')}</div>
       <p class="muted pq fixo2">Em dia de aula o sono começa perto de <b class="mono">${hhmm(ini)}</b> e o despertador toca às 6h30.</p>
       ${passo('deitarFim', 'Deitar no fim de semana')}${passo('acordarFim', 'Acordar no fim de semana')}</section>
-    <section class="card" style="--v:${COR.fortes}"><div class="rotulo">🚲 Tempo livre ativo · por dia</div>
+    <section class="card" style="--v:${COR.fortes}"><div class="rotulo comic">${ic('livre', 22)} Tempo livre ativo · por dia</div>
       ${seg('livreMin', [0, 15, 30, 45, 60].map((m) => ({ id: m, nome: m ? `${m}` : 'Nada' })), 'Minutos por dia')}
       <div class="lin"><span>De suar e ofegar</span>${chave('livreForte')}</div>
       <p class="muted pq">Recreio, ir a pé ou de bicicleta, brincar na rua, dançar.</p></section>
-    ${comp ? `<section class="card" style="--v:${COR.carga}"><div class="rotulo">🏆 Semana de competição</div><div class="lin"><span>Dois treinos com 1 hora a mais</span>${chave('semanaCompeticao')}</div></section>` : ''}`;
+    ${comp ? `<section class="card" style="--v:${COR.carga}"><div class="rotulo comic">${ic('competicao', 22)} Semana de competição</div><div class="lin"><span>Dois treinos com 1 hora a mais</span>${chave('semanaCompeticao')}</div></section>` : ''}`;
 }
 
 function abaCorpo(a) {
@@ -104,16 +106,16 @@ function abaCorpo(a) {
   if (a.diasDescanso < 1) avisos.push('Não sobrou nenhum dia sem treino. O recomendado é pelo menos um por semana (Brenner e Watson, 2024).');
   if (!S.plano.pausaAgua) avisos.push('Sem pausa para água na aula. Num estudo com jovens atletas, 76% já chegaram ao treino com pouca água no corpo (Arnaoutis, 2015).');
   return `
-    <section class="card"><div class="rotulo">${ICO[S.p]} ${p.nome}</div><p class="muted pq">${p.momento}</p>
+    <section class="card"><div class="rotulo comic">${ICOP(S.p)} ${p.nome}</div><p class="muted pq">${p.momento}</p>
       <div class="mets">
-      ${cart(COR.sono, '😴', f(a.sonoMedio, 1), ' h', 'Sono médio', `Dos 13 aos 18 anos, o corpo pede de 8 a 10 horas. Na puberdade o relógio atrasa e o sono só chega perto das 23h. Dívida no domingo: ${f(a.dividaFinal, 1)} h.`)}
-      ${cart(COR.atividade, '🏃', Math.round(a.minTotal), ' min', 'Atividade moderada a forte', 'A meta é uma média de 60 minutos por dia, 420 na semana, com atividade forte em pelo menos 3 dias.')}
-      ${cart(COR.carga, '⏱️', f(a.horasTreino, 1), ' h', 'Esporte organizado', `Linha de alerta: mais horas por semana do que a idade (${p.idade}). A aula de Educação Física não entra nesta conta.`)}
-      ${cart(COR.insulina, '🍬', a.insulina, '', 'Sensibilidade à insulina', `100 é o valor de antes da puberdade. No meio da puberdade ela cai cerca de 30% e depois volta. Para ${p.nome.toLowerCase()}, o ponto de partida é ${a.baseIns}${a.insulina < a.baseIns ? '; o sono curto tirou mais um degrau' : ''}.`)}
-      ${cart(COR.cortisol, '🌅', f(a.cortisolPico, 1), ' µg/dL', 'Cortisol da manhã', p.idade < 16 ? 'Aos 13 anos fica um pouco abaixo do adulto. A curva do dia é a mesma: alto ao acordar, baixo à noite.' : 'Aos 16 anos já está no patamar do adulto. A curva do dia é a mesma: alto ao acordar, baixo à noite.')}
-      ${cart(COR.fc, '❤️', a.fcMaxima, ' bpm', 'Frequência máxima estimada', `Conta: 208 − 0,7 × idade. Em jovens, a medida real costuma ficar a uns ${PA.fc.erroTipico.valor} batimentos dessa conta.`)}
+      ${cart(COR.sono, ic('sono', 34), f(a.sonoMedio, 1), ' h', 'Sono médio', `Dos 13 aos 18 anos, o corpo pede de 8 a 10 horas. Na puberdade o relógio atrasa e o sono só chega perto das 23h. Dívida no domingo: ${f(a.dividaFinal, 1)} h.`)}
+      ${cart(COR.atividade, ic('atividade', 34), Math.round(a.minTotal), ' min', 'Atividade moderada a forte', 'A meta é uma média de 60 minutos por dia, 420 na semana, com atividade forte em pelo menos 3 dias.')}
+      ${cart(COR.carga, ic('carga', 34), f(a.horasTreino, 1), ' h', 'Esporte organizado', `Linha de alerta: mais horas por semana do que a idade (${p.idade}). A aula de Educação Física não entra nesta conta.`)}
+      ${cart(COR.insulina, ic('insulina', 34), a.insulina, '', 'Sensibilidade à insulina', `100 é o valor de antes da puberdade. No meio da puberdade ela cai cerca de 30% e depois volta. Para ${p.nome.toLowerCase()}, o ponto de partida é ${a.baseIns}${a.insulina < a.baseIns ? '; o sono curto tirou mais um degrau' : ''}.`)}
+      ${cart(COR.cortisol, ic('cortisol', 34), f(a.cortisolPico, 1), ' µg/dL', 'Cortisol da manhã', p.idade < 16 ? 'Aos 13 anos fica um pouco abaixo do adulto. A curva do dia é a mesma: alto ao acordar, baixo à noite.' : 'Aos 16 anos já está no patamar do adulto. A curva do dia é a mesma: alto ao acordar, baixo à noite.')}
+      ${cart(COR.fc, ic('fc', 34), a.fcMaxima, ' bpm', 'Frequência máxima estimada', `Conta: 208 − 0,7 × idade. Em jovens, a medida real costuma ficar a uns ${PA.fc.erroTipico.valor} batimentos dessa conta.`)}
       </div></section>
-    <section class="card ${avisos.length ? 'destaque' : ''}"><div class="rotulo">⚠️ Avisos</div>${avisos.length ? `<ul class="porque">${avisos.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="muted">Nenhum aviso nesta semana.</p>'}</section>
+    <section class="card ${avisos.length ? 'destaque' : ''}"><div class="rotulo comic">${ic('aviso', 22)} Avisos</div>${avisos.length ? `<ul class="porque">${avisos.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="muted">Nenhum aviso nesta semana.</p>'}</section>
     <section class="card"><div class="rotulo">Como interpretar</div><ul class="porque">
       <li><b style="color:${COR.sono}">Sono:</b> com entrada às 7h30, a noite de dia de aula dificilmente passa de 7 horas e meia. O fim de semana e a tela fora da cama é que mudam a média.</li>
       <li><b style="color:${COR.atividade}">Atividade:</b> numa aula comum, cerca de 40% do tempo é de atividade moderada a forte. Duas aulas dão por volta de 40 minutos dos 420 da semana.</li>

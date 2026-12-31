@@ -44,3 +44,8 @@ Prompts para gerar os definitivos (3D, fundo transparente, quadrado, 1024 px):
 3. **Ponto Certo**: "Ícone 3D de jogo, estilo brinquedo brilhante: uma régua horizontal escura com cinco botões redondos creme e um marcador amarelo em forma de gota apontando para um deles, sobre base lilás arredondada, luz suave de estúdio, sem texto, fundo transparente."
 
 Depois de gerar, salvar em `cartoes/icones/` com os mesmos nomes e, com os nomes `lado-certo.webp`, `efeito-domino.webp` e `ponto-certo.webp`, em `ef-flashcards/jogos/` do site Fisiologia Interativa.
+
+
+## Ícones (30/12/2026)
+
+Os três ícones provisórios foram trocados por ícones 3D próprios (`icones/lado.webp`, `domino.webp`, `ponto.webp`). Os anteriores ficaram com o sufixo `_SUBSTITUIDO_2026-12-30`.

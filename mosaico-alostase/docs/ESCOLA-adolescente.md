@@ -44,23 +44,8 @@ Todos estão em `PA`, em `motor/adolescente.js`, com fonte e grau de leitura (`r
 - O aviso de lesão por sono vale só para quem treina (escolinha ou competição).
 - Sem calor nem hidratação no cálculo: a pausa para água gera só um aviso.
 
-## Ícones provisórios (emoji) e prompts para os definitivos em 3D
+## Ícones
 
-Estilo comum: "ícone 3D de alta qualidade, render suave tipo clay, luz de estúdio, fundo transparente, 512 × 512".
+Ícones 3D próprios do projeto, gerados em 30/12/2026 e guardados em `escola/icones/` (21 arquivos, fundo transparente) e `escola/icone.webp` (card). O card anterior ficou em `icone_SUBSTITUIDO_2026-12-30.webp`.
 
-1. Menina de 13 anos, uniforme escolar, mochila.
-2. Menino de 13 anos, uniforme escolar, mochila.
-3. Menina de 16 anos, uniforme escolar, fone no pescoço.
-4. Menino de 16 anos, uniforme escolar, fone no pescoço.
-5. Prédio de escola com relógio marcando 7h30.
-6. Bola de futebol e cone de treino (escolinha).
-7. Troféu com medalha (competição).
-8. Pessoa fazendo estrela (aula de Educação Física).
-9. Bicicleta (tempo livre ativo).
-10. Lua com "Zzz" (sono).
-11. Cronômetro (horas de esporte).
-12. Sofá (dia sem treino).
-13. Braço forte (dias com atividade forte).
-14. Gota de sangue com cubo de açúcar (insulina).
-15. Sol nascendo (cortisol da manhã).
-16. Coração com linha de batimento (frequência máxima).
+Estilo usado nos prompts: "3D icon, high quality soft clay render, glossy, studio lighting, single subject centered, isolated on plain pure white background, no text". O fundo branco foi removido depois.
