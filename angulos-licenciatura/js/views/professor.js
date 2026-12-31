@@ -1,4 +1,4 @@
-import { FASES, progresso, papeisParaTurma, papelById, podeReunir } from "../engine.js";
+import { FASES, progresso, papeisParaTurma, papelById, podeReunir, relatosPara, estadoCanal, destinoRelato } from "../engine.js";
 import { FOTOS, ALTERNATIVAS, txt } from "../content/cena.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -27,10 +27,33 @@ export function renderProfessor(st) {
         ${!podeReunir(st, g) && enviada ? `<button class="btn sm sec" style="margin-top:6px" data-a="liberarGrupo" data-val="${g.id}">Liberar por ausência</button>` : ""}
       </div>`;
     }).join("");
+  } else if (st.fase === "canais" || st.fase === "laboratorio") {
+    extra = gs.map((g) => {
+      const de = relatosPara(st, g)[0];
+      const decisao = g.h2 ? "Decisão enviada" : g.h2Anterior ? "Rever decisão" : "Decisão pendente";
+      return `<div class="card" style="padding:10px 12px;overflow-wrap:anywhere">
+        <b>${g.i + 1} · ${esc(papelById(g.papel).nome)}</b>
+        <p style="font-size:13px;color:var(--${g.ciente ? "ok" : "warn"})">${estadoCanal(st, g)}${de ? " · do grupo " + (de.i + 1) : ""}</p>
+        ${g.lacuna ? `<p class="muted">${esc(g.lacuna)}</p>` : ""}
+        ${g.perguntaAnterior ? `<p class="muted">Pergunta anterior · ${esc(g.perguntaAnterior)}</p>` : ""}
+        ${st.fase === "laboratorio" ? `<b>${decisao}</b>${!g.ciente ? "<p>Retome os Canais para liberar o envio.</p>" : ""}` : ""}
+      </div>`;
+    }).join("");
+  } else if (st.fase === "integracao") {
+    const lista = (titulo, ids) => `<div class="card" style="padding:10px 12px"><b>${titulo} · ${ids.length}</b>
+      ${ids.length ? `<p class="muted">${ids.map(id => esc(st.alunos[id].nome)).join(", ")}</p>` : ""}</div>`;
+    extra = lista("Bilhetes pendentes sem dispensa", p.semBilhete)
+      + lista("Bilhetes pendentes com dispensa no Posto", p.semBilheteDispensados)
+      + (p.dispensados.length ? `<p class="muted">Dispensas apenas no Posto · ${p.dispensados.length}. O bilhete continua disponível para todos.</p>` : "");
   } else {
     extra = gs.map((g) => { const pp = papelById(g.papel); return `<div class="card" style="padding:10px 12px"><div class="row"><span class="badge" style="background:${pp.cor};width:28px;height:28px">${g.i + 1}</span><b class="grow">${esc(pp.nome)}</b></div>
       <div class="faint" style="font-size:12px;margin-top:4px">${g.lider ? "líder: " + esc(st.alunos[g.lider].nome) : "sem líder"} · posto: ${esc(txt(ALTERNATIVAS[g.papel].find((a) => a.id === g.h1?.acao)?.t || "—", st.pers).slice(0, 40))}</div>
-      ${st.fase === "linhas" ? `<button class="btn sm ${st.spot === g.id ? "warn on" : "sec"}" data-a="spot" data-val="${g.id}" style="margin-top:6px">Mostrar no telão</button>` : ""}</div>`; }).join("");
+      ${st.fase === "linhas" ? `<p>${g.h2 ? "Decisão confirmada" : "Pendente · fora da projeção"}</p><button class="btn sm ${st.spot === g.id ? "warn on" : "sec"}" data-a="spot" data-val="${g.id}" style="margin-top:6px">Mostrar no telão</button>` : ""}</div>`; }).join("");
+  }
+  if (["confronto", "linhas", "integracao"].includes(st.fase)) {
+    const faltam = gs.filter(g => !g.h2);
+    if (faltam.length) extra = `<div class="card" style="padding:10px;color:var(--warn)"><b>Projeção parcial</b>
+      <p>Sem decisão final · ${faltam.map(g => esc(papelById(g.papel).nome)).join(", ")}. Para completar, retome o Laboratório.</p></div>` + extra;
   }
   return `<div class="col"><div class="row"><span class="badge" style="background:#7c3aed">P</span><div class="grow"><b>Professor</b><div class="faint" style="font-size:12px">Escola, 15h30 · Jogos Escolares</div></div></div>
     <div class="card" style="padding:12px"><div class="faint" style="font-size:12px">Fase ${k + 1} de ${FASES.length}</div><h3>${FASES[k].nome}</h3>
@@ -48,9 +71,18 @@ export function acaoProfessor(a, el, dispatch, st) {
         window.alert("Antes de avançar, cada equipe precisa de pelo menos duas cartas diferentes para a síntese.");
         return false;
       }
+      if (dir < 0 && st.fase === "canais" && Object.values(st.grupos).some(g =>
+          !g.h1 && (g.h2 || st.grupos[destinoRelato(st, g)]?.ciente))) {
+        if (!window.confirm("Se uma equipe enviar uma síntese em atraso, o destinatário deverá ler o novo relato. As decisões dessas duas equipes ficarão guardadas para revisão. Voltar ao Posto?")) return false;
+      }
       if (dir > 0 && p?.total && (p.feito < p.total || (p.indTot && p.ind < p.indTot))) {
         const individual = p.indTot ? ` Respostas individuais: ${p.ind}/${p.indTot}.` : "";
-        if (!window.confirm(`${p.feito} de ${p.total} ${p.rot}.${individual} Se avançar agora, os demais podem não concluir esta etapa. Deseja avançar mesmo assim?`)) return false;
+        const aviso = {
+          posto: "Quem não receber um relato deverá formular uma pergunta.",
+          canais: "Só quem confirmou uma leitura ou registrou uma pergunta poderá enviar a decisão final.",
+          laboratorio: "A projeção será parcial. As propostas iniciais das equipes pendentes não serão usadas.",
+        }[st.fase] || "Quem ficou de fora pode não concluir esta etapa.";
+        if (!window.confirm(`${p.feito} de ${p.total} ${p.rot}.${individual} ${aviso} Avançar mesmo assim?`)) return false;
       }
       dispatch({ t: "fase", dir }); return true;
     }

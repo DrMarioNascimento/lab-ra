@@ -23,7 +23,7 @@ if (cenario === "acad" && new URLSearchParams(location.search).get("cena") !== "
     </div></div>`;
   await new Promise((ok) => {
     document.getElementById("cAcad").onclick = ok;
-    document.getElementById("cEsc").onclick = () => { location.href = "../../angulos-licenciatura/simulador/"; };
+    document.getElementById("cEsc").onclick = () => { location.href = "../../angulos-licenciatura/simulador/?v=3"; };
   });
 }
 const local = cenario === "esc" ? "Escola" : "Academia";
@@ -58,6 +58,14 @@ app.innerHTML = `
 // Manter o iframe montado ao mudar apenas o foco, inclusive durante um giro.
 const telaoIn = document.getElementById("telaoIn");
 let visor = null, focoAtual, anterior = "";
+telaoIn.addEventListener("click", e => {
+  const foto = e.target.closest("[data-rever-foto]")?.dataset.reverFoto;
+  if (st.fase !== "confronto" || !Object.hasOwn(FOTOS, foto)) return;
+  if (st.foco === foto) visor?.irPara(foto, true);
+  else dispatch({ t:"foco", foto });
+  // No celular, as fontes podem estar bem abaixo da imagem.
+  telaoIn.querySelector("#slot3d")?.scrollIntoView({block:"nearest"});
+});
 subs.add(() => {
   const html = renderTelao(st);
   if (html !== anterior) {
@@ -77,7 +85,10 @@ subs.add(() => {
   }
   document.getElementById("nAl").disabled = st.fase !== "entrada";
 });
-const prof = montar(document.getElementById("prof"), () => renderProfessor(st), (a, el) => acaoProfessor(a, el, dispatch, st), () => {});
+const prof = montar(document.getElementById("prof"), () => renderProfessor(st), (a, el) => {
+  if (a === "foco" && (el.dataset.val || null) === st.foco) visor?.irPara(st.foco || "C", true);
+  return acaoProfessor(a, el, dispatch, st);
+}, () => {});
 subs.add(() => prof.draw());
 
 const fs = document.getElementById("fs"), tela = document.getElementById("telao");

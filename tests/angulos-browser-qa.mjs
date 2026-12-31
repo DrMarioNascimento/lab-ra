@@ -69,14 +69,28 @@ try {
     await visor.locator('#at-station option[value="R1"]:checked').waitFor({state:'attached'});
     await visor.locator('[data-view="p"]').click();
     await visor.locator('#at-image').waitFor({state:'visible'});
+    // Selecionar o mesmo posto no painel também deve recuperar o registro inteiro.
+    await page.locator('#prof [data-a="foco"][data-val="R1"]').click();
+    await visor.locator('#at-a').waitFor({state:'visible'});
+    await visor.locator('[data-view="p"]').click();
+    await visor.locator('#at-image').waitFor({state:'visible'});
     await visor.locator('[data-view="f"]').click();
     await visor.locator('#at-a').waitFor({state:'visible'});
     if(number===6){
+      const rotas=page.locator('#telao [aria-label="Relatos para conferir"] details');
+      assert.equal(await rotas.count(),2);
+      await rotas.first().locator('summary').click();
+      const botao=rotas.first().locator('[data-rever-foto]').first();
+      const posto=await botao.getAttribute('data-rever-foto');
+      await botao.click();
+      await visor.locator('#at-station option[value="'+posto+'"]:checked').waitFor({state:'attached'});
+      await visor.locator('#at-a').waitFor({state:'visible'});
+      await rotas.first().locator('summary').click();
       const personagens=page.getByText('Personagens da cena',{exact:true});
       assert.equal(await personagens.count(),1);
       await page.locator('#telao').screenshot({path:`angulos-qa/${course}-confronto.png`});
       await personagens.click();
-      assert.equal(await page.locator('#telao details').evaluate(el=>el.open),true);
+      assert.equal(await page.locator('#telao details').filter({hasText:'Personagens da cena'}).evaluate(el=>el.open),true);
       await personagens.click();
     }
    }

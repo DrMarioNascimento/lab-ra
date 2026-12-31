@@ -1,6 +1,6 @@
 # Ângulos · Guia de deliberação ética em equipe
 
-**Guia do professor · Bacharelado e Licenciatura · 28 de dezembro de 2026**
+**Guia do professor · Bacharelado e Licenciatura · 31 de dezembro de 2026**
 
 > O que você podia afirmar e que decisão podia justificar com as informações que tinha naquele momento?
 
@@ -31,6 +31,18 @@ O simulador começa com 35 participantes virtuais. Para responder no lugar de um
 Cada grupo envia um relato e recebe outro quando há pelo menos dois grupos e todos enviam. Na falta de um relato, o líder registra uma pergunta para outra fonte. O painel distingue a pergunta da leitura. No laboratório, a comparação das ações indica se houve manutenção, ajuste ou troca da decisão. Uma hipótese de venda continua em aberto, inclusive depois de um afastamento.
 
 Para um debate breve, reserve três minutos para descrever uma foto, quatro para o relato, três para a decisão e cinco para o confronto. Mostre A3 e E2 antes de R1. Peça que identifiquem uma afirmação que revisariam e outra que ainda sustentam. Guarde as versões de Comparar para a preparação docente.
+
+## Como ler as respostas
+
+**No Posto**, peça um detalhe e o limite do que se pode afirmar. O estudante pode marcar a região da fotografia. Essa marca é opcional. O formulário verifica se houve escrita suficiente para iniciar a atividade. A turma discute a qualidade da observação. O aluno pode escolher “Faltam dados” em cada previsão e justificar o que procuraria saber.
+
+**Na síntese**, o líder vê quantas pessoas defenderam cada ação. A equipe escolhe sua ação, seu papel e as três previsões. Vale pedir a um integrante que explique por que a proposta minoritária foi aceita ou descartada.
+
+**Nos Canais**, uma pergunta registrada sem relato fica identificada. Se a equipe voltar ao Posto e um relato chegar depois, o destinatário deve confirmar a leitura. O Laboratório guarda a decisão anterior para revisão. Ao avançar com pendências, mostre quais grupos ficaram fora da projeção. Apenas as ações finais confirmadas produzem efeitos.
+
+**No confronto**, abra uma das rotas em “Relatos para conferir”. Use o botão da foto para voltar ao enquadramento que deu origem à frase, inclusive depois de girar a câmera. Compare a frase, a dúvida e a decisão de quem recebeu o relato. Um fato bem relatado também merece discussão. Pergunte o que o grupo destinatário ainda precisaria ver.
+
+**No encerramento**, cada erro de classificação tem uma explicação ligada à imagem. O bilhete de saída aceita até 280 caracteres. O painel separa as pendências de quem teve dispensa no Posto. Use o placar para orientar a revisão e ouça a justificativa antes de avaliar o raciocínio do estudante.
 
 ## Do relato ao parecer
 

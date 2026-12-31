@@ -1,16 +1,29 @@
 // O visor, o posto individual e o confronto usam o mesmo pacote de fotos.
 // Pontos em coordenadas normalizadas da fotografia final, sem posição inferida do 3D.
+// Os dois primeiros valores indicam o ponto na foto. As duas últimas
+// deslocam o botão quando encobriria um detalhe ou outro personagem.
 const comuns = {
   R1: { personal:[.19,.39], bia:[.70,.40], recep:[.86,.32] },
-  A1: { colega:[.23,.39], kaua:[.81,.42] },
-  A3: { personal:[.39,.29], bia:[.54,.36], recep:[.78,.32] },
-  E1: { lara:[.52,.50], turma:[.34,.37] },
-  V2: { joaquim:[.42,.47] }, F1: { homem:[.75,.48] },
-  F2: { mae:[.74,.52], kaua:[.40,.43] }
+  A1: { colega:[.23,.39], supino:[.515,.56,.54,.78], kaua:[.81,.42] },
+  A3: { personal:[.38,.35,.30,.18], bia:[.53,.41,.56,.21], recep:[.78,.42,.89,.28] },
+  E1: { lara:[.535,.54,.65,.64], turma:[.38,.45,.26,.32] },
+  E2: { treino:[.48,.54,.38,.68], bia:[.546,.52,.66,.63],
+        recep:[.51,.48,.59,.28], personal:[.461,.454,.395,.30] },
+  V2: { joaquim:[.41,.47] }, F1: { homem:[.75,.48] },
+  F2: { mae:[.74,.56,.77,.76], kaua:[.394,.46,.48,.33], lara:[.64,.54,.59,.68],
+        turma:[.90,.555,.87,.32], treino:[.093,.50,.12,.71], colega:[.368,.47,.30,.33] }
+};
+const mezanino = {
+  treino:[.18,.77,.29,.79], turma:[.88,.53,.86,.32], lara:[.79,.59,.69,.67],
+  kaua:[.30,.40,.36,.24], joaquim:[.42,.41,.52,.32],
+  colega:[.27,.40,.21,.23], supino:[.246,.435,.31,.56]
 };
 const especificos = {
-  acad: { E2: { treino:[.485,.54], bia:[.55,.47] }, G1: { treino:[.18,.77], turma:[.88,.53], lara:[.79,.59], kaua:[.30,.40] } },
-  esc: { E2: { treino:[.485,.54], bia:[.55,.47] }, G1: { treino:[.18,.77], turma:[.90,.54], lara:[.79,.60], kaua:[.30,.40] } }
+  acad: { G1: mezanino },
+  esc: {
+    G1: { ...mezanino, turma:[.90,.54,.86,.32], lara:[.79,.60,.69,.67] },
+    E1: { ...comuns.E1, joaquim:[.93,.46,.81,.28] }
+  }
 };
 export const marcadores = (cenario, id) => especificos[cenario]?.[id] || comuns[id] || {};
 let fotos;
@@ -32,7 +45,7 @@ export async function carregarRegistros(cenario, ids, progresso, dados = CENAS_3
       imagem.src = url;
       try { await imagem.decode(); } catch { throw new Error(id); }
       if (!imagem.naturalWidth || imagem.naturalWidth*2 !== imagem.naturalHeight*3) throw new Error(id);
-      const pontos = Object.fromEntries(Object.entries(marcadores(cenario, id)).map(([p,[x,y]]) => [p,{x,y}]));
+      const pontos = Object.fromEntries(Object.entries(marcadores(cenario, id)).map(([p,[x,y,bx,by]]) => [p,bx == null ? {x,y} : {x,y,bx,by}]));
       lote[id] = { url, pontos, imagem };
       progresso?.(++prontas, ids.length);
     }
@@ -52,7 +65,7 @@ export function confronto(caixa, cenario, posto, aoMudar) {
   painel.className = "rever";
   painel.allowFullscreen = true;
   const url = new URL("../360/", import.meta.url);
-  url.search = new URLSearchParams({ sala:"1", cenario, posto, v:"2" });
+  url.search = new URLSearchParams({ sala:"1", cenario, posto, v:"3" });
   painel.src = url.href;
   let atual = posto, pronto = false, encerrado = false;
   function enviar() {
@@ -82,9 +95,9 @@ export function confronto(caixa, cenario, posto, aoMudar) {
   window.addEventListener("message", receber);
   caixa.replaceChildren(painel);
   return {
-    irPara(id) {
+    irPara(id, rever = false) {
       if (!painel.isConnected) { atual=id; fixa(); return; }
-      if (id !== atual) { atual = id; enviar(); }
+      if (rever || id !== atual) { atual = id; enviar(); }
     },
     destruir() {
       encerrado = true;

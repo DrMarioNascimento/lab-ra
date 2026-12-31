@@ -1,6 +1,6 @@
-import { FASES, progresso, papelById, destinoRelato, corrente, desfecho, placarClassificacao, acertoViagem, grupoDoPapel } from "../engine.js";
+import { FASES, progresso, papelById, destinoRelato, estadoCanal, desfecho, placarClassificacao, acertoViagem, grupoDoPapel } from "../engine.js";
 import { PARADAS } from "../content/roteiro.js";
-import { PAPEIS, PESSOAS, ALTERNATIVAS, DIMENSOES, PAPEL_NA_SITUACAO, ABERTURA, CONCLUSAO, CARTAS, txt } from "../content/cena.js";
+import { PAPEIS, FOTOS, PESSOAS, ALTERNATIVAS, DIMENSOES, PAPEL_NA_SITUACAO, ABERTURA, CONCLUSAO, CARTAS, txt } from "../content/cena.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const badge = (g, sz = "") => { const p = papelById(g.papel); return `<span class="badge" style="background:${p.cor};${sz}">${g.i + 1}</span>`; };
@@ -13,6 +13,74 @@ function topo(st, titulo) {
 }
 
 const grade = (gs, fn, cols = 4) => `<div class="grid" style="grid-template-columns:repeat(${Math.min(gs.length, cols)},1fr)">${gs.map(fn).join("")}</div>`;
+
+const nomeGrupo = (g) => esc(papelById(g.papel).nome);
+const botoesFoto = (ids) => [...new Set(ids)].map(id =>
+  `<button type="button" class="btn sm sec" data-rever-foto="${esc(id)}">Foto ${esc(id)}</button>`).join("");
+
+function rotas(st, gs) {
+  return gs.map(origem => {
+    const destino = st.grupos[destinoRelato(st, origem)];
+    const n = origem.relato?.vimos.length;
+    const resumo = n ? (n === 1 ? "1 frase" : n + " frases") : "Sem relato";
+    const equipe = destino || origem;
+    return `<div class="card row" style="padding:.7cqw 1cqw">
+      ${badge(origem)}<b>${nomeGrupo(origem)}</b> →
+      ${destino ? badge(destino) + nomeGrupo(destino) : "Debate com o professor"}
+      <span class="grow"></span><span class="chip">${resumo}</span>
+      <span style="color:var(--${equipe.ciente ? "ok" : "warn"})">${estadoCanal(st, equipe)}</span>
+    </div>`;
+  }).join("");
+}
+
+// O professor pode abrir também um relato composto só de fatos. O título do
+// acordeão evita pistas sobre a foto antes da escolha do docente.
+function conferirRelatos(st, gs) {
+  const enviados = gs.filter(g => g.relato).length;
+  const lista = gs.map(origem => {
+    const destino = st.grupos[destinoRelato(st, origem)];
+    const r = origem.relato;
+    const equipe = destino || origem;
+    const decisao = equipe.h2;
+    const acoes = (decisao?.acoes || []).map(id =>
+      esc(txt(ALTERNATIVAS[equipe.papel].find(x => x.id === id)?.t, st.pers)));
+    const itens = (r?.vimos || []).map(k => {
+      const [id, i] = k.split(":");
+      return { id, frase: FOTOS[id].frases[i] };
+    });
+    const n = itens.filter(x => x.frase.tag !== "fato").length;
+    const sinal = !r ? "Sem relato" : n ? n + (n === 1 ? " alerta" : " alertas") : "Só fatos";
+    return `<details style="border-top:1px solid #476382;padding:.7em 0">
+      <summary style="cursor:pointer;line-height:1.55"><b>${origem.i + 1} · ${nomeGrupo(origem)}</b>
+        → ${destino ? (destino.i + 1) + " · " + nomeGrupo(destino) : "Professor"}
+        <span style="color:var(--${!r || n ? "warn" : "ok"})"> · ${sinal}</span></summary>
+      <div style="margin:.6em 0 0 .6em;line-height:1.5">
+        ${itens.length ? `<div class="row" style="margin-bottom:.9em">${botoesFoto(itens.map(item => item.id))}</div>` : ""}
+        ${itens.map(({id, frase}) => `<p><b>${esc(id)} · ${frase.tag === "fato" ? "Fato" :
+          `<span class="pill-bad">${frase.tag === "interp" ? "Interpretação" : "Incerteza"} relatada como fato</span>`}</b><br>${esc(frase.t)}</p>`).join("")}
+        ${r?.naoSabemos ? `<p><b>Dúvida da origem</b><br>${esc(r.naoSabemos)}</p>` : ""}
+        ${r?.preocupa ? `<p><b>Preocupação</b><br>${esc(r.preocupa)}</p>` : ""}
+        <p class="muted">${estadoCanal(st, equipe)}</p>
+        ${equipe.lacuna ? `<p><b>Pergunta sem relato</b><br>${esc(equipe.lacuna)}</p>` : ""}
+        ${equipe.perguntaAnterior ? `<p><b>Pergunta antes do envio tardio</b><br>${esc(equipe.perguntaAnterior)}</p>` : ""}
+        <p><b>${destino ? "Decisão da equipe destinatária" : "Decisão do grupo"}</b><br>${acoes.join("<br>") || "Pendente"}</p>
+        ${decisao?.porque ? `<p class="muted">${esc(decisao.porque)}</p>` : ""}
+        ${r && destino && decisao ? "<p>O relato influenciou a escolha? Que outra informação pesou?</p>" : ""}
+      </div>
+    </details>`;
+  }).join("");
+  return `<section class="card" aria-label="Relatos para conferir" style="flex:none">
+    <h3>Relatos para conferir · ${enviados}/${gs.length}</h3>
+    <p class="muted">Abra uma rota para rever as fotos, a dúvida e a decisão.</p>${lista}
+  </section>`;
+}
+
+function projecao(gs) {
+  const n = gs.filter(g => g.h2).length;
+  if (n === gs.length) return "";
+  return `<div role="status" style="color:var(--warn);font-weight:700">Projeção parcial · ${n}/${gs.length} decisões.
+    As equipes pendentes não entram no cálculo.</div>`;
+}
 
 export function renderTelao(st) {
   const gs = Object.values(st.grupos);
@@ -47,49 +115,74 @@ export function renderTelao(st) {
       break;
     case "canais":
       body = topo(st, "Canais: quem contou o quê para quem") + `<p class="big muted">Compare o relato com o que a equipe viu. Quem não recebeu mensagem registra uma pergunta para outra fonte.</p>` +
-        `<div class="col">${gs.filter((g) => g.relato).map((g) => { const d = st.grupos[destinoRelato(st, g)]; return `<div class="card row">${badge(g)}<b>${esc(papelById(g.papel).nome)}</b><span style="font-size:2cqw">→</span>${d ? badge(d) + `<b>${esc(papelById(d.papel).nome)}</b>` : "Debate com o professor"}<span class="grow"></span><span class="chip">${g.relato.vimos.length} frases</span></div>`; }).join("") || `<p class="muted big">Aguardando relatos…</p>`}</div>`;
+        `<div class="col" style="overflow:auto;gap:.6cqw">${rotas(st, gs)}</div>`;
       break;
     case "laboratorio":
       body = topo(st, "Laboratório de decisões") + grade(gs, (g) => `<div class="card"><div class="row">${badge(g)}<b>${esc(papelById(g.papel).nome)}</b></div><p class="big">${g.h2 ? "✓ decidiu" : "testando…"}</p></div>`) +
         `<p class="big muted" style="text-align:center">Cada papel testa as suas ações e vê o que muda em duas semanas. Algumas coisas só se resolvem se outro papel agir.</p>`;
       break;
     case "confronto": {
-      const elos = corrente(st);
-      body = topo(st, "Confronto dos relatos") + `<div class="grid" style="grid-template-columns:1.55fr 1fr;flex:1;min-height:0">
+      body = topo(st, "Confronto dos relatos") + projecao(gs) + `<div class="grid" style="grid-template-columns:1.55fr 1fr;flex:1;min-height:0">
         <div id="slot3d" class="card" style="padding:0;overflow:hidden;position:relative;min-height:0" aria-label="Comparar o registro do posto e explorar a cena"></div>
-        <div class="col" style="min-height:0;overflow:auto">
-          <details class="card" style="padding:.6cqw .8cqw;max-height:12cqw;overflow:auto"><summary style="cursor:pointer;font-weight:700">Personagens da cena</summary><div style="font-size:.85cqw;line-height:1.5;margin-top:.4cqw">${Object.entries(PESSOAS).filter(([k]) => k !== "turma").map(([, v]) => `<div><b>${esc(txt(v.nome, P))}</b> <span class="muted">· ${esc(v.desc.toLowerCase())}</span></div>`).join("")}</div></details>
-          <div class="card"><h3>Fato, interpretação e incerteza</h3>${gs.map((g) => { const pl = placarClassificacao(g.h1?.classif); return `<div class="row" style="justify-content:space-between;margin-top:.4cqw">${badge(g, "width:1.9cqw;height:1.9cqw")}<span class="grow">${esc(papelById(g.papel).nome)}</span><b class="mono">${pl.ok}/${pl.tot}</b>${pl.interpComoFato ? `<span class="pill-bad">${pl.interpComoFato} interp. como fato</span>` : ""}${pl.incertoComoFato ? `<span class="pill-bad">${pl.incertoComoFato} dúvida como fato</span>` : ""}</div>`; }).join("")}</div>
-          <div class="card" tabindex="0" aria-label="Relatos para conferir" style="flex:1;min-height:9cqw;overflow:auto"><h3>Relatos para conferir · ${elos.length}</h3>${elos.map((e) => `<div style="margin-top:.6cqw">${badge(st.grupos[e.de], "width:1.6cqw;height:1.6cqw")} → ${badge(st.grupos[e.para], "width:1.6cqw;height:1.6cqw")} <span class="muted">${e.frase.tag === "interp" ? "Interpretação" : "Incerteza"} relatada como fato</span> "${esc(e.frase.t)}" ${e.acao ? `<br><span class="pill-bad">e o outro papel decidiu: ${esc(txt(e.acao.t, P))}</span>` : ""}</div>`).join("") || `<p class="muted">Nenhuma interpretação ou dúvida relatada como fato.</p>`}</div>
+        <div class="col" style="min-height:0;overflow:auto;font-size:clamp(12px,1.24cqw,22px)">
+          <details class="card" style="flex:none">
+            <summary style="cursor:pointer;font-weight:700">Personagens da cena</summary>
+            <div style="line-height:1.5;margin-top:.5em">${Object.values(PESSOAS).map(v =>
+              `<div><b>${esc(txt(v.nome, P))}</b> <span class="muted">· ${esc(v.desc.toLowerCase())}</span></div>`).join("")}</div>
+          </details>
+          <details class="card" style="flex:none">
+            <summary style="cursor:pointer;font-weight:700">Fato, interpretação e incerteza</summary>
+            ${gs.map(g => {
+              const pl = placarClassificacao(g.h1?.classif);
+              const outros = pl.tot - pl.ok - pl.interpComoFato - pl.incertoComoFato;
+              return `<div class="row" style="margin-top:.65em">${badge(g,"width:1.9cqw;height:1.9cqw")}
+                <span class="grow">${nomeGrupo(g)}</span><b class="mono">${pl.tot ? pl.ok+"/"+pl.tot : "Sem síntese"}</b>
+                ${pl.interpComoFato ? `<span class="pill-bad">${pl.interpComoFato} interp. como fato</span>` : ""}
+                ${pl.incertoComoFato ? `<span class="pill-bad">${pl.incertoComoFato} dúvida como fato</span>` : ""}
+                ${outros ? `<span class="pill-bad">Outras trocas · ${outros}</span>` : ""}</div>`;
+            }).join("")}
+          </details>
+          ${conferirRelatos(st, gs)}
         </div></div>`;
       break;
     }
     case "linhas": {
       const res = desfecho(st);
       const g = st.grupos[st.spot] || gs[0];
-      body = topo(st, "Duas semanas depois · projeção") + `<div class="grid" style="grid-template-columns:1.4fr 1fr;flex:1;min-height:0">
+      if (!gs.some(x => x.h2)) {
+        body = topo(st, "Duas semanas depois") + projecao(gs) +
+          '<p class="card big">Nenhuma decisão final foi enviada. Retome o Laboratório para projetar as consequências.</p>';
+        break;
+      }
+      body = topo(st, "Duas semanas depois · projeção") + projecao(gs) + `<div class="grid" style="grid-template-columns:1.4fr 1fr;flex:1;min-height:0">
         <div class="grid" style="grid-template-columns:1fr 1fr;align-content:start;overflow:auto;min-height:0">${Object.entries(DIMENSOES).map(([k, d]) => `<div class="card" style="border-left:.5cqw solid ${res[k].estado === "bem" ? "var(--ok)" : res[k].estado === "mal" ? "var(--bad)" : "var(--warn)"};border-radius:0 1.2cqw 1.2cqw 0"><b>${esc(txt(d.nome, P))}</b><p style="margin:.4cqw 0 0;font-size:1.15cqw">${esc(txt(res[k].texto, P))}</p></div>`).join("")}</div>
         ${g ? `<div class="card col" style="overflow:auto;min-height:0"><div class="row">${gs.map((x) => `<span style="${x.id === g.id ? "outline:.25cqw solid #fff;border-radius:1cqw" : "opacity:.45"}">${badge(x)}</span>`).join("")}</div>
           <h2>${esc(papelById(g.papel).nome)}</h2>
           <div><span class="fase">No posto</span><p class="big" style="margin:.2cqw 0">${esc(txt(ALTERNATIVAS[g.papel].find((a) => a.id === g.h1?.acao)?.t || "—", P))}</p></div>
-          <div><span class="fase">Depois do laboratório · ${g.h2 ? { mantem: "manteve", ajusta: "ajustou", abandona: "trocou", nova: "nova escolha" }[g.h2.decisao] : "—"}</span>${(g.h2?.acoes || []).map((id) => `<p class="big" style="margin:.2cqw 0">${esc(txt(ALTERNATIVAS[g.papel].find((a) => a.id === id)?.t, P))}</p>`).join("") || "<p>—</p>"}</div>
-          <p class="muted">${esc(g.h2?.porque || g.h1?.porque || "")}</p>
-          <div class="row">${(g.h2?.cartas || g.h1?.cartas || []).map((k) => `<span class="chip law">${esc(CARTAS[k]?.nome)}</span>`).join("")}</div>
-          <div><span class="fase">Previsão do grupo se nada fosse feito</span><p style="margin:.2cqw 0">${[["kaua", "jovem"], ["bia", "professora"], ["lara", "estagiária"]].map(([k, n]) => `${n}: <b>${g.h1?.prev?.[k] || "—"}</b>`).join(" · ")}</p></div></div>` : ""}</div>`;
+          <div><span class="fase">Depois do laboratório · ${g.h2 ? { mantem: "manteve", ajusta: "ajustou", abandona: "trocou", nova: "nova escolha" }[g.h2.decisao] : "—"}</span>${(g.h2?.acoes || []).map((id) => `<p class="big" style="margin:.2cqw 0">${esc(txt(ALTERNATIVAS[g.papel].find((a) => a.id === id)?.t, P))}</p>`).join("") || "<p>Decisão pendente · fora da projeção.</p>"}</div>
+          <p class="muted">${esc(g.h2?.porque || "")}</p>
+          <div class="row">${(g.h2?.cartas || []).map((k) => `<span class="chip law">${esc(CARTAS[k]?.nome)}</span>`).join("")}</div>
+          <div><span class="fase">Previsão do grupo se nada fosse feito</span><p style="margin:.2cqw 0">${[["kaua", "jovem"], ["bia", "professora"], ["lara", "estagiária"]].map(([k, n]) => `${n}: <b>${g.h1?.prev?.[k] === "incerto" ? "faltam dados" : esc(g.h1?.prev?.[k] || "—")}</b>`).join(" · ")}</p></div></div>` : ""}</div>`;
       break;
     }
     case "integracao": {
       const rows = PAPEIS.filter((p) => grupoDoPapel(st, p.id)).map((p) => {
         const g = grupoDoPapel(st, p.id);
         const pl = placarClassificacao(g.h1?.classif);
-        return `<tr><td>${badge(g, "width:2cqw;height:2cqw")}</td><td><b>${esc(p.nome)}</b></td><td>${g.h1?.papel ? PAPEL_NA_SITUACAO[g.h1.papel].replace("Meu papel ", "") : "—"}</td><td>${p.gabarito.map((k) => PAPEL_NA_SITUACAO[k].replace("Meu papel ", "")).join(" / ")}</td><td class="n">${pl.ok}/${pl.tot}</td><td>${g.h2 ? { mantem: "manteve", ajusta: "ajustou", abandona: "trocou", nova: "nova escolha" }[g.h2.decisao] : "—"}</td></tr>`;
+        return `<tr><td>${badge(g, "width:2cqw;height:2cqw")}</td><td><b>${esc(p.nome)}</b></td><td>${g.h1?.papel ? PAPEL_NA_SITUACAO[g.h1.papel].replace("Meu papel ", "") : "—"}</td><td>${p.gabarito.map((k) => PAPEL_NA_SITUACAO[k].replace("Meu papel ", "")).join(" / ")}</td><td class="n">${pl.tot ? pl.ok + "/" + pl.tot : "—"}</td><td>${g.h2 ? { mantem: "manteve", ajusta: "ajustou", abandona: "trocou", nova: "nova escolha" }[g.h2.decisao] : "—"}</td></tr>`;
       }).join("");
       const vi = st.ordem.map((id) => acertoViagem(st.resp[id]));
       const tot = vi.reduce((a, b) => a + b.tot, 0), ok = vi.reduce((a, b) => a + b.ok, 0);
       const res = desfecho(st);
       const bem = Object.values(res).filter((x) => x.estado === "bem").length;
-      body = topo(st, "A soma dos papéis") + `<div class="card"><p class="big">${esc(CONCLUSAO)}</p></div><div class="card"><table class="vals" style="font-size:1.15cqw"><tr><th></th><th>Papel</th><th>Como o grupo se viu</th><th>Possibilidades para debate</th><th>Classificação</th><th>Laboratório</th></tr>${rows}</table></div>
-        <div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="card"><h3>Viagem</h3><p class="big">${tot ? Math.round((100 * ok) / tot) : 0}% de acertos</p></div><div class="card"><h3>Duas semanas depois</h3><p class="big">${bem} de ${Object.keys(res).length} situações indicadas como protegidas no modelo</p><p class="muted">É uma projeção para discussão, não uma garantia sobre o caso real.</p></div><div class="card"><h3>Bilhete de saída</h3><p class="muted">Que observação você manteria ou mudaria? Por quê?</p></div></div>`;
+      const p = progresso(st);
+      const situacoes = gs.some(g => g.h2)
+        ? `${bem} de ${Object.keys(res).length} situações indicadas como protegidas no modelo`
+        : "Sem decisões para projetar";
+      body = topo(st, "A soma dos papéis") + projecao(gs) + `<div class="card"><p class="big">${esc(CONCLUSAO)}</p></div><div class="card"><table class="vals" style="font-size:1.15cqw"><tr><th></th><th>Papel</th><th>Como o grupo se viu</th><th>Possibilidades para debate</th><th>Classificação</th><th>Laboratório</th></tr>${rows}</table></div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="card"><h3>Viagem</h3><p class="big">${tot ? Math.round((100 * ok) / tot) : 0}% de acertos</p></div><div class="card"><h3>Duas semanas depois</h3><p class="big">${situacoes}</p><p class="muted">É uma projeção para discussão, não uma garantia sobre o caso real.</p></div><div class="card"><h3>Bilhete de saída</h3>
+        ${p.dispensados.length ? `<p>Dispensas no Posto · ${p.dispensados.length}<br>Sem bilhete nesse grupo · ${p.semBilheteDispensados.length}<br>Outros pendentes · ${p.semBilhete.length}</p>` : ""}
+        <p class="muted">Que observação você manteria ou mudaria? Por quê?</p></div></div>`;
       break;
     }
     default: body = topo(st, "");

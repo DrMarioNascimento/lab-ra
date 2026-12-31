@@ -6,6 +6,8 @@ Escola estadual, 15h30, último treino antes dos Jogos Escolares. Sete papéis a
 
 **Revisão de 31/12/2026.** O [visor da Escola](https://lab-ra.dragongames.dev.br/angulos/360/?cenario=esc) compartilha as fotos revisadas com o simulador e com o telão. A [simulação no computador](https://lab-ra.dragongames.dev.br/angulos-licenciatura/simulador/) permite ensaiar a sequência. A sala real com celulares permanece desativada.
 
+No confronto, abra “Relatos para conferir” e toque no código de uma foto para rever a fonte. O professor pode comparar a observação, as dúvidas e a decisão posterior. A projeção identifica as equipes que ainda precisam confirmar uma ação.
+
 ## Documentação
 
 - [Guia do professor](../angulos/docs/GUIA.md) com a dinâmica em equipe e a passagem para o Comitê de Ética Profissional.

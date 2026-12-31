@@ -151,6 +151,9 @@ for (const curso of ["angulos", "angulos-licenciatura"]) {
     assert.equal(reduzir(s, decisao(["g_apurar"])).grupos.g0.h2, null);
     assert.equal(motor.acoesCompativeis("gestao", ["g_apurar", "g_demitir"]), false);
     assert.equal(motor.acoesCompativeis("rt", ["v_apurar", "v_denunciar"]), false);
+    assert.equal(reduzir(s, decisao(["r_mae"])).grupos.g0.h2, null);
+    s = reduzir({ ...s, fase: "canais" }, { t: "ciente", id });
+    s = reduzir(s, { t: "fase", dir: 1 });
     s = reduzir(s, decisao(["r_mae"]));
     assert.equal(s.grupos.g0.h2.decisao, "abandona");
     s = reduzir(s, { t: "fase", dir: 1 });

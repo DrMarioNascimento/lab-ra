@@ -14,6 +14,12 @@ O [ensaio local](../js/sala-local.js) abre o visor no telão com o cenário e o 
 
 A Academia tem 10 opções de giro e a Escola tem 8. Em cada cenário, Halteres e Envelope são detalhes de R1 e Centro é uma vista geral. Para postos sem panorama, a mudança depende da escolha do usuário. A projeção usa as regiões nítidas que coincidem com o campo visível. A resolução da esfera limita o detalhe longe dessas regiões.
 
+## Navegação e leitura das fotos
+
+O visor guarda a direção de cada panorama durante a visita. Em Halteres e Envelope, a foto correspondente é R1. Ao retornar ao giro, o visor recupera o detalhe anterior. Ao trocar da Academia para a Escola em T2 ou R2, a foto escolar do mesmo posto substitui o giro indisponível. V1 e V2 têm panoramas específicos da Escola, com a sinalização da secretaria e a quadra azul.
+
+Os pontos usam a posição relativa das pessoas na foto. Nos agrupamentos, uma linha liga o botão ao alvo para que os controles fiquem separados. A lista textual realiza a mesma seleção. Antes das alternativas o aluno pode indicar uma região por conta própria, sem que essas pistas sejam reveladas.
+
 ## Conferência antes da aula
 
 1. Abra os dois cenários. Verifique as mãos no balcão e nos halteres, os números em T2, o patrocínio em R2 e a passagem de V1 para V2.

@@ -89,7 +89,7 @@ export function passoBot(st, id, loc, dispatch) {
       }
       break;
     case "laboratorio":
-      if (g && g.lider === id && !g.h2 && chance(0.2)) {
+      if (g && g.lider === id && g.ciente && !g.h2 && chance(0.2)) {
         const ids = ALTERNATIVAS[g.papel].map((a) => a.id);
         const primeira = g.h1 && chance(0.7) ? g.h1.acao : pick(ids);
         const acoes = [primeira];

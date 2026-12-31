@@ -13,6 +13,8 @@ O visor e os simuladores usam os mesmos registros locais e funcionam sem WebGL. 
 | Academia às 19h · Desafio 90 dias | Educação Física · Bacharelado | [Simular Academia](https://lab-ra.dragongames.dev.br/angulos/simulador/?cena=academia) |
 | Escola às 15h30 · Véspera dos Jogos Escolares | Educação Física · Licenciatura | [Simular Escola](https://lab-ra.dragongames.dev.br/angulos-licenciatura/simulador/) |
 
+No confronto, abra “Relatos para conferir” e toque no código de uma foto para rever a fonte. O professor pode comparar a observação, as dúvidas e a decisão posterior. A projeção identifica as equipes que ainda precisam confirmar uma ação.
+
 ## Documentação
 
 - [Guia do professor](docs/GUIA.md) com as 11 fases, a passagem para o Comitê de Ética Profissional e critérios para discutir as decisões.
