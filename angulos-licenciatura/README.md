@@ -4,7 +4,7 @@
 
 Escola estadual, 15h30, último treino antes dos Jogos Escolares. Sete papéis acompanham a mesma situação a partir de posições diferentes. Como decidir o que comunicar sobre a supervisão de uma turma quando cada pessoa dispõe de uma parte da informação?
 
-**Situação em 28/12/2026.** O projeto está congelado para revisão da cena 3D. A [simulação no computador](https://lab-ra.dragongames.dev.br/angulos-licenciatura/simulador/) permite ensaiar a sequência. A sala real com celulares permanece desativada.
+**Revisão de 31/12/2026.** O [visor da Escola](https://lab-ra.dragongames.dev.br/angulos/360/?cenario=esc) compartilha as fotos revisadas com o simulador e com o telão. A [simulação no computador](https://lab-ra.dragongames.dev.br/angulos-licenciatura/simulador/) permite ensaiar a sequência. A sala real com celulares permanece desativada.
 
 ## Documentação
 

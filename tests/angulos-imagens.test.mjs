@@ -1,3 +1,5 @@
+// Inclui o visor na suíte do repositório, que descobre apenas *.test.mjs.
+import './angulos-visor.test.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

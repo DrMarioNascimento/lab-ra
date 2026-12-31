@@ -19,7 +19,8 @@ A Academia tem 10 opções de giro e a Escola tem 8. Em cada cenário, Halteres 
 1. Abra os dois cenários. Verifique as mãos no balcão e nos halteres, os números em T2, o patrocínio em R2 e a passagem de V1 para V2.
 2. No simulador, confira o total de 16 fotos e 35 participantes. Desative o piloto de uma pessoa. Veja se a equipe aguarda sua contribuição ou a liberação docente.
 3. No confronto, abra A3, E2 e R1. Compare o enquadramento com as fotos individuais antes de girar. Teste na horizontal e na vertical, com WebGL indisponível.
-4. Para os testes automatizados, a partir da raiz, execute `node --test tests/angulos*.mjs tests/angulos*.cjs` com Node 22 ou posterior.
+4. Para os testes automatizados, a partir da raiz, execute `node --test tests/angulos*.test.mjs` com Node 22 ou posterior.
+5. Para repetir o ensaio no navegador com Playwright e Chromium instalados, sirva a raiz do repositório em `http://127.0.0.1:8741` e execute `node tests/angulos-browser-qa.mjs`. O roteiro confere 6, 35 e 40 participantes por cenário, os registros individuais, a distribuição de mensagens, a troca entre foto e giro no telão e o total de bilhetes de saída.
 
 ## Histórico do plano de 28 de dezembro
 
@@ -29,7 +30,7 @@ As notas abaixo descrevem o diagnóstico e os critérios originais. A implementa
 
 ### Situação anterior
 
-O [Lab RA](../../bancadas.html) mantém o projeto congelado para revisão da qualidade visual. Há dois simuladores para computador. Cada um monta uma cena estática em Three.js com modelos GLB. A sala real com celulares continua desativada.
+Em 28 de dezembro o [Lab RA](../../bancadas.html) mantinha o projeto em revisão. Havia dois simuladores para computador. Cada um montava uma cena estática em Three.js com modelos GLB. A sala real com celulares estava desativada.
 
 | Função atual | Comportamento | Limite para a aula |
 | --- | --- | --- |
