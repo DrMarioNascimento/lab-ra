@@ -5,7 +5,7 @@ const $ = (s) => document.querySelector(s);
 const f = (v, c = 1) => v.toFixed(c).replace('.', ',');
 const hhmm = (h) => { const t = Math.round((((h % 24) + 24) % 24) * 60); return `${Math.floor(t / 60)}h${t % 60 ? String(t % 60).padStart(2, '0') : ''}`; };
 const CHAVE = 'mosaico-alostase-escola-v1';
-const ic = (n, t = 30) => `<img class="ic" src="icones/${n}.webp?v=1" width="${t}" height="${t}" alt="" decoding="async">`;
+const ic = (n, t = 30) => `<img class="ic" src="icones/${n}.webp?v=2" width="${t}" height="${t}" alt="" decoding="async">`;
 const ICO = Object.fromEntries(['f13', 'm13', 'f16', 'm16', 'aula', 'escolinha', 'competicao'].map((k) => [k, ic(k, 60)]));
 const ICOP = (k) => ic(k, 22);
 const COR = { sono: '#a78bfa', atividade: '#34d399', fortes: '#22d3ee', carga: '#fb923c', descanso: '#facc15', insulina: '#f472b6', cortisol: '#f59e0b', fc: '#fb7185' };
