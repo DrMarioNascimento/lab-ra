@@ -4,7 +4,9 @@
 
 O que uma testemunha pode afirmar de onde está? Cada participante observa uma fotografia, compara sua interpretação com a dos colegas e decide como agir. Outro grupo recebe apenas o relato. No confronto em 360°, a turma reconstrói o percurso da informação e revê as justificativas.
 
-**Situação em 28/12/2026.** O projeto está congelado para revisão da cena 3D. É possível simular a aula no computador. A sala real com celulares permanece desativada. A versão definitiva prevê repositório próprio e Firebase.
+**[Abrir Ângulos em 360°](https://lab-ra.dragongames.dev.br/angulos/360/)** no celular ou no computador. A primeira vista mostra o aluno com os halteres. Arraste a imagem para girar a câmera. Em **Comparar**, escolha o perfil, a frente ou a vista do balcão. **16 fotos** reúne os pontos de observação de cada cenário.
+
+O visor usa panoramas e fotos locais. Funciona sem WebGL e sem código de sala. O simulador de aula no computador continua disponível separadamente. A sala com celulares permanece desativada.
 
 | Cenário | Curso | Ensaio no computador |
 | --- | --- | --- |

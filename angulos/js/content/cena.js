@@ -195,7 +195,7 @@ export const FOTOS = {
   },
   A3: {
     titulo: "Do aparelho de peito, olhando para a recepção", pessoas: ["personal", "bia", "recep"],
-    cam: { pos: [3.4, 1.45, -2.2], alvo: [-0.85, 1.0, -6.4], fov: 36 },
+    cam: { pos: [3.4, 1.45, -1.9], alvo: [-0.85, 1.0, -6.4], fov: 36 },
     frases: [
       { t: "A estrutura do aparelho tapa parte do balcão e do homem de boné branco.", tag: "fato", real: true },
       { t: "A mulher de legging rosa está de frente para o homem de boné, junto ao balcão.", tag: "fato", real: true },
@@ -216,7 +216,7 @@ export const FOTOS = {
   },
   E2: {
     titulo: "Quadro do ranking e a recepção ao fundo", pessoas: ["personal", "bia"],
-    cam: { pos: [-6.0, 1.6, 2.4], alvo: [-1.0, 1.3, -6.0], fov: 46 },
+    cam: { pos: [-6.3, 1.44, 2.4], alvo: [-1.0, 1.3, -6.0], fov: 46 },
     frases: [
       { t: "Um aluno treinando com halteres fica na frente e tapa parte do balcão.", tag: "fato", real: true },
       { t: "Ao fundo, uma mulher aparece junto ao balcão da recepção.", tag: "fato", real: true },

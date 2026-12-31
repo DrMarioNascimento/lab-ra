@@ -135,12 +135,6 @@ function maoLado(o, lado) {
   return melhor;
 }
 
-// Ponto local (relativo a quem está em x,z virado para ry) → mundo.
-function local(x, z, ry, dx, dy, dz) {
-  const c = Math.cos(ry), s = Math.sin(ry);
-  return [x + dx * c + dz * s, dy, z - dx * s + dz * c];
-}
-
 export const DEIT = { x: 8.9, y: 0.45, z: 2.4, ry: 0 };
 const MESA1 = { x: 9.0, z: -6.45, ry: Math.PI / 2 };
 const MESA2 = { x: -9.6, z: -7.6, ry: Math.PI / 2 };
@@ -328,14 +322,8 @@ export function construirCena(pers) {
   cena.add(modelo("bola", -9.8, 4.6, 0)); cena.add(modelo("bola", -6.6, 6.2, 0));
   cena.add(placa(1.4, 1.0, tex([{ t: "RANKING DESAFIO", b: true, c: "#fde047" }, `1º ${pers.n.kaua}`, `2º ${pers.n.bia}`, "3º Marcela"], { w: 500, h: 360, bg: "#1e293b", fg: "#f8fafc", font: 36 }), -4.6, 1.5, -1.6, 0.9));
   cena.add(caixa(0.06, 1.0, 0.06, "#334155", -4.6, 0.5, -1.6));
-  // praticante treinando na frente da vista para o balcão
+  // O modelo inclui os dois halteres presos às mãos do praticante.
   cena.add(pessoa("treino", "treino", -2.75, -3.2, 0.75));
-  {
-    for (const lado of [-1, 1]) {
-      const [hx, , hz] = local(-2.75, -3.2, 0.75, 0.2 * lado, 0, 0.36);
-      const h = modelo("halter2", hx, hz, 0.75 + Math.PI / 2, { y: 1.08 }); cena.add(h);
-    }
-  }
 
   // Mezanino
   cena.add(caixa(5, 0.2, 4.6, "#57534e", -9.5, 3.2, -6.2));

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a111e">
+<meta name="description" content="Explore a academia e a escola em 360° e compare o que cada pessoa consegue ver.">
+<title>Ângulos · 360° | Lab-RA</title>
+<link rel="preload" as="script" href="cenas.js?v=1">
+<style>
+:root{color-scheme:dark;--font-size-base:16px;--bg:#0a111e;--ink:#f2f6ff;--dim:#b7c4d6;--accent:#63baff;--edge:#32435a;--panel:#182639}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;display:grid;justify-items:center;align-content:safe center;padding:12px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+main{width:min(100%,860px);min-width:0}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:24px;letter-spacing:-.035em;line-height:1.1;margin:0}
+h1 span{color:var(--accent)}
+a{display:flex;align-items:center;gap:4px;min-height:44px;color:var(--dim);font-size:14px;font-weight:600;text-decoration:none}
+a:hover{color:var(--accent)}
+button,select{font:inherit;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:var(--ink);border:1px solid var(--edge);background:var(--panel);min-height:44px;min-width:44px;border-radius:24px}
+button{display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-size:15px;font-weight:600;box-shadow:inset 0 1px 0 #ffffff0c,0 2px 0 #030815;transition:background .14s}
+button:active{transform:translateY(1px);box-shadow:none}
+button[aria-pressed=true]{border-color:#86ccff;background:var(--accent);color:#071928}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9bddff;outline-offset:2px}
+button[aria-label]{padding:0;width:44px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+label{display:grid;gap:5px;font-weight:550;font-size:14px;color:var(--dim)}
+select{width:100%;min-width:0;font-size:16px;font-weight:500;padding:0 28px 0 13px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23b7c4d6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 9px center/18px}
+#angulos-corrigido .at-choice:has([data-view]){display:grid;grid-template-columns:1fr 1.1fr 1.15fr}
+[data-view]{padding:0 6px;white-space:nowrap;flex:1}
+#at-status{font-weight:550;font-size:15px;line-height:1.3;text-wrap:balance}
+#at-alt{justify-content:center}
+#at-pair figcaption{color:var(--dim);font-size:14px;font-weight:550}
+#at-pair #at-right{color:var(--accent)}
+canvas,img{border-radius:12px}
+canvas{background:var(--panel);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+footer{font-size:13px;line-height:1.5;color:var(--dim);text-align:center;margin-top:5px}
+#at-hint{font-size:13px;text-align:center;color:var(--dim);margin:0}
+@media(max-width:380px){button{font-size:14px;padding:0 11px}#at-variants button{padding:0 8px}#at-status{font-size:14px}}
+@media(max-width:355px){select{padding-left:9px;background-position:right 5px center;padding-right:22px}#angulos-corrigido #at-actions{gap:4px;justify-content:space-around}#angulos-corrigido #at-actions .at-choice{gap:4px}#at-variants button{padding:0 7px}#at-hint{font-size:12px}h1{font-size:22px}}
+@media(min-width:600px){main{width:min(100%,860px,max(570px,calc((100svh - 432px)*1.5)))}}
+@media(max-height:680px){body #angulos-corrigido{gap:7px}footer{margin-top:0}body{padding-block:5px}}
+@media(orientation:landscape) and (min-width:550px) and (max-height:540px){
+ main{width:100%;max-width:1080px}
+ body #angulos-corrigido{grid-template-columns:minmax(280px,34%) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto;gap:7px 14px;align-items:center}
+ #angulos-corrigido>*{grid-column:1}
+ #angulos-corrigido #at-image,#angulos-corrigido #at-pair{grid-row:1/6;grid-column:2;justify-self:center;width:min(100%,calc(150svh - 112px))}
+ #angulos-corrigido #at-actions{grid-row:6;grid-column:2;justify-self:center;width:min(100%,calc(150svh - 112px))}
+ #angulos-corrigido #at-pair[data-perfil=true]{width:min(100%,calc(175svh - 100px))}
+ #angulos-corrigido #at-pair:has(#at-new:not([hidden])){grid-template-columns:1fr 1fr}
+ #angulos-corrigido #at-variants button,#angulos-corrigido button[data-view]{font-size:14px;padding:0 6px}
+ #angulos-corrigido #at-actions .at-choice{gap:4px}
+ #angulos-corrigido .at-select{grid-template-columns:41fr 59fr}
+ #angulos-corrigido select{padding-left:9px;padding-right:20px;background-position:right 5px center}
+ #at-status{font-size:14px}footer,#at-hint{font-size:12px}h1{font-size:21px}
+}
+</style>
+<style>
+#angulos-corrigido{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--font-size-base)*.62);container-type:inline-size}
+#angulos-corrigido [hidden]{display:none!important}
+#angulos-corrigido .at-select{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);gap:calc(var(--font-size-base)*.5)}
+#angulos-corrigido .at-select label{min-width:0}
+#angulos-corrigido .at-select select{max-width:100%}
+#angulos-corrigido .at-selection{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--font-size-base)*.4);flex-wrap:wrap}
+#angulos-corrigido canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;aspect-ratio:3/2}
+#angulos-corrigido canvas:active{cursor:grabbing}
+#angulos-corrigido img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
+#angulos-corrigido .at-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));gap:calc(var(--font-size-base)*.55)}
+#angulos-corrigido .at-photos[data-perfil="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#angulos-corrigido .at-photos[data-perfil="true"] img{aspect-ratio:9/10}
+#angulos-corrigido figure{margin:0;min-width:0;display:grid;gap:calc(var(--font-size-base)*.28)}
+#angulos-corrigido .at-choice{display:flex;gap:calc(var(--font-size-base)*.4);flex-wrap:wrap;align-items:center}
+#angulos-corrigido .at-pager{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--font-size-base)*.5)}
+#angulos-corrigido #at-status{text-align:center}
+
+</style>
+</head>
+<body>
+<main>
+<noscript>Ative o JavaScript para girar a câmera e comparar as fotos.</noscript>
+<div id="angulos-corrigido">
+
+<header><h1>Ângulos <span>· 360°</span></h1><a href="../../bancadas.html#angulos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg>Lab-RA</a></header>
+<div class="at-select">
+<label class="form-label">Cenário<select class="form-select" id="at-place"><option value="acad">Academia</option><option value="esc">Escola</option></select></label>
+<label class="form-label">Ponto de vista<select class="form-select" id="at-station"></select></label>
+</div>
+<div class="at-choice" role="group" aria-label="Modo de visualização">
+<button class="btn" type="button" data-view="f" aria-pressed="false">16 fotos</button>
+<button class="btn" type="button" data-view="t" aria-pressed="false">Comparar</button>
+<button class="btn" type="button" data-view="p" aria-pressed="true">Girar 360°</button>
+</div>
+<div class="at-pager">
+<button class="btn" type="button" id="at-prev" aria-label="Vista anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
+<div id="at-status" class="text-small" aria-live="polite"></div>
+<button class="btn" type="button" id="at-next" aria-label="Próxima vista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
+</div>
+<div id="at-alt" class="at-choice" role="group" aria-label="Ângulo da comparação" hidden>
+<button class="btn" type="button" id="at-main" aria-pressed="true">Balcão</button>
+<button class="btn" type="button" id="at-profile" aria-pressed="false">Perfil</button>
+<button class="btn" type="button" id="at-flip" aria-pressed="false">Frente</button>
+</div>
+<canvas hidden width="720" height="480" id="at-image" role="img" aria-label="Panorama da academia"></canvas>
+<div id="at-pair" class="at-photos">
+<figure><figcaption id="at-left" class="text-small" hidden>Antes</figcaption><img id="at-a" alt="Pegada nos halteres"></figure>
+<figure id="at-new" hidden><figcaption id="at-right" class="text-small">Depois</figcaption><img id="at-b" alt="Vista corrigida"></figure>
+</div>
+<div class="at-selection" id="at-actions" hidden>
+<div class="at-choice" role="group" aria-label="Direção da câmera">
+<button type="button" class="btn" id="at-l" aria-label="Olhar para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
+<button type="button" class="btn" id="at-home" aria-label="Voltar à direção inicial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4V8M16 4H20V8M4 16V20H8M20 16V20H16M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12"/></svg></button>
+<button type="button" class="btn" id="at-r" aria-label="Olhar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+</div>
+<div class="at-choice" id="at-variants" role="group" aria-label="Enquadramento"><button type="button" class="btn" id="at-old" aria-pressed="false">Antes</button><button type="button" class="btn" id="at-change" aria-pressed="true">Depois</button></div>
+</div>
+<p id="at-hint">Arraste a imagem para girar a câmera.</p>
+<footer>© Prof. Mário César Nascimento, PhD</footer>
+<script src="cenas.js?v=1"></script>
+<script>
+(()=>{
+const root=document.getElementById('angulos-corrigido'),get=k=>root.querySelector('#at-'+k);
+if(typeof CENAS_360==='undefined'){get('status').textContent='As imagens não carregaram. Recarregue a página.';get('pair').hidden=true;return}
+const data=CENAS_360;
+const cv=get('image'),ct=cv.getContext('2d',{alpha:false}),sel=get('station'),place=get('place'),modes=Array.from(root.querySelectorAll('[data-view]'));
+const labels={H:'Halteres',M:'Envelope',T2:'Planilha',R2:'Bilhete',V1:'Lixeira',V2:'Vestiário',A3:'Aparelho',R1:'Balcão',E2:'Treino',T1:'Mesa',T3:'Celular',A1:'Pesos',A2:'Banco',E1:'Aula',G1:'Mezanino',G2:'Escritório',F1:'Carro',F2:'Entrada',C:'Centro'};
+const escola={...labels,T2:'Avaliação',R2:'Secretaria',G1:'Janela',G2:'Direção',A1:'Treino',F1:'Rua',F2:'Portão'};
+const desc={H:'O aluno de camiseta roxa segura ambos os halteres pelos cabos.',M:'A mulher segura a borda do envelope, com o polegar no verso e os quatro dedos na frente.',T2:'Gordura corporal inicial e atual. Bia, de 31% para 24%. Kauã, de 18% para 9%. Marcela, de 28% para 26%. Joel, de 25% para 23%. Gui, de 21% para 19%.',R2:'Desafio 90 dias. Prêmio de 1 ano de plano e kit Farmácia Vitta, parceira oficial.',V1:'Caixa rasgada sobre os papéis da lixeira. Só se lê o trecho final, terona.',V2:'Um senhor com uma sacola de farmácia em frente à porta do vestiário. Há uma lixeira ao lado.',A3:'O aparelho encobre as mãos da mulher e do homem junto ao balcão.'};
+let keys=[],lockedPhoto=null,patch=null,startH=0,startV=0,mode='p',pos='H',proposed=true,pixels=null,seq=0,pitch=0,yaw=0,angle=0,drag=null,schedule=0;
+let detail=false,sidePatch=null;
+function paint(quick){
+ if(!pixels||mode!=='p')return;
+ const w=quick?336:Math.min(900,3*Math.ceil((cv.clientWidth||360)*Math.min(devicePixelRatio||1,2)/3)),h=w*2/3;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ if(!quick&&lockedPhoto&&yaw===startH&&pitch===startV){ct.drawImage(lockedPhoto,0,0,w,h);return}
+ const out=ct.createImageData(w,h),a=out.data,s=pixels.data,tw=pixels.width,th=pixels.height;
+ const cs=Math.cos(pitch),sn=Math.sin(pitch),step=2*Math.tan(angle/2)/h,m=tw/(Math.PI*2),center=tw/2+yaw*m;
+ const extra=sidePatch&&Math.cos(yaw-sidePatch.y)>Math.cos(yaw-startH);
+ const texture=extra?sidePatch.buf:patch,h0=extra?sidePatch.y:startH,v0=extra?sidePatch.p:startV;
+ const ca=Math.cos(yaw-h0),sa=Math.sin(yaw-h0),cv0=Math.cos(v0),sv0=Math.sin(v0),f=texture?texture.height/(extra?sidePatch.k:step*h):0;
+ let i=0;
+ for(let y=0;y<h;y++){
+  let v=(h/2-.5-y)*step,Y=sn+v*cs,Z=cs-v*sn;
+  for(let x=0;x<w;x++){
+   const u=(x+.5-w/2)*step;
+   let src=s,nw=tw,nxt=1,ix=0,iy=0,hit=false;
+   if(texture){
+    const forward=ca*Z-sa*u,depth=sv0*Y+cv0*forward;
+    if(depth>.04){
+     ix=texture.width*.5-.5+(ca*u+sa*Z)*f/depth;iy=texture.height*.5-.5-(cv0*Y-sv0*forward)*f/depth;
+     if(ix>=0&&iy>=0&&ix<texture.width-1&&iy<texture.height-1){hit=true;src=texture.data;nw=texture.width}
+    }
+   }
+   if(!hit){
+    ix=(center+Math.atan2(u,Z)*m-.5)%tw;if(ix<0)ix+=tw;
+    iy=Math.max(0,Math.min(th-1.00001,th/2-.5-Math.atan2(Y,Math.sqrt(u*u+Z*Z))*m));
+    if(ix>=tw-1)nxt=1-tw
+   }
+   const col=ix|0,row=iy|0,index=(row*nw+col)*4,other=index+4*nxt;
+   if(quick){a[i++]=src[index];a[i++]=src[index+1];a[i++]=src[index+2];a[i++]=255;continue}
+   const dx=ix-col,dy=iy-row,down=4*nw;
+   const fade=hit?Math.min(1,Math.min(ix,iy,nw-1-ix,texture.height-1-iy)/(nw*.072)):1;
+   let lo=0,lo2=0,fx=0,fy=0;
+   if(fade<1){
+    let sx=(center+Math.atan2(u,Z)*m-.5)%tw;if(sx<0)sx+=tw;
+    const sy=Math.max(0,Math.min(th-1.00001,th/2-.5-Math.atan2(Y,Math.sqrt(u*u+Z*Z))*m));
+    lo=4*((sy|0)*tw+(sx|0));lo2=lo+4*(sx>=tw-1?1-tw:1);fx=sx-(sx|0);fy=sy-(sy|0)
+   }
+   for(let ch=0;ch<3;ch++){
+    let val=(1-dy)*((1-dx)*src[index+ch]+dx*src[other+ch])+dy*((1-dx)*src[index+down+ch]+dx*src[other+down+ch]);
+    if(fade<1){
+     const low=(1-fy)*((1-fx)*s[lo+ch]+fx*s[lo2+ch])+fy*((1-fx)*s[lo+4*tw+ch]+fx*s[lo2+4*tw+ch]);
+     val=low+(val-low)*fade*fade*(3-2*fade)
+    }
+    a[i++]=val
+   }
+   a[i++]=255
+  }
+ }
+ ct.putImageData(out,0,0)
+}
+function unpack(im){
+ const buf=document.createElement('canvas');buf.width=im.naturalWidth;buf.height=im.naturalHeight;
+ const bc=buf.getContext('2d');bc.drawImage(im,0,0);const raw=bc.getImageData(0,0,buf.width,buf.height);buf.width=1;buf.height=1;return raw
+}
+function show(other=false){
+ const n=++seq,g=data[place.value],acad=place.value==='acad',isP=mode==='p',pair=mode==='t',names=acad?labels:escola;
+ drag=null;lockedPhoto=null;patch=null;sidePatch=null;pixels=null;cancelAnimationFrame(schedule);schedule=0;
+ const compared=acad?['H','M','R1','E2','A3','T2','R2','V1','V2']:Object.keys(g.a);
+ keys=isP?[...compared,'C']:pair?compared:[...new Set([...Object.keys(g.a),...Object.keys(g.t)])];
+ if(mode==='f'&&['H','M'].includes(pos))pos='R1';
+ if(!keys.includes(pos))pos=keys[0];
+ const closeup=acad&&['H','M'].includes(pos);
+ detail=other===true&&closeup&&pair;
+ const perfil=other==='perfil'&&closeup&&pos==='H'&&pair;
+ get('alt').hidden=!closeup||!pair;
+ get('profile').hidden=!(closeup&&pos==='H'&&pair);
+ get('profile').setAttribute('aria-pressed',String(perfil));
+ get('pair').setAttribute('data-perfil',String(perfil));
+ get('main').setAttribute('aria-pressed',String(!detail&&!perfil));
+ get('flip').setAttribute('aria-pressed',String(detail));
+ get('flip').textContent=pos==='H'?'Frente':'Verso';
+ sel.replaceChildren(...keys.map(k=>{const o=document.createElement('option');o.textContent=(['H','M','C'].includes(k)?'':k+' · ')+names[k];o.value=k;return o}));sel.value=pos;
+ modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
+ const source=perfil?'HL':detail?pos+'F':pos,target=closeup?source+'b':g.a[pos]||pos,baseName=closeup?(pos==='H'?'Braços e halteres':'Mão no envelope'):g.t[pos]||'Centro',label=acad&&desc[pos]?desc[pos]:baseName;
+ const canToggle=closeup||['R1','E2','A3'].includes(pos);
+ if(!canToggle)proposed=true;
+ get('hint').hidden=!isP;cv.hidden=!isP;get('pair').hidden=isP;get('actions').hidden=!isP;get('variants').hidden=!canToggle;
+ get('old').setAttribute('aria-pressed',String(!proposed));get('change').setAttribute('aria-pressed',String(proposed));
+ const status=get('status'),caption=(keys.indexOf(pos)+1)+' de '+keys.length+' · '+baseName;
+ get('left').hidden=!pair;get('new').hidden=!pair;
+ if(!isP){
+  get('a').src=g.f[pair?source:target];get('a').alt=pair?'Antes · '+(acad&&pos==='R2'?'Cartaz da recepção':baseName):label;
+  if(pair){get('b').src=g.f[target];get('b').alt='Depois · '+label;
+   if(perfil){get('a').alt='Antes, de perfil, com o cotovelo baixo e o antebraço curto.';get('b').alt='Depois, de perfil, com o cotovelo mais alto e o antebraço alongado, mantendo o halter na mão.'}
+  }
+  status.textContent=caption;return
+ }
+ const key=proposed?target:pos;
+ const [direction,tilt,field]=g.p[key]||g.p[pos];
+ const url=closeup?g.p[proposed?'R1b':'R1'][3]:(g.p[key]||g.p[pos])[3];
+ yaw=direction;pitch=tilt;angle=field*Math.PI/180;
+ if(!acad&&pos==='R1'&&proposed){yaw=Math.atan2(-.43,2.9);pitch=Math.atan2(-.43,Math.hypot(.43,2.9));angle=Math.PI/6}
+ startH=yaw;startV=pitch;
+ if(pos!=='C'){
+  const high=new Image();
+  high.onload=()=>{if(n===seq){lockedPhoto=high;try{patch=unpack(high)}catch(e){patch=null}if(pixels&&!drag)paint(false)}};
+  high.src=g.f[key]
+ }
+ if(acad&&(closeup||pos==='R1')){
+  const side=new Image(),id=pos==='R1'?'H':'R1',use=proposed?id+'b':id;
+  const [y,p,lens]=g.p[use]||g.p[id];
+  side.onload=()=>{if(n!==seq)return;try{sidePatch={y,p,k:2*Math.tan(lens*Math.PI/360),buf:unpack(side)};if(pixels&&!drag&&yaw!==startH)paint(false)}catch(e){sidePatch=null}};
+  side.src=g.f[use]
+ }
+ status.textContent='Carregando a panorâmica…';
+ cv.setAttribute('aria-label',baseName+'. Panorama de 360 graus. Arraste para girar.');
+ const im=new Image();
+ function fallback(){if(n!==seq)return;get('hint').hidden=true;cv.hidden=true;get('actions').hidden=true;get('pair').hidden=false;get('a').src=g.f[pos==='C'?'G1':key];get('a').alt=baseName;status.textContent='Vista fixa · '+baseName}
+ im.onerror=fallback;
+ im.onload=()=>{if(n!==seq)return;try{pixels=unpack(im);paint(false);status.textContent=caption}catch(e){fallback()}};
+ im.src=url
+}
+place.onchange=()=>{pos=place.value==='acad'?(mode==='f'?'T2':'H'):'R1';proposed=true;show()};
+get('flip').onclick=()=>show(true);get('main').onclick=()=>show();
+get('profile').onclick=()=>show('perfil');
+sel.onchange=()=>{pos=sel.value;proposed=true;show()};
+function move(i){pos=keys[(keys.indexOf(pos)+keys.length+i)%keys.length];proposed=true;show()}
+get('prev').onclick=()=>move(-1);get('next').onclick=()=>move(1);
+modes.forEach(b=>b.onclick=()=>{if(mode===b.dataset.view)return;mode=b.dataset.view;proposed=true;show(mode==='t'&&pos==='H'?'perfil':false)});
+get('old').onclick=()=>{proposed=false;show()};get('change').onclick=()=>{proposed=true;show()};
+get('l').onclick=()=>{yaw-=angle*.78;paint(false)};get('r').onclick=()=>{yaw+=angle*.78;paint(false)};
+get('home').onclick=()=>{yaw=startH;pitch=startV;paint(false)};
+cv.onpointerdown=e=>{if(!pixels||drag)return;drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag||e.pointerId!==drag.pointer)return;
+ yaw=drag.yaw-(e.clientX-drag.x)*angle/cv.clientHeight;
+ pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*angle/cv.clientHeight));
+ if(!schedule)schedule=requestAnimationFrame(()=>{schedule=0;paint(true)})
+};
+cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=e=>{if(!drag||drag.pointer!==e.pointerId)return;drag=null;cancelAnimationFrame(schedule);schedule=0;paint(false)};
+window.addEventListener('resize',()=>{if(pixels&&!drag)paint(false)});
+show()
+})();
+</script>
+</div>
+</main>
+</body>
+</html>
