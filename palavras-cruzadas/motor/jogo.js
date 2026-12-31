@@ -37,6 +37,7 @@ const topic=document.documentElement.dataset.tema;
 const PROPRIO=Array.isArray(window.BANCO_CRUZADAS)?window.BANCO_CRUZADAS:null,NIVEL=new Map(),NOMENIVEL={compreender:'Compreender',aplicar:'Aplicar',analisar:'Analisar',avaliar:'Avaliar'};
 const boundUnit=PROPRIO?6:1+SETUP.order.indexOf(topic);
 if(PROPRIO){ROMANS[6]='';LABELS[6]='Integração';SETUP.counts[6]=PROPRIO.length}
+const PORTAO=PROPRIO?1+SETUP.order.indexOf('respiratorio'):0; // unidade cuja senha abre a Integração
 const utf8=s=>new TextEncoder().encode(s);
 const bytes=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -57,7 +58,7 @@ async function loadDeck(u,pass){
  const path=semesters+'/'+code(u);
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),35000);
  const opts={signal:ctrl.signal,mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'};
- const wrong='Confira o curso e a senha da Unidade '+ROMANS[u]+'.';
+ const wrong=PROPRIO?'Confira o curso e a senha dos flashcards do sistema respiratório.':'Confira o curso e a senha da Unidade '+ROMANS[u]+'.';
  try{
   const clean=pass.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const digest=await crypto.subtle.digest('SHA-256',utf8(clean));
@@ -821,8 +822,8 @@ function settings(c) {
  (saved?'<button class="secondary" id="resume">Continuar · '+E(theme(saved.config))+'</button>':'')+
  '<div class="field">'+text+'</div><div class="field"><span class="label">Dificuldade</span><div class="pair">'+LEVELS.map((t,i)=>'<button class="opt diff" data-l="'+i+'" aria-pressed="'+(i===n)+'">'+t+'</button>').join('')+'</div></div>'+
  '<div class="panel"><b>'+count+' palavras</b><span>'+levels[n]+'</span>'+(n===2&&limit<=13?'<span class="tiny accent">A quantidade varia conforme os conceitos disponíveis.</span>':'')+'</div>'+
- '<button class="primary" id="play">'+icon(group(c).every(u=>cache.has(u))?'open':'lock')+'Jogar</button>'+
- (PROPRIO?'':'<p class="tiny">No LAB-RA, use a mesma senha dos flashcards da unidade.'+(c.cumulative?' O cumulativo também pede as senhas das unidades anteriores.':'')+'</p>')+
+ '<button class="primary" id="play">'+icon((PROPRIO?cache.has(PORTAO):group(c).every(u=>cache.has(u)))?'open':'lock')+'Jogar</button>'+
+ (PROPRIO?'<p class="tiny">Use a senha dos flashcards do sistema respiratório.</p>':'<p class="tiny">No LAB-RA, use a mesma senha dos flashcards da unidade.'+(c.cumulative?' O cumulativo também pede as senhas das unidades anteriores.':'')+'</p>')+
  '<small class="lab-sign">© Prof. Mário César Nascimento, PhD · Lab-RA</small>'+
  (window.parent!==window?'<button class="opt" id="tutor">Voltar ao Tutor</button>':''),
  ended?()=>results(game):null);
@@ -834,7 +835,7 @@ function settings(c) {
 let unlocking=0;
 async function unlock(c,snapshot=null){
  const id=++unlocking;
- const queue=[c.unit,...group(c).filter(u=>u!==c.unit)].filter(u=>!cache.has(u));
+ const queue=(PROPRIO?[PORTAO]:[c.unit,...group(c).filter(u=>u!==c.unit)]).filter(u=>!cache.has(u));
  const back=()=>{unlocking++;settings({...c})};
  const proceed=async()=>{
    if(id!==unlocking)return;
@@ -843,11 +844,11 @@ async function unlock(c,snapshot=null){
      return newRound(c);
    }
    const u=queue[0];
-   dialog('Unidade '+ROMANS[u],
-    '<p><b>'+E(LABELS[u])+'</b></p><p>'+(u===c.unit?'Digite a mesma senha que abre os flashcards desta unidade.':'O Desafio Cumulativo inclui esta unidade anterior. Digite a senha correspondente para prosseguir.')+'</p>'+
+   dialog(PROPRIO?'Integração':'Unidade '+ROMANS[u],
+    '<p><b>'+E(PROPRIO?'Coração e pulmão juntos':LABELS[u])+'</b></p><p>'+(PROPRIO?'Digite a senha dos flashcards do sistema respiratório. É a mesma que abre a Integração.':u===c.unit?'Digite a mesma senha que abre os flashcards desta unidade.':'O Desafio Cumulativo inclui esta unidade anterior. Digite a senha correspondente para prosseguir.')+'</p>'+
     '<form id="pwdForm"><div class="field"><label for="pw">Senha dos flashcards</label><input required type="password" autocomplete="off" autocapitalize="off" spellcheck="false" id="pw"></div><p class="tiny" role="alert" id="err"></p><button class="primary" type="submit" id="pwdGo">Abrir unidade</button></form>'+
     '<p class="tiny">Conexão necessária. As unidades abertas ficam disponíveis enquanto esta página estiver em uso.</p>'+
-    (u!==c.unit?'<button class="secondary" id="justOne">Jogar apenas a Unidade '+ROMANS[c.unit]+'</button>':''),back);
+    (u!==c.unit&&!PROPRIO?'<button class="secondary" id="justOne">Jogar apenas a Unidade '+ROMANS[c.unit]+'</button>':''),back);
    async function submit(pass){
     const button=$('pwdGo'),input=$('pw'),err=$('err');input.value='';button.disabled=true;input.disabled=true;err.textContent='';button.textContent='Abrindo…';
     try{
