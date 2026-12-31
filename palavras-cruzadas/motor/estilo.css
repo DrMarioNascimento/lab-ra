@@ -264,3 +264,7 @@ body{background:radial-gradient(120% 80% at 50% 0,#1d2a55 0,#11162e 55%,#0b0f22 
 @media (orientation:landscape) and (max-height:630px){
  #app:has(#game[hidden]) .top{position:static;width:100%;flex:none;min-height:38px}
 }
+
+/* Nível da dica (banco próprio da Integração): uma cor por verbo */
+.clueinfo .nv{font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;color:#0b1626;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.nv-compreender{background:#7dd3fc}.nv-aplicar{background:#fcd34d}.nv-analisar{background:#fdba74}.nv-avaliar{background:#f9a8d4}

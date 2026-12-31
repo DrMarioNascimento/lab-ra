@@ -33,7 +33,10 @@ const semesters=SETUP.semester;
 const ROMANS=['','I','II','III','IV','V'];
 const LABELS=SETUP.labels;
 const topic=document.documentElement.dataset.tema;
-const boundUnit=1+SETUP.order.indexOf(topic);
+// Banco próprio (Integração): dicas com nível marcado, escritas para o jogo, sem senha e sem glossário.
+const PROPRIO=Array.isArray(window.BANCO_CRUZADAS)?window.BANCO_CRUZADAS:null,NIVEL=new Map(),NOMENIVEL={compreender:'Compreender',aplicar:'Aplicar',analisar:'Analisar',avaliar:'Avaliar'};
+const boundUnit=PROPRIO?6:1+SETUP.order.indexOf(topic);
+if(PROPRIO){ROMANS[6]='';LABELS[6]='Integração';SETUP.counts[6]=PROPRIO.length}
 const utf8=s=>new TextEncoder().encode(s);
 const bytes=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -568,6 +571,7 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const LEVELS=['Fácil','Médio','Difícil'],ranges=[[6,8],[9,12],[13,16]];
 const vertical=e=>e.dir==='V'?'Vertical':'Horizontal';
 const cache=new Map();
+if(PROPRIO){cache.set(6,makePool(PROPRIO.map((c,i)=>{NIVEL.set('6.'+i,c.n);return {id:'6.'+i,term:c.t,clue:c.d,unit:6,priority:0.6}})))}
 let game,zoom=0,ended=false,noticeTimeout,tiles=new Map(),cards=[],closing=null;
 const SLOT='fisiocross.v1.'+semesters+'.'+course+'.';
 const read=(id,def=null)=>{try{return JSON.parse(localStorage.getItem(SLOT+id))??def}catch{return def}};
@@ -576,7 +580,7 @@ function save(k,obj){try{if(obj==null)localStorage.removeItem(SLOT+k);else local
 const matchKey=boundUnit?'match.u'+boundUnit:'match';
 function stash(){if(game&&!ended)save(matchKey,game.snapshot())}
 const scope=c=>(c.cumulative?'group':'unit')+c.unit;
-const subtitle=c=>c.cumulative?'Desafio Cumulativo':'Unidade Atual · '+ROMANS[c.unit];
+const subtitle=c=>PROPRIO?'Coração e pulmão juntos':c.cumulative?'Desafio Cumulativo':'Unidade Atual · '+ROMANS[c.unit];
 const theme=c=>c.cumulative?'Unidades I a '+ROMANS[c.unit]:LABELS[c.unit];
 function announce(s){$('live').textContent=s}
 function notice(s){
@@ -623,7 +627,7 @@ function startMatch(match) {
  $('tiles').append(frag);
  for(const [i,e] of game.entries.entries()){
    const b=document.createElement('button');b.type='button';b.className='clue';b.dataset.index=i;
-   b.innerHTML='<span class="id">'+e.num+'</span><span><span class="clueinfo">'+icon(e.dir)+vertical(e)+' · '+e.keys.length+' letras'+(c.cumulative?' · '+ROMANS[e.unit]:'')+'<em></em></span><span class="definition">'+E(e.clue)+'</span></span>';
+   b.innerHTML='<span class="id">'+e.num+'</span><span><span class="clueinfo">'+icon(e.dir)+vertical(e)+' · '+e.keys.length+' letras'+(c.cumulative?' · '+ROMANS[e.unit]:'')+(NIVEL.has(e.id)?' · <b class="nv nv-'+NIVEL.get(e.id)+'">'+NOMENIVEL[NIVEL.get(e.id)]+'</b>':'')+'<em></em></span><span class="definition">'+E(e.clue)+'</span></span>';
    b.onclick=()=>{game.select(i);sync(true,true);announce(currentLabel())};
    $('clues').append(b);cards.push(b);
    const jump=document.createElement('button');
@@ -771,7 +775,7 @@ on('help',()=>dialog('Como jogar','<p><b>Toque em uma pista ou em seu número.</
 window.addEventListener('pagehide',stash);
 
 ;
-const unitLimit={celular:16,muscular:16,osteoarticular:13,cardiovascular:16,respiratorio:11};
+const unitLimit={celular:16,muscular:16,osteoarticular:13,cardiovascular:16,respiratorio:11,integracao:16};
 const summaryKey=()=>'records.course';
 const savedKey=()=>matchKey;
 function group(c){return Array.from({length:c.cumulative?c.unit:1},(_,i)=>c.cumulative?i+1:c.unit)}
@@ -780,7 +784,7 @@ function coverage(c){
  const r=recall(c);
  return group(c).map(u=>{
   const n=Object.keys(r.terms).filter(k=>k.startsWith(u+'.')).length;const max=SETUP.counts[u], eligible=cache.get(u).length;
-  return '<div class="row"><span>'+ROMANS[u]+' · '+E(LABELS[u])+'</span><b style="white-space:nowrap">'+n+' / '+max+'</b></div>'+(eligible<max?'<p class="tiny">'+eligible+' conceitos disponíveis na grade. Os demais aguardam revisão da grafia.</p>':'');
+  return '<div class="row"><span>'+(PROPRIO?'':ROMANS[u]+' · ')+E(LABELS[u])+'</span><b style="white-space:nowrap">'+n+' / '+max+'</b></div>'+(eligible<max?'<p class="tiny">'+eligible+' conceitos disponíveis na grade. Os demais aguardam revisão da grafia.</p>':'');
  }).join('');
 }
 function material(c){
@@ -793,7 +797,7 @@ function material(c){
 }
 function availableMatch(){
  const s=read(matchKey),c=s?.config;
- if(!c||!Number.isInteger(c.unit)||!LABELS[c.unit]||!Number.isInteger(c.level)||!LEVELS[c.level]||(boundUnit&&boundUnit!==c.unit)||(c.unit===1&&c.cumulative))return null;
+ if(!c||!Number.isInteger(c.unit)||!LABELS[c.unit]||!Number.isInteger(c.level)||!LEVELS[c.level]||(boundUnit&&boundUnit!==c.unit)||((c.unit===1||PROPRIO)&&c.cumulative))return null;
  return s
 }
 function home(){
@@ -805,20 +809,20 @@ function home(){
 }
 function settings(c) {
  c.unit=boundUnit;
- if(c.unit===1)c.cumulative=false;
+ if(c.unit===1||PROPRIO)c.cumulative=false;
  const saved=availableMatch(),limit=c.cumulative?16:unitLimit[topic];
  const n=c.level,r=ranges[n],count=limit<=r[0]?'Até '+limit:r[0]+' a '+Math.min(limit,r[1]);
- const range=c.cumulative?'Todas as unidades de I a '+ROMANS[c.unit]+', sem pular etapas.':'Somente o glossário da Unidade '+ROMANS[c.unit]+'.';
+ const range=PROPRIO?'Dicas de compreender, aplicar, analisar e avaliar, com o cardiovascular e o respiratório juntos.':c.cumulative?'Todas as unidades de I a '+ROMANS[c.unit]+', sem pular etapas.':'Somente o glossário da Unidade '+ROMANS[c.unit]+'.';
  const levels=['20% das letras dadas · 5 dicas · Correção imediata','10% das letras dadas · 3 dicas · Correção opcional','Sem letras dadas · 1 dica · Correção ao finalizar'];
- const text=(c.unit>1?'<div class="pair"><button class="opt" id="single" aria-pressed="'+!c.cumulative+'">Unidade Atual</button><button class="opt" id="cumul" aria-pressed="'+c.cumulative+'">Desafio Cumulativo</button></div>':'<div class="label">Unidade Atual</div>')+'<p class="tiny">'+range+'</p>';
+ const text=(c.unit>1&&!PROPRIO?'<div class="pair"><button class="opt" id="single" aria-pressed="'+!c.cumulative+'">Unidade Atual</button><button class="opt" id="cumul" aria-pressed="'+c.cumulative+'">Desafio Cumulativo</button></div>':'<div class="label">'+(PROPRIO?'Integração':'Unidade Atual')+'</div>')+'<p class="tiny">'+range+'</p>';
  dialog('Nova partida',
  '<div class="course-title"><img src="../motor/icone.webp" alt="" width="62" height="62"><div><span class="series">Jogos de Aprendizagem em Fisiologia</span><h3>'+E(document.title.split(' | ')[0])+'</h3></div></div>'+
- '<div class="field"><label for="courseSelect">Curso · Unidade '+ROMANS[boundUnit]+'</label><select id="courseSelect">'+Object.entries(courses).map(([id,name])=>'<option value="'+id+'" '+(course===id?'selected':'')+'>'+name+'</option>').join('')+'</select></div>'+
+ '<div class="field"><label for="courseSelect">Curso · '+(PROPRIO?'':'Unidade ')+ROMANS[boundUnit]+(PROPRIO?'Integração':'')+'</label><select id="courseSelect">'+Object.entries(courses).map(([id,name])=>'<option value="'+id+'" '+(course===id?'selected':'')+'>'+name+'</option>').join('')+'</select></div>'+
  (saved?'<button class="secondary" id="resume">Continuar · '+E(theme(saved.config))+'</button>':'')+
  '<div class="field">'+text+'</div><div class="field"><span class="label">Dificuldade</span><div class="pair">'+LEVELS.map((t,i)=>'<button class="opt diff" data-l="'+i+'" aria-pressed="'+(i===n)+'">'+t+'</button>').join('')+'</div></div>'+
  '<div class="panel"><b>'+count+' palavras</b><span>'+levels[n]+'</span>'+(n===2&&limit<=13?'<span class="tiny accent">A quantidade varia conforme os conceitos disponíveis.</span>':'')+'</div>'+
  '<button class="primary" id="play">'+icon(group(c).every(u=>cache.has(u))?'open':'lock')+'Jogar</button>'+
- '<p class="tiny">No LAB-RA, use a mesma senha dos flashcards da unidade.'+(c.cumulative?' O cumulativo também pede as senhas das unidades anteriores.':'')+'</p>'+
+ (PROPRIO?'':'<p class="tiny">No LAB-RA, use a mesma senha dos flashcards da unidade.'+(c.cumulative?' O cumulativo também pede as senhas das unidades anteriores.':'')+'</p>')+
  '<small class="lab-sign">© Prof. Mário César Nascimento, PhD · Lab-RA</small>'+
  (window.parent!==window?'<button class="opt" id="tutor">Voltar ao Tutor</button>':''),
  ended?()=>results(game):null);
@@ -899,7 +903,7 @@ function results(g){
  const rows=g.results(),ok=rows.filter(r=>r.good),help=ok.filter(r=>r.helped).length;
  dialog('Resultado',
  '<div class="panel"><div class="score">'+ok.length+' de '+rows.length+'</div><b>Palavras corretas</b><p>'+ (ok.length-help)+' sem dica · '+help+' com dica · '+(rows.length-ok.length)+' para rever</p></div>'+
- '<div class="field"><span class="label">Conceitos praticados no glossário</span>'+coverage(g.config)+'</div>'+
+ '<div class="field"><span class="label">'+(PROPRIO?'Conceitos praticados':'Conceitos praticados no glossário')+'</span>'+coverage(g.config)+'</div>'+
  (!persistent?'<p class="tiny">Neste navegador o progresso fica disponível só nesta sessão.</p>':'')+
  '<button class="primary" id="review">Rever respostas</button><button class="secondary" id="again">Nova partida</button>'+
  (parent!==window?'<button class="opt" id="tutor">Voltar ao Tutor</button>':''),()=>{shut();$('game').hidden=true;$('splash').hidden=false});
