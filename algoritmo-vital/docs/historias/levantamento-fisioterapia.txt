@@ -1,0 +1,83 @@
+LEVANTAMENTO DE INTENSIDADE E FISIOLOGIA DO ESFORÇO
+Contexto: Fisioterapia e Reabilitação (Cardiopulmonar e Neurofuncional)
+Parâmetros base: Valores estimados para sessões supervisionadas típicas em fases estáveis/ambulatoriais (sujeitos a ajuste conforme estrato de risco, fração de ejeção, uso de betabloqueadores/broncodilatadores e resposta clínica individual).
+
+============================================================
+1. DPOC — CAMINHADA SUPERVISIONADA / ESTEIRA (Reabilitação Pulmonar)
+============================================================
+* Tipo: Exercício aeróbio contínuo ou intervalado (conforme limitação ventilatória e dessaturação)
+* Classificação geral: Leve a Moderada (em relação à população geral) | Moderada a Vigorosa (percebida pelo paciente)
+* Equivalente Metabólico (METs): 2,5 a 4,0 METs
+* Frequência Cardíaca (FC): 60% a 75% da FC de reserva (nota: na DPOC a FC costuma ser menos confiável que a dispneia para guiar a carga)
+* Percepção Subjetiva de Esforço (Borg 0–10 / Dispneia): 4 a 6 ("moderado" a "intenso" para falta de ar — alvo clássico de reabilitação pulmonar)
+* Demanda Muscular e Energética: Predominância aeróbia com rápida fadiga periférica em membros inferiores (disfunção muscular esquelética da DPOC, com menor densidade mitocondrial). A limitação ventilatória (hiperinsuflação dinâmica e aprisionamento aéreo) frequentemente interrompe o esforço antes de atingir limites cardiovasculares.
+
+============================================================
+2. DPOC — EXERCÍCIO RESISTIDO DE MMSS E MMII (Faixas Elásticas / Halteres Leves)
+============================================================
+* Tipo: Treino de força-resistência localizada (2 a 3 séries de 10–15 repetições, pausas de 60–90 s)
+* Classificação geral: Moderada (baixa demanda ventilatória sistêmica, alta demanda periférica)
+* Equivalente Metabólico (METs): 2,5 a 3,5 METs
+* Frequência Cardíaca (FC): 55% a 70% da FCmáx
+* Percepção Subjetiva de Esforço (Borg 0–10): 4 a 6 (fadiga muscular local)
+* Demanda Muscular e Energética: Recrutamento focado em quadríceps, glúteos, deltoides e bíceps. Por permitir séries curtas com pausas, gera menos hiperinsuflação dinâmica e menos dispneia do que exercícios contínuos — sendo estratégico para combater a sarcopenia e a fraqueza muscular periférica, além de reduzir o custo ventilatório das AVDs com membros superiores.
+
+============================================================
+3. INSUFICIÊNCIA CARDÍACA (IC) — CAMINHADA CONTÍNUA OU INTERVALADA
+============================================================
+* Tipo: Exercício aeróbio supervisionado em pista plana ou esteira (frequentemente intervalado em classes NYHA II–III)
+* Classificação geral: Leve a Moderada
+* Equivalente Metabólico (METs): 2,0 a 4,0 METs (em pacientes com capacidade funcional reduzida, muitas vezes próximo de 2–3 METs)
+* Frequência Cardíaca (FC): 40% a 70% da FC de reserva (FCmáx medida em teste ergoespirométrico; atenção ao uso de betabloqueadores que atenuam a resposta cronotrópica)
+* Percepção Subjetiva de Esforço (Borg 0–10): 3 a 5 ("moderado" a "pouco intenso" / Borg 6–20 entre 11 e 14)
+* Demanda Muscular e Energética: Predominância aeróbia em baixa intensidade relativa para evitar descompensação hemodinâmica. Recrutamento contínuo de membros inferiores (retorno venoso via bomba muscular da panturrilha). A fadiga precoce decorre da combinação de baixo débito cardíaco, perfusão periférica reduzida e alteração do metabolismo oxidativo muscular.
+
+============================================================
+4. MIOCARDIOPATIA DILATADA — CAMINHADA + RESISTIDO DE BAIXA CARGA
+============================================================
+* Tipo: Sessão combinada (caminhada leve/moderada + circuito resistido leve com foco em grandes grupos musculares, sem manobra de Valsalva)
+* Classificação geral: Leve a Moderada
+* Equivalente Metabólico (METs): 2,0 a 3,5 METs
+* Frequência Cardíaca (FC): 40% a 65% da FC de reserva (preferencialmente guiada por limiar ventilatório ou Borg quando sob betabloqueio)
+* Percepção Subjetiva de Esforço (Borg 0–10): 3 a 4 ("moderado")
+* Demanda Muscular e Energética: Baixo estresse hemodinâmico agudo com estímulo contínuo ao condicionamento periférico (melhora da extração arteriovenosa de O2). Evita-se isometria prolongada e cargas altas para não elevar abruptamente a pós-carga do ventrículo esquerdo dilatado. Foco em respiração fluida durante as repetições.
+
+============================================================
+5. INFARTO AGUDO DO MIOCÁRDIO (IAM) — CAMINHADA (Fase II / Reabilitação Cardiovascular)
+============================================================
+* Tipo: Exercício aeróbio contínuo estruturado (20 a 40 min, com aquecimento e desaquecimento obrigatórios de 5–10 min)
+* Classificação geral: Moderada (progressiva conforme evolução clínica e ausência de isquemia/arritmias)
+* Equivalente Metabólico (METs): 3,0 a 5,0 METs
+* Frequência Cardíaca (FC): 50% a 75% da FC de reserva (mantendo margem de segurança abaixo do limiar isquêmico, se houver)
+* Percepção Subjetiva de Esforço (Borg 0–10): 3 a 5 (Borg 6–20 entre 11 e 14)
+* Demanda Muscular e Energética: Predominância estritamente aeróbia visando remodelamento autonômico (aumento do tônus vagal), melhora da função endotelial e eficiência periférica. Trabalho sustentável de membros inferiores com monitorização rigorosa de PA, FC e sintomas (angina, dispneia desproporcional, tontura).
+
+============================================================
+6. INFARTO AGUDO DO MIOCÁRDIO (IAM) — EXERCÍCIO RESISTIDO SUPERVISIONADO
+============================================================
+* Tipo: Treinamento resistido dinâmico (40% a 60% de 1-RM, 1 a 3 séries de 10–15 repetições, grandes grupamentos)
+* Classificação geral: Leve a Moderada
+* Equivalente Metabólico (METs): 2,5 a 4,0 METs
+* Frequência Cardíaca (FC): 50% a 70% da FCmáx (monitorando também o duplo produto: FC × PAS)
+* Percepção Subjetiva de Esforço (Borg 0–10): 3 a 5 ("moderado")
+* Demanda Muscular e Energética: Recrutamento equilibrado de membros superiores e inferiores sem prender a respiração (evitar Valsalva). Gera adaptação periférica (força e massa muscular) e melhora a autonomia para atividades cotidianas com menor resposta cardiovascular por tarefa executada.
+
+============================================================
+7. AVC (PÓS-ACIDENTE VASCULAR CEREBRAL) — TREINO DE MARCHA / ESTEIRA (COM OU SEM SUPORTE)
+============================================================
+* Tipo: Treino funcional de marcha (solo ou esteira, podendo incluir pistas visuais/auditivas ou suporte parcial de peso)
+* Classificação geral: Leve a Moderada (em velocidade absoluta) | Moderada a Vigorosa (em custo energético relativo)
+* Equivalente Metabólico (METs): 2,5 a 4,5 METs (custo energético significativamente maior que a marcha saudável devido à assimetria e espasticidade)
+* Frequência Cardíaca (FC): 50% a 70% da FC de reserva (atenção a medicações anti-hipertensivas e betabloqueadores)
+* Percepção Subjetiva de Esforço (Borg 0–10): 4 a 6 ("moderado" a "intenso")
+* Demanda Muscular e Energética: Alto custo metabólico por baixa economia de marcha (compensações como circundução de quadril e co-contração agonista/antagonista). Recrutamento assimétrico de quadríceps, glúteos e flexores/extensores de tornozelo do lado parético, somado à elevada demanda neuromuscular e de controle postural/equilíbrio.
+
+============================================================
+8. AVC — EXERCÍCIO RESISTIDO E FUNCIONAL (Sentar-Levantar / Circuito de AVDs)
+============================================================
+* Tipo: Exercício resistido dinâmico e orientado à tarefa (sentar e levantar da cadeira, degraus baixos, alcance com peso leve)
+* Classificação geral: Moderada
+* Equivalente Metabólico (METs): 2,5 a 4,0 METs
+* Frequência Cardíaca (FC): 50% a 70% da FCmáx
+* Percepção Subjetiva de Esforço (Borg 0–10): 4 a 6 (frequentemente limitado pela fadiga neural e coordenação no hemicorpo acometido)
+* Demanda Muscular e Energética: Predominância de recrutamento neuromuscular (controle motor, simetria de descarga de peso e redução de co-ativação patológica) em quadríceps, glúteo médio, core e extensores de tronco. Essencial para melhorar a capacidade funcional e reduzir o custo energético das transferências no dia a dia.

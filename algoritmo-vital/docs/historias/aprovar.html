@@ -1,0 +1,72 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Algoritmo Vital · banco de atividades para aprovar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1330;--cd:#18214d;--tx:#f3f5ff;--mu:#aeb9e6}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;font:500 16px/1.35 Nunito,system-ui,sans-serif;color:var(--tx);padding:0 12px 90px}
+h1{font:800 28px/1.05 'Baloo 2',sans-serif;margin:18px 0 4px}p.sub{margin:0 0 12px;color:var(--mu)}
+.topo{padding:8px 0 6px}
+.fil{display:flex;gap:8px;margin-bottom:8px;overflow-x:auto;padding-bottom:7px}.fil button{flex:none}
+.fil button,.acoes button{min-height:44px;padding:6px 14px;border:0;border-radius:14px;font:800 15px/1 'Baloo 2',sans-serif;cursor:pointer;color:#0b1230;background:var(--c,#c9d2ff);box-shadow:0 5px 0 var(--s,#7d88c4);transition:transform .08s,box-shadow .08s}
+.fil button[aria-pressed=false]{background:#232c5e;color:#c9d2ff;box-shadow:0 5px 0 #10163a}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--s,#7d88c4)}
+.placar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin-bottom:8px;display:flex;gap:8px;overflow-x:auto;font:800 13px/1 'Baloo 2',sans-serif}.placar span{flex:none}.placar span{padding:8px 12px;border-radius:12px;background:#1b2350}
+.placar .a{color:#6ff0b0}.placar .n{color:#ff8f8f}.placar .p{color:#ffd16b}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.card{background:var(--cd);border-radius:20px;padding:14px 14px 12px;box-shadow:0 7px 0 #0a0f2a;border-top:6px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.card[data-d=a]{outline:3px solid #46d99a}.card[data-d=n]{outline:3px solid #ff7478;opacity:.78}.card[data-d=p]{outline:3px solid #ffd16b}
+.eti{display:flex;flex-wrap:wrap;gap:6px;font:800 12px/1 'Baloo 2',sans-serif}.eti span{padding:5px 9px;border-radius:9px;background:#0f1640;color:#c9d2ff}
+.eti .cur{background:var(--c);color:#0b1230}.eti .ok{background:#1f6f4f;color:#d6ffe9}.eti .aj{background:#8a5a00;color:#ffe9b8}.eti .es{background:#7a2b4a;color:#ffd6e6}.eti .nv{background:#24508f;color:#d9ecff}
+.card h2{font:800 19px/1.12 'Baloo 2',sans-serif;margin:0}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.num div{background:#0f1640;border-radius:12px;padding:7px 8px;min-height:58px}
+.num small{display:block;font:800 11px/1 'Baloo 2',sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}.num b{font:800 14px/1.15 Nunito,sans-serif}
+.num .m b{color:#ffb35c}.num .f b{color:#ff8f8f}.num .b b{color:#7fd6ff}
+.des{margin:0}.fon{margin:0;font-size:13px;color:var(--mu)}
+.sis{display:flex;gap:6px;flex-wrap:wrap;font:800 12px/1 'Baloo 2',sans-serif}.sis span{padding:5px 9px;border-radius:9px}
+.sR{background:#63B8FF;color:#06243f}.sC{background:#FF7478;color:#3f0709}.sM{background:#c79bff;color:#24083f}.sL{background:#5fe0c8;color:#053a30}
+.dec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}
+.dec button{min-height:48px;border:0;border-radius:14px;font:800 15px/1 'Baloo 2',sans-serif;cursor:pointer;color:#0b1230;transition:transform .08s,box-shadow .08s}
+.dec .a{background:#6ff0b0;box-shadow:0 5px 0 #23a06a}.dec .n{background:#ff9a9d;box-shadow:0 5px 0 #c9383d}.dec .p{background:#ffd16b;box-shadow:0 5px 0 #d1901a}
+.dec button[aria-pressed=false]{filter:saturate(.35) brightness(.7)}
+textarea{width:100%;min-height:44px;border:0;border-radius:12px;background:#0f1640;color:var(--tx);font:500 14px/1.3 Nunito,sans-serif;padding:8px 10px;resize:vertical}
+.acoes{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px;background:#0a0f2aee}
+.acoes button{--c:#ffd16b;--s:#d1901a}#msg{align-self:center;font-weight:800;color:#6ff0b0}
+</style></head><body>
+<div class="topo"><h1>Algoritmo Vital · banco de atividades</h1><p class="sub">Toque em Aprovar, Não aprovar ou Pendência em cada cartão. As marcações ficam guardadas neste aparelho.</p>
+<div class="fil" id="fc"></div><div class="fil" id="fs"></div></div><div class="placar" id="pl"></div>
+<div class="grade" id="g"></div>
+<div class="acoes"><button id="cp">Copiar minhas decisões</button><span id="msg"></span></div>
+<script src="atividades.js"></script>
+<script>
+(function(){
+var A=window.AV_ATIVIDADES,CH="av-aprovar-atividades-v1",D={};try{D=JSON.parse(localStorage.getItem(CH)||"{}")}catch(e){}
+var CUR={bach:["EF Bacharelado","#5fe0c8"],lic:["EF Licenciatura","#ffd16b"],fisio:["Fisioterapia","#6fb6ff"]},
+SIS={R:"Respiração",C:"Coração e vasos",M:"Músculo",L:"Líquidos e sal"},
+CONF={ok:"Confere com a fonte",aj:"Faixa ajustada",es:"Estimativa, sem valor medido",nv:"Item novo"},F={c:"todos",s:"todos",d:"todos"};
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function salva(){try{localStorage.setItem(CH,JSON.stringify(D))}catch(e){}}
+function bt(g,v,r,c){return '<button data-g="'+g+'" data-v="'+v+'" aria-pressed="'+(F[g]===v)+'"'+(c?' style="--c:'+c+';--s:#0006"':'')+'>'+r+'</button>'}
+function filtros(){
+ document.getElementById("fc").innerHTML=bt("c","todos","Todos os cursos")+Object.keys(CUR).map(function(k){return bt("c",k,CUR[k][0],CUR[k][1])}).join("");
+ document.getElementById("fs").innerHTML=bt("s","todos","Todos os sistemas")+Object.keys(SIS).map(function(k){return bt("s",k,SIS[k])}).join("")+bt("d","todos","Todas")+bt("d","falta","Sem decisão")+bt("d","aj","Ajustadas e estimativas");
+}
+function placar(){var n={a:0,n:0,p:0};A.forEach(function(x){var d=D[x.id]&&D[x.id].d;if(d)n[d]++});
+ document.getElementById("pl").innerHTML='<span>'+A.length+' atividades</span><span class="a">'+n.a+' aprovadas</span><span class="n">'+n.n+' não aprovadas</span><span class="p">'+n.p+' com pendência</span><span>'+(A.length-n.a-n.n-n.p)+' sem decisão</span>'}
+function card(x){var d=D[x.id]||{},c=CUR[x.curso];
+ return '<article class="card" data-id="'+x.id+'" data-d="'+(d.d||"")+'" style="--c:'+c[1]+'"><div class="eti"><span class="cur">'+c[0]+'</span><span>'+esc(x.grupo)+'</span>'+(x.perfil?'<span>'+esc(x.perfil)+'</span>':'')+'<span class="'+x.conf+'">'+CONF[x.conf]+'</span></div>'+
+ '<h2>'+esc(x.nome)+'</h2><div class="num"><div class="m"><small>METs</small><b>'+esc(x.mets)+'</b></div><div class="f"><small>Frequência</small><b>'+esc(x.fc)+'</b></div><div class="b"><small>Borg</small><b>'+esc(x.borg)+'</b></div></div>'+
+ '<div class="sis">'+x.sis.split("").map(function(s){return '<span class="s'+s+'">'+SIS[s]+'</span>'}).join("")+'</div>'+
+ '<p class="des"><b>Desafio:</b> '+esc(x.desafio)+'</p><p class="fon"><b>Conferência:</b> '+esc(x.fonte)+'</p>'+
+ '<textarea aria-label="Observação" placeholder="Observação (opcional)">'+esc(d.o||"")+'</textarea>'+
+ '<div class="dec"><button class="a" data-d="a" aria-pressed="'+(d.d==="a")+'">Aprovar</button><button class="n" data-d="n" aria-pressed="'+(d.d==="n")+'">Não aprovar</button><button class="p" data-d="p" aria-pressed="'+(d.d==="p")+'">Pendência</button></div></article>'}
+function lista(){document.getElementById("g").innerHTML=A.filter(function(x){var d=D[x.id]&&D[x.id].d;
+ return (F.c==="todos"||x.curso===F.c)&&(F.s==="todos"||x.sis.indexOf(F.s)>=0)&&(F.d==="todos"||(F.d==="falta"&&!d)||(F.d==="aj"&&(x.conf==="aj"||x.conf==="es")))}).map(card).join("")||'<p class="sub">Nada neste filtro.</p>';placar()}
+document.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.g){F[b.dataset.g]=b.dataset.v;filtros();lista();return}
+ if(b.dataset.d){var c=b.closest(".card"),id=c.dataset.id;D[id]=D[id]||{};D[id].d=D[id].d===b.dataset.d?"":b.dataset.d;salva();c.dataset.d=D[id].d;c.querySelectorAll(".dec button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.d===D[id].d)});placar();return}
+ if(b.id==="cp"){var N={a:"APROVADA",n:"NÃO APROVADA",p:"PENDÊNCIA"},t=A.map(function(x){var d=D[x.id]||{};return x.id+" · "+(N[d.d]||"sem decisão")+" · "+x.nome+(x.perfil?" ("+x.perfil+")":"")+(d.o?" · obs: "+d.o:"")}).join("\n"),m=document.getElementById("msg");
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){m.textContent="Copiado. Cole na conversa."},function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");m.textContent="Copiado. Cole na conversa."}catch(e){m.textContent="Não consegui copiar."}a.remove()})}});
+document.addEventListener("input",function(ev){var t=ev.target;if(t.tagName!=="TEXTAREA")return;var id=t.closest(".card").dataset.id;D[id]=D[id]||{};D[id].o=t.value;salva()});
+filtros();lista();
+})();
+</script></body></html>

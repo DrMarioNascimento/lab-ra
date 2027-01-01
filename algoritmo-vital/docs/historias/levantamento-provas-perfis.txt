@@ -1,0 +1,105 @@
+LEVANTAMENTO DE INTENSIDADE E FISIOLOGIA DO ESFORÇO
+Contexto: Grandes Provas Esportivas e Atléticas — Grande Florianópolis (SC)
+Perfis comparados: Atleta de Elite | Corredor/Atleta Recreativo (Espontâneo) | Participante com Sobrepeso
+Parâmetros base: Estimativas típicas sujeitas a variação conforme clima (calor/umidade/vento na Ilha), ritmo de prova, nutrição/hidratação e nível de treinamento prévio.
+
+============================================================
+1. IRONMAN BRASIL (Jurerê Internacional - Florianópolis)
+============================================================
+Prova: 3,8 km natação + 180 km ciclismo + 42,2 km corrida
+
+A) ATLETA DE ELITE / PROFISSIONAL (~8h a 8h45 total)
+* Classificação geral: Vigorosa a Muito Vigorosa (sustentada em limiar próximo ao máximo sustentável por ~8 horas)
+* Equivalente Metabólico (METs): 10 a 13 METs (média ponderada nas três modalidades)
+* Frequência Cardíaca (FC): 78% a 88% da FCmáx (Zonas 3 e 4 — gestão rigorosa de potência/pace)
+* Percepção Subjetiva de Esforço (Borg 0–10): 7 a 8,5 ("muito pesado", subindo para 9 no final da maratona)
+* Demanda Muscular e Energética: Demanda metabólica extrema (gasto aproximado de 7.000 a 10.000 kcal), exigindo reposição contínua de carboidratos (90–120 g/h). Alta eficiência mecânica, porém com dano muscular excêntrico severo nos quadríceps na transição ciclismo→corrida (brick) e estresse termorregulatório elevado.
+
+B) ATLETA AMADOR / RECREATIVO (~11h a 15h total)
+* Classificação geral: Moderada a Vigorosa (altíssimo volume e fadiga acumulativa)
+* Equivalente Metabólico (METs): 7 a 9,5 METs (média ao longo do dia)
+* Frequência Cardíaca (FC): 68% a 80% da FCmáx (Zonas 2 e 3, com deriva cardiovascular progressiva no calor)
+* Percepção Subjetiva de Esforço (Borg 0–10): 6 a 8 (subindo para 8,5–9,5 nos últimos 15 km da maratona)
+* Demanda Muscular e Energética: Forte depleção de glicogênio hepático e muscular, risco elevado de desconforto gastrointestinal e desidratação. Alternância acentuada entre esforço muscular periférico (membros superiores na água, quadríceps/glúteos no pedal e impacto articular/excêntrico na corrida com fadiga neuromuscular acentuada).
+
+============================================================
+2. MARATONA INTERNACIONAL DE FLORIPA (42,2 km — Beira-Mar Continental / Norte)
+============================================================
+A) ATLETA DE ELITE (~2h10 a 2h25)
+* Classificação geral: Muito Vigorosa a Máxima Sustentada
+* Equivalente Metabólico (METs): 14 a 17+ METs
+* Frequência Cardíaca (FC): 85% a 93% da FCmáx (limiar anaeróbio / Zona 4 alta)
+* Percepção Subjetiva de Esforço (Borg 0–10): 8 a 9,5 ("muito pesado" a "quase máximo")
+* Demanda Muscular e Energética: Alta economia de corrida e altíssima taxa de oxidação de carboidratos. Elevado estresse cardiovascular e neuromuscular de impacto repetitivo, com fadiga severa de panturrilhas, quadríceps e isquiotibiais na fase final.
+
+B) CORREDOR RECREATIVO / ESPONTÂNEO (~3h45 a 4h45)
+* Classificação geral: Vigorosa
+* Equivalente Metabólico (METs): 9 a 11,5 METs
+* Frequência Cardíaca (FC): 75% a 86% da FCmáx (Zonas 3 e 4, com deriva cardíaca acentuada após o km 28–30)
+* Percepção Subjetiva de Esforço (Borg 0–10): 6,5 a 8,5 (saltando para 9–10 no trecho conhecido como "muro")
+* Demanda Muscular e Energética: Predominância aeróbia com esgotamento progressivo do glicogênio muscular. A perda de mecânica de corrida nos últimos 10 km aumenta o custo energético por quilômetro e eleva o estresse articular e excêntrico em joelhos, tornozelos e quadris.
+
+============================================================
+3. MEIA MARATONA DE FLORIPA (21,1 km — Beira-Mar / Pontes)
+============================================================
+A) ATLETA DE ELITE (~1h01 a 1h08)
+* Classificação geral: Muito Vigorosa (acima ou no limiar de lactato)
+* Equivalente Metabólico (METs): 15 a 18+ METs
+* Frequência Cardíaca (FC): 88% a 95% da FCmáx (Zona 4 alta e picos de Zona 5 no sprint final)
+* Percepção Subjetiva de Esforço (Borg 0–10): 8,5 a 9,5
+* Demanda Muscular e Energética: Recrutamento intenso de fibras de contração rápida/intermediária com alta depuração e reutilização de lactato. Grande tensão elástica do complexo tornozelo-tendão de Aquiles-panturrilha.
+
+B) CORREDOR RECREATIVO / ESPONTÂNEO (~1h50 a 2h25)
+* Classificação geral: Vigorosa
+* Equivalente Metabólico (METs): 8,5 a 11 METs
+* Frequência Cardíaca (FC): 78% a 88% da FCmáx (Zonas 3 e 4)
+* Percepção Subjetiva de Esforço (Borg 0–10): 6,5 a 8 ("pesado" a "muito pesado")
+* Demanda Muscular e Energética: Esforço contínuo próximo ao limiar aeróbio/anaeróbio pessoal. Fadiga progressiva de membros inferiores e elevação gradual da FC pela desidratação e calor característico das manhãs na Ilha.
+
+C) PARTICIPANTE COM SOBREPESO (~2h40 a 3h30, ritmo trote/caminhada)
+* Classificação geral: Vigorosa a Alta Intensidade Relativa (mesmo em velocidade absoluta baixa)
+* Equivalente Metabólico (METs): 6 a 8,5 METs (custo metabólico absoluto maior em kcal/min por deslocar maior massa corporal)
+* Frequência Cardíaca (FC): 75% a 90% da FCmáx (muitas vezes operando em zonas mais altas desde os primeiros quilômetros)
+* Percepção Subjetiva de Esforço (Borg 0–10): 7 a 9 ("muito pesado" — com picos frequentes de dispneia e fadiga local)
+* Demanda Muscular e Energética: Estresse mecânico e articular significativamente ampliado (forças de reação do solo multiplicam-se em joelhos, tornozelos, quadris e lombar). Maior retenção térmica e menor eficiência ventilatória aumentam precocemente a percepção de esforço e o risco de lesões por sobrecarga/atrito; alternar corrida leve com caminhada reduz picos glicolíticos e cardiovasculares.
+
+============================================================
+4. IRONMAN 70.3 FLORIANÓPOLIS (Meio Ironman — Ingleses / Jurerê)
+============================================================
+Prova: 1,9 km natação + 90 km ciclismo + 21,1 km corrida
+
+* Perfil Amador Competitivo / Recreativo (~4h30 a 6h30 total)
+* Classificação geral: Vigorosa (mais intensa em ritmo médio do que o Ironman Full)
+* Equivalente Metabólico (METs): 8,5 a 11,5 METs
+* Frequência Cardíaca (FC): 78% a 88% da FCmáx (Zonas 3 e 4)
+* Percepção Subjetiva de Esforço (Borg 0–10): 7 a 8,5 ("muito pesado")
+* Demanda Muscular e Energética: Equilíbrio delicado entre economia energética e velocidade. Transição rápida para a meia maratona gera alta solicitação neuromuscular de quadríceps, glúteos e panturrilhas, com menor tempo de exposição térmica que o Full, porém maior densidade cardiovascular por hora.
+
+============================================================
+5. CORRIDA DAS PONTES / PROVAS DE 10 KM (Beira-Mar / Ponte Pedro Ivo e Colombo Salles)
+============================================================
+A) CORREDOR RECREATIVO / ESPONTÂNEO (~50 min a 1h10)
+* Classificação geral: Vigorosa
+* Equivalente Metabólico (METs): 9 a 11,5 METs
+* Frequência Cardíaca (FC): 80% a 90% da FCmáx (Zona 4)
+* Percepção Subjetiva de Esforço (Borg 0–10): 7 a 8,5 ("muito pesado")
+* Demanda Muscular e Energética: Predominância aeróbia em alta fração do VO2máx com contribuição glicolítica relevante nos trechos de subida das pontes e no sprint final.
+
+B) PARTICIPANTE COM SOBREPESO (~1h15 a 1h40, ritmo trote/caminhada)
+* Classificação geral: Moderada a Vigorosa (alta intensidade relativa)
+* Equivalente Metabólico (METs): 5,5 a 7,5 METs
+* Frequência Cardíaca (FC): 72% a 86% da FCmáx (Zonas 3 e 4)
+* Percepção Subjetiva de Esforço (Borg 0–10): 6 a 8 ("pesado" a "muito pesado")
+* Demanda Muscular e Energética: Elevado gasto energético absoluto com grande sobrecarga em articulações de sustentação e fadiga precoce em panturrilhas e região lombar. Em provas de 10 km, a menor duração em relação à meia maratona reduz o risco de depleção severa de glicogênio, mas mantém alta exigência termorregulatória e cardiorrespiratória.
+
+============================================================
+6. TRAVESSIA A NADO DE ÁGUAS ABERTAS (Ex.: Circuito Travessias SC / Jurerê ou Lagoa)
+============================================================
+Distância referência: 3 km a 5 km em mar aberto
+
+* Perfil Amador / Recreativo Treinado (~1h a 2h)
+* Classificação geral: Vigorosa
+* Equivalente Metabólico (METs): 8 a 10,5 METs (variando com maré, vento e ondulação)
+* Frequência Cardíaca (FC): 75% a 88% da FCmáx (nota: na água a FC costuma registrar ~10–15 bpm a menos que em corrida para o mesmo esforço percebido)
+* Percepção Subjetiva de Esforço (Borg 0–10): 6,5 a 8 ("pesado" a "muito pesado")
+* Demanda Muscular e Energética: Recrutamento contínuo e elevado de cintura escapular, latíssimo do dorso, tríceps e core rotacional. A necessidade constante de elevação cervical para navegação (*sighting*) e o estresse térmico da água fria/correnteza aumentam o gasto calórico global e a fadiga muscular periférica de membros superiores.
