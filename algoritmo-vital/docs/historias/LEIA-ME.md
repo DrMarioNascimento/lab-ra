@@ -7,7 +7,7 @@ Levantamentos do Prof. Mário (1/jan/2027) para as histórias das salas, por cur
 - `tabela-atividades.csv`: tabela única das 21 atividades, como enviada (só a linha 17 ganhou aspas no campo METs).
 - `levantamento-fisioterapia.txt`: reabilitação cardiopulmonar e neurofuncional (Fisioterapia).
 - `levantamento-provas-perfis.txt`: grandes provas da região por perfil (elite, recreativo, sobrepeso).
-- `atividades.js`: banco ampliado e conferido (74 atividades), com a fonte de cada faixa.
+- `atividades.js`: banco ampliado e conferido (76 atividades), com a fonte de cada faixa.
 - `aprovar.html`: página de aprovação do banco (Aprovar / Não aprovar / Pendência).
 
 ## Pendências da conferência

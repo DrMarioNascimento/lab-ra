@@ -87,3 +87,9 @@ window.AV_ATIVIDADES.push(
 {id:"p10",curso:"bach",grupo:"Prova por perfil",perfil:"Participante com sobrepeso",nome:"Prova de 10 km, trote e caminhada",mets:"5,5–7,5",fc:"72–86% FCmáx",borg:"6–8",sis:"RCM",desafio:"Esforço relativo alto em velocidade baixa: articulação, calor e fôlego.",fonte:"Compêndio 2024: trote com caminhada 6,0; corrida a 6,4–6,8 km/h 6,5.",conf:"ok"},
 {id:"p11",curso:"bach",grupo:"Prova por perfil",perfil:"Amador treinado",nome:"Travessia de águas abertas de 3 a 5 km (Jurerê ou Lagoa)",mets:"8–10,5",fc:"75–88% FCmáx (na água, cerca de 10 bpm abaixo da corrida)",borg:"6,5–8",sis:"RCM",desafio:"Uma a duas horas nadando: braços e tronco contínuos, respiração presa à braçada, água fria.",fonte:"Compêndio 2024: crawl médio 8,0; águas abertas 5 km 10,5.",conf:"ok"}
 );
+
+/* ---------- Licenciatura: esforço aeróbio contínuo (pedido do Prof. Mário em 1/jan/2027) ---------- */
+window.AV_ATIVIDADES.push(
+{id:"l22",curso:"lic",grupo:"Corrida",nome:"Trote lento contínuo de 10 a 15 minutos",mets:"7,0–7,3",fc:"—",borg:"—",sis:"RC",desafio:"Esforço aeróbio estável: o consumo de oxigênio sobe rápido e se mantém; pouca sobra de lactato nessa idade.",fonte:"Compêndio de Jovens: trote lento 7,0 (10–12 anos) e 7,3 (13–15). Ratel e Blazevich, Sports Med 2017: a criança usa proporcionalmente mais a via oxidativa.",conf:"nv"},
+{id:"l23",curso:"lic",grupo:"Corrida",nome:"Corrida de resistência a 8 km/h (teste da turma)",mets:"8,1–8,8",fc:"—",borg:"—",sis:"RCL",desafio:"Ritmo constante por vários minutos: ventilação, débito cardíaco e calor num corpo pequeno e menos econômico para correr.",fonte:"Compêndio de Jovens: corrida a 5 mph 8,1 (10–12 anos) e 8,8 (13–15).",conf:"nv"}
+);

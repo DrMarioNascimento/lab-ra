@@ -85,7 +85,7 @@
     h += '<div class="salas">' + SALAS.map(function (s, i) {
       var e = est(s), lib = liberada(i);
       return '<button class="porta' + (lib ? "" : " tr") + (e.aberta ? " ab" : "") + '" data-a="entra" data-i="' + i + '" style="--c:' + s.cor + ';--s:' + s.sombra + '"' + (lib ? "" : ' aria-disabled="true"') + ' aria-label="Sala ' + (i + 1) + ': ' + esc(s.nome) + (lib ? "" : ", trancada") + '">' +
-        '<span class="np">' + (i + 1) + '</span>' + img(FOTO[s.sis], "ft") + '<b>' + esc(s.nome) + '</b><small>' + esc(s.tema) + '</small>' +
+        '<span class="np">' + (i + 1) + '</span>' + img(s.id === "altitude" ? "montanha" : FOTO[s.sis], "ft") + '<b>' + esc(s.nome) + '</b><small>' + esc(s.tema) + '</small>' +
         (lib ? estrelasHtml(estrelas(e)) + (e.melhor ? '<em>Recorde: ' + e.melhor + (e.melhor === 1 ? " tentativa" : " tentativas") + '</em>' : '<em>' + (e.tent ? "Em andamento" : "Toque para entrar") + '</em>') : img("cadeado-fechado", "cd") + '<em>Abra a sala ' + i + ' antes</em>') + '</button>';
     }).join("") + '</div>' +
       ((ST.P.seqMax || 0) >= 2 ? '<p class="seq cp">' + img("raio") + 'Sua melhor sequência: ' + ST.P.seqMax + ' aberturas seguidas sem esgotar um organismo' + (ST.P.seq >= 2 ? ' (agora: ' + ST.P.seq + ')' : "") + '</p>' : "") +

@@ -1,3 +1,43 @@
+# Ícones do Algoritmo Vital
+
+## Situação em 1/jan/2027
+
+Os ícones do jogo passaram a vir do catálogo do Prof. Mário (G:\Meu Drive\A_mobile\ICONES), como cópias próprias em `icones/` e `icones/pecas/`. As versões anteriores ficaram com o sufixo `_SUBSTITUIDO_2027-01-01`.
+
+| Uso no jogo | Arquivo do catálogo |
+|---|---|
+| Marca | quebra-cabeca-colorido-com-quatro-pecas |
+| Sala do Fôlego | pulmoes-azuis-com-borda-dourada |
+| Sala da Pressão | relevo-coracao-com-vasos |
+| Sala do Calor | sol-dourado-com-raios-arredondados |
+| Sala do Sal | relevo-membrana-com-canal-e-ion |
+| Sala da Altitude | montanha-azul-com-pico-dourado |
+| Sala da Prova | corredores-na-chegada |
+| Cadeados, troféu, estrela, raio, pista, testes, relógio | cadeado-azul-fechado, cadeado-azul-aberto-com-chave, trofeu-dourado-com-base-azul, estrela-dourada-de-cinco-pontas, raio-amarelo, lampada-amarela-acesa, prancheta-com-quatro-botoes-coloridos, relogio-azul-com-marcadores-dourados |
+| Peça Respirações | pulmoes-azuis |
+| Peça Volume de ar | relevo-pulmoes-com-bronquios |
+| Peça Batimentos | frequencia-cardiaca-a-coracao-com-tracado-curto-recorte |
+| Peça Força do coração | coracao-anatomico-vermelho |
+| Peça Veias | relevo-vaso-com-hemacias |
+| Peça Arteríolas | relevo-vaso-em-corte |
+| Peça Pele | relevo-pele-em-corte |
+| Peça Suor | gota-de-agua-azul-clara |
+| Peça Água | gota-de-agua-azul-com-contorno-dourado-largo-recorte |
+| Peça Ritmo | atividade-a-tenis-verde-com-rastro-a-esquerda-recorte |
+| Peça Parar | descanso-a-poltrona-amarela-recorte |
+
+## O que falta gerar (não há no catálogo)
+
+Mesmo padrão 3D do catálogo, fundo transparente, objeto único centralizado, 1408 × 1408 px.
+
+1. **Peça Isotônico** — "Ícone 3D brilhante de uma garrafa esportiva laranja com tampa azul e um raio pequeno no rótulo, estilo brinquedo de plástico polido, luz suave de estúdio, fundo transparente."
+2. **Peça Sal** — "Ícone 3D brilhante de um saleiro de vidro com tampa prateada e três cristais brancos de sal ao lado, estilo brinquedo de plástico polido, luz suave de estúdio, fundo transparente."
+3. **Peça Água** — "Ícone 3D brilhante de um copo transparente cheio de água azul-clara, com uma gota caindo, estilo brinquedo de plástico polido, luz suave de estúdio, fundo transparente." (hoje a Água e o Suor usam duas gotas parecidas)
+
+---
+
+## Lista antiga (antes do catálogo)
+
 # Algoritmo Vital · ícones para gerar e substituir
 
 As peças usam desenhos provisórios em linha (SVG, em `motor/icones.js`). A marca usa uma cópia própria do ícone "laboratório" da Dedução Fisiológica. Os demais ícones (cadeados, estrela, lâmpada, caderno, troféu, raio, órgãos das portas) são cópias próprias de ícones 3D já existentes no LAB-RA.

@@ -19,7 +19,12 @@ window.AV_ICONES = (function () {
     calma: '<circle cx="13" cy="4.500" r="2" ' + A + '/><path ' + A + ' d="M13 8l-3 4 3 3v5M10 12l-3 1M13 8l3 3h3M10 15l-2 5"/>'
   };
   function limpa(t) { return t.replace(/\.(\d)00/g, ".$1"); }
-  function svg(id, cls) { return '<svg class="' + (cls || "pic") + '" viewBox="0 0 24 24" aria-hidden="true">' + limpa(D[id] || "") + '</svg>'; }
+  /* peças que já têm imagem 3D própria em icones/pecas; as demais seguem no desenho provisório */
+  var FOTO = { fr: 1, vc: 1, fc: 1, contr: 1, veno: 1, vaso: 1, pele: 1, suor: 1, agua: 1, ritmo: 1, calma: 1 };
+  function svg(id, cls) {
+    if (FOTO[id] && !cls) return '<img class="pic3" draggable="false" src="icones/pecas/' + id + '.webp" alt="">';
+    return '<svg class="' + (cls || "pic") + '" viewBox="0 0 24 24" aria-hidden="true">' + limpa(D[id] || "") + '</svg>';
+  }
   var CHEIA = {
     entra: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
     sai: '<path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>'
