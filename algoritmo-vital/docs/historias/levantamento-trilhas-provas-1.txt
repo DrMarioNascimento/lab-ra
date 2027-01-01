@@ -1,0 +1,74 @@
+LEVANTAMENTO DE INTENSIDADE E FISIOLOGIA DO ESFORÇO
+Região: Grande Florianópolis / Palhoça / São José (SC)
+Parâmetros base: Valores estimados para adultos saudáveis em ritmo contínuo (sujeitos a variação conforme condicionamento, peso, clima e terreno).
+
+============================================================
+1. TRILHA DA PEDRA DO URUBU (Guarda do Embaú - Palhoça)
+============================================================
+* Tipo: Caminhada curta em aclive acentuado (ida e volta ~1 km | 40 a 60 min total)
+* Classificação geral: Moderada a Vigorosa (subida) / Leve (descida cardiovascular)
+* Equivalente Metabólico (METs): 6 a 8 METs na subida | 3 a 4 METs na descida
+* Frequência Cardíaca (FC): 70% a 85% da FCmáx na subida (Zonas 3 e 4)
+* Percepção Subjetiva de Esforço (Borg 0–10): 5 a 7 ("pesado" a "muito pesado") na subida
+* Demanda Muscular e Energética: Predominância aeróbia com picos glicolíticos curtos no trecho final em pedra. Alto recrutamento de quadríceps, glúteos e panturrilhas (contração concêntrica na subida e excêntrica intensa na descida). A curta duração gera alta densidade de esforço por minuto, mas baixo volume total de fadiga sistêmica.
+
+============================================================
+2. TRILHA DE NAUFRAGADOS ATÉ O FAROL (Caieira da Barra do Sul - Florianópolis)
+============================================================
+* Tipo: Caminhada costeira e de mata com aclives moderados (~5,6 km ida e volta até a praia + trecho ao farol | 1h30 a 2h30 total)
+* Classificação geral: Moderada (com trechos vigorosos no acesso ao farol e nos degraus de raiz/pedra)
+* Equivalente Metabólico (METs): 4,5 a 6,5 METs (média) | picos de 7 METs nas subidas
+* Frequência Cardíaca (FC): 60% a 78% da FCmáx (Zonas 2 e 3)
+* Percepção Subjetiva de Esforço (Borg 0–10): 4 a 6 ("moderado" a "pesado")
+* Demanda Muscular e Energética: Predominância aeróbia contínua (sustentação de ritmo). Trabalho equilibrado de membros inferiores (quadríceps, isquiotibiais, panturrilhas) e músculos estabilizadores do tornozelo/core devido às raízes e pedras soltas. Baixo a moderado acúmulo de lactato; fadiga mais ligada ao tempo sob tensão e ao calor/umidade.
+
+============================================================
+3. TRAVESSIA A NADO: PRAIA DO SONHO → PRAIA DE NAUFRAGADOS (Palhoça ↔ Florianópolis)
+============================================================
+* Tipo: Natação em águas abertas em canal marítimo (~1,2 a 1,8 km em linha reta, variando conforme a rota e a correnteza | 30 a 60 min)
+* Classificação geral: Vigorosa a Alta Intensidade (conforme corrente, maré e ondulação)
+* Equivalente Metabólico (METs): 7 a 10 METs (podendo ultrapassar 10 METs contra a corrente)
+* Frequência Cardíaca (FC): 75% a 90% da FCmáx (Zonas 3 e 4; nota: na água a FC costuma ficar ~10-15 bpm menor para a mesma percepção de esforço devido ao reflexo de imersão e posição horizontal)
+* Percepção Subjetiva de Esforço (Borg 0–10): 6 a 8 ("pesado" a "muito pesado")
+* Demanda Muscular e Energética: Esforço misto aeróbio-anaeróbio de corpo inteiro. Recrutamento severo de membros superiores e tronco (latíssimo do dorso, deltoides, peitoral maior, tríceps e core/rotação), além de batimento de pernas contínuo. A temperatura da água e a necessidade de navegação (levantar a cabeça para avistar o farol/costa) aumentam o gasto energético e o risco de deriva/hipotermia leve em travessias longas.
+
+============================================================
+4. SUBIDA DA PEDRA BRANCA (São José / Palhoça)
+============================================================
+* Tipo: Trilha de montanha íngreme / escalaminhada leve (~3 a 4 km ida e volta dependendo da rota | ~450 m de desnível positivo | 2h a 3h30 total)
+* Classificação geral: Vigorosa a Muito Vigorosa
+* Equivalente Metabólico (METs): 7,5 a 9,5 METs na subida | 4 a 5 METs na descida técnica
+* Frequência Cardíaca (FC): 78% a 92% da FCmáx (Zonas 4 e picos de Zona 5)
+* Percepção Subjetiva de Esforço (Borg 0–10): 7 a 9 ("muito pesado" a "quase máximo")
+* Demanda Muscular e Energética: Alta demanda cardiorrespiratória e glicolítica nas inclinações severas. Forte recrutamento de cadeia posterior (glúteos, isquiotibiais) e quadríceps, além de braços/antebraços em trechos de apoio em pedra e raízes. A descida exige altíssimo controle excêntrico (maior risco de fadiga neuromuscular e microlesões musculares tardias / DOMS).
+
+============================================================
+5. SUBIDA DO PICO DO CAMBIRELA (Palhoça)
+============================================================
+* Tipo: Alta montanha costeira / trilha técnica muito íngreme (~5 a 6 km ida e volta | ~900+ m de desnível positivo | 4h a 6h total)
+* Classificação geral: Vigorosa a Extrema (uma das mais exigentes da região)
+* Equivalente Metabólico (METs): 8 a 11 METs nos trechos de escalaminhada e aclive extremo | 4,5 a 6 METs na descida
+* Frequência Cardíaca (FC): 80% a 95% da FCmáx em subidas sustentadas (Zonas 4 e 5)
+* Percepção Subjetiva de Esforço (Borg 0–10): 8 a 10 ("muito pesado" a "extremo/máximo")
+* Demanda Muscular e Energética: Exaustão combinada de glicogênio muscular, estresse térmico/hidroeletrolítico e fadiga neuromuscular severa. Exige força de resistência de membros inferiores, grande estabilidade de core e uso frequente de membros superiores para tração em raízes e rochas. Na descida, o dano muscular excêntrico em quadríceps e panturrilhas é acentuado devido ao alto desnível acumulado.
+
+============================================================
+6. PROVAS OFICIAIS / TRECHOS DE CORRIDA DE AVENTURA E TRAIL NA REGIÃO
+============================================================
+Exemplos típicos do calendário oficial/tradicional catarinense e da Grande Florianópolis:
+
+A) TRECHOS DE CORRIDA DE AVENTURA (Multi-esporte: trekking/orientação, MTB, canoagem)
+   Exemplos regionais: etapas do Circuito Catarinense / Expedições na região de Palhoça, Santo Amaro da Imperatriz, Serra do Tabuleiro e Guarda do Embaú.
+* Classificação geral: Moderada a Vigorosa (prolongada / ultra-resistência)
+* Equivalente Metabólico (METs): 6 a 9 METs (média sustentada por várias horas)
+* Frequência Cardíaca (FC): 65% a 85% da FCmáx (Zonas 2, 3 e 4 — gestão de ritmo para evitar quebra)
+* Percepção Subjetiva de Esforço (Borg 0–10): 5 a 8 ("pesado" a "muito pesado", subindo para 8–9 com a fadiga acumulada)
+* Demanda Muscular e Energética: Predominância estritamente aeróbia com alto consumo de gorduras e glicogênio. Transição constante de grupamentos musculares (membros inferiores no trekking/MTB; membros superiores/core na canoagem e transposição de obstáculos). A fadiga cognitiva (navegação por mapa e bússola) somada à privação de sono/nutrição em provas longas eleva significativamente a percepção de esforço.
+
+B) PROVAS OFICIAIS DE TRAIL RUN / CORRIDA DE MONTANHA
+   Exemplos regionais: La Misión Brasil (edições em SC/Serra), Indomit Bombinhas / Costa Esmeralda, Desafio da Praia Brava / Costão do Santinho, Ultra Trail da Serra do Tabuleiro.
+* Classificação geral: Vigorosa a Máxima (provas curtas 10–21 km) | Moderada a Vigorosa prolongada (ultras 42–100+ km)
+* Equivalente Metabólico (METs): 8 a 12+ METs (provas curtas/rápidas) | 6 a 9 METs (ultras/longa distância)
+* Frequência Cardíaca (FC): 78% a 92% da FCmáx (curtas/médias) | 65% a 80% da FCmáx (ultras)
+* Percepção Subjetiva de Esforço (Borg 0–10): 7 a 9 (curtas/médias) | 6 a 9 progressivo (ultras)
+* Demanda Muscular e Energética: Alto impacto articular e estresse excêntrico contínuo em descidas técnicas de trilha, dunas e areia fofa. Forte recrutamento de estabilizadores de quadril e tornozelo. Em provas mais longas, o fator limitante costuma ser a combinação de depleção energética, perda hídrica/eletrolítica e dano muscular periférico (redução da economia de corrida).
