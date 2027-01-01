@@ -1,3 +1,4 @@
+import { criarColecoes } from './colecoes.js'
 // Sala ao vivo do modo tripulação, no mesmo desenho das salas do Comitê e dos Mosaicos Vila:
 // o "cérebro" da sala roda no aparelho do professor; participantes e telão só leem o que ele publica
 // e mandam pedidos. Projeto Firebase próprio: deriva-32857. Regras em firebase/firestore.rules.
@@ -49,9 +50,10 @@ interface Lote {
   apagar(c: string): void
 }
 export interface Banco {
+  acompanhar?(codigo: string, uid: string): () => void
   transacao<T>(fn: (t: Lote) => Promise<T>): Promise<T>
   real: boolean
-  identificar(): Promise<string>
+  identificar(codigo?: string): Promise<string>
   entrarGoogleNoToque(): Promise<UsuarioGoogle>
   usuario(): Promise<UsuarioGoogle | null>
   sair(): Promise<void>
@@ -82,11 +84,13 @@ async function bancoReal(): Promise<Banco> {
   const auth = au.getAuth(app)
   // participantes simulados (iframes do simulador) não podem dividir a mesma identidade anônima
   if (new URLSearchParams(window.location.search).has('auto')) await au.setPersistence(auth, au.inMemoryPersistence)
-  const ref = (caminho: string) => fs.doc(db, caminho.split('/')[0], ...caminho.split('/').slice(1))
   const ehGoogle = (u: import('firebase/auth').User | null) =>
     !!(u && !u.isAnonymous && u.providerData.some((p) => p.providerId === 'google.com'))
+  const limpeza = criarColecoes(fs, db, 'salas-deriva', (d: Dados) => d.jogo === 'deriva-tripulacao')
+  const ref: (valor: string) => import('firebase/firestore').DocumentReference = limpeza.ref
   return {
     real: true,
+    acompanhar: limpeza.acompanhar,
     async transacao(fn) {
       return fs.runTransaction(db, (t) => fn({
         async ler(c) { return (await t.get(ref(c))).data() ?? null },
@@ -96,9 +100,10 @@ async function bancoReal(): Promise<Banco> {
       }))
     },
 
-    async identificar() {
+    async identificar(codigo?: string) {
       await auth.authStateReady()
       if (!auth.currentUser) await au.signInAnonymously(auth)
+      await limpeza.preparar(codigo)
       return auth.currentUser!.uid
     },
     // abre a janela do Google direto no toque, sem await antes (o Safari do iPhone bloqueia a janela se houver)
@@ -119,17 +124,16 @@ async function bancoReal(): Promise<Banco> {
     },
     async ehMestre(email) {
       try {
-        const s = await fs.getDoc(ref('config/mestres'))
+        const s = await fs.getDocFromServer(ref('config/mestres'))
         const lista = (s.data()?.emails ?? []) as string[]
-        return lista.map((e) => String(e).toLowerCase().trim()).includes(String(email || '').toLowerCase())
+        const autorizado = lista.map((e) => String(e).toLowerCase().trim()).includes(String(email || '').toLowerCase())
+        if (autorizado) await limpeza.executar(auth.currentUser?.uid)
+        return autorizado
       } catch {
         return false
       }
     },
-    async ler(caminho) {
-      const s = await fs.getDoc(ref(caminho))
-      return s.exists() ? s.data() : null
-    },
+    ler: limpeza.ler,
     async gravar(caminho, dados) {
       await fs.setDoc(ref(caminho), dados)
     },
@@ -146,7 +150,7 @@ async function bancoReal(): Promise<Banco> {
       await fs.deleteDoc(ref(caminho))
     },
     async adicionar(colecao, dados) {
-      const r = await fs.addDoc(fs.collection(db, colecao.split('/')[0], ...colecao.split('/').slice(1)), dados)
+      const r = await fs.addDoc(limpeza.colecao(colecao) as import('firebase/firestore').CollectionReference, dados)
       return r.id
     },
     agora: () => fs.serverTimestamp(),
@@ -155,7 +159,7 @@ async function bancoReal(): Promise<Banco> {
     },
     ouvirNovos(colecao, cb, erro) {
       return fs.onSnapshot(
-        fs.collection(db, colecao.split('/')[0], ...colecao.split('/').slice(1)),
+        limpeza.colecao(colecao) as import('firebase/firestore').CollectionReference,
         (s) =>
           s.docChanges().forEach((m) => {
             if (m.type === 'added') cb(m.doc.id, m.doc.data())
@@ -314,7 +318,7 @@ export async function abrirSala(jogo: string, aoEntrar: AoEntrar, aoAcao: AoAcao
     }
   }
   if (!codigo) throw new Error('Não consegui um código livre. Tente de novo.')
-  await b.criar('salas/' + codigo, { dono: uid, jogo, info: JSON.stringify({ jogo, liberada }), criadaEm: b.agora() })
+  await b.criar('salas/' + codigo, { dono: uid, jogo, info: JSON.stringify({ jogo, liberada }), criadaEm: b.agora(), atividadeEm: b.agora() })
   return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, aoPing)
 }
 
@@ -322,7 +326,7 @@ export async function retomarSala(codigo: string, aoEntrar: AoEntrar, aoAcao: Ao
   const b = await conectar()
   const uid = await b.identificar()
   const s = await b.ler('salas/' + codigo)
-  if (!s || s.dono !== uid || s.jogo !== 'deriva-tripulacao') throw new Error('Esta sala não é sua ou já não existe.')
+  if (!s || s.limpandoEm || s.dono !== uid || s.jogo !== 'deriva-tripulacao') throw new Error('Esta sala não é sua ou já não existe.')
   return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, aoPing)
 }
 
@@ -455,7 +459,7 @@ async function conduzir(b: Banco, codigo: string, uid: string, jogo: string, mig
             throw new Error('A fila mudou. Retome a sala.')
           }
           t.gravar(chave, { sessao, lote, revisao: anterior + 1, feitos: recentes })
-          if (confirmado.get('info') !== info) t.atualizar(base, { info })
+          t.atualizar(base, { info, atividadeEm: b.agora() })
           registros.forEach((d, k) => t.gravar(k, d))
           ids.forEach((id) => t.apagar(base + '/pedidos/' + id))
         })
@@ -504,7 +508,7 @@ async function conduzir(b: Banco, codigo: string, uid: string, jogo: string, mig
     const inicio = Date.now()
     const salvo = await b.transacao(async (t) => {
       const sala = await t.ler(base)
-      if (!sala || sala.dono !== uid || sala.jogo !== jogo) throw new Error('Sala indisponível.')
+      if (!sala || sala.limpandoEm || sala.dono !== uid || sala.jogo !== jogo) throw new Error('Sala indisponível.')
       const controle = await t.ler(chave)
       const mem = await t.ler(base + '/kv/memoria')
       const dados = mem ? JSON.parse(mem.j) : null
@@ -530,6 +534,7 @@ async function conduzir(b: Banco, codigo: string, uid: string, jogo: string, mig
       try { mapa = new Map(JSON.parse(localStorage.getItem(migracao + codigo) || '[]')) } catch {}
     }
     for (const [u, i] of mapa) observar(u, i)
+    if (b.acompanhar) desligar.push(b.acompanhar(codigo, uid))
     desligar.push(b.ouvir(chave, (v) => { if (v && v.sessao !== sessao) perder() }))
     desligar.push(b.ouvirNovos(base + '/pedidos', (id, p) => {
       if (!fila.has(id)) fila.set(id, p)
@@ -575,7 +580,7 @@ export async function lerSala(codigo: string) {
   const b = await conectar()
   await b.identificar()
   const s = await b.ler('salas/' + codigo)
-  if (!s) return null
+  if (!s || s.limpandoEm) return null
   let info: Record<string, any> = {}
   try {
     info = JSON.parse(s.info || '{}')
@@ -585,7 +590,7 @@ export async function lerSala(codigo: string) {
 
 export async function ouvirEstado<T = any>(codigo: string, cb: (e: T) => void, erro?: (e: unknown) => void) {
   const b = await conectar()
-  await b.identificar()
+  await b.identificar(codigo)
   return b.ouvir(
     `salas/${codigo}/pub/estado`,
     (d) => {
@@ -604,7 +609,7 @@ export async function ouvirEstado<T = any>(codigo: string, cb: (e: T) => void, e
 /** Visão de um barco: cada celular lê só a do próprio barco. */
 export async function ouvirBarco<T = any>(codigo: string, barco: number, cb: (e: T) => void, erro?: (e: unknown) => void) {
   const b = await conectar()
-  await b.identificar()
+  await b.identificar(codigo)
   return b.ouvir(
     `salas/${codigo}/pub/barco${barco}`,
     (d) => {
@@ -624,7 +629,7 @@ export async function ouvirBarco<T = any>(codigo: string, barco: number, cb: (e:
 
 export async function marcarPresencaTelao(codigo: string) {
   const b = await conectar()
-  await b.identificar()
+  await b.identificar(codigo)
   const f = () => b.gravar(`salas/${codigo}/presenca/telao`, { em: b.agora() }).catch(() => {})
   f()
   return setInterval(f, 10000)
@@ -632,7 +637,7 @@ export async function marcarPresencaTelao(codigo: string) {
 
 export async function entrarNaSala(codigo: string, nome: string, reassumir: boolean, emoji?: string): Promise<string> {
   const b = await conectar()
-  const uid = await b.identificar()
+  const uid = await b.identificar(codigo)
   const info = await lerSala(codigo)
   if (!info) throw new Error('Sala não encontrada. Confira o código.')
   if (!info.liberada) throw new Error('A entrada ainda não foi liberada pelo professor. Aguarde.')
@@ -677,13 +682,13 @@ export async function entrarNaSala(codigo: string, nome: string, reassumir: bool
 export async function enviarAcao(codigo: string, a: Record<string, any>) {
   const etapa = etapas.get(codigo)
   const b = await conectar()
-  const uid = await b.identificar()
+  const uid = await b.identificar(codigo)
   await b.adicionar(`salas/${codigo}/pedidos`, { uid, tipo: 'aluno', j: JSON.stringify({ a, etapa }), em: b.agora() })
 }
 
 /** Avisa o professor que este celular está ligado (a pessoa aparece como online). */
 export async function enviarPing(codigo: string) {
   const b = await conectar()
-  const uid = await b.identificar()
+  const uid = await b.identificar(codigo)
   await b.gravar(`salas/${codigo}/presenca/${uid}`, { em: b.agora() })
 }

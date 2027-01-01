@@ -4,6 +4,28 @@ rules_version = '2';
 // Sala com telão: mosaico/{código}, subcoleções jogadores, telao, relogios. Jogo sem turma em grupo: loopRooms e loopClocks. Todo o resto é negado.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function emLimpeza(d) { return d.get('limpandoEm', null) is timestamp; }
+    function vencida(d) {
+      let criada = d.get('criadaEm', d.get('em', d.get('criadaEmMs', null)));
+      let ultima = d.get('atividadeEm', criada);
+      let limite = request.time.toMillis() - 3600000;
+      return ((ultima is timestamp && ultima.toMillis() < limite) || (ultima is int && ultima < limite))
+        && d.get('encerradaEmMs', 0) < limite && d.get('encerradaEm', 0) < limite;
+    }
+    function transicaoLimpeza() {
+      let d = resource.data;
+      let n = request.resource.data;
+      let mudou = n.diff(d).affectedKeys();
+      return (!emLimpeza(d) && mudou.hasOnly(['limpandoEm']) && n.get('limpandoEm', null) == request.time && vencida(d))
+          || (emLimpeza(d) && mudou.hasOnly(['atividadeEm','limpandoEm']) && !('limpandoEm' in n) && n.atividadeEm == request.time);
+    }
+    function gravacaoNormal() {
+      let d = resource.data;
+      let n = request.resource.data;
+      return !emLimpeza(d) && !('limpandoEm' in n)
+        && (!n.diff(d).affectedKeys().hasAny(['atividadeEm']) || n.atividadeEm == request.time);
+    }
+
     function signedIn() { return request.auth != null; }
     function salaPath(id) { return /databases/$(database)/documents/mosaico/$(id); }
     function salaExiste(id) { return exists(salaPath(id)); }
@@ -94,37 +116,44 @@ service cloud.firestore {
 
     match /config/mestres { allow read: if signedIn(); allow write: if false; }
 
+    function podeLimpar(c) { return emailMestre() && mestre(c) && emLimpeza(sala(c)); }
     match /mosaico/{salaId} {
-      allow create: if emailMestre() && request.resource.data.mestreUid == request.auth.uid
+      allow create: if !('limpandoEm' in request.resource.data) && emailMestre() && request.resource.data.mestreUid == request.auth.uid
         && request.resource.data.ativa == true && request.resource.data.fase == 'sala';
       allow get: if signedIn() && (!salaExiste(salaId) || resource.data.ativa == true || dentro(salaId));
-      allow list: if false;
-      allow update: if mestre(salaId) && request.resource.data.mestreUid == resource.data.mestreUid;
-      allow delete: if false;
+      allow list: if emailMestre() && request.query.limit <= 25 && resource.data.mestreUid == request.auth.uid;
+      allow update: if mestre(salaId) && request.resource.data.mestreUid == resource.data.mestreUid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['criadaEm','criadaEmMs'])
+        && (gravacaoNormal() || (emailMestre() && transicaoLimpeza()));
+      allow delete: if podeLimpar(salaId);
 
       match /jogadores/{jogadorId} {
         allow read: if signedIn() && ativa(salaId);
-        allow create: if signedIn() && ativa(salaId) && jogadorId == request.auth.uid
+        allow list: if mestre(salaId);
+        allow create: if signedIn() && ativa(salaId) && !emLimpeza(sala(salaId)) && jogadorId == request.auth.uid
           && request.resource.data.nome is string && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 60;
         // o participante só mexe no que é dele: ambiente da volta e conclusão (uma vez)
-        allow update: if ativa(salaId) && (mestre(salaId)
+        allow update: if ativa(salaId) && !emLimpeza(sala(salaId)) && (mestre(salaId)
           || (jogadorId == request.auth.uid
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pronto','atualizadoEmMs','alarmeVolta','alarmeSeg','alarmeId','amb','ambVolta','resp','respEm','forma','papelCognitivo','camadaAcessibilidade'])
               && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['resp']) || !('resp' in resource.data))));
-        allow delete: if false;
+        allow delete: if podeLimpar(salaId);
       }
 
       // o telão entra anônimo e só se anuncia
       match /telao/{id} {
         allow read: if signedIn() && ativa(salaId);
-        allow create, update: if signedIn() && ativa(salaId) && id == request.auth.uid && request.resource.data.vistoEmMs is int;
-        allow delete: if false;
+        allow list: if mestre(salaId);
+        allow create, update: if signedIn() && ativa(salaId) && !emLimpeza(sala(salaId)) && id == request.auth.uid && request.resource.data.vistoEmMs is int;
+        allow delete: if podeLimpar(salaId);
       }
 
       // cada aparelho mede a diferença entre o relógio dele e o do servidor
       match /relogios/{id} {
-        allow read, create, update: if signedIn() && ativa(salaId) && id == request.auth.uid;
-        allow delete: if false;
+        allow get: if signedIn() && ativa(salaId) && id == request.auth.uid;
+        allow list: if mestre(salaId);
+        allow create, update: if signedIn() && ativa(salaId) && !emLimpeza(sala(salaId)) && id == request.auth.uid;
+        allow delete: if podeLimpar(salaId);
       }
 
       match /{outra}/{documento=**} { allow read, write: if false; }

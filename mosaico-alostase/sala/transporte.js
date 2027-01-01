@@ -1,3 +1,4 @@
+import { criarColecoes } from './colecoes.js'
 // Sala ao vivo do Mosaico Alostase (cópia própria do transporte da Vila Ética), no mesmo desenho do Comitê de Ética: o "cérebro" do jogo roda no aparelho do professor;
 // alunos e telão só leem o que ele publica e mandam pedidos. Usa o projeto Firebase do Comitê (as regras
 // de salas/pub/pedidos/respostas/presenca já servem a qualquer jogo) e a lista de mestres dele.
@@ -36,13 +37,16 @@ async function bancoReal() {
   // long polling: redes de universidade e alguns roteadores bloqueiam o canal padrão do Firestore
   const db = fs.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true });
   const auth = au.getAuth(app);
-  const ref = (caminho) => fs.doc(db, ...caminho.split('/'));
   const ehGoogle = (u) => !!(u && !u.isAnonymous && u.providerData.some((p) => p.providerId === 'google.com'));
+  const limpeza = criarColecoes(fs, db, 'salas-alostase', d => d.jogo === JOGO)
+  const ref = limpeza.ref
   return {
     real: true,
-    async identificar() {
+    acompanhar: limpeza.acompanhar,
+    async identificar(codigo) {
       await auth.authStateReady();
       if (!auth.currentUser) await au.signInAnonymously(auth);
+      await limpeza.preparar(codigo)
       return auth.currentUser.uid;
     },
     // abre a janela do Google direto no toque, sem await antes (o Safari do iPhone bloqueia a janela se houver)
@@ -54,35 +58,43 @@ async function bancoReal() {
     async sair() { await au.signOut(auth).catch(() => {}); },
     async ehMestre(email) {
       try {
-        const s = await fs.getDoc(ref('config/mestres'));
-        return (s.data()?.emails ?? []).map((e) => String(e).toLowerCase().trim()).includes(String(email || '').toLowerCase());
+        const s = await fs.getDocFromServer(ref('config/mestres'));
+        const autorizado = (s.data()?.emails ?? []).map((e) => String(e).toLowerCase().trim()).includes(String(email || '').toLowerCase())
+        if (autorizado) await limpeza.executar(auth.currentUser?.uid)
+        return autorizado;
       } catch { return false; }
     },
-    async ler(caminho) { const s = await fs.getDoc(ref(caminho)); return s.exists() ? s.data() : null; },
+    ler: limpeza.ler,
     // Compara a sessão dentro da mesma transação que confirma os pedidos.
     confirmar(chave, validar, itens, retirar, acesso) {
       return fs.runTransaction(db, async tx => {
         validar((await tx.get(ref(chave))).data());
         for (const [c, d] of itens) tx.set(ref(c), d);
         for (const c of retirar) tx.delete(ref(c));
-        if (acesso) tx.update(ref(acesso[0]), acesso[1]);
+        const sala = chave.split('/').slice(0, 2).join('/');
+        tx.update(ref(sala), { ...(acesso?.[1] ?? {}), atividadeEm: fs.serverTimestamp() });
       });
     },
     async fila(col) {
-      const s = await fs.getDocsFromServer(fs.collection(db, col));
+      const s = await fs.getDocsFromServer(limpeza.colecao(col));
       return s.docs.map(d => [d.id, d.data()]);
     },
     async gravar(caminho, dados) { await fs.setDoc(ref(caminho), dados); },
-    async criar(caminho, dados) { await fs.setDoc(ref(caminho), dados); },
+    async criar(caminho, dados) {
+      await fs.runTransaction(db, async tx => {
+        if ((await tx.get(ref(caminho))).exists()) throw new Error('Código ocupado. Tente de novo.');
+        tx.set(ref(caminho), dados);
+      });
+    },
     async atualizar(caminho, dados) { await fs.updateDoc(ref(caminho), dados); },
     async apagar(caminho) { await fs.deleteDoc(ref(caminho)); },
-    async adicionar(colecao, dados) { const r = await fs.addDoc(fs.collection(db, ...colecao.split('/')), dados); return r.id; },
+    async adicionar(colecao, dados) { const r = await fs.addDoc(limpeza.colecao(colecao), dados); return r.id; },
     agora: () => fs.serverTimestamp(),
     ouvir(caminho, cb, erro) { return fs.onSnapshot(ref(caminho), (s) => cb(s.exists() ? s.data() : null), (e) => erro && erro(e)); },
     ouvirNovos(colecao, cb, erro) {
       // Descartar imagens de cache. Após uma retomada podem conter pedidos já encerrados.
       let inicial = true;
-      return fs.onSnapshot(fs.collection(db, colecao), { includeMetadataChanges: true }, (s) => {
+      return fs.onSnapshot(limpeza.colecao(colecao), { includeMetadataChanges: true }, (s) => {
         if (s.metadata.fromCache) return;
         if (inicial) s.docs.forEach(d => cb(d.id, d.data()));
         else s.docChanges().forEach(m => { if (m.type === 'added') cb(m.doc.id, m.doc.data()); });
@@ -150,7 +162,7 @@ export async function abrirSala(jogo, aoEntrar, aoAcao) {
   let codigo = null;
   for (let i = 0; i < 8; i++) { const c = gerarCodigo(); if (!(await b.ler('salas/' + c))) { codigo = c; break; } }
   if (!codigo) throw new Error('Não consegui um código livre. Tente de novo.');
-  await b.criar('salas/' + codigo, { dono: uid, jogo, info: infoSala(true), criadaEm: b.agora() });
+  await b.criar('salas/' + codigo, { dono: uid, jogo, info: infoSala(true), criadaEm: b.agora(), atividadeEm: b.agora() });
   return ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, []);
 }
 
@@ -158,7 +170,7 @@ export async function retomarSala(codigo, aoEntrar, aoAcao) {
   if (!/^[A-Z0-9]{5}$/.test(codigo)) throw new Error('Código inválido.');
   const b = await conectar(), uid = await b.identificar();
   const s = await b.ler('salas/' + codigo);
-  if (!s || s.dono !== uid || s.jogo !== JOGO) throw new Error('Esta sala não é sua ou já não existe.');
+  if (!s || s.limpandoEm || s.dono !== uid || s.jogo !== JOGO) throw new Error('Esta sala não é sua ou já não existe.');
   const info = JSON.parse(s.info || '{}'), liberada = info.liberada !== false;
   const memoria = await b.ler(`salas/${codigo}/kv/alostase`);
   let estado, mapa;
@@ -197,7 +209,8 @@ function ligarAnfitriao(b, codigo, uid, aoEntrar, aoAcao, vinculos, memoria) {
   const fila = new Map(), vistos = new Set();
   let ultimo = new Map(), ultimoEm = 0, timer = 0, recente, ouvindo, fechada = false;
   let enviando = Promise.resolve(), avisar = () => {}, versao = 0, salva = -1;
-  function parar() { fechada = true; ouvindo?.(); clearTimeout(timer); timer = 0; }
+  const pararPulso = b.acompanhar?.(codigo, uid);
+  function parar() { pararPulso?.(); fechada = true; ouvindo?.(); clearTimeout(timer); timer = 0; }
   function validar(atual) {
     if (atual?.sessao !== sessao) throw new Error('sessao-substituida');
   }
@@ -333,7 +346,7 @@ export async function lerSala(codigo) {
 }
 
 export async function ouvirEstado(codigo, cb, erro) {
-  const b = await conectar(); await b.identificar();
+  const b = await conectar(); await b.identificar(codigo);
   return b.ouvir(`salas/${codigo}/pub/estado`, (d) => {
     if (!d?.j) return;
     let sala;
@@ -344,7 +357,7 @@ export async function ouvirEstado(codigo, cb, erro) {
 }
 
 export async function ouvirAluno(codigo, id, cb, erro) {
-  const b = await conectar(), uid = await b.identificar();
+  const b = await conectar(), uid = await b.identificar(codigo);
   let sala, eu;
   const juntar = () => {
     if (!sala || !eu) return;
@@ -362,13 +375,13 @@ export async function ouvirAluno(codigo, id, cb, erro) {
 }
 
 export async function marcarPresencaTelao(codigo) {
-  const b = await conectar(); await b.identificar();
+  const b = await conectar(); await b.identificar(codigo);
   const f = () => b.gravar(`salas/${codigo}/presenca/telao`, { em: b.agora() }).catch(() => {});
   f(); return setInterval(f, 10000);
 }
 
 export async function entrarNaSala(codigo, nome) {
-  const b = await conectar(); const uid = await b.identificar();
+  const b = await conectar(); const uid = await b.identificar(codigo);
   const info = await lerSala(codigo);
   if (!info) throw new Error('Sala não encontrada. Confira o código.');
   if (!info.compativel) throw new Error(AVISO_VERSAO);
@@ -390,7 +403,7 @@ export async function entrarNaSala(codigo, nome) {
 
 const revisoesLocais = new Map();
 export async function enviarAcao(codigo, a) {
-  const b = await conectar(); const uid = await b.identificar();
+  const b = await conectar(); const uid = await b.identificar(codigo);
   const chave = `alostase-revisao:${codigo}:${uid}`;
   let revisao = (revisoesLocais.get(chave) || 0) + 1;
   try {

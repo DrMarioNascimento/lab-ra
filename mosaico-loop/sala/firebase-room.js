@@ -1,3 +1,5 @@
+import { acompanhar, limpar } from '../../inatividade.mjs';
+import * as fsSala from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
 import { conviteHtml, ligarCopia } from './convite.mjs';
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
 /* SUBSTITUIDO 03/10: import { getAuth, GoogleAuthProvider, signInWithPopup, getRedirectResult, signInAnonymously, signOut } from '…/firebase-auth.js';
@@ -196,10 +198,19 @@ function recuperarEscolhas(){
   try{const e=JSON.parse(bruto);if(e?.modo)modo=e.modo;if(e?.ritmo)ritmo=e.ritmo}catch{}
   return true;
 }
+async function limparLoop(user){
+  if (PROJECT !== 'loop' || ROOT !== 'mosaico') return;
+  await limpar(fsSala, db, user.uid, [{
+    colecao: ROOT, titular: 'mestreUid', aceita: () => true,
+    filhos: ['jogadores', 'relogios', 'telao'],
+    sinais: { jogadores: ['atualizadoEmMs','entrouMs'], relogios: ['time'], telao: ['vistoEmMs'] }
+  }]);
+}
 async function abrirComoMestre(user){
   pendingUser=user;
   if(!(await autorizado(user))){await signOut(auth);pendingUser=null;return renderMasterGate('Esta conta Google não está autorizada a abrir salas.');}
   if(intencao==='ensaio')return liberarEnsaio();
+  await limparLoop(user);
   await criarSalaBase();
 }
 /* O ensaio passa pela mesma validação e não cria nada: sem documento de sala,
@@ -406,7 +417,21 @@ async function entrar(asMaster=false){
 }
 /* SUBSTITUIDO 03/10, nos dois onSnapshot abaixo: `else atualizarSalaPersistente();` passou a avisar também
    os ouvintes do jogo (DragonSala.aoMudar). */
+let pararAtividade;
 function ouvir(){
+  pararAtividade?.();
+  if (PROJECT === 'loop' && ROOT === 'mosaico' && auth.currentUser) {
+    const uid = auth.currentUser.uid, c = code;
+    if (role === 'master') {
+      pararAtividade = acompanhar(fsSala, db, ROOT + '/' + c, uid, 'mestreUid', () => code === c && role === 'master');
+    } else {
+      const timer = setInterval(() => {
+        if (!room?.ativa || room.aulaEncerrada || code !== c) return clearInterval(timer);
+        updateDoc(playerRef(c,uid), { atualizadoEmMs: Date.now() }).catch(() => {});
+      }, 5 * 60 * 1000);
+      pararAtividade = () => clearInterval(timer);
+    }
+  }
   unsubRoom?.();unsubPlayers?.();
   unsubRoom=onSnapshot(roomRef(code),s=>{room=s.exists()?s.data():null;if(!room){if(!gameReleased)menu();return;}if(room.fase&&room.fase!=='sala'&&!gameReleased)liberar({code,role,room,players});else if(!gameReleased)renderLobby();else{atualizarSalaPersistente();avisarOuvintes()}});
   unsubPlayers=onSnapshot(collection(db,ROOT,code,'jogadores'),s=>{players=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.entrouMs||0)-(b.entrouMs||0));if(!gameReleased)renderLobby();else{atualizarSalaPersistente();avisarOuvintes()}});
@@ -576,6 +601,7 @@ function retomar(){
     parar();
     try{
       if(!u)return formEntrar('',false);
+      if(!u.isAnonymous && u.emailVerified && await autorizado(u)) await limparLoop(u);
       const [sala,eu]=await Promise.all([getDoc(roomRef(code)),getDoc(playerRef(code,u.uid))]);
       if(!sala.exists()||sala.data().ativa!==true)return formEntrar('Sala não encontrada ou encerrada.',false);
       if(!eu.exists())return formEntrar('',false);

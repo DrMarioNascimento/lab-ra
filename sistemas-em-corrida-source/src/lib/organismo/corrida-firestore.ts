@@ -1,3 +1,5 @@
+import * as firestore from "firebase/firestore";
+import { acompanhar, limpar } from "../../../../inatividade.mjs";
 import { initializeApp } from "firebase/app";
 import {
   browserSessionPersistence, browserPopupRedirectResolver, connectAuthEmulator, GoogleAuthProvider, initializeAuth,
@@ -171,6 +173,12 @@ class Room {
   private broken = false;
   private expired = false;
   private active = true;
+  private pararSinal?: () => void;
+  manterSala() {
+    if (this.role === 'professor') {
+      this.pararSinal = acompanhar(firestore, db!, 'salasCorrida/' + this.code, this.uid, 'hostUid', () => this.active && !this.expired && !this.broken);
+    }
+  }
   private lockRelease: (()=>void) | null=null;
   hostPack: Pack | null = null;
   constructor(readonly code: string, readonly role: Role, readonly uid: string, private readonly now: () => number) {}
@@ -189,7 +197,7 @@ class Room {
     this.privateView = null; this.ownClaim = null;
   }
   close() {
-    this.active=false;this.lockRelease?.();this.lockRelease=null;
+    this.pararSinal?.();this.active=false;this.lockRelease?.();this.lockRelease=null;
     this.stopGroupWatches(); this.closeWatches.splice(0).forEach(f => f());
     this.stopVoteWatches(); this.closeDisplay?.();this.closeDisplay=null;
   }
@@ -515,6 +523,7 @@ async function enterCorrida(code:string, role:Role, userId:string, now:()=>numbe
   catch(e){candidate.close();throw e;}
   if(current)current.close();
   current=candidate;
+  candidate.manterSala();
   return candidate.snapshot();
 }
 async function authorizedProfessor(interactive: boolean) {
@@ -523,6 +532,11 @@ async function authorizedProfessor(interactive: boolean) {
   if(!email || !user.emailVerified)throw Error("Use uma conta Google com e-mail verificado.");
   const approval=await serverGet(ownAllow(email));
   if(approval.data()?.enabled!==true)throw Error("Esta conta Google não está autorizada a abrir a Mesa.");
+  await limpar(firestore, db!, user.uid, [{
+    colecao: 'salasCorrida', titular: 'hostUid', aceita: () => true,
+    filhos: ['members', 'claims', 'views', 'groups', 'ballot', 'votes'],
+    sinais: { claims: ['seenAt'], members: ['joinedAt'] }
+  }]);
   return user;
 }
 export async function authorizeCorridaMesa() { await authorizedProfessor(true); }
@@ -540,7 +554,7 @@ export async function createSala({data:{code,state}}:{data:{code:string;state:Pa
 }
 export async function joinCorrida(code:string, role:Role, restore=false) {
   if(!/^[A-Z0-9]{4}$/.test(code))throw Error("O código tem quatro caracteres.");
-  const user=await identity(role);
+  const user=role === "professor" ? await authorizedProfessor(false) : await identity(role);
   if(role!=="professor"){
     const member=ref(code,"members",user.uid);
     await confirmed(async tx=>{

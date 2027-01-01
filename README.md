@@ -1,5 +1,12 @@
 # LAB-RA — biblioteca e experimentação
 
+## Salas e relatórios temporários
+
+No projeto de demonstração do DERIVA, Íon Race, Chaveamento Muscular, OSTEON, VAR do Coração e VAR do Fôlego usam coleções `salas-…` separadas. Sistemas em Corrida mantém `salasCorrida` e a lista de professores própria. O Mosaico Loop preserva a sala com mestre em `mosaico` no projeto próprio.
+
+No próximo acesso do responsável, o jogo apaga suas salas com mais de uma hora sem atividade e os registros das partidas correspondentes. Uma sessão conectada envia sinais periódicos. Se quiser guardar resultados, exporte os relatórios antes de sair. A verificação usa o próprio navegador e o Firestore, sem serviço agendado.
+
+
 ## Identidade editorial — 14/12/2026
 
 **Assinatura institucional:** © Prof. Mário César Nascimento, PhD · Lab-RA. Nos jogos expressamente vinculados ao **Universo MOSAICO**, acrescenta-se a identidade **Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento**, mantendo a identificação disciplinar e a autoria específica de cada obra. O selo não se aplica automaticamente a outros simuladores ou jogos.
