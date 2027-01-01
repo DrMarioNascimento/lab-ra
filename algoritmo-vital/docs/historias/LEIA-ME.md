@@ -12,7 +12,7 @@ Levantamentos do Prof. Mário (1/jan/2027) para as histórias das salas, por cur
 
 ## Pendências da conferência
 
-- Item 21, Pico do Papagaio: não localizado na Serra do Tabuleiro (os picos com esse nome ficam na Ilha Grande, RJ, e em Minas Gerais).
+- Item 21, Pico do Papagaio: resolvido. É o Pico do Tabuleiro (mesmo cume do item 17); no banco os dois viraram um item só.
 - La Misión Brasil acontece em Passa Quatro (MG), não em SC.
 - Cambirela: ida e volta de 8 a 9 km (o levantamento diz 5 a 6 km).
 - Escolares: "predominância anaeróbia glicolítica" está forte demais para 11 a 14 anos.

@@ -1,0 +1,43 @@
+PICO DO PAPAGAIO / PICO DA SERRA DO TABULEIRO (Parque Estadual da Serra do Tabuleiro - SC)
+
+============================================================
+LOCALIZAÇÃO GEOGRÁFICA (REFERÊNCIA PARA MAPA)
+============================================================
+* Região: Parque Estadual da Serra do Tabuleiro (divisa entre Santo Amaro da Imperatriz e Palhoça, SC)
+* Altitude de referência: ~1.260 metros (um dos pontos mais altos da Grande Florianópolis, superando o Morro do Cambirela com ~1.043 m)
+* Coordenadas de referência da Serra do Tabuleiro (GPS / Google Maps):
+  - Latitude:  -27.84164°  (ou 27° 50' 30" S)
+  - Longitude: -48.82425°  (ou 48° 49' 27" O)
+  - Formato pronto para colar no Google Maps: -27.84164, -48.82425
+
+* Observação cartográfica: Em mapas oficiais, a formação rochosa/cume principal de 1.260 m na unidade de conservação costuma aparecer indexada como "Pico do Tabuleiro" ou "Pico da Serra do Tabuleiro".
+
+============================================================
+1. ONDE FICA E COMO É O ACESSO
+============================================================
+* Localização: Fica na divisa entre os municípios de Palhoça e Santo Amaro da Imperatriz, com acessos tradicionais saindo de localidades rurais no interior de Santo Amaro da Imperatriz (como a região da Vargem do Braço ou estradas vicinais próximas à BR-282).
+* Por que é menos conhecido que o Cambirela? Enquanto o Cambirela está literalmente "colado" na BR-101 e tem um visual icônico para quem passa na rodovia, este pico fica mais escondido no interior da serra, em uma área de Mata Atlântica densa, preservação mais restrita e pouquíssima sinalização.
+* Acesso e restrições: Como está dentro da área de proteção integral do Parque Estadual da Serra do Tabuleiro (maior unidade de conservação de SC), a visitação não é aberta livremente como a Pedra do Urubu ou Naufragados. Muitas rotas passam por propriedades privadas ou exigem autorização/acompanhamento de guias credenciados e consulta prévia ao Instituto do Meio Ambiente de SC (IMA).
+
+============================================================
+2. COMO É A TRILHA NA PRÁTICA
+============================================================
+* Duração e distância: Costuma levar entre 4h e 6h+ no total (ida e volta), dependendo do ponto de partida e do ritmo do grupo.
+* Terreno e vegetação: Começa em área de Mata Atlântica fechada, úmida e sombreada, com raízes, lama e declividade acentuada. Conforme ganha altitude, a mata vai ficando mais baixa (vegetação de transição e campos de altitude), até chegar aos afloramentos rochosos no cume.
+* Visual: Em dias limpos, permite uma visão em 360° da Serra do Tabuleiro, parte da Grande Florianópolis e dos vales internos de Santo Amaro da Imperatriz e Águas Mornas.
+
+============================================================
+3. PARÂMETROS DE INTENSIDADE E FISIOLOGIA DO ESFORÇO
+============================================================
+* Classificação geral: Vigorosa a Extrema
+* Equivalente Metabólico (METs): 8 a 11 METs nas subidas acentuadas
+* Frequência Cardíaca (FC): 78% a 93% da FCmáx (Zonas 4 e 5)
+* Percepção Subjetiva de Esforço (Borg 0–10): 8 a 9,5 ("muito pesado" a "extremo")
+* Demanda Muscular e Energética: Alta demanda glicolítica e cardiovascular combinada com frio/vento no cume (contraste térmico). Forte sobrecarga de quadríceps, glúteos e cadeia posterior na subida e dano muscular excêntrico acentuado no retorno prolongado.
+
+============================================================
+4. POR QUE ENTROU NO TOPO DA TABELA DE INTENSIDADE?
+============================================================
+* Ganho de elevação contínuo: Diferente de trilhas costeiras com sobe-e-desce leve (como Costa da Lagoa ou Naufragados), a subida tem aclives muito acentuados e prolongados, colocando a frequência cardíaca em Zonas 4 e 5 com facilidade.
+* Fator térmico: Por estar acima de 1.200 metros, a temperatura no cume cai drasticamente em comparação à base — e o vento costuma ser forte. A combinação de sudorese intensa na subida (roupa molhada) seguida de exposição súbita ao vento frio no topo gera um contraste térmico importante, aumentando o risco de resfriamento rápido se o praticante não tiver um corta-vento ou troca de roupa seca.
+* Descida técnica: Assim como no Cambirela e na Pedra Branca, a descida exige muito controle neuromuscular excêntrico em quadríceps e tornozelos devido ao piso escorregadio e inclinado.
