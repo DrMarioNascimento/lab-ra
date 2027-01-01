@@ -82,7 +82,9 @@ function ok(c, nome) { if (c) passou++; else { falhou++; falhas.push(nome); cons
     // toque: peça e passo; + e −; tirar
     await p.click('.bandeja [data-p="vc"]'); ok(/Quanto ar entra/.test(await p.textContent(".dica")), T + "a peça explica o que faz ao ser tocada");
     await p.click('.passo[data-t="0"] [data-a="passo"]');
-    ok((await p.textContent('.passo[data-t="0"] .vl')) === "0,8 L", T + "peça encaixada com o valor padrão");
+    const rots = await p.evaluate(() => AV_EXEC.PECAS.vc.vals.map(AV_EXEC.PECAS.vc.rot));
+    ok(rots.indexOf(await p.textContent('.passo[data-t="0"] .vl')) >= 0, T + "peça encaixada com um valor da lista");
+    for (let k = 0; k < 6 && (await p.textContent('.passo[data-t="0"] .vl')) !== "0,8 L"; k++) await p.click('.passo[data-t="0"] [data-a="' + (rots.indexOf(await p.textContent('.passo[data-t="0"] .vl')) > 1 ? "menos" : "mais") + '"]');
     ok(!(await p.isVisible(".mao")), T + "a demonstração some depois do primeiro encaixe");
     await p.click('.passo[data-t="0"] [data-a="mais"]'); ok((await p.textContent('.passo[data-t="0"] .vl')) === "1,2 L", T + "+ aumenta");
     await p.click('.passo[data-t="0"] [data-a="menos"]'); await p.click('.passo[data-t="0"] [data-a="menos"]');
@@ -147,7 +149,7 @@ function ok(c, nome) { if (c) passou++; else { falhou++; falhas.push(nome); cons
     await p.click('dialog [data-a="volta"]'); ok((await p.textContent('.passo[data-t="0"] .vl')) === "36/min", "voltar a um plano testado");
     // arrastar com o ponteiro: bandeja → passo, passo → passo, passo → fora
     const centro = async s => { const b = await p.locator(s).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-    const arrasta = async (de, para) => { const [x1, y1] = await centro(de), [x2, y2] = await centro(para); await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x1 + 6, y1 - 12, { steps: 3 }); await p.mouse.move(x2, y2, { steps: 8 }); await p.mouse.up(); };
+    const arrasta = async (de, para) => { await p.locator(de.startsWith('.passo') ? de : para).evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(80); const [x1, y1] = await centro(de), [x2, y2] = await centro(para); await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x1 + 6, y1 - 12, { steps: 3 }); await p.mouse.move(x2, y2, { steps: 8 }); await p.mouse.up(); };
     await p.click('[data-a="limpa"]');
     await arrasta('.bandeja [data-p="vc"]', '.passo[data-t="2"]'); ok(await p.isVisible('.passo[data-t="2"] .peca'), "arrastar da bandeja para o passo");
     await arrasta('.passo[data-t="2"] .pega', '.passo[data-t="4"]'); ok(await p.isVisible('.passo[data-t="4"] .peca') && await p.isVisible('.passo[data-t="2"] .vazio'), "arrastar de um passo para outro");
@@ -181,8 +183,9 @@ function ok(c, nome) { if (c) passou++; else { falhou++; falhas.push(nome); cons
       if (i === 0) {                                          // teclado: foca a peça, Enter, foca o passo, Enter
         await p.focus('.bandeja [data-p="fr"]'); await p.keyboard.press("Enter"); await p.focus('.passo[data-t="0"] [data-a="passo"]'); await p.keyboard.press("Enter");
         ok(await p.isVisible('.passo[data-t="0"] .peca'), "encaixe só com o teclado");
+        for (let k = 0; k < 7 && (await p.textContent('.passo[data-t="0"] .vl')) !== "12/min"; k++) await p.click('.passo[data-t="0"] [data-a="menos"]');
         await p.focus('.passo[data-t="0"] [data-a="mais"]'); await p.keyboard.press("Enter"); await p.keyboard.press("Enter");
-        ok((await p.textContent('.passo[data-t="0"] .vl')) === "30/min", "+ pelo teclado mantém o foco");
+        ok((await p.textContent('.passo[data-t="0"] .vl')) === "20/min", "+ pelo teclado mantém o foco");
       }
       await monta(p, id); await roda(p);
       const titulo = await p.textContent("dialog h2");

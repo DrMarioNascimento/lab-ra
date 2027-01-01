@@ -103,3 +103,7 @@ Cada variante tem milhares de planos que abrem a porta (de 0,2% a 12% dos planos
 - Peça de condição ("se a pressão cair, então…").
 - Envio do resultado ao professor.
 - Ícones 3D próprios para as peças e para a marca (ver `ICONES-PROMPTS.md`).
+
+## Rotatividade (1/jan/2027)
+
+A cada entrada na sala, e a cada organismo novo, a bandeja muda a ordem das peças e cada peça encaixa com um valor sorteado da sua lista. A ordem e os valores nunca repetem os da entrada anterior. O aluno não consegue decorar posição nem número de toques: precisa ler o valor e decidir pela fisiologia.

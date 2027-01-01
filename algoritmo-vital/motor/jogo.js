@@ -12,6 +12,20 @@
   function sala() { return SALAS[T.i]; }
   function est(s) { return ST.sala((s || sala()).id); }
   function vari(s) { s = s || sala(); return s.variantes[est(s).vari % s.variantes.length]; }
+  /* a cada entrada na sala (e a cada organismo novo) a bandeja muda de ordem e cada peça
+     encaixa com outro valor: não dá para decorar posição nem número de toques. */
+  var ULT = {};
+  function sorteia() {
+    var s = sala(), ant = ULT[s.id], ordem, ini, k, j, x, n = 0;
+    do {
+      ordem = s.pecas.slice();
+      for (k = ordem.length - 1; k > 0; k--) { j = Math.floor(Math.random() * (k + 1)); x = ordem[k]; ordem[k] = ordem[j]; ordem[j] = x; }
+      ini = {}; s.pecas.forEach(function (p) { ini[p] = Math.floor(Math.random() * E.PECAS[p].vals.length); });
+      n++;
+    } while (ant && n < 20 && (ordem.join() === ant.ordem.join() || s.pecas.some(function (p) { return ini[p] === ant.ini[p]; })));
+    return (T.ent = ULT[s.id] = { id: s.id, ordem: ordem, ini: ini });
+  }
+  function ent() { return T.ent && T.ent.id === sala().id ? T.ent : sorteia(); }
   function plano(s) {
     s = s || sala(); var e = est(s);
     if (!e.plano || e.plano.length !== s.passos) { e.plano = []; for (var i = 0; i < s.passos; i++) e.plano.push(null); }
@@ -100,7 +114,7 @@
     }
     h += '</ol></section><footer class="base" style="--c:' + s.cor + ';--s:' + s.sombra + '" data-solta="b">' +
       '<p class="dica" aria-live="polite">' + dica() + '</p>' +
-      '<div class="bandeja n' + s.pecas.length + '">' + s.pecas.map(function (p) { return '<span class="cx">' + pecaHtml(p, null, "b") + (novas.indexOf(p) >= 0 && !e.aberta ? '<i class="nova">nova</i>' : "") + '</span>'; }).join("") + '</div>' +
+      '<div class="bandeja n' + s.pecas.length + '">' + ent().ordem.map(function (p) { return '<span class="cx">' + pecaHtml(p, null, "b") + (novas.indexOf(p) >= 0 && !e.aberta ? '<i class="nova">nova</i>' : "") + '</span>'; }).join("") + '</div>' +
       '<div class="acoes">' + (T.antes && !E.usadas(pl) ? '<button class="bt lp" data-a="desfaz">Desfazer</button>' : '<button class="bt lp" data-a="limpa"' + (E.usadas(pl) ? "" : " disabled") + '>Limpar</button>') + '<button class="bt g" data-a="roda">Executar ▶</button></div></footer>';
     app.innerHTML = h;
     if (T.i === 0 && !e.diario.length && !E.usadas(pl) && !T.sel) demo();
@@ -175,10 +189,10 @@
   }
 
   /* ---------- ações ---------- */
-  function poe(t, id, idx) { T.antes = null; var pl = plano(); pl[t] = { p: id, i: idx == null ? E.PECAS[id].pad : idx }; T.sel = null; ST.salva(); SOM.encaixa(); salaTela(); var el = app.querySelector('.passo[data-t="' + t + '"] .peca'); if (el) el.classList.add("pop"); }
+  function poe(t, id, idx) { T.antes = null; var pl = plano(); pl[t] = { p: id, i: idx == null ? ent().ini[id] : idx }; T.sel = null; ST.salva(); SOM.encaixa(); salaTela(); var el = app.querySelector('.passo[data-t="' + t + '"] .peca'); if (el) el.classList.add("pop"); }
   function move(de, para) { var pl = plano(), x = pl[de]; pl[de] = pl[para]; pl[para] = x; T.sel = null; ST.salva(); SOM.encaixa(); salaTela(); }
   function tira(t) { plano()[t] = null; T.sel = null; ST.salva(); SOM.tira(); salaTela(); }
-  function trocaOrganismo() { var e = est(); e.vari += 1; e.tent = 0; e.diario = []; e.contou = false; ST.salva(); }
+  function trocaOrganismo() { var e = est(); e.vari += 1; e.tent = 0; e.diario = []; e.contou = false; ST.salva(); sorteia(); }
   function executar() {
     if (T.rodando) return;
     var s = sala(), e = est(s), v = vari(s), pl = plano(s).map(function (it) { return it ? { p: it.p, i: it.i } : null; });
@@ -229,7 +243,7 @@
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { document.addEventListener(ev, function () { var dentro = document.fullscreenElement || document.webkitFullscreenElement; if (!dentro && T.cheia) { T.cheia = false; document.body.classList.remove("foco"); render(); } }); });
 
   function render() { if (T.tela === "sala") salaTela(); else capa(); }
-  function vai(tela, i) { aviso.className = ""; T.antes = null; T.tela = tela; if (i != null) T.i = i; T.sel = null; render(); window.scrollTo(0, 0); }
+  function vai(tela, i) { aviso.className = ""; T.antes = null; T.tela = tela; if (i != null) T.i = i; T.sel = null; if (tela === "sala") sorteia(); render(); window.scrollTo(0, 0); }
 
   function clique(ev) {
     var b = ev.target.closest("[data-a]"); if (!b || T.rodando) return;
