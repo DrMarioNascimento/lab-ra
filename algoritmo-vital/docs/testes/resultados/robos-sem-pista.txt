@@ -1,0 +1,41 @@
+Sessões por perfil e por sala: 400 · semente 20261231 · 5 tentativas por organismo, desiste em 30 · sem pistas
+
+iniciante (sabe = 0.45)
+  folego    abriu 100%  tentativas  4.5  em até 3:  43%  mestre  65%  quase:  83%  2ª vez: 1.2
+  pressao   abriu  99%  tentativas  5.7  em até 3:  36%  mestre  35%  quase:  72%  2ª vez: 2.5
+  calor     abriu  75%  tentativas  6.4  em até 3:  31%  mestre   1%  quase:  95%  2ª vez: 2.3
+  sal       abriu 100%  tentativas  6.3  em até 3:  19%  mestre   3%  quase: 100%  2ª vez: 1.3
+  altitude  abriu  96%  tentativas  9.9  em até 3:   4%  mestre  88%  quase:  97%  2ª vez: 2.7
+  prova     abriu  83%  tentativas 11.4  em até 3:   1%  mestre  26%  quase: 100%  2ª vez: 3.0
+
+mediano (sabe = 0.7)
+  folego    abriu 100%  tentativas  3.6  em até 3:  72%  mestre  83%  quase:  90%  2ª vez: 1.1
+  pressao   abriu 100%  tentativas  3.5  em até 3:  67%  mestre  48%  quase:  77%  2ª vez: 1.7
+  calor     abriu  92%  tentativas  4.1  em até 3:  64%  mestre   0%  quase:  97%  2ª vez: 2.1
+  sal       abriu 100%  tentativas  4.8  em até 3:  41%  mestre   4%  quase: 100%  2ª vez: 1.4
+  altitude  abriu  99%  tentativas  7.2  em até 3:   7%  mestre  92%  quase: 100%  2ª vez: 2.3
+  prova     abriu  94%  tentativas  8.0  em até 3:   5%  mestre  26%  quase: 100%  2ª vez: 2.7
+
+experiente (sabe = 0.92)
+  folego    abriu 100%  tentativas  3.0  em até 3:  97%  mestre  98%  quase:  97%  2ª vez: 1.0
+  pressao   abriu 100%  tentativas  2.9  em até 3:  94%  mestre  59%  quase:  80%  2ª vez: 1.5
+  calor     abriu  99%  tentativas  2.4  em até 3:  92%  mestre   0%  quase: 100%  2ª vez: 2.0
+  sal       abriu 100%  tentativas  3.9  em até 3:  55%  mestre   3%  quase: 100%  2ª vez: 1.5
+  altitude  abriu  99%  tentativas  6.2  em até 3:  17%  mestre  93%  quase: 100%  2ª vez: 2.3
+  prova     abriu  98%  tentativas  6.5  em até 3:  15%  mestre  29%  quase: 100%  2ª vez: 3.3
+
+não sabe o conteúdo (sabe = 0)
+  folego    abriu  76%  tentativas 12.2  em até 3:   8%  mestre   9%  quase:  86%  2ª vez: 1.8
+  pressao   abriu  52%  tentativas 14.4  em até 3:   3%  mestre  15%  quase:  63%  2ª vez: 3.5
+  calor     abriu   7%  tentativas 16.6  em até 3:   0%  mestre   0%  quase:  63%  2ª vez: 1.1
+  sal       abriu  36%  tentativas 20.2  em até 3:   0%  mestre   1%  quase: 100%  2ª vez: 2.0
+  altitude  abriu  17%  tentativas 16.5  em até 3:   1%  mestre  12%  quase:  84%  2ª vez: 3.9
+  prova     abriu   4%  tentativas 17.2  em até 3:   0%  mestre   2%  quase:  97%  2ª vez: 1.3
+
+procura atalho (planos prontos, sem ler o resultado)
+  folego    abriu   0%  tentativas   —   em até 3:   0%  mestre   0%  quase: 100%  2ª vez: —
+  pressao   abriu   0%  tentativas   —   em até 3:   0%  mestre   0%  quase:   0%  2ª vez: —
+  calor     abriu   0%  tentativas   —   em até 3:   0%  mestre   0%  quase:   0%  2ª vez: —
+  sal       abriu   0%  tentativas   —   em até 3:   0%  mestre   0%  quase: 100%  2ª vez: —
+  altitude  abriu   0%  tentativas   —   em até 3:   0%  mestre   0%  quase:  67%  2ª vez: —
+  prova     abriu   0%  tentativas   —   em até 3:   0%  mestre   0%  quase: 100%  2ª vez: —
